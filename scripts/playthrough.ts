@@ -114,9 +114,10 @@ const bot = await game.page.evaluateHandle(() => {
     i.y = state.back > 0 ? 1 : -clamp((want - v.speed) * 0.6, -1, 1);
   };
   const hideouts: Spot[] = [
-    { x: 330, y: 24, z: -145 },
+    { x: 330, y: 38, z: -92 },
+    { x: 160, y: 41, z: -74 },
     { x: 154, y: 24, z: -145 },
-    { x: -20, y: 33, z: -110 },
+    { x: -20, y: 24, z: -145 },
     { x: -205, y: 4.4, z: -250 },
   ];
   /** Walks to the nearest vehicle that will do and gets in. */
@@ -242,7 +243,8 @@ const bot = await game.page.evaluateHandle(() => {
       const { director, player } = g;
       const { step, target } = director;
       const hideout = hideouts[state.hide % hideouts.length];
-      if (Math.hypot(player.position.x - hideout.x, player.position.z - hideout.z) < 35) state.hide += 1;
+      if (Math.hypot(player.position.x - hideout.x, player.position.z - hideout.z) < (player.vehicle ? 35 : 13))
+        state.hide += 1;
       const goal = step?.kind === 'cool' ? hideouts[state.hide % hideouts.length] : target;
       state.way = goal && player.vehicle ? drive(player.position, goal) : [];
       return {
