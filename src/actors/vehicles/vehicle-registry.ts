@@ -2,7 +2,9 @@
 import type { World } from '@dimforge/rapier3d-compat';
 import { Group, type Material, type Vector3 } from 'three/webgpu';
 
+import { nextPlate, PLATE_COUNT } from './registration';
 import { type Controls, IDLE, Vehicle } from './vehicle';
+import { VehicleLettering } from './vehicle-lettering';
 import { createVehicleModels, type Kind } from './vehicle-model-factory';
 import { WheelInstancePool } from './wheel-instance-pool';
 
@@ -19,6 +21,8 @@ export class VehicleRegistry {
   readonly all: Vehicle[] = [];
   private readonly models: ReturnType<typeof createVehicleModels>;
   private readonly wheelPool: WheelInstancePool;
+  private readonly lettering = typeof document === 'undefined' ? null : new VehicleLettering(this.group);
+  private serial = 0;
 
   constructor(
     private readonly world: World,
@@ -30,6 +34,8 @@ export class VehicleRegistry {
   }
 
   spawn(kind: Kind, x: number, y: number, z: number, heading: number, simulated: boolean): Vehicle {
+    const slot = nextPlate(this.all, this.serial);
+    this.serial = (slot + 1) % PLATE_COUNT;
     const v = new Vehicle(
       kind,
       this.models[kind],
@@ -40,6 +46,7 @@ export class VehicleRegistry {
       z,
       heading,
       simulated,
+      slot,
     );
     v.mesh.userData['reach'] = kind === 'tram' ? TRAM_REACH : CAR_REACH;
     this.all.push(v);
@@ -90,6 +97,7 @@ export class VehicleRegistry {
    */
   sync(dt: number, eye: Vector3, share = 1, part = 1) {
     this.wheelPool.clear();
+    this.lettering?.clear();
     for (const v of this.all) {
       v.sync(dt, part);
       const away = v.position.distanceTo(eye);
@@ -97,8 +105,10 @@ export class VehicleRegistry {
       // never nearer on a slow machine: the shape of a car is easy to see, and the processor gains nothing
       v.mesh.geometry = away > 40 ? v.model.far : v.model.geometry;
       v.mesh.visible = from < 420;
+      if (from < 65) this.lettering?.add(v);
       if (from < WHEEL_REACH + 3) v.writeWheels(this.wheelPool, away < WHEEL_DETAIL);
     }
     this.wheelPool.commit();
+    this.lettering?.commit();
   }
 }

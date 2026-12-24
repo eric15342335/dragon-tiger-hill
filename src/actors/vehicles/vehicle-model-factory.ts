@@ -186,7 +186,7 @@ function car(o: CarSpec, extra: (k: GeometryBuilder) => void): { geometry: Buffe
     const mid = (o.screen[1] + o.rear[0]) / 2 + 0.04;
     beam(k, TRIM, [bx + s * 0.005, o.belt - 0.03, mid], [tx, o.roof - 0.05, mid], 0.07);
     k.box(TRIM, s * (o.W / 2 + 0.005), low - 0.02, 0, 0.05, 0.1, o.axle[0] - o.axle[1] - r * 2);
-    k.box(paint, s * (o.W / 2 + 0.09), o.belt + 0.02, o.screen[0] - 0.12, 0.2, 0.12, 0.1);
+    if (!o.top) k.box(paint, s * (o.W / 2 + 0.09), o.belt + 0.02, o.screen[0] - 0.12, 0.2, 0.12, 0.1);
     k.box(CHROME, s * (o.W / 2 - 0.005), o.belt - 0.16, mid - 0.2, 0.03, 0.025, 0.16);
     for (const z of [mid, o.screen[0] - 0.06, o.rear[1] + 0.35])
       k.box(TRIM, s * (o.W / 2 - 0.008), low + 0.1, z, 0.012, o.belt - low - 0.16, 0.012);
@@ -235,18 +235,18 @@ interface BoxSpec {
   axle: [number, number];
   wheel: number;
   decks: number;
-  rails?: boolean;
-  sign: string;
+  service: 'van' | 'bus' | 'minibus' | 'tram';
   roof?: string;
 }
 /** Buses, minibuses, vans and trams: rounded boxes with glazed decks. */
 function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
   const k = new GeometryBuilder(0);
   const h = o.L / 2;
-  const low = o.rails ? 0.42 : 0.32;
+  const tram = o.service === 'tram';
+  const low = tram ? 0.42 : 0.32;
   const paint = body(o.paint, 0.34, 0.05);
   const r = o.wheel + 0.08;
-  const skirt: [number, number][] = o.rails
+  const skirt: [number, number][] = tram
     ? [
         [-h, low],
         [h, low],
@@ -258,7 +258,7 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
       [
         ...skirt,
         [h + 0.02, o.H * 0.4],
-        [h - (o.rails ? 0.02 : 0.16), o.H - 0.1],
+        [h - (tram ? 0.02 : 0.16), o.H - 0.1],
         [h - 0.3, o.H],
         [-h + 0.12, o.H],
         [-h, o.H - 0.12],
@@ -312,17 +312,68 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
     k.box(GLASS, 0, y, -h - 0.005, o.W - 0.6, wh, 0.05);
     k.box(body(o.band, 0.4), 0, low + deckH * d + (d ? 0.32 : 0.6), 0, o.W + 0.03, 0.16, o.L - 0.24);
   }
-  k.box(body('#12110f', 0.5), 0, o.H - 0.42, h - 0.02, o.W * 0.7, 0.32, 0.1);
-  k.box(body(o.sign, 0.4, 0, 3.4, 4), 0, o.H - 0.35, h + 0.035, o.W * 0.56, 0.17, 0.02);
-  for (const s of [-1, 1]) {
-    k.box(HEAD, s * (o.W / 2 - 0.34), low + 0.22, end(o.W / 2 - 0.34) - 0.02, 0.3, 0.2, 0.1);
-    k.box(TAIL, s * (o.W / 2 - 0.24), low + 0.3, -end(o.W / 2 - 0.24) + 0.02, 0.18, 0.34, 0.1);
-    if (!o.rails) k.box(TRIM, s * (o.W / 2 + 0.2), o.H * 0.55, h - 0.1, 0.16, 0.34, 0.08);
+
+  // The nearside entrance is forward on the buses and at both ends on the tram.
+  const door = (z: number, width: number) => {
+    const x = o.W / 2;
+    const top = tram ? 2.06 : Math.min(2.28, o.H - 0.42);
+    k.box(TRIM, x + 0.031, low, z, 0.025, top - low, width);
+    for (const side of [-1, 1]) {
+      k.box(GLASS, x + 0.05, low + 0.21, z + side * width * 0.24, 0.02, top - low - 0.34, width * 0.42);
+      k.box(CHROME, x + 0.064, low + 0.25, z + side * 0.045, 0.016, top - low - 0.51, 0.02);
+    }
+  };
+  if (o.service !== 'van') {
+    if (o.service === 'bus') k.box(TRIM, 0, 2.11, h - 0.018, 2.2, 0.52, 0.12);
+    else k.box(TRIM, 0, o.H - 0.43, h - 0.01, o.W * 0.72, 0.34, 0.108);
+    door(tram ? h - 0.99 : o.service === 'minibus' ? 1.18 : h - 0.95, tram ? 1 : 0.91);
+    if (tram) door(-h + 0.99, 1);
+    if (o.service === 'bus') {
+      door(0.45, 1.35);
+      k.box(body('#dad6ca'), 0, o.H, -1.7, 1.98, 0.16, 3.7);
+      for (let i = -3; i <= 3; i++) k.box(TRIM, 0, o.H + 0.16, -1.7 + i * 0.38, 1.52, 0.012, 0.14);
+    }
+  } else {
+    // Sliding side panel, split rear doors and latch.
+    for (const z of [-1.16, 0.95]) k.box(TRIM, o.W / 2 + 0.024, 0.57, z, 0.025, 1.39, 0.026);
+    k.box(TRIM, o.W / 2 + 0.045, 1.08, 0.74, 0.038, 0.04, 0.21);
+    k.box(TRIM, 0, 0.7, -h - 0.034, 0.03, 1.34, 0.035);
+    k.box(CHROME, -0.13, 0.98, -h - 0.044, 0.2, 0.035, 0.03);
   }
-  k.box(body('#f1efe2', 0.4, 0, 0.25), 0, low + 0.08, h + 0.012, 0.52, 0.12, 0.02);
-  k.box(body('#f0c419', 0.4, 0, 0.35), 0, low + 0.12, -h - 0.012, 0.52, 0.13, 0.02);
+  if (!tram) {
+    for (let j = 0; j < 4; j++) k.box(TRIM, 0, 0.69 + j * 0.059, h + 0.018, 0.96 - j * 0.04, 0.035, 0.025);
+    for (const side of [-1, 1]) k.box(TRIM, side * (o.W / 2 + 0.05), o.H * 0.55 + 0.28, h - 0.1, 0.39, 0.042, 0.06);
+  }
+  for (const s of [-1, 1]) {
+    if (!tram) k.box(HEAD, s * (o.W / 2 - 0.34), low + 0.22, end(o.W / 2 - 0.34) - 0.02, 0.3, 0.2, 0.1);
+    k.box(TAIL, s * (o.W / 2 - 0.24), low + 0.3, -end(o.W / 2 - 0.24) + 0.02, 0.18, 0.34, 0.1);
+    if (!tram) k.box(TRIM, s * (o.W / 2 + 0.2), o.H * 0.55, h - 0.1, 0.16, 0.34, 0.08);
+  }
+  if (!tram) {
+    k.box(body('#f1efe2', 0.4, 0, 0.25), 0, low + 0.08, h + 0.012, 0.52, 0.12, 0.02);
+    k.box(body('#f0c419', 0.4, 0, 0.35), 0, low + 0.12, -h - 0.012, 0.52, 0.13, 0.02);
+  }
   k.box(TRIM, 0, low - 0.14, 0, o.W - 0.3, 0.2, o.L - 0.5);
-  if (o.rails) {
+  if (tram) {
+    // Fleet numbers below the rollsign, separators across both window bands.
+    for (const side of [-1, 1]) {
+      k.box(TRIM, 0, 2.12, side * (h + 0.023), 0.46, 0.28, 0.025);
+      for (const y of [1.29, 2.91])
+        for (const x of [-0.43, 0.43]) k.box(paint, x, y, side * (h + 0.041), 0.065, 0.86, 0.025);
+    }
+    k.box(TRIM, 0, o.H, 0.4, 0.62, 0.11, 0.78);
+    k.box(TRIM, 0, o.H + 1.46, -2.6, 0.31, 0.055, 0.1);
+    // One round headlight, below the fleet number, and a pickup at wire height.
+    k.add(
+      CHROME,
+      new CylinderGeometry(0.16, 0.16, 0.1, 16),
+      new Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 0.92, h + 0.51),
+    );
+    k.add(
+      HEAD,
+      new CylinderGeometry(0.116, 0.116, 0.015, 16),
+      new Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 0.92, h + 0.565),
+    );
     // trolley pole and bogie
     beam(k, TRIM, [0, o.H, 0.4], [0, o.H + 1.5, -2.6], 0.06);
     k.box(TRIM, 0, 0.12, 0, 1.5, 0.4, 3.4);
@@ -330,11 +381,11 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
   }
   const wheels = o.axle.flatMap((z) =>
     [-1, 1].map((s): Wheel => ({
-      x: s * (o.rails ? 0.53 : o.W / 2 - 0.18),
+      x: s * (tram ? 0.53 : o.W / 2 - 0.18),
       y: o.wheel,
       z,
       r: o.wheel,
-      w: o.rails ? 0.1 : 0.26,
+      w: tram ? 0.1 : 0.26,
     })),
   );
   return { geometry: finish(k), wheels };
@@ -391,6 +442,9 @@ function scooter(): { geometry: BufferGeometry; wheels: Wheel[] } {
   k.box(TAIL, 0, 0.7, -0.8, 0.18, 0.08, 0.05);
   k.box(body('#e0a326', 0.5), 0, 0.9, -0.86, 0.5, 0.46, 0.48);
   k.box(body('#f4ecd9', 0.5), 0, 1.04, -0.86, 0.515, 0.16, 0.495);
+  k.box(TRIM, 0, 0.49, -0.928, 0.24, 0.21, 0.035);
+  beam(k, TRIM, [0, 0.7, -0.79], [0, 0.66, -0.926], 0.045);
+  for (const s of [-1, 1]) beam(k, TRIM, [s * 0.26, 1.08, 0.44], [s * 0.36, 1.26, 0.46], 0.022);
   for (const s of [-1, 1])
     k.add(CHROME, new SphereGeometry(0.07, 8, 6), new Matrix4().makeScale(1, 1, 0.3).setPosition(s * 0.36, 1.26, 0.46));
   return {
@@ -445,7 +499,7 @@ export function createVehicleModels(lite: boolean): Record<Kind, VehicleModel & 
     return {
       ...m,
       geometry: lite && tris > 16_000 ? simplify(m.geometry, 16_000 / tris, 0.01) : m.geometry,
-      far: tris > 9000 ? simplify(m.geometry, 9000 / tris, 0.01) : m.geometry,
+      far: tris > 9000 ? simplify(m.geometry, 9000 / tris, 0.01) : simplify(m.geometry, 0.68, 0.003),
     };
   };
   return {
@@ -472,13 +526,15 @@ function design(): Record<Kind, VehicleModel> {
   return {
     taxi: {
       ...car(CAB, (k) => {
-        k.box(body('#fff6c8', 0.4, 0, 2.6, 4), 0, 1.54, -0.18, 0.62, 0.15, 0.17);
-        for (const s of [-1, 1])
-          k.add(
-            body('#f2f0e6', 0.4),
-            new CylinderGeometry(0.17, 0.17, 0.02, 18),
-            new Matrix4().makeRotationZ(Math.PI / 2).setPosition(s * 0.872, 0.68, 0.16),
-          );
+        k.box(TRIM, 0, 1.54, 0, 0.68, 0.025, 0.19);
+        k.box(body('#fff6c8', 0.4, 0, 1.2, 4), 0, 1.555, 0, 0.56, 0.14, 0.17);
+        for (const side of [-1, 1]) {
+          k.box(TRIM, side * 0.851, 0.49, 0, 0.02, 0.045, 1.89);
+          k.box(CHROME, side * 0.849, 0.83, 0.06, 0.035, 0.03, 0.17);
+          k.box(TRIM, side * 0.848, 0.94, -0.24, 0.026, 0.03, 2.25);
+          beam(k, TRIM, [side * 0.8, 0.71, 1.61], [side * 0.88, 0.99, 1.63], 0.037);
+          k.box(TRIM, side * 0.88, 0.97, 1.62, 0.15, 0.095, 0.09);
+        }
       }),
       ...saloon,
       name: 'Red Taxi',
@@ -536,7 +592,7 @@ function design(): Record<Kind, VehicleModel> {
         axle: [1.55, -1.5],
         wheel: 0.33,
         decks: 1,
-        sign: '#16130f',
+        service: 'van',
       }),
       ...box(4.9, 1.9, 2.15),
       seat: [-0.42, 0.34, 1.05],
@@ -559,7 +615,7 @@ function design(): Record<Kind, VehicleModel> {
         axle: [2.05, -1.95],
         wheel: 0.36,
         decks: 1,
-        sign: '#ff3a1c',
+        service: 'minibus',
       }),
       ...box(6.6, 2.05, 2.65),
       seat: [-0.5, 0.5, 2],
@@ -576,12 +632,12 @@ function design(): Record<Kind, VehicleModel> {
         L: 10.8,
         W: 2.5,
         H: 4.3,
-        paint: '#c8451f',
-        band: '#f0b429',
+        paint: '#bf9968',
+        band: '#623a30',
         axle: [3.5, -3.1],
         wheel: 0.48,
         decks: 2,
-        sign: '#ffb12e',
+        service: 'bus',
       }),
       ...box(10.8, 2.5, 4.3),
       seat: [-0.6, 0.4, 4.3],
@@ -603,8 +659,7 @@ function design(): Record<Kind, VehicleModel> {
         axle: [1.1, -1.1],
         wheel: 0.38,
         decks: 2,
-        rails: true,
-        sign: '#fff0c4',
+        service: 'tram',
       }),
       ...box(8.2, 1.98, 4.15),
       seat: [-0.3, 0.5, 3.2],

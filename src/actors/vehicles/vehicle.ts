@@ -13,6 +13,7 @@ import { MOVING } from '../../core/geometry/geometry-builder';
 import { EVERYTHING, GROUP, groups } from '../../core/physics';
 import { lean, steerLimit } from '../../logic/gait';
 import { clamp, damp, lerp } from '../../logic/math';
+import { registration } from './registration';
 import type { Kind, VehicleModel } from './vehicle-model-factory';
 import type { WheelInstancePool } from './wheel-instance-pool';
 
@@ -30,6 +31,7 @@ const flat = new Quaternion();
 
 export class Vehicle {
   readonly mesh: Mesh;
+  readonly plate: string;
   readonly body: RigidBody;
   readonly position = new Vector3();
   readonly rotation = new Quaternion();
@@ -64,7 +66,9 @@ export class Vehicle {
     z: number,
     heading: number,
     simulated: boolean,
+    readonly plateIndex = 0,
   ) {
+    this.plate = registration(kind, plateIndex);
     this.mesh = new Mesh(model.geometry, material);
     const axles = model.wheels.map((w) => w.z);
     this.wheelbase = Math.max(...axles) - Math.min(...axles);
