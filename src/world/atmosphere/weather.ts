@@ -137,7 +137,12 @@ function splashes(count: number) {
   const side = normalize(vec3(to.z.negate(), 0, to.x));
   const size = rnd(10).mul(0.07).add(0.06);
   const drawn = max(size, pixel(far).mul(2));
-  const visible = step(rnd(8), U.storm.mul(1.2));
+  // The roof grid only samples the centre of a cell. On a narrow coping it
+  // can place a whole crown of spray off the edge. Both sides need support.
+  const extent = side.xz.mul(drawn.add(0.35));
+  const base = at.y.sub(0.32);
+  const supported = step(base, landing(xz.add(extent))).mul(step(base, landing(xz.sub(extent))));
+  const visible = step(rnd(8), U.storm.mul(1.2)).mul(supported);
   const m = new MeshBasicNodeMaterial({
     transparent: true,
     depthWrite: false,
