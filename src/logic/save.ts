@@ -10,6 +10,7 @@ const schema = z.object({
   tigers: z.array(z.int().min(0)).default([]),
   photos: z.array(z.string()).default([]),
   guns: z.array(z.enum(ORDER)).default([]),
+  school: z.boolean().optional().catch(undefined),
   ending: z.enum(['court', 'harbour']).nullable().default(null),
 });
 export type Save = z.infer<typeof schema>;

@@ -10,12 +10,14 @@ import { GameContext, useGame } from './context';
 import { isTouch } from './fullscreen';
 import { DesktopHud } from './hud';
 import { PauseMenu } from './pause';
+import { School } from './school';
 import { Choice, Down, Ending, Loading, Lost, Scene, Stopped, Title } from './screens';
 import { TouchPlay } from './touch';
 
 const SCREENS: Record<Phase, ComponentType> = {
   loading: Loading,
   title: Title,
+  school: School,
   playing: isTouch ? TouchPlay : DesktopHud,
   scene: Scene,
   choice: Choice,

@@ -58,6 +58,7 @@ import { beyond, groundY, placeAt, roadsNear, safeStreet, terrainY } from '../wo
 import { JUNCTIONS, lanes } from '../world/streets/roads';
 import { breathe, buildWorld, type World } from '../world/world';
 import { Director } from './director';
+import { SchoolRun } from './school-run';
 import { COURSES, LANDMARKS, SCENES, syncTargets, TARGETS, TIGERS } from './story';
 
 const FIXED = 1 / 60;
@@ -336,6 +337,36 @@ export class Game {
     if (h) state.set(HeatState, offend(h, c));
   }
 
+  school?: SchoolRun;
+  private titleTime = 0;
+  private savedStorm = 0;
+  schoolFromScene = false;
+  startSchool() {
+    const scene = phase() === 'scene' && flow.getSnapshot().context.scene === 'm4c';
+    if (phase() !== 'title' && !scene) return;
+    this.schoolFromScene = scene;
+    if (!this.school) {
+      const kit = this.cast.get('kit');
+      const dot = this.cast.get('dot');
+      if (!kit || !dot) throw new Error('Missing student cast');
+      this.school = new SchoolRun(this.world.mats['body'], kit, dot);
+      this.scene.add(this.school.group);
+    }
+    this.titleTime = this.world.sky.minutes;
+    this.savedStorm = this.world.sky.storm;
+    this.world.sky.minutes = 8 * 60;
+    this.school.reset();
+    this.camera.position.set(-185.2, 57.65, 48);
+    flow.send({ type: 'SCHOOL' });
+  }
+  exitSchool() {
+    if (!this.school || phase() !== 'school') return;
+    this.school.group.visible = false;
+    this.world.sky.minutes = this.titleTime;
+    this.world.sky.storm = this.savedStorm;
+    flow.send(this.schoolFromScene ? { type: 'REJOIN' } : { type: 'TITLE' });
+  }
+
   /** Begins (or continues) play from the title screen. */
   async begin() {
     await this.audio.start();
@@ -396,7 +427,12 @@ export class Game {
     U.t.value = this.time;
     const intent = this.input.read(this.player.vehicle !== null, dt);
     if (mode === 'playing') this.play(dt, intent);
-    else if (mode === 'title' || mode === 'loading') this.attract(dt);
+    else if (mode === 'school' && this.school) {
+      const active = !this.school.course.done;
+      this.school.update(dt, this.camera, intent.x, intent.y);
+      if (active && this.school.course.index === 4) useStore.getState().record({ school: true });
+      if (intent.pressed.map) this.exitSchool();
+    } else if (mode === 'title' || mode === 'loading') this.attract(dt);
     else if (mode === 'scene' || mode === 'choice' || mode === 'ending') this.converse(dt);
     if (mode === 'scene' && intent.pressed.enter) flow.send({ type: 'NEXT' });
     if (mode === 'scene' && intent.pressed.swap) flow.send({ type: 'SKIP' });
@@ -1080,15 +1116,23 @@ export class Game {
     const target =
       phase() === 'playing' || phase() === 'scene'
         ? (state.get(HeatState)?.storm ?? 0)
-        : phase() === 'title' || phase() === 'loading'
-          ? 0.08
-          : this.director.forecast;
+        : phase() === 'school'
+          ? 0.32
+          : phase() === 'title' || phase() === 'loading'
+            ? 0.08
+            : this.director.forecast;
     sky.storm = damp(sky.storm, target, target < sky.storm ? 0.16 : 0.32, dt);
     weather.update(dt, sky.storm, this.time, this.camera.position);
     harbour.update(this.time, sky.storm);
     sky.dome.position.copy(this.camera.position);
     this.world.focus(this.camera.position);
-    sky.update(phase() === 'title' || phase() === 'loading' ? new Vector3(98, 55, -20) : this.player.position);
+    sky.update(
+      phase() === 'school' && this.school
+        ? this.school.ox.root.position
+        : phase() === 'title' || phase() === 'loading'
+          ? new Vector3(98, 55, -20)
+          : this.player.position,
+    );
     U.player.value.copy(this.player.position);
     this.appear();
     const farm = SPOTS.farm;

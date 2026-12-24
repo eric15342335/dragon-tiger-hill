@@ -27,14 +27,37 @@ function source(path: string) {
 }
 const globs = ['src/**/*.{ts,tsx,css}', 'messages/*.json'].map((g) => new Glob(g).scan('.'));
 const files = (await Promise.all(globs.map((g) => Array.fromAsync(g)))).flat().filter((f) => !f.includes('paraglide'));
-const text = (await Promise.all(files.map((f) => Bun.file(f).text()))).join('');
-const han = [...new Set(text.match(/[\u25A0-\u25FF\u2E80-\u9FFF\uFF00-\uFFEF\u{20000}-\u{2FFFF}]/gu))].join('');
+// Keep the optional episode's dialogue in its own fallback fonts. Adding it
+// doesn't replace the main story's font binaries or the district's shop glyphs.
+const glyphs = (text: string) =>
+  [...new Set(text.match(/[\u25A0-\u25FF\u2E80-\u9FFF\uFF00-\uFFEF\u{20000}-\u{2FFFF}]/gu))].join('');
+
+const ride: string[] = [];
+const base = await Promise.all(
+  files.map(async (f) => {
+    const text = await Bun.file(f).text();
+    if (!f.endsWith('.json') || !text.includes('"ox_')) return text;
+    const messages: Record<string, string> = JSON.parse(text);
+    return Object.entries(messages)
+      .filter(([key, value]) => {
+        if (!key.startsWith('ox_')) return true;
+        ride.push(value);
+        return false;
+      })
+      .map(([, value]) => value)
+      .join('');
+  }),
+);
+const han = glyphs(base.join(''));
+const extra = glyphs(ride.join(''));
 if (!han.includes('嘅')) throw new Error('No Cantonese found in messages/. Refusing to ship empty fonts.');
 const latin = Array.from({ length: 95 }, (_, i) => String.fromCodePoint(32 + i)).join('') + '“”‘’–—…·×→←↑↓°$éÉ•✓';
 
 const jobs: { out: string; path: string; text: string; weight?: number }[] = [
   { out: 'hei-black', path: 'chironheihk/ChironHeiHK%5Bwght%5D.ttf', text: han, weight: 900 },
   { out: 'hei-medium', path: 'chironheihk/ChironHeiHK%5Bwght%5D.ttf', text: han, weight: 600 },
+  { out: 'ride-black', path: 'chironheihk/ChironHeiHK%5Bwght%5D.ttf', text: extra, weight: 900 },
+  { out: 'ride-medium', path: 'chironheihk/ChironHeiHK%5Bwght%5D.ttf', text: extra, weight: 600 },
   { out: 'dela', path: 'delagothicone/DelaGothicOne-Regular.ttf', text: latin },
   { out: 'dela-title', path: 'delagothicone/DelaGothicOne-Regular.ttf', text: '龍虎山' },
   { out: 'barlow-500', path: 'barlowsemicondensed/BarlowSemiCondensed-Medium.ttf', text: latin },

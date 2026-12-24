@@ -5,6 +5,9 @@ type Downfall = 'nicked' | 'wiped';
 type FlowEvent =
   | { type: 'READY' }
   | { type: 'START' }
+  | { type: 'SCHOOL' }
+  | { type: 'TITLE' }
+  | { type: 'REJOIN' }
   | { type: 'PAUSE' }
   | { type: 'RESUME' }
   | { type: 'SCENE'; id: string; lines: number }
@@ -44,7 +47,8 @@ const flowMachine = setup({
   on: { LOST: '.lost' },
   states: {
     loading: { on: { READY: 'title' } },
-    title: { on: { START: 'playing' } },
+    title: { on: { START: 'playing', SCHOOL: 'school' } },
+    school: { on: { TITLE: 'title', REJOIN: 'scene' } },
     playing: {
       on: {
         PAUSE: 'paused',
@@ -55,7 +59,9 @@ const flowMachine = setup({
       },
     },
     paused: { on: { RESUME: 'playing' } },
-    scene: { on: { NEXT: [{ guard: 'more', actions: 'advance' }, { target: 'playing' }], SKIP: 'playing' } },
+    scene: {
+      on: { SCHOOL: 'school', NEXT: [{ guard: 'more', actions: 'advance' }, { target: 'playing' }], SKIP: 'playing' },
+    },
     choice: { on: { PICKED: 'playing' } },
     down: { on: { RESPAWN: 'playing' } },
     ending: { on: { RESUME: 'playing' } },

@@ -19,3 +19,7 @@ Everything else was made for this game: the city, the Main Building, other vehic
 The University of Hong Kong had no part in this project. Its buildings appear because the story happens there.
 
 The agent skills under `.claude/skills/`, except `playtest`, are other people's work, copied from the repositories listed in `skills-lock.json`. They help with development and are not part of the game.
+
+## Ride to Class
+
+Kingsley suggested the Tuen Mun ox, the livestream and the bonus mission. Neon helped edit the Cantonese story. The ox, rig, prop drawings and the fictional host’s illustrated avatar are original work under AGPL-3.0-or-later. The stream is scripted locally. No recording, likeness or endorsement by a real streamer is used.

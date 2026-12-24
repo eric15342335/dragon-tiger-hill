@@ -37,6 +37,14 @@ Phones get on-screen controls, Start fills the screen where the browser allows i
 
 If something goes wrong, Settings and the error screens have a button that copies a problem report as text. Nothing is sent by itself.
 
+### Ride to Class · 騎牛返學
+
+Kingsley suggested a bonus story. Pick **Ride to Class** on the title screen or during the phone call at the end of chapter four. The title shortcut reveals a plot point from that chapter.
+
+The ox runs along University Street. Steer with **A / D**, the arrow keys, a left stick or the two touch buttons. Follow the stream chat to catch three windblown plans and reach Dot within 36 seconds. A missed page stops the ox until you line up with it. You can retry or go back to the same conversation. A win adds a line to either ending without changing the main story or your completion percentage.
+
+[Bonus ride preview](docs/ride-to-class/ride.webp)
+
 ## Build
 
 You need [Bun](https://bun.sh).
