@@ -16,7 +16,7 @@ export interface Opening {
 export const SPOTS: Record<string, readonly [number, number, number, number]> = {
   street: [60, 12.4, -187, 1.57],
   campus: [98, 55.3, -40, 0],
-  battery: [200, 162.3, 392, 3.14],
+  battery: [-40, 162.3, 392, 3.14],
   pier: [20, 3.6, -326, 1.57],
   bonham: [120, 48, -48, 1.57],
   courtyard: [78.7, 55.3, 14, 3.14],

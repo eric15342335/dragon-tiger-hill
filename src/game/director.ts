@@ -200,7 +200,7 @@ export class Director {
       this.s.clearPolice();
       this.s.fade(() => {
         this.s.player.leave(() => false);
-        this.s.player.teleport(204.6, 162.5, 387.6, Math.PI);
+        this.s.player.teleport(-35.4, 162.5, 387.6, Math.PI);
         this.s.calm();
       });
     }

@@ -3,11 +3,11 @@
  * floor, giant Ionic loggia in front of red brick, four turrets, clock tower, four palm courtyards
  * and tiled arcades you can walk through. Local frame: front face at z = 0, building runs to z = -62.
  */
-import { ExtrudeGeometry, Shape, Vector2 } from 'three/webgpu';
+import { ExtrudeGeometry, Matrix4, Shape, Vector2 } from 'three/webgpu';
 
 import { hex, type GeometryBuilder } from '../../core/geometry/geometry-builder';
 import { addLight } from '../atmosphere/lightmap';
-import { solid } from '../colliders';
+import { ramp, solid } from '../colliders';
 import {
   arcade,
   balustrade,
@@ -21,6 +21,7 @@ import {
   PLASTER,
   sash,
   STONE,
+  steps,
   turret,
 } from './arch';
 import { signUV } from './signs';
@@ -265,14 +266,44 @@ export function mainBuilding(k: GeometryBuilder) {
   }
   block(k, [-39, 39, -62, rear], 0, TOP, false);
   block(k, [-inner, inner, rear, court1], 0, TOP + 2.4, false); // Loke Yew Hall
-  k.box({ mat: 'tile' }, 0, 0.02, -4.5, HALL * 2, 0.05, 9.8, 'b');
-  k.box({ mat: 'tile' }, 0, 0.02, (front + court1) / 2, inner * 2, 0.05, NORTH, 'b');
-  k.box(BRICK, 0, G, -4.7, 9, TOP - G, 9.4, 'b');
-  solid(k, 0, G, -4.7, 78, TOP - G, 9.4);
-  k.box(PLASTER, 0, G - 0.25, -4.7, HALL * 2, 0.3, 9.4);
-  k.box(PLASTER, 0, G - 0.25, (front + court1) / 2, inner * 2, 0.3, NORTH);
-  // the doors of Loke Yew Hall close the far end of the entrance hall
-  k.at(0, 0, court1, 0, () => {
+  // A stairwell interrupts the first-floor slab. Keep two clear paths around
+  // it to the courtyard arcades, including for the chapter one approach.
+  const width = 4.6;
+  const rise = 3.6;
+  const start = -4.4;
+  const end = court1 + 1.8;
+  k.box({ mat: 'tile' }, 0, 0.02, (start + 0.4) / 2, HALL * 2, 0.05, 0.4 - start, 'b');
+  k.box(BRICK, 0, G, start / 2, 9, TOP - G, -start, 'b');
+  solid(k, 0, G, start / 2, 9, TOP - G, -start);
+  k.box(PLASTER, 0, G - 0.25, start / 2, HALL * 2, 0.3, -start);
+  k.box(PLASTER, 0, 8.6, (court1 + start) / 2, 9, TOP - 8.6, start - court1);
+  solid(k, 0, 8.6, (court1 + start) / 2, 9, TOP - 8.6, start - court1);
+  for (const side of [-1, 1]) {
+    const length = start - court1;
+    const z = (start + court1) / 2;
+    const edge = width / 2;
+    const x = ((HALL + edge) / 2) * side;
+    k.box({ mat: 'tile' }, x, 0.02, z, HALL - edge, 0.05, length, 'b');
+    k.box(PLASTER, x, G - 0.25, z, HALL - edge, 0.3, length);
+    k.box(PLASTER, side * (edge + 0.18), G, z, 0.36, 3.1, length);
+    k.box(STONE, side * (edge + 0.2), 0, start, 0.68, 1.45, 0.72);
+    solid(k, side * (edge + 0.2), 0, start, 0.68, 1.45, 0.72);
+    k.box(PLASTER, side * (edge + 0.2), 1.44, start, 0.8, 0.16, 0.82);
+    k.at(side * edge, rise, (end + court1) / 2, Math.PI / 2, () => balustrade(k, -0.9, 0.9, 0, 0));
+  }
+  k.at(0, 0.07, start, 0, () => steps(k, width, rise - 0.07, start - end, STONE));
+  // Fill the wedge below the treads on each side, behind the handrails.
+  const base = new Shape([new Vector2(0, 0), new Vector2(start - end, 0), new Vector2(start - end, rise)]);
+  k.add(
+    STONE,
+    new ExtrudeGeometry(base, { depth: width - 0.04, bevelEnabled: false }),
+    new Matrix4().makeRotationY(Math.PI / 2).setPosition(0.02 - width / 2, 0, start),
+  );
+  solid(k, 0, 0, (start + end) / 2, width - 0.04, 0.08, start - end);
+  ramp(...k.world(0, 0.07, start), ...k.world(0, rise, end), width / 2);
+  k.box(STONE, 0, 0, (end + court1) / 2, width, rise, end - court1);
+  solid(k, 0, 0, (end + court1) / 2, width, rise, end - court1);
+  k.at(0, rise, court1, 0, () => {
     const oak = paint('#4a2413', 0.45);
     const panel = paint('#3a1b0e', 0.5);
     const brass = paint('#c9a24a', 0.3, 0.8);
@@ -288,7 +319,7 @@ export function mainBuilding(k: GeometryBuilder) {
         for (const x of [0.52, 1.4]) k.box(panel, s * x, y, 0.13, 0.66, h, 0.06);
       k.box(brass, s * 0.14, 1.2, 0.18, 0.06, 0.34, 0.06);
       // panelling and pilasters along the rest of the wall
-      for (const x of [3, 4.9]) k.box(PLASTER, s * x, 0.05, 0.06, 0.3, G - 0.4, 0.14);
+      for (const x of [3, 4.9]) k.box(PLASTER, s * x, 0.05, 0.06, 0.3, 4.8, 0.14);
       k.box(oak, s * 3.95, 0.05, 0.05, 1.6, 1.1, 0.1);
       k.box(paint('#b08a3c', 0.4, 0.6), s * 3.95, 1.7, 0.05, 1.3, 1.7, 0.08);
       k.box({ mat: 'prop', c: hex('#5d7466'), a: [0.9, 0, 0, 0] }, s * 3.95, 1.8, 0.1, 1.1, 1.5, 0.04);

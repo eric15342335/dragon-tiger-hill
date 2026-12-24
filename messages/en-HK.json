@@ -102,6 +102,7 @@
   "kick_him": "Kick him",
   "lift_up": "Take the lift to the roof",
   "lift_down": "Take the lift to University Street",
+  "shuttle_to": "Take the shuttle to {station}",
   "train_to": "Take the train to {station}",
   "load_signal": "Loading weather",
   "load_bricks": "Loading building textures",

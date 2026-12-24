@@ -58,7 +58,11 @@ const DEFS: RoadDef[] = [
     lanes: 4,
     tram: true,
     pts: [
-      [-472, -250, 4.4],
+      [-472, -229, 4.4],
+      [-430, -245, 4.4],
+      [-394, -250, 4.4],
+      [-355, -250, 4.4],
+      [-205, -250, 4.4],
       [0, -250, 4.4],
       [472, -250, 4.4],
     ],
@@ -142,9 +146,9 @@ const DEFS: RoadDef[] = [
       [100, 262, 131],
       [30, 268, 140],
       [4, 292, 146],
-      [40, 316, 151],
-      [110, 330, 157],
-      [168, 348, 162],
+      [-32, 314, 151],
+      [-66, 327, 157],
+      [-72, 348, 162],
     ],
   },
   {
@@ -193,6 +197,12 @@ const DEFS: RoadDef[] = [
       [-20, -312, 3.6],
       [-20, -250, 4.4],
       [-20, -194, 12],
+      [-20, -182, 12.4],
+      [-20, -154, 23.5],
+      [-20, -145, 24],
+      [-20, -136, 24.35],
+      [-20, -72, 45],
+      [-20, -57, 45.7],
     ],
   },
   {
@@ -239,9 +249,29 @@ const DEFS: RoadDef[] = [
     walk: 2.4,
     lanes: 2,
     pts: [
+      [-100, -146, 24],
+      [-20, -145, 24],
+      [65, -145, 24],
       [154, -145, 24],
       [240, -147, 24],
       [331, -145, 24],
+    ],
+  },
+  {
+    id: 'SMI',
+    name: 'Smithfield',
+    zh: '士美菲路',
+    hw: 4.5,
+    walk: 2.6,
+    lanes: 2,
+    pts: [
+      [-430, -312, 3.6],
+      [-430, -250, 4.4],
+      [-430, -193, 12],
+      [-434, -183, 12.3],
+      [-442, -120, 27],
+      [-455, -63, 36],
+      [-472, -20, 43],
     ],
   },
   {
@@ -252,10 +282,6 @@ const DEFS: RoadDef[] = [
     walk: 2.6,
     lanes: 2,
     pts: [
-      [-430, -312, 3.6],
-      [-430, -250, 4.4],
-      [-430, -193, 12],
-      [-434, -183, 12.3],
       [-442, -120, 27],
       [-430, -50, 40],
       [-395, 20, 49],
@@ -291,6 +317,12 @@ export interface Road extends RoadDef {
   index: number;
 }
 export const STEP = 2;
+/** One continuous alignment for the chase. The street name changes at Water Street. */
+export function roadName(r: Road, i: number) {
+  return r.id === 'PFL' && r.x[i] > -20
+    ? { id: 'BON', name: 'Bonham Road', zh: '般咸道' }
+    : { id: r.id, name: r.name, zh: r.zh };
+}
 
 function build(def: RoadDef, index: number): Road {
   const curve = new CatmullRomCurve3(
@@ -464,8 +496,10 @@ export const PADS: Pad[] = [
   { name: 'haking', x0: -232, x1: -129, z0: -4, z1: 53, y: 56 },
   { name: 'lily', x0: -84, x1: 48, z0: 74, z1: 132, y: 60 },
   { name: 'centennial', x0: -298, x1: -129, z0: 56, z1: 133, y: 58 },
-  { name: 'museum', x0: 212, x1: 243, z0: -70, z1: -44, y: 43 },
-  { name: 'battery', x0: 150, x1: 232, z0: 344, z1: 398, y: 162 },
+  { name: 'museum', x0: 194, x1: 236, z0: -8, z1: 45, y: 55 },
+  { name: 'library', x0: 54, x1: 124, z0: 58, z1: 104, y: 57 },
+  { name: 'knowles', x0: 126, x1: 194, z0: 58, z1: 100, y: 59 },
+  { name: 'battery', x0: -90, x1: -8, z0: 344, z1: 398, y: 162 },
 ];
 
 const PROFILE: [number, number][] = [
@@ -584,13 +618,13 @@ export interface Place {
 }
 export const PLACES: Place[] = [
   { id: 'main', name: 'Main Building', zh: '本部大樓', x: 98, z: 5, r: 48 },
-  { id: 'hhy', name: 'Hung Hing Ying Building', zh: '孔慶熒樓', x: 176, z: 6, r: 22 },
-  { id: 'museum', name: 'University Museum', zh: '美術博物館', x: 228, z: -57, r: 24 },
-  { id: 'library', name: 'Main Library', zh: '圖書館', x: 8, z: -4, r: 32 },
+  { id: 'hhy', name: 'Hung Hing Ying Building', zh: '孔慶熒樓', x: 98, z: -48, r: 22 },
+  { id: 'museum', name: 'University Museum', zh: '美術博物館', x: 206, z: 17, r: 24 },
+  { id: 'library', name: 'Main Library', zh: '圖書館', x: 92, z: 79, r: 32 },
   { id: 'street', name: 'University Street', zh: '大學街', x: -90, z: 40, r: 70 },
   { id: 'lily', name: 'Lily Pond', zh: '荷花池', x: 6, z: 100, r: 36 },
   { id: 'centennial', name: 'Centennial Campus', zh: '百周年校園', x: -215, z: 95, r: 74 },
-  { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: 190, z: 368, r: 52 },
+  { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: -50, z: 368, r: 52 },
   { id: 'lfs', name: 'Lung Fu Shan', zh: '龍虎山', x: 90, z: 270, r: 150 },
   { id: 'pier', name: 'Western Cargo Pier', zh: '西環貨運碼頭', x: 40, z: -334, r: 90 },
   { id: 'syp', name: 'Sai Ying Pun', zh: '西營盤', x: 240, z: -200, r: 130 },

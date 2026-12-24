@@ -1,5 +1,13 @@
 /** HKU beyond the Main Building, plus Pinewood Battery on the hill and the cargo pier on the water. */
-import { CylinderGeometry, Matrix4, SphereGeometry, TorusGeometry } from 'three/webgpu';
+import {
+  CylinderGeometry,
+  ExtrudeGeometry,
+  Matrix4,
+  Shape,
+  SphereGeometry,
+  TorusGeometry,
+  Vector2,
+} from 'three/webgpu';
 
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
 import { rng } from '../../core/rng';
@@ -7,7 +15,6 @@ import { addLight } from '../atmosphere/lightmap';
 import { railing, ramp, solid } from '../colliders';
 import { groundY, SEA_Y } from '../layout';
 import {
-  arcade,
   balustrade,
   BRICK,
   column,
@@ -37,9 +44,9 @@ export const SPOTS = {
   mtr: { x: -58, y: 56, z: -22 },
   mtrSaiYingPun: { x: 316, y: 12.2, z: -181 },
   mtrPier: { x: 12, y: 3.8, z: -324 },
-  stone: { x: 206, y: 162, z: 384 },
+  stone: { x: -34, y: 162, z: 384 },
   pier: { x: 62, y: 3.2, z: -332 },
-  museum: { x: 228, y: 43, z: -70 },
+  museum: { x: 206, y: 55, z: 4 },
 } as const;
 
 const glassPane = (c: string, alpha: number, glow = 0): Style => ({ mat: 'glass', c: hex(c), a: [alpha, 0, glow, 0] });
@@ -60,76 +67,146 @@ function globeLamp(k: GeometryBuilder, x: number, y: number, z: number, warm = '
 }
 
 function hungHingYing(k: GeometryBuilder) {
-  k.at(176, 55, 6, -Math.PI / 2, () => {
-    k.box(BRICK, 0, 0, 0, 27, 9.4, 17, 'b');
-    solid(k, 0, 0, 0, 27, 9.8, 17);
-    k.box(STONE, 0, 0, 0, 27.4, 1, 17.4, 'b');
-    for (const x of [-11, -8, 8, 11]) for (const y of [1.7, 5.7]) sash(k, x, y, 8.5, 1.4, 2.4, x + y, y < 2);
-    for (const ry of [Math.PI / 2, -Math.PI / 2])
-      k.at(0, 0, 0, ry, () => {
-        for (const x of [-5.5, -2, 2, 5.5])
-          for (const y of [1.7, 5.7]) sash(k, x, y, 13.5, 1.4, 2.4, x + y + ry, y < 2);
-        cornice(k, -8.5, 8.5, 9.2, 13.5);
+  // One storey on the forecourt side. The retaining wall faces Bonham Road,
+  // a full storey below the entrance. Keep the roof parapets solid.
+  k.at(98, 55, -48, 0, () => {
+    k.box({ mat: 'rubble' }, 0, -13, 0, 27, 13.25, 7, 'b');
+    k.box(BRICK, 0, 0.25, 0, 27, 4.85, 7, 'b');
+    solid(k, 0, -13, 0, 27, 18.1, 7);
+    for (const s of [-1, 1]) {
+      for (const x of [6.5, 9.3, 12.1]) sash(k, s * x, 1.1, 3.5, 1.25, 2.5, x + s);
+      k.at(s * 9.2, 0, 0, 0, () => {
+        cornice(k, -4.3, 4.3, 4.4, 3.5, 0.8);
+        balustrade(k, -4.3, 4.3, 5.1, 3.5, 0.58);
       });
-    cornice(k, -13.5, 13.5, 9.2, 8.5);
-    balustrade(k, -13.5, 13.5, 10.1, 8.4);
-    // portico
-    k.box(PLASTER, 0, 0, 10, 10, 0.3, 4);
-    for (const x of [-4.3, -1.6, 1.6, 4.3]) column(k, x, 0.3, 11.2, 7.4, 0.42);
-    k.box(PLASTER, 0, 7.7, 10, 10.4, 1.2, 4.2);
-    k.box(paint('#3f2113', 0.5), 0, 0.3, 8.56, 2.2, 3.6, 0.1);
-    k.box(PLASTER, 0, 9.4, 0, 9.4, 1.6, 9.4);
-    k.add(BRICK, new CylinderGeometry(4, 4, 2.6, 24), move(0, 12.2, 0), (a, b, c) => [Math.atan2(a, c) * 4, b]);
-    for (let i = 0; i < 12; i++) k.at(0, 11, 0, (i * Math.PI) / 6, () => column(k, 0, 0, 4.2, 2.6, 0.14));
-    k.add(PLASTER, new CylinderGeometry(4.6, 4.5, 0.4, 24), move(0, 13.7, 0));
+      k.at(0, 0, 0, (s * Math.PI) / 2, () => {
+        for (const x of [-1.5, 1.5]) sash(k, x, 1.1, 13.5, 1.25, 2.5, x);
+      });
+    }
+    k.at(0, 0, 0, Math.PI, () => {
+      for (let x = -12; x <= 12; x += 3) sash(k, x, 1.1, 3.5, 1.3, 2.6, x);
+      cornice(k, -13.5, 13.5, 4.4, 3.5, 0.8);
+    });
+
+    // Pale drum, shallow cap, and the barrel-vaulted entrance opposite Main.
+    k.add(PLASTER, new CylinderGeometry(4.2, 4.2, 2.2, 24), move(0, 6.1, 0));
+    k.add(PLASTER, new CylinderGeometry(4.5, 4.4, 0.36, 24), move(0, 7.2, 0));
     k.add(
-      paint('#7fa396', 0.45, 0.3),
-      new SphereGeometry(4.1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-      move(0, 13.9, 0),
+      paint('#fff0dc', 0.7),
+      new SphereGeometry(4.38, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2),
+      new Matrix4().makeScale(1, 0.59, 1).setPosition(0, 7.35, 0),
     );
-    k.add(PLASTER, new CylinderGeometry(0.6, 0.8, 1.4, 10), move(0, 18.4, 0));
-    pool(k, 0, 13, 14, '#ffb768');
+    k.box(PLASTER, 0, 0, 2.8, 9.6, 5.32, 3.6);
+    solid(k, 0, 0, 2.8, 9.6, 5.32, 3.6);
+    k.box(paint('#452618'), 0, 0.16, 4.65, 2.1, 3.35, 0.16);
+    k.box(STONE, 0, 0.02, 5.1, 4.2, 0.16, 1.4);
+    for (const s of [-1, 1]) {
+      k.box(BRICK, s * 2.48, 0, 4.55, 0.85, 4.2, 0.6);
+      column(k, s * 1.78, 0.18, 5.24, 3.94, 0.29);
+      solid(k, s * 1.78, 0.18, 5.24, 0.64, 3.94, 0.64);
+    }
+    const arch = new Shape();
+    arch.absarc(0, 0, 2.26, 0, Math.PI, false);
+    arch.absarc(0, 0, 1.98, Math.PI, 0, true);
+    k.add(
+      PLASTER,
+      new ExtrudeGeometry(arch, { depth: 2.25, bevelEnabled: false, curveSegments: 10 }),
+      new Matrix4().makeScale(1, 0.5, 1).setPosition(0, 4.06, 3.58),
+    );
+    pool(k, 0, 7, 12, '#ffbd86');
   });
 }
 
+/** Two storeys of red brick over the pale basement, three bays per face. */
 function museum(k: GeometryBuilder) {
-  k.at(228, 43, -57, Math.PI, () => {
-    k.box(BRICK, 0, 0, 0, 25, 13.2, 14, 'b');
-    solid(k, 0, 0, 0, 25, 14, 14);
-    k.box(STONE, 0, 0, 0, 25.4, 1.2, 14.4, 'b');
-    for (const x of [-10, -7, 7, 10]) for (const y of [1.8, 5.8, 9.6]) sash(k, x, y, 7, 1.5, 2.3, x * 0.3 + y);
-    k.box(PLASTER, 0, 0, 7.2, 8.4, 13.8, 1.2, 'b');
-    arcade(k, PLASTER, -3.6, 3.6, 0.1, 8, 5, 1, 1.6, 2.4);
-    for (const y of [6, 9.8]) for (const x of [-2.2, 0, 2.2]) sash(k, x, y, 7.8, 1.3, 2.4, x + y, y > 7);
-    cornice(k, -12.5, 12.5, 13, 7);
-    const uv = signUV('p', 7);
+  k.at(206, 55, 17, Math.PI, () => {
+    k.box(BRICK, 0, 0, 0, 24, 12.4, 8, 'b');
+    solid(k, 0, 0, 0, 24, 12.4, 8);
+    for (const side of [-1, 0, 1]) {
+      const angle = side * 0.48;
+      // Meet on the outside corners. A single flat rear wall joins all three faces.
+      k.at(side * 4.5 * (1 + Math.cos(angle)), 0, 10 - 4.5 * Math.abs(Math.sin(angle)), angle, () => {
+        k.box(BRICK, 0, 0, -3.1, 9, 12.4, 6.2, 'b');
+        k.box(STONE, 0, 0, -3.02, 9, 3.8, 6.2, 'b');
+        solid(k, 0, 0, -3.1, 9, 12.4, 6.2);
+        for (const x of [-3, 0, 3]) {
+          if (side || x) sash(k, x, 0.95, 0.09, 0.8, 1.85, x + side);
+          sash(k, x, 4.32, 0, 1.43, 2.7, x + side, !x, STONE);
+          sash(k, x, 8.89, 0, 1.43, 2.35, x + side + 0.9, false, STONE);
+        }
+        for (const x of [-4.5, -1.5, 1.5, 4.5]) k.box(STONE, x, 3.76, 0.06, 0.46, 8.4, 0.16);
+        cornice(k, -4.5, 4.5, 3.67, 0, 0.5);
+        cornice(k, -4.5, 4.5, 11.98, 0, 0.82);
+      });
+    }
+    k.box(paint('#452718'), 0, 0, 10.12, 2.1, 2.5, 0.12);
+    const pediment = new Shape([new Vector2(-4.8, 0), new Vector2(4.8, 0), new Vector2(0, 1.65)]);
+    k.add(STONE, new ExtrudeGeometry(pediment, { depth: 0.55, bevelEnabled: false }), move(0, 12.56, 9.85));
     k.quad(
-      { mat: 'sign', a: [0, 0, 1.1, 0] },
-      [-3.2, 4.4, 8.3],
-      [3.2, 4.4, 8.3],
-      [3.2, 5.6, 8.3],
-      [-3.2, 5.6, 8.3],
-      uv,
+      { mat: 'sign', a: [0, 0, 0.7, 0] },
+      [-2, 2.6, 10.21],
+      [2, 2.6, 10.21],
+      [2, 3.5, 10.21],
+      [-2, 3.5, 10.21],
+      signUV('p', 7),
     );
     pool(k, 0, 11, 13, '#ffbf74');
-    pool(k, -8, 10, 8, '#ffbf74', 0.5);
+  });
+  // The brick T.T. Tsui tower stands on the east side of the old museum.
+  k.at(226, 55, 11, Math.PI, () => {
+    modern(k, { w: 14, d: 18, h: 46, wall: hex('#b77462'), cell: [3.5, 3.7, 1.8, 2.3], seed: 0.84, pilotis: 5 });
+    k.box(PLASTER, 0, 4.5, 8.6, 14.2, 0.64, 2.6);
+    for (const x of [-6, 6]) k.box(PLASTER, x, 5, 9, 0.65, 41, 0.5);
+    k.at(0, 0, 11, 0, () => steps(k, 8, 1.7, 4, STONE));
+    ramp(...k.world(0, 0, 11), ...k.world(0, 1.7, 7), 4);
+    k.box(STONE, 0, 0, 6.2, 8, 1.7, 1.6);
+    solid(k, 0, 0, 6.2, 8, 1.7, 1.6);
+  });
+}
+
+function mainLibrary(k: GeometryBuilder) {
+  k.at(92, 57, 79, Math.PI, () => {
+    modern(k, { w: 46, d: 34, h: 28, wall: hex('#edece5'), cell: [2, 4, 1.94, 1.22], seed: 0.11, pilotis: 4 });
+    for (let y = 4; y < 28; y += 4) {
+      k.box(PLASTER, 0, y, 17.2, 46, 1.8, 0.6);
+      k.box(CONCRETE, 0, y + 1.72, 17.4, 46, 0.16, 1.1);
+    }
+    k.box(fac(hex('#55727c'), 0.24, 0.48, 3, 2.5, 4, 2.4, 3.9), -19.4, 0, 17.6, 7, 28, 3);
+    solid(k, -19.4, 0, 17.6, 7, 28, 3);
+    k.box(PLASTER, 0, 3.65, 14.5, 26, 0.46, 8);
+    pool(k, 0, 16, 12, '#fdeacb');
   });
 }
 
 function modernBlocks(k: GeometryBuilder) {
-  k.at(12, 56, 0, 0, () =>
+  // Kadoorie Biological Sciences Building: a glass block with a round stair core.
+  k.at(12, 56, 0, 0, () => {
+    modern(k, { w: 38, d: 26, h: 51, wall: hex('#799794'), cell: [2.5, 3.9, 2.4, 3.7], seed: 0.37, fins: 'v' });
+    k.add(CONCRETE, new CylinderGeometry(4.2, 4.2, 52, 16), move(0, 26, 13));
+    solid(k, 0, 0, 14, 6.8, 52, 5.4);
+    for (let i = 0; i < 13; i++)
+      k.add(paint('#557677', 0.4, 0.22), new CylinderGeometry(4.24, 4.24, 2.4, 16), move(0, 2 + 4 * i, 13));
+  });
+
+  // The deep white grid of Knowles and the taller horizontal bands of K.K. Leung.
+  k.at(144, 59, 79, 0, () => {
     modern(k, {
-      w: 46,
-      d: 40,
-      h: 22,
-      wall: hex('#b9a88f'),
-      cell: [3.2, 3.7, 2.8, 1.7],
-      seed: 0.11,
-      fins: 'h',
-      fin: hex('#8c6a50'),
-      pilotis: 4.4,
-    }),
-  );
+      w: 32,
+      d: 30,
+      h: 49,
+      wall: hex('#f3f2ec'),
+      cell: [2, 4.5, 1.7, 3.4],
+      seed: 0.45,
+      fins: 'v',
+      pilotis: 4,
+    });
+    for (let y = 4; y < 49; y += 4.5) k.box(PLASTER, 0, y, 0, 33.2, 0.34, 31.2);
+  });
+  k.at(178, 59, 74, 0, () => {
+    modern(k, { w: 22, d: 20, h: 68, wall: hex('#778b99'), cell: [2, 4, 1.95, 3.92], seed: 0.21, fins: 'h' });
+    for (const side of [-1, 1]) k.box(PLASTER, side * 10.4, 0, 0, 1.2, 70, 22);
+    for (let y = 0; y < 68; y += 4) k.box(PLASTER, 0, y, 0, 22.1, 1.16, 20.34);
+  });
   k.at(-94, 56, 2, 0, () =>
     modern(k, {
       w: 58,
@@ -299,11 +376,18 @@ function streetAndPond(k: GeometryBuilder) {
   // the driveway cuts into the ground here, so the forecourt carries its own collision and a ramp for cars
   k.box({ mat: 'paver' }, 94, 54.22, -36, 88, 0.85, 15, 'b');
   solid(k, 94, 54.35, -36, 88, 0.7, 15);
-  // a low granite wall keeps people and scooters from going over the edge into the trees above Bonham Road
-  k.box({ mat: 'rubble', c: [1.05, 1.02, 0.96] }, 92, 54.9, -43.2, 84, 0.85, 0.42);
-  k.box({ mat: 'stone' }, 92, 55.75, -43.2, 84.2, 0.12, 0.56);
-  solid(k, 92, 54.9, -43.2, 84, 1, 0.5);
-  railing([50, 55, -43.2], [134, 55, -43.2], 0.7);
+  // Keep both edges of the forecourt fenced up to the Hung Hing Ying entrance.
+  for (const [left, right] of [
+    [50, 93.2],
+    [102.8, 134],
+  ]) {
+    const x = (left + right) / 2;
+    const w = right - left;
+    k.box({ mat: 'rubble', c: [1.05, 1.02, 0.96] }, x, 54.9, -43.2, w, 0.85, 0.42);
+    k.box({ mat: 'stone' }, x, 55.75, -43.2, w, 0.12, 0.56);
+    solid(k, x, 54.9, -43.2, w, 1, 0.5);
+    railing([left, 55, -43.2], [right, 55, -43.2], 0.7);
+  }
   ramp(144, 54.7, -36, 137.6, 55.05, -36, 7.5);
   k.box({ mat: 'paver' }, 154, 54.22, 4, 18, 0.85, 66, 'b');
   solid(k, 154, 54.4, 4, 18, 0.67, 66);
@@ -396,44 +480,9 @@ function streetAndPond(k: GeometryBuilder) {
     });
 }
 
-/** Free-standing station entrances: glass boxes with a green sign. */
-function station(k: GeometryBuilder, x: number, y: number, z: number, ry: number) {
-  k.at(x, y, z, ry, () => {
-    k.box(glassPane('#bfe9dc', 0.14, 0.1), 0, 0, 0, 7, 4, 5);
-    k.box(paint('#dfe5e1', 0.35, 0.7), 0, 4, 0, 8.4, 0.35, 6.4);
-    for (const [a, b] of [
-      [-3.5, -2.5],
-      [3.5, -2.5],
-      [-3.5, 2.5],
-      [3.5, 2.5],
-    ])
-      k.box(paint('#c9d1cc', 0.3, 0.8), a, 0, b, 0.2, 4, 0.2);
-    k.box(paint('#262b2a', 0.8), 0, 0.02, 0, 5.6, 0.06, 4);
-    const uv = signUV('p', 0);
-    k.quad(
-      { mat: 'sign', a: [0, 0, 2.4, 0] },
-      [-2.6, 4.4, 3.1],
-      [2.6, 4.4, 3.1],
-      [2.6, 5.7, 3.1],
-      [-2.6, 5.7, 3.1],
-      uv,
-    );
-    k.quad(
-      { mat: 'sign', a: [0, 0, 2.4, 0] },
-      [2.6, 4.4, 3.04],
-      [-2.6, 4.4, 3.04],
-      [-2.6, 5.7, 3.04],
-      [2.6, 5.7, 3.04],
-      uv,
-    );
-    solid(k, 0, 0, -0.4, 7, 5, 4.2);
-    pool(k, 0, 4, 11, '#d8fff0', 0.9);
-  });
-}
-
 function battery(k: GeometryBuilder) {
   const old: Style = { mat: 'concrete', c: hex('#8f8a72') };
-  k.at(190, 162, 370, 0, () => {
+  k.at(-50, 162, 370, 0, () => {
     k.box({ mat: 'walk', c: [0.9, 0.88, 0.8] }, -4, 0.02, -12, 34, 0.06, 18, 'b');
     solid(k, -4, -0.5, -12, 34, 0.58, 18);
     for (const [x, z] of [
@@ -468,28 +517,25 @@ function battery(k: GeometryBuilder) {
           else k.box(paint('#14120e', 0.9), -w / 2 - 0.02, 0, i * 3.4, 0.1, 2.3, 1.6);
         }
       });
-    // the 1903 City Boundary stone, on a plinth with two empty sockets
+    // The marker stays at the battery for the finale. The two sockets sit at grade.
     k.at(16, 0, 14, 0, () => {
-      k.box(STONE, 0, 0, 0, 4.4, 0.35, 4.4);
-      k.box(STONE, 0, 0.35, 0, 3, 0.35, 3);
       k.add(
         { mat: 'rubble', c: [1.25, 1.22, 1.15] },
         new CylinderGeometry(0.34, 0.46, 1.5, 4, 1),
-        new Matrix4().makeRotationY(Math.PI / 4).setPosition(0, 1.45, 0),
+        new Matrix4().makeRotationY(Math.PI / 4).setPosition(0, 0.75, 0),
       );
       k.add(
         { mat: 'rubble', c: [1.25, 1.22, 1.15] },
         new CylinderGeometry(0.02, 0.34, 0.34, 4, 1),
-        new Matrix4().makeRotationY(Math.PI / 4).setPosition(0, 2.37, 0),
+        new Matrix4().makeRotationY(Math.PI / 4).setPosition(0, 1.67, 0),
       );
       for (const s of [-1, 1])
         k.add(
           paint('#1f6a50', 0.25, 0.1, 0.25),
           new TorusGeometry(0.24, 0.05, 8, 20),
-          new Matrix4().makeRotationX(Math.PI / 2).setPosition(s * 1.05, 0.74, 0.7),
+          new Matrix4().makeRotationX(Math.PI / 2).setPosition(s * 1.05, 0.04, 0.7),
         );
-      solid(k, 0, 0, 0, 3, 0.7, 3);
-      solid(k, 0, 0.7, 0, 0.8, 1.9, 0.8);
+      solid(k, 0, 0, 0, 0.65, 1.84, 0.65);
     });
     const uv = signUV('p', 6);
     k.at(-30, 0, -16, 0, () => {
@@ -526,10 +572,10 @@ function battery(k: GeometryBuilder) {
       });
   });
   for (const [x, z] of [
-    [176, 356],
-    [206, 374],
-    [214, 386],
-    [160, 380],
+    [-64, 356],
+    [-34, 374],
+    [-26, 386],
+    [-80, 380],
   ])
     globeLamp(k, x, 162, z, '#ffb060');
 }
@@ -590,12 +636,10 @@ export function buildCampus(k: GeometryBuilder) {
   k.at(98, 55, -28, Math.PI, () => mainBuilding(k));
   hungHingYing(k);
   museum(k);
+  mainLibrary(k);
   modernBlocks(k);
   centennial(k);
   streetAndPond(k);
-  station(k, SPOTS.mtr.x, 56, SPOTS.mtr.z - 4, 0);
-  station(k, SPOTS.mtrSaiYingPun.x, 12.2, SPOTS.mtrSaiYingPun.z + 5, Math.PI);
-  station(k, SPOTS.mtrPier.x, 3.4, SPOTS.mtrPier.z - 3, 0);
   battery(k);
   pier(k);
 }

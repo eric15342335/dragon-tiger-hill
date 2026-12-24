@@ -102,6 +102,7 @@
   "kick_him": "踢佢",
   "lift_up": "搭𨋢上天台",
   "lift_down": "搭𨋢落大學街",
+  "shuttle_to": "搭接駁車去{station}",
   "train_to": "搭港鐵去{station}站",
   "load_signal": "載入天氣系統",
   "load_bricks": "載入建築材質",

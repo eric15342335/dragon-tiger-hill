@@ -54,7 +54,7 @@ import { Effects, GROW_LAMP, PLAIN, tigerGeometry } from '../systems/presentatio
 import { ROOFS } from '../world/atmosphere/lightmap';
 import { SPOTS } from '../world/buildings/campus';
 import { FOOTPRINTS } from '../world/buildings/city';
-import { beyond, groundY, placeAt, roadsNear, safeStreet, terrainY } from '../world/layout';
+import { beyond, groundY, placeAt, roadName, roadsNear, safeStreet, terrainY } from '../world/layout';
 import { JUNCTIONS, lanes } from '../world/streets/roads';
 import { breathe, buildWorld, type World } from '../world/world';
 import { Director } from './director';
@@ -299,7 +299,7 @@ export class Game {
       ['lin', cafe.x - 1.6, cafe.y, cafe.z - 0.4, 0.3, 'talkF'],
       ['dot', SPOTS.courtyard.x + 1.5, 55.08, SPOTS.courtyard.z - 1.7, 0.9, 'talkF'],
       ['bing', -9.8, 11.6, -207.5, -0.8, 'phone'],
-      ['dot', 203.4, 162.4, 386.5, 2.2, 'look'],
+      ['dot', -36.6, 162.4, 386.5, 2.2, 'look'],
     ] as const) {
       const p = new Person(flyweight(name));
       p.root.position.set(x, this.navigation.floor({ x, y, z }), z);
@@ -314,7 +314,7 @@ export class Game {
       [160, 26, 0, 'sedan'],
       [157, 18, 0, 'coupe'],
       [30, -330, 0.3, 'van'],
-      [178, 352, 1.4, 'sedan'],
+      [-62, 352, 1.4, 'sedan'],
     ] as const) {
       const v = this.vehicleRegistry.spawn(kind, x, groundY(x, z) + 0.2, z, a, true);
       v.pinned = true;
@@ -963,7 +963,12 @@ export class Game {
       .toSorted((a, b) => beside(a, p) - beside(b, p))
       .at(0);
     const door = LIFTS.find((l) => Math.hypot(p.x - l.at.x, p.z - l.at.z) < 4 && Math.abs(p.y - l.at.y) < 3);
-    const stop = STOPS.findIndex((s) => Math.hypot(p.x - s.at.x, p.z - s.at.z) < 4.5 && Math.abs(p.y - s.at.y) < 4);
+    const atExit = (at: { x: number; y: number; z: number }) =>
+      Math.hypot(p.x - at.x, p.z - at.z) < 4.5 && Math.abs(p.y - at.y) < 4;
+    const stop =
+      atExit({ x: -60, y: 46.7, z: -64 }) || atExit({ x: -60, y: 56, z: -63 })
+        ? 0
+        : STOPS.findIndex((s) => atExit(s.at));
     if (car && player.mode === 'foot') {
       prompt = () => (car.occupied ? m.enter_borrow : m.enter_vehicle)({ vehicle: nameOf(car.model) });
       // the press that got you out, or one made while being thrown off, must not put you in the next vehicle
@@ -976,7 +981,7 @@ export class Game {
         });
     } else if (stop >= 0) {
       const next = STOPS[(stop + 1) % STOPS.length];
-      prompt = () => m.train_to({ station: nameOf(next) });
+      prompt = () => (stop === 0 ? m.train_to : m.shuttle_to)({ station: nameOf(next) });
       if (intent.pressed.enter)
         this.fade(() => {
           player.teleport(next.at.x, next.at.y + 0.3, next.at.z);
@@ -1163,8 +1168,7 @@ export class Game {
     state.set(Stance, { doing: player.mode === 'glide' ? 'glide' : this.aloft > 0.18 ? 'air' : 'stand' });
     const place = placeAt(p.x, p.z);
     const near = roadsNear(p.x, p.z, 14)[0];
-    const here =
-      place && place.r < 80 ? place : near ? { id: near.road.id, name: near.road.name, zh: near.road.zh } : place;
+    const here = place && place.r < 80 ? place : near ? roadName(near.road, near.i) : place;
     if (here && here.id !== state.get(Whereabouts)?.id)
       state.set(Whereabouts, { id: here.id, name: here.name, zh: here.zh });
     this.saved += dt;

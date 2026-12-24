@@ -125,7 +125,7 @@ const BARS: Record<
   'hillside railing': { at: [0, 0, 0], way: 0, back: 5, cars: true },
   'forecourt wall': { at: [98, 55.1, -43.2], way: Math.PI, back: 6, cars: true },
   'stair railing': { at: [15.06, 58.1, 70.9], way: Math.PI / 2, back: 4 },
-  'roof balustrade': { at: [167.6, 65, 6], way: -Math.PI / 2, back: 3, low: true },
+  'roof balustrade': { at: [106, 60.1, -44.5], way: 0, back: 3, low: true },
   'pavement beside a road closure': { at: [464, 3.8, -302.4], way: Math.PI / 2, back: 8, cars: true },
   'fence on the hill': { at: [464, 91, 250], way: Math.PI / 2, back: 8, cars: true },
 };
