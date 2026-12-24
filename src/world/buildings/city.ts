@@ -46,6 +46,10 @@ reserve(-520, 520, -342, -322);
 reserve(-72, -49, -80, -64);
 reserve(306, 324, -185, -164);
 reserve(-359, -242, -296, -261);
+// Clear the full gliding corridor, including the outer edges of the rings.
+reserve(-219, -202, -169, -90);
+// The outside of the bend is a steep cutting, not a building site.
+reserve(-381, -300, 78, 143);
 
 function claim(x: number, z: number, ry: number, w: number, d: number) {
   const c = Math.cos(ry),
