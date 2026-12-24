@@ -207,7 +207,12 @@ export class Crowd {
       const d = Math.hypot(p.x - player.x, p.z - player.z);
       if (
         d > FAR + 25 ||
-        (d > NEAR && !this.noticed(p.x, p.y, p.z) && this.r.chance(dt * (Math.abs(p.y - player.y) > 6 ? 0.4 : 0.12)))
+        // Let someone knocked over finish getting up and running away, even out of shot.
+        (w.down <= 0 &&
+          w.scared <= 0 &&
+          d > NEAR &&
+          !this.noticed(p.x, p.y, p.z) &&
+          this.r.chance(dt * (Math.abs(p.y - player.y) > 6 ? 0.4 : 0.12)))
       ) {
         this.remove(i);
         continue;

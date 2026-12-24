@@ -114,7 +114,7 @@ test('a scooter gets back onto a pavement, and keeps both tyres on a hill', asyn
   const { across, worst } = await page.evaluate(() => {
     const { game } = window;
     const { vehicleRegistry, navigation, player } = game;
-    const scooter = vehicleRegistry.spawn('scooter', -36, 11.6, -207.5, Math.PI / 2, true);
+    const scooter = vehicleRegistry.spawn('scooter', -36, 9.2, -222.5, Math.PI / 2, true);
     player.board(scooter);
     const step = vehicleRegistry.step.bind(vehicleRegistry);
     const hands = { throttle: 0, steer: 0, handbrake: true };
@@ -124,7 +124,7 @@ test('a scooter gets back onto a pavement, and keeps both tyres on a hill', asyn
     const run = (frames: number) => {
       for (let i = 0; i < frames; i++) game.tick(1 / 60);
     };
-    // out of the empty plot beside Water Street
+    // out of the gap north of the new Water Street frontage
     run(40);
     Object.assign(hands, { throttle: 0.5, handbrake: false });
     run(180);

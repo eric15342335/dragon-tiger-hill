@@ -31,6 +31,19 @@ const open = (id: string) => id !== 'HAT' && id !== 'EGD';
 /** Streets that leave the map end at a barrier. */
 const leadsOut = (edge: string) => !NET.getNodeAttribute(NET.target(edge), 'open');
 
+/** An open junction can still be a dead end for vehicles, as at the Centre Street steps. */
+function options(edges: string[]) {
+  const through = edges.filter((e) => !leadsOut(e));
+  return through.length ? through : edges;
+}
+const exits = Object.fromEntries(
+  NET.edges().map((edge) => {
+    const onward = turns(NET, edge, open);
+    const buses = onward.filter((e) => !['WES', 'CEN', 'THI'].includes(NET.getEdgeAttribute(e, 'road')));
+    return [edge, { car: options(onward), bus: options(buses) }] as const;
+  }),
+);
+
 export class Traffic {
   readonly drivers: Driver[] = [];
   /** Fires when a tram rings its bell near the player. */
@@ -150,10 +163,14 @@ export class Traffic {
     }
   }
 
-  /** Metres left before the barrier at the end of the street, or Infinity if it goes on. */
+  /** Space to brake before a barrier or a junction with no permitted turns. */
   private runway(d: Driver) {
-    if (!d.tram && !leadsOut(d.edge)) return Infinity;
-    const [first, last] = openEnds(road(d.tram ? 'DVR' : NET.getEdgeAttribute(d.edge, 'road')));
+    if (!d.tram) {
+      const stop = NET.getEdgeAttribute(d.edge, 'to');
+      const setback = leadsOut(d.edge) ? 0 : d.car.model.half[2] + 1;
+      return (stop - d.s) * d.dir * STEP - setback;
+    }
+    const [first, last] = openEnds(road('DVR'));
     return (d.dir > 0 ? last - d.s : d.s - first) * STEP;
   }
   /** Sends a tram that has reached the end of the line back on the other track. Only for when nobody is looking. */
@@ -181,7 +198,8 @@ export class Traffic {
       if (o !== d.car && Math.abs(o.position.y - d.car.position.y) < 3)
         avoid(o.position.x, o.position.z, o.model.half[2]);
     if (!player && Math.abs(focus.y - d.car.position.y) < 3) avoid(focus.x, focus.z, 0.6);
-    const left = this.runway(d);
+    const next = d.tram ? [] : exits[d.edge][d.car.kind === 'bus' ? 'bus' : 'car'];
+    const left = next.length ? Infinity : this.runway(d);
     v = Math.min(v, Math.max(0, left * 0.9));
     if (left < 2 && !this.seen(d.car.position, d.tram ? TRAM_REACH : undefined)) {
       if (d.tram) this.turnTram(d);
@@ -191,7 +209,7 @@ export class Traffic {
         return;
       }
     }
-    d.v = damp(d.v, v, v < d.v ? 4 : 0.9, dt);
+    d.v = Math.min(damp(d.v, v, v < d.v ? 4 : 0.9, dt), Math.max(0, left) / dt);
     d.s += (d.dir * d.v * dt) / STEP;
     let id = 'DVR';
     if (d.tram) {
@@ -203,18 +221,8 @@ export class Traffic {
     } else {
       const a = NET.getEdgeAttributes(d.edge);
       id = a.road;
-      if ((a.to - d.s) * d.dir <= 0) {
-        const onward = turns(NET, d.edge, open).filter(
-          (e) => d.car.kind !== 'bus' || !['WES', 'CEN', 'THI'].includes(NET.getEdgeAttribute(e, 'road')),
-        );
-        const through = onward.filter((e) => !leadsOut(e));
-        const options = through.length ? through : onward;
-        if (!options.length) {
-          this.vehicleRegistry.remove(d.car);
-          this.drivers.splice(this.drivers.indexOf(d), 1);
-          return;
-        }
-        d.edge = this.r.pick(options);
+      if (next.length && (a.to - d.s) * d.dir <= 0) {
+        d.edge = this.r.pick(next);
         const b = NET.getEdgeAttributes(d.edge);
         id = b.road;
         d.s = b.from;
