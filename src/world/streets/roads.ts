@@ -25,6 +25,8 @@ import {
   terrainY,
   verge,
 } from '../layout';
+import { buildStations } from './stations';
+import { escalators, routeFour, tramway } from './transit';
 
 const at = (r: Road, i: number, o: number, y = 0): V3 => [r.x[i] - r.tz[i] * o, r.y[i] + y, r.z[i] + r.tx[i] * o];
 const other = (r: Road, x: number, z: number, pad: number, higherOnly = false, walks = false) =>
@@ -280,6 +282,7 @@ const lift = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
 /** Whether a flyover touches down here, so nothing may be built across its mouth. */
 const underFlyover = (p: V3) =>
   roadsNear(p[0], p[2], 12, true).some((n) => Math.abs(n.y - p[1]) < 4 && n.d < n.road.hw + 1.4);
+const wantsStationAccess = ([x, , z]: V3) => x > -67 && x < -53 && z > -67 && z < -61;
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
 function hillside(k: GeometryBuilder, r: Road, s: number) {
   const e = verge(r) + 0.3;
@@ -287,6 +290,7 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
     const p = at(r, i, s * e);
     // on the inside of a tight bend this line would double back over the road itself
     const folded = r.x.some((x, q) => Math.abs(q - i) > 1 && Math.hypot(x - p[0], r.z[q] - p[2]) < e - 0.04);
+    if (wantsStationAccess(p)) return null;
     if (r.z[i] <= -186 || folded || other(r, p[0], p[2], 1.1, false, true) || underFlyover(p)) return null;
     const probe = (o: number) => {
       const q = at(r, i, s * o);
@@ -386,12 +390,21 @@ export function buildVerges(k: GeometryBuilder) {
 }
 
 export function buildRoads(k: GeometryBuilder) {
+  buildStations(k);
+  addLight(-60, -26, 11, '#d8fff0', 0.9);
+  addLight(-60, -64, 11, '#d8fff0', 0.9);
+  addLight(316, -181, 11, '#d8fff0', 0.9);
+  addLight(12, -325, 11, '#d8fff0', 0.9);
+  escalators(k);
+  routeFour(k);
+  tramway(k);
   const r0 = rng(42),
     post: Style = { mat: 'prop', c: hex('#5d6a66'), a: [0.55, 0.6, 0, 0] };
   for (const r of ROADS) {
     const hw = r.hw,
       W = hw + r.walk;
     const clear = Array.from({ length: r.n }, (_, i) => {
+      if (r.id === 'CEN' && r.z[i] > -194) return 0;
       let c = 1;
       if (!r.elevated)
         for (const n of roadsNear(r.x[i], r.z[i], 18))
@@ -480,6 +493,7 @@ export function buildRoads(k: GeometryBuilder) {
       const s = f % 2 ? 1 : -1,
         off = s * (hw + (r.walk ? 0.55 : 0.15)),
         p = at(r, i, off);
+      if (wantsStationAccess(p) || (r.id === 'DVR' && s < 0 && p[0] > -344 && p[0] < -312)) continue;
       if (!r.elevated && other(r, p[0], p[2], 0.8)) continue;
       const ry = Math.atan2(r.tz[i] * s, -r.tx[i] * s),
         h = r.lanes === 4 ? 9 : 7.2; // arm points at the road
@@ -508,6 +522,7 @@ export function buildRoads(k: GeometryBuilder) {
         if (r.elevated || r.hill || r.id === 'EGD') continue;
         const reach = Math.max(...J.links.filter((l) => l.road !== r).map((l) => l.road.hw + l.road.walk), 0) + 2.4,
           c = i + dir * Math.round(reach / STEP);
+        if (r.id === 'CEN' && r.z[c] > -194) continue;
         if (c < 3 || c > r.n - 4 || J.links.some((l) => l.road.elevated)) continue;
         const a = Math.atan2(r.tx[c], r.tz[c]),
           { height: rise, lay } = painter(k, r, c);

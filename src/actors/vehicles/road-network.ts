@@ -9,16 +9,32 @@ interface Spot {
   y: number;
   z: number;
 }
+// The covered part of Centre Street is pedestrian-only.
+const centreEnd = road('CEN').z.findIndex((z) => z >= -194);
+const drivable = (id: string, i: number) => id !== 'CEN' || i <= centreEnd + 1;
 export const NET = buildNetwork(
-  ROADS.map((r) => ({ id: r.id, n: r.n, step: STEP, oneWay: r.elevated, ends: openEnds(r) })),
-  JUNCTIONS.map((j, i) => ({ id: `j${i}`, x: j.x, z: j.z, stops: j.links.map((l) => ({ road: l.road.id, i: l.i })) })),
+  ROADS.map((r) => ({
+    id: r.id,
+    n: r.n,
+    step: STEP,
+    oneWay: r.elevated,
+    ends: r.id === 'CEN' ? ([0, centreEnd] as const) : openEnds(r),
+  })),
+  JUNCTIONS.map((j, i) => ({
+    id: `j${i}`,
+    x: j.x,
+    z: j.z,
+    stops: j.links.filter((l) => drivable(l.road.id, l.i)).map((l) => ({ road: l.road.id, i: l.i })),
+  })),
   (id, i) => ({ x: road(id).x[i], z: road(id).z[i] }),
 );
 /** The spot on the streets closest to a place, minding which level it is on. */
 function locate(x: number, y: number, z: number): OnStreet | null {
   const far = (n: { d: number; y: number }) => n.d + Math.abs(n.y - y) * 2;
   for (const reach of [40, 160]) {
-    const [near] = [...roadsNear(x, z, reach), ...roadsNear(x, z, reach, true)].toSorted((a, b) => far(a) - far(b));
+    const [near] = [...roadsNear(x, z, reach), ...roadsNear(x, z, reach, true)]
+      .filter((n) => drivable(n.road.id, n.i))
+      .toSorted((a, b) => far(a) - far(b));
     if (near) return { road: near.road.id, i: clamp(near.i, ...openEnds(near.road)) };
   }
   return null;

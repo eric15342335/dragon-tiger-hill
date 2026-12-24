@@ -47,7 +47,7 @@ export const HORIZONTAL: SignDef[] = [
 ];
 /** Blue-and-white style plates and one-off boards. */
 const PLATES: SignDef[] = [
-  { zh: '香港大學站', en: 'HKU STATION', c: '#ffffff', bg: '#1f7a5c' },
+  { zh: '香港大學站', en: 'HKU Station', c: '#ffffff', bg: '#141c26' },
   { zh: '本部大樓', en: 'Main Building', c: '#f4ecd8', bg: '#3b1f18' },
   { zh: '陸佑堂', en: 'Loke Yew Hall', c: '#f4ecd8', bg: '#3b1f18' },
   { zh: '前面封路', en: 'ROAD CLOSED AHEAD', c: '#111', bg: '#ffb400' },
@@ -55,9 +55,11 @@ const PLATES: SignDef[] = [
   { zh: '克頓道', en: 'Hatton Road', c: '#111', bg: '#f3f3ee' },
   { zh: '松林炮台', en: 'Pinewood Battery', c: '#f7edd2', bg: '#4a3a24' },
   { zh: '大學美術博物館', en: 'University Museum and Art Gallery', c: '#f4ecd8', bg: '#3b1f18' },
+  { zh: '西營盤站', en: 'Sai Ying Pun Station', c: '#ffffff', bg: '#141c26' },
+  { zh: '西環海旁', en: 'Harbourfront', c: '#ffffff', bg: '#25637e' },
 ];
 const ATLAS = 2048;
-/** Atlas cells: 16 vertical (256×768), 16 horizontal (512×128 in two columns), 8 plates, road legends. */
+/** Atlas cells: 16 vertical (256×768), 16 horizontal (512×128 in two columns), 8 plates, road legends and 2 transport plates. */
 export function signUV(kind: 'v' | 'h' | 'p' | 'look' | 'clock' | 'slow', i = 0): [number, number, number, number] {
   let x = 0,
     y = 0,
@@ -78,8 +80,9 @@ export function signUV(kind: 'v' | 'h' | 'p' | 'look' | 'clock' | 'slow', i = 0)
   if (kind === 'p') {
     w = 512;
     h = 128;
-    x = (i % 4) * 512;
-    y = 1024 + Math.floor(i / 4) * 128;
+    // The last column beside LOOK and SLOW fits two more plates.
+    x = i < 8 ? (i % 4) * 512 : 1536;
+    y = i < 8 ? 1024 + Math.floor(i / 4) * 128 : 1280 + (i - 8) * 128;
   }
   if (kind === 'look') {
     w = 512;

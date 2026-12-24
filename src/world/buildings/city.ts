@@ -43,6 +43,9 @@ for (const r of ROADS) {
 }
 for (const p of PADS) reserve(p.x0 - 3, p.x1 + 3, p.z0 - 3, p.z1 + 3);
 reserve(-520, 520, -342, -322);
+reserve(-72, -49, -80, -64);
+reserve(306, 324, -185, -164);
+reserve(-359, -242, -296, -261);
 
 function claim(x: number, z: number, ry: number, w: number, d: number) {
   const c = Math.cos(ry),
@@ -496,7 +499,7 @@ export function buildCity(k: GeometryBuilder, detail: number) {
   front(road('DVR'), [-1, 1], low);
   front(road('QRW'), [-1, 1], low);
   front(road('CRW'), [1], (x) => (Math.sin(x * 0.02) > -0.1 ? 'office' : 'low'));
-  for (const id of ['HIL', 'WAT', 'WES', 'CEN', 'PKF'])
+  for (const id of ['HIL', 'WAT', 'WES', 'CEN', 'SMI', 'PKF'])
     front(road(id), [-1, 1], (_x, z) => (z < -182 ? 'low' : 'slope'));
   front(road('THI'), [-1, 1], () => 'slope');
   // Bonham / Pok Fu Lam Road: keep the harbour side open in front of the Main Building so the view survives
@@ -538,6 +541,7 @@ export function buildCity(k: GeometryBuilder, detail: number) {
         const o = s * (q.hw + 0.3),
           x = q.x[i] - q.tz[i] * o,
           z = q.z[i] + q.tx[i] * o;
+        if (id === 'DVR' && s < 0 && x >= -344 && x <= -312) continue;
         if (Math.sin(i * 0.11 + s) < 0.2 || roadsNear(x, z, 22).some((n) => n.road !== q && n.d < n.road.hw + 9))
           continue;
         k.at(x, q.y[i] + KERB, z, Math.atan2(-q.tz[i], q.tx[i]), () => {
