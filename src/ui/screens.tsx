@@ -145,6 +145,9 @@ export function Title() {
         )}
         <Sheet page="controls" />
         <Sheet page="options" />
+        <button type="button" className="plate plain text-lg" onClick={() => game.startSchool()}>
+          {m.ox_title()}
+        </button>
       </div>
       <HomeTip />
     </main>
@@ -152,12 +155,22 @@ export function Title() {
 }
 
 export function Scene() {
+  const game = useGame();
   const { scene, line } = useSelector(flow, (s) => s.context);
   const said = SCENES[scene]?.at(line);
   if (!said) return null;
   const who = CAST[said.who];
   return (
     <div className="absolute inset-0 flex flex-col justify-between">
+      {scene === 'm4c' && (
+        <button
+          type="button"
+          className="plate plain absolute top-4 right-4 z-10 min-h-12"
+          onClick={() => game.startSchool()}
+        >
+          {m.ox_title()}
+        </button>
+      )}
       {/* a click anywhere moves on, and the button below does the same for everyone else */}
       <button type="button" tabIndex={-1} aria-hidden="true" className="absolute inset-0" onClick={send('NEXT')} />
       <div className="h-[8%] bg-black short:hidden" />
@@ -261,6 +274,9 @@ export function Ending() {
         {save.ending === 'harbour' ? m.end_harbour() : m.end_court()}
       </h2>
       <p className="over mt-3 max-w-xl text-xl font-semibold">{left > 0 ? m.end_left({ count: left }) : m.end_all()}</p>
+      {save.school && (
+        <p className="over mt-2 max-w-xl text-lg">{save.ending === 'harbour' ? m.ox_harbour() : m.ox_court()}</p>
+      )}
       <button ref={focus} type="button" className="arrow mt-5 text-xl" onClick={send('RESUME')}>
         {m.keep_riding()}
       </button>

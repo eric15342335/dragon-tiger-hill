@@ -351,6 +351,7 @@ function Credits() {
         <li>{m.credits_sounds()}</li>
         <li>{m.credits_type()}</li>
         <li>{m.credits_icons()}</li>
+        <li>{m.ox_credit()}</li>
       </ul>
       <p>{m.credits_code()}</p>
       <Outside mark="github" href="https://github.com/eric15342335/dragon-tiger-hill">
