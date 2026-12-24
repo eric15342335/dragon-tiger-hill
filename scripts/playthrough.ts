@@ -113,11 +113,11 @@ const bot = await game.page.evaluateHandle(() => {
     i.x = state.back > 0 ? turn : -turn;
     i.y = state.back > 0 ? 1 : -clamp((want - v.speed) * 0.6, -1, 1);
   };
-  const hideouts: Point[] = [
-    [-430, -190],
-    [-300, 8],
-    [330, -200],
-    [230, -80],
+  const hideouts: Spot[] = [
+    { x: 330, y: 24, z: -145 },
+    { x: 154, y: 24, z: -145 },
+    { x: -20, y: 33, z: -110 },
+    { x: -205, y: 4.4, z: -250 },
   ];
   /** Walks to the nearest vehicle that will do and gets in. */
   const fetch = (i: ReturnType<typeof read>, wanted: (kind: string, v: object) => boolean, tapped: boolean) => {
@@ -178,7 +178,11 @@ const bot = await game.page.evaluateHandle(() => {
       else if (me.vehicle && state.way.length) {
         const [x, z] = state.way[state.way.length - 1];
         steer(i, { x, y: 0, z }, false);
-      } else fetch(i, roomy, tapped);
+      } else {
+        // The covered stairs are a useful escape on foot. Don't keep chasing passing cars,
+        // especially a patrol car that is following the player.
+        walk(i, hideouts[state.hide % hideouts.length], true);
+      }
     } else if (step.kind === 'use' && target) {
       walk(i, target, true);
       i.pressed.enter = tapped && Math.hypot(target.x - me.position.x, target.z - me.position.z) < 5;
@@ -238,9 +242,8 @@ const bot = await game.page.evaluateHandle(() => {
       const { director, player } = g;
       const { step, target } = director;
       const hideout = hideouts[state.hide % hideouts.length];
-      if (Math.hypot(player.position.x - hideout[0], player.position.z - hideout[1]) < 35) state.hide += 1;
-      const [x, z] = hideouts[state.hide % hideouts.length];
-      const goal = step?.kind === 'cool' ? { x, y: player.position.y, z } : target;
+      if (Math.hypot(player.position.x - hideout.x, player.position.z - hideout.z) < 35) state.hide += 1;
+      const goal = step?.kind === 'cool' ? hideouts[state.hide % hideouts.length] : target;
       state.way = goal && player.vehicle ? drive(player.position, goal) : [];
       return {
         ...g.stats(),
