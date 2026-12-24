@@ -65,6 +65,7 @@ import { glowTex, heightTex, openness, relief, ripples, sparkTex, wetness } from
 import { castShadows, type Lamps } from '../atmosphere/shadows';
 import { signAtlas } from '../buildings/signs';
 import { BOUNDS, SIZE, terrainY } from '../layout';
+import { roadFinish } from './road-finish';
 import { trading, nameVisible } from './trading';
 
 const mapUV = (xz: Nd) => vec2(xz.x.sub(BOUNDS.minX).div(SIZE.x), xz.y.sub(BOUNDS.minZ).div(SIZE.z));
@@ -301,7 +302,11 @@ export async function createLiteMaterials(lamps: Lamps, size: number, soft: bool
       .rgb.mul(mix(0.75, 1.25, b.r));
     const white = max(centre, lane).mul(oneMinus(tram)).mul(clear).mul(wear);
     const slab = mix(tar, vec3(0.23, 0.225, 0.215).mul(mix(0.75, 1.1, b.g)), bed);
-    const lined = mix(mix(slab, vec3(0.75, 0.74, 0.7), white), vec3(0.72, 0.5, 0.06), kerb.mul(clear).mul(wear));
+    const lined = mix(
+      mix(roadFinish(slab, x, s, hw, tram, clear), vec3(0.75, 0.74, 0.7), white),
+      vec3(0.72, 0.5, 0.06),
+      kerb.mul(clear).mul(wear),
+    );
     const col = mix(lined, vec3(0.42, 0.4, 0.37), rails).toVar();
     const wet = wetness(still);
     const puddle = oneMinus(smoothstep(0.42, 0.62, b.r.mul(0.75).add(grain.b.mul(0.25)).add(oneMinus(wet).mul(0.55))));

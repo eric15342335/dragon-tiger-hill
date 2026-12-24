@@ -52,6 +52,7 @@ import { SHUTTER } from '../../logic/shops';
 import { glowTex, heightTex, openness, relief, ripples, sparkTex, wetness } from '../atmosphere/lightmap';
 import { signAtlas } from '../buildings/signs';
 import { BOUNDS, SIZE } from '../layout';
+import { roadFinish } from './road-finish';
 import { trading, nameVisible } from './trading';
 
 export interface MatOptions {
@@ -226,11 +227,13 @@ export async function createStandardMaterials(o: MatOptions) {
     const rail = (c: number) => max(line(x.sub(c - 0.53), 0.045), line(x.sub(c + 0.53), 0.045));
     const rails = max(rail(1.5), rail(-1.5)).mul(tram),
       bed = oneMinus(smoothstep(2.75, 2.82, abs(x))).mul(tram);
-    const conc = vec3(0.23, 0.225, 0.215)
-      .mul(mix(0.75, 1.1, b.g))
-      .mul(oneMinus(line(fract(s.div(2.4)).sub(0.5).mul(2.4), 0.02).mul(0.5)));
+    const conc = vec3(0.23, 0.225, 0.215).mul(mix(0.75, 1.1, b.g));
     const col = mix(
-        mix(mix(base.mul(mix(1, 0.8, patch)), conc, bed), vec3(0.75, 0.74, 0.7), white),
+        mix(
+          roadFinish(mix(base.mul(mix(1, 0.8, patch)), conc, bed), x, s, hw, tram, clear),
+          vec3(0.75, 0.74, 0.7),
+          white,
+        ),
         vec3(0.72, 0.5, 0.06),
         yellow,
       ),
