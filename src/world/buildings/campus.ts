@@ -383,7 +383,8 @@ function forecourts(k: GeometryBuilder) {
     solid(k, x, y - 0.67, z, right - left, 0.67, back - front);
   }
   // The front of the old museum and the steps of the adjacent T.T. Tsui tower.
-  pave(194, 234, -5, 7, 55.07);
+  pave(194, 220, -5, 7, 55.07);
+  pave(220, 234, -5, 0, 55.07);
   pave(68, 184, 37, 48, 55.07);
   pave(69, 115, 56, 62, 57.07);
   pave(128, 189, 59, 64, 59.07);
