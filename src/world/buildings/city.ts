@@ -2,14 +2,15 @@
 import { CylinderGeometry, Matrix4 } from 'three/webgpu';
 
 import type { RGB, Style } from '../../core/geometry/geometry-builder';
-import { hex, GeometryBuilder } from '../../core/geometry/geometry-builder';
+import { hex, type GeometryBuilder } from '../../core/geometry/geometry-builder';
 import type { Rng } from '../../core/rng';
 import { rng, clamp } from '../../core/rng';
+import { SHUTTER, matchFronts, displayFor, clearOfStory, type Front } from '../../logic/shops';
 import { addLight } from '../atmosphere/lightmap';
 import { railing, solid } from '../colliders';
 import type { Road } from '../layout';
-import { BOUNDS, KERB, PADS, ROADS, SIZE, groundY, road, roadsNear, terrainY, verge } from '../layout';
-import { HORIZONTAL, VERTICAL, signUV } from './signs';
+import { BOUNDS, KERB, PADS, ROADS, SIZE, groundY, road, roadName, roadsNear, terrainY, verge } from '../layout';
+import { verticalIndex, TENANTS, HORIZONTAL, VERTICAL, signUV } from './signs';
 
 const C = 2,
   RX = Math.ceil(SIZE.x / C),
@@ -132,122 +133,211 @@ function rooftop(k: GeometryBuilder, r: Rng, w: number, d: number, y: number) {
   }
 }
 
-let signN = 0;
-/** Least height of a hanging sign above the pavement. */
-const HEADROOM = 3;
 /** How far the street has climbed above a building's doorstep, at a spot in front of it. */
 function climb(k: GeometryBuilder, x: number, z: number) {
   const p = k.world(x, 0, z);
   return groundY(p[0], p[2]) - p[1];
 }
+interface Bay extends Front {
+  x: number;
+  y: number;
+  z: number;
+  ry: number;
+  width: number;
+  paint: string;
+  awning?: string;
+  vertical?: { h: number; out: number; low: number; depth: number; flick: number };
+  forced?: number;
+}
+const bays: Bay[] = [];
 function verticalSign(k: GeometryBuilder, r: Rng, x: number, low: number, z: number, idx?: number) {
-  const i = idx ?? (signN++ * 5 + 3) % 16,
-    s = VERTICAL[i],
-    h = r.range(4.2, 6.6),
-    w = h / 4,
+  const h = r.range(4.2, 6.6),
     out = r.range(1, 1.5),
-    flick = r.chance(0.12) ? 0.35 : 0,
-    u = signUV('v', i),
-    box = s.style === 'box';
-  const st: Style = { mat: 'sign', a: [r(), flick, box ? 2.1 : 3.4, 0] },
-    Z = z + out + w / 2,
-    y = Math.max(low, climb(k, x, Z) + HEADROOM);
-  k.quad(
-    st,
-    [x + 0.13, y, Z + w / 2],
-    [x + 0.13, y, Z - w / 2],
-    [x + 0.13, y + h, Z - w / 2],
-    [x + 0.13, y + h, Z + w / 2],
-    u,
-  );
-  k.quad(
-    st,
-    [x - 0.13, y, Z - w / 2],
-    [x - 0.13, y, Z + w / 2],
-    [x - 0.13, y + h, Z + w / 2],
-    [x - 0.13, y + h, Z - w / 2],
-    u,
-  );
-  k.box(metal('#2a2d2d'), x, y - 0.05, Z, 0.24, h + 0.1, w + 0.06, 'ew');
-  for (const q of [0.2, 0.85]) k.box(metal('#3a3f3e'), x, y + h * q, z + out / 2, 0.08, 0.08, out + 0.2);
-  const p = k.world(x, 0, Z),
-    p2 = k.world(x, 0, Z + 1),
-    col = box ? s.bg : s.c;
-  addLight(p[0], p[2], 11, col, 0.62, { dx: p2[0] - p[0], dz: p2[2] - p[2], w: w / 2 });
+    flick = r.chance(0.12) ? 0.3 : 0;
+  r();
+  const [px, , pz] = k.world(x, 0, z);
+  const nearest = bays
+    .slice(-4)
+    .filter((b) => (idx === undefined ? b.forced === undefined : b.forced === idx))
+    .toSorted((a, b) => Math.hypot(a.x - px, a.z - pz) - Math.hypot(b.x - px, b.z - pz))[0];
+  if (!nearest || Math.hypot(nearest.x - px, nearest.z - pz) > 7) return;
+  nearest.vertical = {
+    h,
+    out,
+    flick,
+    low,
+    depth: Math.max(0.9, (px - nearest.x) * Math.sin(nearest.ry) + (pz - nearest.z) * Math.cos(nearest.ry)),
+  };
 }
 
-function shopfront(town: GeometryBuilder, r: Rng, w: number, d: number, first?: number) {
+function blade(k: GeometryBuilder, bay: Bay, id: number, opens: number, duration: number) {
+  const index = verticalIndex(id);
+  if (index < 0 || !bay.vertical) return;
+  const { h, out, flick, low, depth } = bay.vertical;
+  const s = VERTICAL[index],
+    w = h / 4,
+    z = depth + out + w / 2;
+  const y = Math.max(low, climb(k, 0, z) + 3.1);
+  const st: Style = { mat: 'sign', a: [opens, flick, s.style === 'box' ? 1.6 : 2.5, duration] };
+  for (const side of [-1, 1]) {
+    const x = side * 0.13,
+      d = (side * w) / 2;
+    k.quad(st, [x, y, z + d], [x, y, z - d], [x, y + h, z - d], [x, y + h, z + d], signUV('v', index));
+  }
+  k.box(metal('#2a2d2d'), 0, y - 0.05, z, 0.24, h + 0.1, w + 0.06, 'ew');
+  for (const q of [0.2, 0.85]) k.box(metal('#3a3f3e'), 0, y + h * q, (depth + out) / 2, 0.08, 0.08, depth + out + 0.2);
+  const p = k.world(0, 0, z);
+  addLight(p[0], p[2], 10, s.style === 'box' ? s.bg : s.c, 0.44, {
+    dx: Math.sin(bay.ry),
+    dz: Math.cos(bay.ry),
+    w: w / 2,
+  });
+}
+
+/** Record the actual frontage first. Filling as we build would reverse one side and scramble the survey. */
+function shopfront(k: GeometryBuilder, r: Rng, w: number, d: number, first?: number) {
   const n = Math.max(1, Math.round(w / 5.5)),
-    sw = w / n;
-  // the hill covers the lower half of some sides and backs, so those are plain walls instead of shop windows
-  const faces: readonly [string, number, number, number, number][] = [
-    ['n', 0, -d / 2 - 0.5, w / 2, 0],
-    ['e', w / 2 + 0.5, 0, 0, d / 2],
-    ['w', -w / 2 - 0.5, 0, 0, d / 2],
-  ];
-  const [plain, open] = [true, false].map((under) =>
-    faces
-      .filter(([, x, z, ex, ez]) => [-1, 0, 1].some((e) => climb(town, x + e * ex, z + e * ez) > 0.9) === under)
-      .map(([f]) => f)
-      .join(''),
-  );
-  town.box(fac(hex('#8d877c'), r(), 0.96, 2, sw, 4.3, sw - 0.5, 3.1), 0, 0, 0, w, 4.3, d, `tb${plain}`);
-  town.box(con, 0, 0, 0, w, 4.3, d, `tbs${open}`);
+    sw = w / n,
+    ry = Math.atan2(k.m.elements[8], k.m.elements[10]);
+  const paint = r.pick(['#cec7b3', '#aba99f', '#ddcaae', '#c1cdc4']);
+  k.box({ ...con, c: hex(paint) }, 0, 0, 0, w, 4.3, d, 'tbs');
   for (let i = 0; i < n; i++) {
-    const x = -w / 2 + sw * (i + 0.5),
-      id = i === 0 && first !== undefined ? first : (signN++ * 7 + 2) % 16,
-      s = HORIZONTAL[id],
-      u = signUV('h', id),
-      z = d / 2 + 0.35;
-    // on a steep street the uphill bays are half underground, so they are walls instead of shops
-    const buried = Math.max(...[-sw / 2, sw / 2].map((e) => climb(town, x + e, d / 2 + 0.5))) > 0.9;
-    const k = buried ? new GeometryBuilder() : town;
-    if (buried) town.box(con, x, 0, d / 2 + 0.1, sw, 4.3, 0.2);
-    k.quad(
-      { mat: 'sign', a: [r(), r.chance(0.07) ? 0.4 : 0, 1.7, 0] },
-      [x - sw / 2 + 0.15, 3.35, z],
-      [x + sw / 2 - 0.15, 3.35, z],
-      [x + sw / 2 - 0.15, 4.45, z],
-      [x - sw / 2 + 0.15, 4.45, z],
-      u,
+    const localX = -w / 2 + sw * (i + 0.5);
+    const [x, y, z] = k.world(localX, 0, d / 2);
+    const face = roadsNear(x, z, 22).find(
+      ({ road: street, i: j }) => Math.abs(Math.sin(ry) * street.tx[j] + Math.cos(ry) * street.tz[j]) < 0.2,
     );
-    k.box(metal('#33302c'), x, 3.32, d / 2 + 0.17, sw - 0.24, 1.18, 0.34);
-    if (r.chance(0.55)) {
-      const c = r.pick(['#1f6e54', '#b23a26', '#d9b13b', '#2b5f94', '#e6e0d0']),
-        A: Style = { mat: 'prop', c: hex(c), a: [0.8, 0, 0.02, 0] };
-      k.sheet(
-        A,
-        [x - sw / 2 + 0.3, 2.75, d / 2 + 1.9],
-        [x + sw / 2 - 0.3, 2.75, d / 2 + 1.9],
-        [x + sw / 2 - 0.3, 3.3, d / 2 + 0.3],
-        [x - sw / 2 + 0.3, 3.3, d / 2 + 0.3],
-      );
-    }
+    const rise = Math.max(...[-sw / 2, sw / 2].map((e) => climb(k, localX + e, d / 2 + 0.5)));
+    // Keep the city generator's random stream unchanged, including the old street clutter draws.
+    r();
+    r();
+    const awning = r.chance(0.55) ? r.pick(['#1f6e54', '#b23a26', '#d9b13b', '#2b5f94', '#e6e0d0']) : undefined;
     if (r.chance(0.6))
       for (let q = r.int(1, 3); q--;) {
-        const X = x + r.range(-0.35, 0.35) * sw,
-          Z = d / 2 + r.range(0.5, 0.95);
-        k.box(
-          { mat: 'prop', c: hex(r.pick(['#d7d2c4', '#a86a34', '#c94f36', '#2f7f9c', '#d6b545'])), a: [0.85, 0, 0, 0] },
-          X,
-          0,
-          Z,
-          0.6,
-          r.range(0.35, 0.8),
-          0.45,
-        );
+        r();
+        r();
+        r();
+        r();
       }
-    if (buried) continue;
-    const p = k.world(x, 0, d / 2 + 1.7);
-    addLight(p[0], p[2], 8, i % 2 ? '#ffd9a0' : s.bg === '#ffffff' ? '#e8fff4' : '#fff0cf', 0.55);
-    const q = k.world(x, 0, d / 2 + 0.4),
-      e = k.world(x + 1, 0, d / 2 + 0.4);
-    addLight(q[0], q[2], 4, s.bg.length === 7 ? s.bg : '#ffeecc', 0.5, {
-      dx: e[0] - q[0],
-      dz: e[2] - q[2],
-      w: sw / 2 - 0.4,
+    if (!face || rise > 0.9) {
+      k.box(con, localX, 0, d / 2, sw, 4.3, 0.2);
+      continue;
+    }
+    const id = roadName(face.road, face.i).id;
+    bays.push({
+      road: id,
+      side: face.side,
+      at: alongZ(id) ? z : x,
+      x,
+      y,
+      z,
+      ry,
+      width: sw,
+      paint,
+      awning,
+      forced: i === 0 ? first : undefined,
     });
   }
+}
+
+const alongZ = (id: string) => ['CEN', 'WAT', 'WES', 'HIL'].includes(id);
+type Tenant = (typeof TENANTS)[number];
+function dressBay(k: GeometryBuilder, b: Bay, shop?: Tenant) {
+  const id = b.forced ?? shop?.id;
+  const s = id === undefined ? undefined : HORIZONTAL[id];
+  const opens = (shop?.opens ?? 0) / 255,
+    duration = (shop?.duration ?? 96) / 255;
+  const card = shop ? displayFor(shop.category) : id === 0 ? 6 : id === 1 ? 0 : SHUTTER;
+  const w = b.width,
+    edge = w / 2 - 0.15;
+  const surface = fac(hex(b.paint), opens, duration, 2, w, 4.3, w - 0.45, 3.12);
+  surface.a = [opens, duration, 2, card];
+  k.quad(surface, [-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, 4.3, 0], [-w / 2, 4.3, 0], [0, 0, w, 4.3]);
+  k.box(metal('#555b59'), 0, 3.21, 0.088, w - 0.24, 0.13, 0.18, 'n');
+  if (id === undefined || !s) return;
+  const g: Style = { mat: 'sign', a: [opens, 0, 1.18, shop ? duration : 0] };
+  k.quad(g, [-edge, 3.35, 0.36], [edge, 3.35, 0.36], [edge, 4.43, 0.36], [-edge, 4.43, 0.36], signUV('h', id));
+  k.box(metal('#33302c'), 0, 3.32, 0.17, w - 0.24, 1.14, 0.34);
+  // Project the jambs from the glazing, leaving the pavement free.
+  for (const x of [-w / 2 + 0.1, w / 2 - 0.1]) k.box({ ...con, c: hex(b.paint) }, x, 0, 0.065, 0.2, 3.31, 0.14, 'tbn');
+  if (b.awning && climb(k, 0, 1.35) < 0.23) {
+    const a: Style = { mat: 'prop', c: hex(b.awning), a: [0.8, 0, 0.02, 0] };
+    k.sheet(a, [-edge, 2.85, 1.35], [edge, 2.85, 1.35], [edge, 3.28, 0.23], [-edge, 3.28, 0.23]);
+  }
+  if (!b.vertical && id % 2 === 0) b.vertical = { h: 4.4, out: 0.8, flick: 0, low: 5, depth: 1.4 };
+  blade(k, b, id, opens, shop ? duration : 0);
+  const p = k.world(0, 0, 1.25);
+  addLight(p[0], p[2], 8, '#ffe4b4', 0.32);
+  addLight(b.x, b.z, 4, s.bg, 0.33, { dx: Math.cos(b.ry), dz: -Math.sin(b.ry), w: edge - 0.15 });
+}
+// The deep residential blocks leave gaps on the tram route and several short streets. Fit shallow premises
+// only on level ground, within a few bays of a surveyed address, outside the same reservations as the towers.
+function infill(k: GeometryBuilder) {
+  const missing = new Set(TENANTS);
+  for (const tenant of matchFronts(
+    bays.filter((b) => clearOfStory(b.x, b.z)),
+    TENANTS,
+  ).values())
+    missing.delete(tenant);
+  for (const tenant of missing) {
+    const { side, road: id, at } = tenant;
+    const r = road(id === 'BON' ? 'PFL' : id);
+    const axis = alongZ(id) ? r.z : r.x;
+    const nearest = axis.reduce((best, v, i) => (Math.abs(v - at) < Math.abs(axis[best] - at) ? i : best), 0);
+    for (let delta = 0; delta < 24; delta++) {
+      const i = nearest + (delta % 2 ? 1 : -1) * Math.ceil(delta / 2);
+      if (
+        i < 3 ||
+        i >= r.n - 3 ||
+        roadName(r, i).id !== id ||
+        Math.abs(axis[i] - at) > 27 ||
+        Math.abs(r.y[i - 2] - r.y[i + 2]) > 2.1
+      )
+        continue;
+      const d = 5,
+        w = 5.2,
+        off = side * (verge(r) + 1.2 + d / 2);
+      const x = r.x[i] - r.tz[i] * off,
+        z = r.z[i] + r.tx[i] * off,
+        ry = Math.atan2(r.tz[i] * side, -r.tx[i] * side);
+      const y = r.y[i] + KERB;
+      const fx = x + (Math.sin(ry) * d) / 2,
+        fz = z + (Math.cos(ry) * d) / 2;
+      if (!clearOfStory(fx, fz) || Math.abs(groundY(fx, fz) - y) > 0.75 || Math.abs(groundY(x, z) - y) > 2.4) continue;
+      if (roadsNear(x, z, 12, true).length || !claim(x, z, ry, w + 0.8, d + 0.8)) continue;
+      k.at(x, y, z, ry, () => {
+        k.box(con, 0, -3, 0, w, 7.5, d, 's');
+        k.box(con, 0, -3, d / 2 - 0.06, w, 3, 0.12);
+        k.box(metal('#496566'), 0, 4.3, 0, w + 0.1, 0.26, d + 0.25);
+        solid(k, 0, -3, 0, w, 7.56, d);
+      });
+      FOOTPRINTS.push({ x, z, w, d, h: 4.56, ry });
+      bays.push({
+        x: fx,
+        y,
+        z: fz,
+        ry,
+        width: w,
+        paint: '#c3bcae',
+        road: id,
+        side,
+        at: alongZ(id) ? fz : fx,
+        awning: '#166050',
+      });
+      break;
+    }
+  }
+}
+function tenants(k: GeometryBuilder) {
+  const copy = bays.find((b) => b.road === 'PFL' && b.at > -120);
+  if (copy) copy.forced = 1;
+  infill(k);
+  const placements = matchFronts(
+    bays.filter((b) => b.forced === undefined && clearOfStory(b.x, b.z)),
+    TENANTS,
+  );
+  for (const b of bays) k.at(b.x, b.y, b.z, b.ry, () => dressBay(k, b, placements.get(b)));
+  bays.length = 0;
 }
 
 function tongLau(k: GeometryBuilder, r: Rng, w: number, d: number, first?: number) {
@@ -263,10 +353,10 @@ function tongLau(k: GeometryBuilder, r: Rng, w: number, d: number, first?: numbe
   k.box(con, 0, 4.3, 0.2, w, 0.25, d + 0.4);
   k.box(st, 0, 4.55, 0, w, fl * fh, d, 'tb');
   k.box(con, 0, H + 0.1, 0, w, 0.15, d, 'b');
-  // cantilevered bays over the pavement, stepped windows and drying racks
-  const bays = r.chance(0.7),
+  // cantilevered projections over the pavement, stepped windows and drying racks
+  const projections = r.chance(0.7),
     bw = w * r.range(0.5, 0.8);
-  if (bays) {
+  if (projections) {
     k.box(
       fac(c, seed + 0.3, 0.62, 0, bw / Math.max(1, Math.round(bw / 3)), fh, 2.1, 1.5),
       0,
@@ -282,7 +372,7 @@ function tongLau(k: GeometryBuilder, r: Rng, w: number, d: number, first?: numbe
     for (let i = 0; i < nb; i++) {
       const x = -w / 2 + cw * (i + 0.5),
         y = 4.55 + f * fh,
-        onBay = bays && Math.abs(x) < bw / 2,
+        onBay = projections && Math.abs(x) < bw / 2,
         z = d / 2 + (onBay ? 1.2 : 0);
       if (r.chance(0.5)) {
         k.box(
@@ -316,7 +406,7 @@ function tongLau(k: GeometryBuilder, r: Rng, w: number, d: number, first?: numbe
     }
   rooftop(k, r, w, d, H + 0.25);
   for (let q = r.int(1, 2); q--;)
-    verticalSign(k, r, r.range(-0.44, 0.44) * w, r.range(5, 7.5), d / 2 + (bays ? 1.1 : 0));
+    verticalSign(k, r, r.range(-0.44, 0.44) * w, r.range(5, 7.5), d / 2 + (projections ? 1.1 : 0));
   if (r.chance(0.16)) scaffold(k, w, H, d);
   return H;
 }
@@ -410,7 +500,7 @@ function office(k: GeometryBuilder, r: Rng, w: number, d: number, floors: number
     s = r(),
     fh = 3.7,
     H = 5 + floors * fh;
-  k.box(fac(hex('#bdb6a8'), s, 0.95, 2, 4, 5, 3.6, 4.2), 0, 0, 0, w, 5, d, 'tb');
+  k.box(fac(hex('#bdb6a8'), s, 0.95, 1, 4, 5, 3.6, 4.2), 0, 0, 0, w, 5, d, 'tb');
   k.box(fac(c, s, 0.42, 1, 1.6, fh, 1.52, 3), 0, 5, 0, w * 0.96, floors * fh, d * 0.96, 'b');
   k.box(metal('#7e8b8a', 0.35, 0.8), 0, H, 0, w * 0.98, 1.8, d * 0.98);
   k.box(con, 0, H + 1.8, 0, w * 0.4, 4, d * 0.4);
@@ -536,6 +626,7 @@ export function buildCity(k: GeometryBuilder, detail: number) {
     [-425, 250, 18],
   ] as const)
     if (claim(x, z, 0, 26, 26)) put(x, z, 0, 24, 24, groundY(x, z), () => tower(k, r, 24, 24, f, 0, true));
+  tenants(k);
   // pedestrian rails, bus shelters and the litter of street life on the flat streets
   const rail = metal('#8b9691', 0.45, 0.7);
   for (const id of ['DVR', 'CRW', 'QRW']) {

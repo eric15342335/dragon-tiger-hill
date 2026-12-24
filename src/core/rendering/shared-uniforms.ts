@@ -2,6 +2,8 @@ import { renderGroup, uniform } from 'three/tsl';
 /** Uniforms shared by every material: weather, light and time of day. */
 import { Color, Vector2, Vector3, Vector4 } from 'three/webgpu';
 export const U = {
+  minutes: uniform(0),
+  vanStop: uniform(new Vector2(10000, 10000)),
   night: uniform(0),
   wet: uniform(0),
   storm: uniform(0),

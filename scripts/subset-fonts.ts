@@ -25,7 +25,7 @@ function source(path: string) {
   sources.set(path, known);
   return known;
 }
-const globs = ['src/**/*.{ts,tsx,css}', 'messages/*.json'].map((g) => new Glob(g).scan('.'));
+const globs = ['src/**/*.{ts,tsx,css}', 'messages/*.json', 'src/assets/shops.json'].map((g) => new Glob(g).scan('.'));
 const files = (await Promise.all(globs.map((g) => Array.fromAsync(g)))).flat().filter((f) => !f.includes('paraglide'));
 const text = (await Promise.all(files.map((f) => Bun.file(f).text()))).join('');
 const han = [...new Set(text.match(/[\u25A0-\u25FF\u2E80-\u9FFF\uFF00-\uFFEF\u{20000}-\u{2FFFF}]/gu))].join('');

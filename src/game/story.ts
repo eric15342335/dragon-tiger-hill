@@ -1,5 +1,5 @@
 /**
- * Script, cast and missions. Every person, business and crime is invented; the places are real. Cannabis cases in the
+ * Script, cast and missions. People, crimes and story businesses are invented. Real shops are scenery. Cannabis cases in the
  * Hong Kong news supplied the setting, and nobody from any of them appears here.
  */
 import { m } from '../i18n';

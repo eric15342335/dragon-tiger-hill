@@ -6,6 +6,7 @@ import { Runner } from '../actors/vehicles/runner';
 import type { Controls, Vehicle } from '../actors/vehicles/vehicle';
 import type { Kind } from '../actors/vehicles/vehicle-model-factory';
 import type { VehicleRegistry } from '../actors/vehicles/vehicle-registry';
+import { U } from '../core/rendering/shared-uniforms';
 import { blank, m, money } from '../i18n';
 import type { Gun } from '../logic/arms';
 import { heatLevel } from '../logic/heat';
@@ -111,6 +112,7 @@ export class Director {
 
   /** Lines up the next chapter after a pause for breath. */
   start(index: number) {
+    U.vanStop.value.set(10000, 10000);
     const next = MISSIONS.at(index);
     if (!next) {
       this.mission = null;
@@ -183,6 +185,7 @@ export class Director {
     } else if (this.quarry) {
       const { x, y, z } = this.quarry.car.position;
       Object.assign(TARGETS['van'], { x, y, z });
+      U.vanStop.value.set(x, z);
       this.quarry.car.health = 0;
       this.quarry.car.pinned = false;
       this.quarry = null;

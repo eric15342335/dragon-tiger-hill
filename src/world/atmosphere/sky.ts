@@ -184,6 +184,7 @@ export class Sky {
     set(U.glow, day.glow);
     set(U.sunCol, day.key);
     U.sunDir.value.copy(this.dir);
+    U.minutes.value = this.minutes;
     U.night.value = day.night;
     U.exposure.value = day.exposure;
     U.fogDensity.value = 0.00062 + this.storm * 0.0021;

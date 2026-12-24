@@ -60,10 +60,12 @@ import { grade } from '../../core/rendering/grade';
 import { PANES, paneTexture } from '../../core/rendering/panes';
 import { U } from '../../core/rendering/shared-uniforms';
 import { foliageAtlas, noiseTexture, surfaces } from '../../core/rendering/textures';
+import { SHUTTER } from '../../logic/shops';
 import { glowTex, heightTex, openness, relief, ripples, sparkTex, wetness } from '../atmosphere/lightmap';
 import { castShadows, type Lamps } from '../atmosphere/shadows';
 import { signAtlas } from '../buildings/signs';
 import { BOUNDS, SIZE, terrainY } from '../layout';
+import { trading, nameVisible } from './trading';
 
 const mapUV = (xz: Nd) => vec2(xz.x.sub(BOUNDS.minX).div(SIZE.x), xz.y.sub(BOUNDS.minZ).div(SIZE.z));
 /** Sky colour in a direction, with the powers unrolled into multiplications. */
@@ -227,7 +229,11 @@ export async function createLiteMaterials(lamps: Lamps, size: number, soft: bool
         .add(floor(tag.w.mul(255).add(0.5)).mul(3.77)),
     ).toVar();
     const lit = step(h, tag.z.mul(U.night.mul(0.85).add(0.1))).mul(oneMinus(shop));
-    const look = floor(fract(h.mul(91.7)).mul(looks)).add(lit.mul(looks));
+    const look = select(
+      shop.greaterThan(0.5),
+      mix(float(PANES.shop.layer + SHUTTER).sub(layer), 0, trading(tag.w, tag.z).mul(nameVisible(tag.z))),
+      floor(fract(h.mul(91.7)).mul(looks)).add(lit.mul(looks)),
+    );
     const t = texture(panes, uv())
       .depth(layer.add(look.mul(pane)))
       .toVar();
@@ -400,8 +406,17 @@ export async function createLiteMaterials(lamps: Lamps, size: number, soft: bool
       .mul(cast)
       .add(ambient(n))
       .add(pools(wp, n, varying(normalAbove())));
-    const self = t.rgb.mul(t.rgb).mul(tag.z.mul(12)).mul(on.mul(0.9).add(0.1)).mul(U.night.mul(0.95).add(0.05));
-    return basic({ fragmentNode: done(t.rgb.mul(0.55).mul(light).add(self)) }, { side: DoubleSide });
+    const open = select(tag.w.greaterThan(0), trading(tag.x, tag.w), 1);
+    const self = t.rgb
+      .mul(t.rgb)
+      .mul(open)
+      .mul(tag.z.mul(12))
+      .mul(on.mul(0.9).add(0.1))
+      .mul(U.night.mul(0.95).add(0.05));
+    return basic(
+      { fragmentNode: done(t.rgb.mul(0.55).mul(light).add(self).mul(nameVisible(tag.w))) },
+      { side: DoubleSide },
+    );
   };
   const decal = () => {
     const t = texture(signs, uv());
@@ -603,10 +618,10 @@ function createLitePackingStrategy(S: Record<Surface, { metres: number }>): Geom
     if (p.mat === 'facade') {
       const kind = KINDS[Math.round(aux[2])] ?? PANES.home;
       return {
-        layer: kind.layer,
+        layer: kind.layer + aux[3],
         u: u / d[i * 4],
         v: v / d[i * 4 + 1],
-        tag: [kind.looks / 255, aux[1], (aux[0] * 997) % 1],
+        tag: [kind.looks / 255, aux[1], kind === PANES.shop ? aux[0] : (aux[0] * 997) % 1],
         alpha: 0,
       };
     }
@@ -614,7 +629,7 @@ function createLitePackingStrategy(S: Record<Surface, { metres: number }>): Geom
     if (p.mat === 'prop') return { layer: 0, u, v, tag: [0, aux[2] / 12, 0], alpha: 0.35 };
     if (p.mat === 'road')
       return { layer: (aux[0] / 24) * 255, u, v, tag: [aux[1] > 3.5 ? 1 : 0, aux[2], aux[3]], alpha: d[i * 4] };
-    if (p.mat === 'sign') return { layer: (aux[0] % 1) * 255, u, v, tag: [aux[1], aux[2] / 12, 0], alpha: 1 };
+    if (p.mat === 'sign') return { layer: (aux[0] % 1) * 255, u, v, tag: [aux[1], aux[2] / 12, aux[3]], alpha: 1 };
     return { layer: aux[0] * 255, u, v, tag: [aux[1], aux[2] / 12, aux[3]], alpha: 1 };
   };
   return {

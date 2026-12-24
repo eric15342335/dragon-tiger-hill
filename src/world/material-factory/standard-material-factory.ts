@@ -44,12 +44,15 @@ import type { Material, MeshStandardMaterialParameters, Texture } from 'three/we
 import { DoubleSide, MeshBasicNodeMaterial, MeshPhysicalNodeMaterial, MeshStandardNodeMaterial } from 'three/webgpu';
 
 import { dress } from '../../core/rendering/dress';
+import { shopTexture } from '../../core/rendering/panes';
 import { U } from '../../core/rendering/shared-uniforms';
 import type { Surf } from '../../core/rendering/textures';
 import { foliageAtlas, noiseTexture, surfaces } from '../../core/rendering/textures';
+import { SHUTTER } from '../../logic/shops';
 import { glowTex, heightTex, openness, relief, ripples, sparkTex, wetness } from '../atmosphere/lightmap';
 import { signAtlas } from '../buildings/signs';
 import { BOUNDS, SIZE } from '../layout';
+import { trading, nameVisible } from './trading';
 
 export interface MatOptions {
   reflectSamples: number;
@@ -298,43 +301,15 @@ export async function createStandardMaterials(o: MatOptions) {
     const n = normalWorld,
       T = normalize(cross(vec3(0, 1, 0), n).add(vec3(1e-4, 0, 0)));
     // interior mapping: intersect the view ray with an imaginary room behind each pane
-    // What a shop has on its walls: stacked cartons, shelved tins and jars, or the tiles and menus of a cha chaan teng.
+    // The phone's painted window layers double as the back and side walls of a room on desktop.
+    const shops = shopTexture();
+    const card = floor(aux.w.add(0.5));
     const trade = (along: Nd, y: Nd) => {
-      const tins = step(0.36, h3),
-        tall = mix(float(0.62), float(0.36), tins),
-        wide = mix(float(0.52), float(0.13), tins).add(h2.mul(0.06));
-      const row = y.div(tall),
-        item = along.div(wide),
-        id = hash(floor(item).add(floor(row).mul(57)).add(seed.mul(313)).add(cell.x.mul(7))),
-        id2 = fract(id.mul(37.7));
-      const brand = h2
-          .mul(6.28)
-          .add(vec3(0, 2.1, 4.2))
-          .cos()
-          .mul(0.24)
-          .add(0.46),
-        card = mix(vec3(0.5, 0.36, 0.22), vec3(0.62, 0.5, 0.35), id2),
-        tin = mix(brand, vec3(0.72, 0.66, 0.52), step(0.55, id)).mul(id2.mul(0.5).add(0.55)),
-        label = step(abs(fract(row).sub(0.32)), 0.1)
-          .mul(0.3)
-          .add(0.85);
-      const stock = mix(card, tin.mul(label), tins),
-        packed = step(fract(row), mix(id.mul(0.2).add(0.78), id.mul(0.3).add(0.46), tins))
-          .mul(step(0.07, fract(item)))
-          .mul(step(0.12, id2)),
-        plank = step(0.93, fract(row));
-      const rack = mix(mix(vec3(0.1, 0.085, 0.075), stock, packed), vec3(0.42, 0.34, 0.26), plank);
-      const grout = max(step(0.94, fract(along.mul(5))), step(0.94, fract(y.mul(5)))),
-        board = step(1.75, y)
-          .mul(step(0.14, fract(along.div(0.62))))
-          .mul(step(y, 2.5)),
-        writing = step(0.45, hash(floor(along.mul(16)).add(floor(y.mul(9)).mul(71)))).mul(step(0.5, fract(y.mul(9)))),
-        wallTile = mix(vec3(0.72, 0.76, 0.7), vec3(0.3, 0.5, 0.42), step(y, 1.1)).mul(oneMinus(grout.mul(0.25)));
-      const cafe = mix(wallTile, mix(vec3(0.85, 0.8, 0.66), vec3(0.55, 0.12, 0.08), writing), board);
-      // individual packets are smaller than a pixel from across the road, so fade them to the shelf's average colour
-      const far = smoothstep(0.02, 0.075, px);
-      const near = mix(rack, mix(card, brand, tins).mul(0.62), far);
-      return mix(near, mix(cafe, wallTile, far.mul(board.oneMinus())), step(0.7, h3));
+      const tile = vec2(card.mod(4), floor(card.div(4)));
+      const at = vec2(fract(along.div(cw)), oneMinus(y.div(ch)))
+        .mul(0.96)
+        .add(0.02);
+      return texture(shops, tile.add(at).div(4)).rgb;
     };
     const room = Fn(() => {
       const v = normalize(wp.sub(cameraPosition)),
@@ -416,11 +391,14 @@ export async function createStandardMaterials(o: MatOptions) {
           trade(f.x, f.y).mul(0.62),
           mix(vec3(0.62, 0.55, 0.48), cur, curtain).mul(mix(0.6, 1.1, f.y.div(ch))),
         );
-    const shutter = select(kind.equal(2), step(0.86, h4), 0),
+    const selling = trading(aux.x, aux.y)
+      .mul(nameVisible(aux.y))
+      .mul(step(SHUTTER - 0.5, card).oneMinus());
+    const shutter = select(kind.equal(2), oneMinus(selling), 0),
       slats = sin(f.y.mul(62)).mul(0.16).add(0.62);
     const on = select(kind.equal(2), oneMinus(shutter), step(h1, litP.mul(U.night.mul(0.85).add(0.1)))),
       dimmer = h3.mul(0.75).add(0.4);
-    const windowOn = inner.mul(tone).mul(dimmer).mul(on),
+    const windowOn = inner.mul(select(kind.equal(2), vec3(1), tone.mul(dimmer))).mul(on),
       avg = tone
         .mul(on)
         .mul(ww.mul(wh).div(cw.mul(ch)))
@@ -563,14 +541,18 @@ export async function createStandardMaterials(o: MatOptions) {
     const m = std({ side: DoubleSide }),
       t = texture(signs, uv()),
       fl = step(aux.y, hash(floor(U.t.mul(12)).add(aux.x.mul(41))));
-    slots.colorNode = t.rgb.mul(0.55);
+    const visible = nameVisible(aux.w);
+    const open = select(aux.w.greaterThan(0), trading(aux.x, aux.w), 1);
+    slots.colorNode = t.rgb.mul(0.55).mul(visible);
     slots.roughnessNode = float(0.35);
     slots.emissiveNode = t.rgb
       .mul(t.rgb)
       .mul(aux.z)
+      .mul(open)
       .mul(fl.mul(0.9).add(0.1))
       .mul(U.night.mul(0.95).add(0.05))
-      .add(t.rgb.mul(cityGlow(wp, normalWorld, 1)).mul(0.5));
+      .add(t.rgb.mul(cityGlow(wp, normalWorld, 1)).mul(0.5))
+      .mul(visible);
     return Object.assign(m, slots);
   };
   const decal = () => {

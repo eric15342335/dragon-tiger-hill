@@ -345,6 +345,7 @@ function Credits() {
         <li>{m.credits_people()}</li>
         <li>{m.credits_motion()}</li>
         <li>{m.credits_car()}</li>
+        <li>{m.credits_map()}</li>
         <li>{m.credits_trees()}</li>
         <li>{m.credits_surfaces()}</li>
         <li>{m.credits_music()}</li>

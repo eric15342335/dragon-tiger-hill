@@ -37,7 +37,7 @@ After changing streets, buildings or anything solid, rebuild the map that people
 
 - The players are from Hong Kong. Dialogue is spoken Cantonese (係, 嘅, 唔, 喺), never written Chinese (是, 的, 不, 在). Write the Cantonese line first and the English one from it. A test rejects the common mistakes, but it cannot judge tone, so read lines aloud.
 - Trouble is weather. The wanted level is the Observatory's typhoon signal: 1, 3, 8, 9, 10. There is no signal 2 or 5. Keep new systems tied to the storm.
-- Places are real; people, crimes and gangs are invented. Check a source before adding a fact about HKU, and never put the university's name or arms on something fictional.
+- Places and street shops are real. People, crimes, gangs and businesses involved in the story are invented. Keep real shop names clear of mission sites and out of the story. Check a source before adding a fact about HKU, and never put the university's name or arms on something fictional.
 - The story is about a cannabis ring, told from the side of someone who gets caught up in it. Do not explain how to grow, sell or hide drugs, do not make using them look good, and do not base anyone on a real defendant.
 - Guns are for the crew and, from signal 8, the police. Bystanders run away and cannot be shot, and officers who go down get up again. Keep it that way.
 - There are two renderers. The low and medium tiers use `src/world/material-factory/lite-material-factory.ts`, with one short shader per surface and no lights except one movable lantern. High and ultra use `src/world/material-factory/standard-material-factory.ts`. Look at both after changing how something is lit.

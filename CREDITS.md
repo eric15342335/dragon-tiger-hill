@@ -1,5 +1,13 @@
 # Credits
 
+## Western District survey
+
+The streets, track alignments and shop locations use © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The derived address and frontage data in `references/research/shops/` and `src/assets/shops.json` retain this licence. Run `bun run shops` to rebuild from the recorded survey. Hours are condensed for the game and estimated by category where missing. Place names and business names are used for identification. Their owners have no involvement in the story.
+
+Building outlines, storeys and terrain were checked against [Hong Kong government open data](https://data.gov.hk/en/terms-and-conditions), © The Government of the Hong Kong Special Administrative Region. Exact layer addresses and photo authors are in [the reference catalogue](references/places.json). Photos are used for comparison only. New architecture, shop displays, street props, vehicle details and lighting are original procedural work under the project's AGPL-3.0-or-later licence.
+
+## Assets
+
 | What                                                       | Who                                                                                                                                | Licence     | Changes                                      |
 | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ----------- | -------------------------------------------- |
 | People, and walking, idle, talking and phone motion        | [Microsoft Rocketbox](https://github.com/microsoft/Microsoft-Rocketbox)                                                            | MIT         | Simplified, retargeted, textures packed      |

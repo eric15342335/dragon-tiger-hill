@@ -15,7 +15,7 @@ import {
 
 import { rng } from '../rng';
 import { context2d } from './canvas';
-import type { Surfaces } from './textures';
+import { canvas, type Surfaces } from './textures';
 
 /** The drawings are laid out on a 256 grid, whatever size they are painted at. */
 const N = 256;
@@ -102,14 +102,7 @@ const shelves = (palette: string[], rows: number) => (s: Sheet, r: Rand) => {
   }
   s.glass('#8f867a', 0, 222, N, 34, 0.45);
 };
-const cartons = (s: Sheet, r: Rand) => {
-  s.glass('#2f2822', 0, 0, N, N, 0.45);
-  for (let y = 210; y > 20; y -= 38)
-    for (let x = -r.int(0, 20); x < N; x += 58) {
-      s.glass(r.pick(['#b08a5c', '#c39b6b', '#9c784e', '#a98356']), x, y, 55, 35, 0.6);
-      s.glass('#d9c39a', x + 24, y, 6, 35, 0.6);
-    }
-};
+
 /** Tiled walls, a menu board, a counter and stools. */
 const teahouse = (s: Sheet, r: Rand) => {
   s.glass('#e6e9df', 0, 0, N, 150, 0.8);
@@ -166,7 +159,124 @@ const shop = (inside: (s: Sheet, r: Rand) => void) => (s: Sheet, r: Rand) => {
 };
 
 const TINS = ['#b8443a', '#d8b04a', '#3f7a68', '#e6dcc6', '#a65a34', '#5d7fa0'];
-const JARS = ['#c98a3a', '#8a5a2c', '#e0c48a', '#6d3a22', '#b06a34'];
+/** Each card goes into the phone texture array and the desktop room's back wall. */
+function trade(index: number) {
+  return (s: Sheet, r: Rand) => {
+    const rect = s.glass;
+    const warm = index === 5 || index === 7 || index === 8;
+    rect(warm ? '#694335' : '#b8c8c6', 0, 0, 256, 256, 0.45);
+    rect(warm ? '#ffe0a4' : '#fffdec', 32, 7, 192, 7, 1);
+    rect('#606365', 0, 195, 256, 61, 0.15);
+    if (index === 3) {
+      for (let x = 6; x < 244; x += 20)
+        for (let y = 26; y < 160; y += 20) {
+          rect('#442f21', x, y, 19, 19, 0.55);
+          rect('#dec486', x + 6, y + 9, 7, 2, 0.8);
+        }
+      for (let x = 10; x < 240; x += 35) {
+        rect('#c68240', x, 119, 27, 40, 0.65);
+        rect('#d9ddd4', x, 115, 27, 5, 0.7);
+        rect('#ffdf8e', x + 3, 130, 19, 10, 0.7);
+      }
+    } else if (index === 4 || index === 5) {
+      for (let x = 10; x < 225; x += 60) {
+        rect(index === 4 ? '#b83422' : '#242824', x, 24, 55, 60, 0.68);
+        for (let i = 0; i < 6; i++) rect('#f5e6cb', x + 6, 32 + i * 7, r.int(16, 40), 2, 0.86);
+        rect('#302c29', x + 10, 112, 32, 25, 0.3);
+      }
+    } else if (index === 7) {
+      for (let x = 22; x < 247; x += 41) {
+        rect('#494443', x, 10, 2, 46, 0.4);
+        rect('#c84921', x - 13, 41, 28, 13, 0.95);
+        rect('#ffcd5b', x - 12, 54, 26, 4, 1);
+        rect('#612f1a', x - 4, 72, 8, 22, 0.7);
+        rect('#a83e13', x - 12, 89, 24, 48, 0.78);
+        rect('#eb8e34', x - 9, 91, 6, 38, 0.9);
+      }
+    } else if (index === 8) {
+      for (let y = 46; y < 210; y += 33) {
+        rect('#403630', 0, y, 256, 6, 0.35);
+        for (let x = 8; x < 230; x += 28) {
+          rect('#c77126', x, y - 13, 24, 13, 0.72);
+          rect('#ffbb51', x + 4, y - 17, 16, 7, 0.9);
+        }
+      }
+    } else if (index === 9) {
+      for (let x = 18; x < 220; x += 72) {
+        rect('#545e63', x, 43, 63, 105, 0.4);
+        rect('#abc8cc', x + 6, 54, 51, 39, 0.85);
+        rect('#212a2c', x + 18, 112, 29, 4, 0.2);
+      }
+    } else if (index === 10) {
+      for (let x = 4; x < 240; x += 42)
+        for (let y = 20; y < 208; y += 44) {
+          rect(r.chance(0.5) ? '#fff5cd' : '#feede4', x, y, 38, 40, 0.8);
+          rect('#d04230', x + 4, y + 5, 30, 5, 0.8);
+          rect('#828984', x + 4, y + 14, 13, 15, 0.4);
+          for (let q = 0; q < 4; q++) rect('#666863', x + 20, y + 14 + q * 4, 14, 2, 0.5);
+        }
+    } else if (index === 11) {
+      for (let x = 16; x < 230; x += 78) {
+        rect('#f8f4db', x, 22, 58, 118, 0.88);
+        rect('#88968a', x + 4, 28, 50, 106, 0.68);
+        rect('#372c26', x, 110, 58, 54, 0.45);
+      }
+    } else if (index === 13) {
+      for (let x = 6; x < 240; x += 62)
+        for (let y = 28; y < 180; y += 50) {
+          rect('#231e1d', x, y, 59, 46, 0.35);
+          rect(r.pick(['#5277a0', '#4bb7ad', '#b35b5d']), x + 4, y + 5, 51, 36, 0.8);
+        }
+    } else {
+      rect('#383a39', 0, 0, 256, 256, 0.26);
+      rect('#fcd398', 48, 12, 160, 5, 0.8);
+      for (let i = 0; i < 6; i++) {
+        rect('#a03827', 12, 90 + i * 16, 96, 14, 0.5);
+        rect('#ddddcf', 60, 92 + i * 16, 40, 3, 0.7);
+        rect('#181b19', 142, 55 + i * 25, 95, 22, 0.36);
+        rect('#595b58', 148, 58 + i * 25, 87, 3, 0.4);
+      }
+    }
+    if (index < 8 || index === 9) {
+      rect(warm ? '#8b5031' : '#e5e1cf', 0, 152, 256, 53, 0.57);
+      rect('#f8ead7', 0, 152, 256, 5, 0.75);
+    }
+  };
+}
+const CARDS = [
+  shelves(TINS, 7),
+  shelves(['#c3564a', '#e0b85a', '#6a9a86', '#f0e6d0'], 9),
+  pharmacy,
+  trade(3),
+  trade(4),
+  trade(5),
+  teahouse,
+  trade(7),
+  trade(8),
+  trade(9),
+  trade(10),
+  trade(11),
+  clothes,
+  trade(13),
+  trade(14),
+  shutter('#80908c'),
+];
+export function shopTexture() {
+  return canvas(1024, 1024, (g) => {
+    const r = rng(2019);
+    const rect = (c: string, x: number, y: number, w: number, h: number) => fill(g, c, x, y, w, h);
+    for (const [i, paint] of CARDS.entries()) {
+      g.save();
+      g.translate((i % 4) * N, Math.floor(i / 4) * N);
+      g.beginPath();
+      g.rect(0, 0, N, N);
+      g.clip();
+      paint({ wall: rect, glass: rect }, r);
+      g.restore();
+    }
+  });
+}
+
 const same = (paint: (s: Sheet, r: Rand) => void, times: number) => Array.from({ length: times }, () => paint);
 
 /** The first layer of each family and how many looks it has. Lit looks follow the dark ones. */
@@ -185,23 +295,15 @@ export const PANES = {
   forest: { layer: 11, looks: 1 },
   home: { layer: 12, looks: 5 },
   office: { layer: 22, looks: 2 },
-  shop: { layer: 26, looks: 9 },
-  campus: { layer: 35, looks: 2 },
+  shop: { layer: 26, looks: CARDS.length },
+  campus: { layer: 26 + CARDS.length, looks: 2 },
 } as const;
 const WINDOWS = [
   ...same(home(false), 5),
   ...same(home(true), 5),
   ...same(office(false), 2),
   ...same(office(true), 2),
-  shop(shelves(TINS, 7)),
-  shop(teahouse),
-  shop(shelves(JARS, 5)),
-  shop(cartons),
-  shop(pharmacy),
-  shop(clothes),
-  shop(shelves(['#c3564a', '#e0b85a', '#6a9a86', '#f0e6d0'], 9)),
-  shop(shutter('#8d9a98')),
-  shop(shutter('#4f7a70')),
+  ...CARDS.map(shop),
   ...same(campus(false), 2),
   ...same(campus(true), 2),
 ];
