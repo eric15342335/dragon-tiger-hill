@@ -137,6 +137,15 @@ function flight(k: GeometryBuilder, r: Road, i: number) {
     const depth = (r.z[i + 1] - r.z[i]) / count;
     k.box(concrete, x - 1.65, y - 0.32, z, 5.5, 0.32, depth, 'b');
     k.box(steel, x + 2.35, y - 0.32, z, 2.45, 0.32, depth, 'b');
+    const lip = z - depth / 2,
+      top = y + 0.018;
+    k.quad(
+      { mat: 'prop', c: hex('#e2af2d') },
+      [x + 1.19, top, lip + 0.05],
+      [x + 3.5, top, lip + 0.05],
+      [x + 3.5, top, lip],
+      [x + 1.19, top, lip],
+    );
   }
   const start = i === 0 || r.y[i] - r.y[i - 1] < 0.18;
   const end = i + 2 === r.n || r.y[i + 2] - r.y[i + 1] < 0.18;

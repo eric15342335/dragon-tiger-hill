@@ -373,7 +373,32 @@ function centennial(k: GeometryBuilder) {
   });
 }
 
+/** From the driveway up to the Main Library, Knowles and K.K. Leung. */
+function forecourts(k: GeometryBuilder) {
+  const paving: Style = { mat: 'paver', c: [1, 0.96, 0.87] };
+  function pave(left: number, right: number, front: number, back: number, y: number) {
+    const x = (left + right) / 2,
+      z = (front + back) / 2;
+    k.box(paving, x, y - 0.85, z, right - left, 0.85, back - front, 'b');
+    solid(k, x, y - 0.67, z, right - left, 0.67, back - front);
+  }
+  // The front of the old museum and the steps of the adjacent T.T. Tsui tower.
+  pave(194, 234, -5, 7, 55.07);
+  pave(68, 184, 37, 48, 55.07);
+  pave(69, 115, 56, 62, 57.07);
+  pave(128, 189, 59, 64, 59.07);
+  for (const [x, rise, run] of [
+    [92, 2, 8],
+    [144, 4, 11],
+    [178, 4, 11],
+  ]) {
+    k.at(x, 55.07, 48, Math.PI, () => steps(k, 10, rise, run - 0.01, paving));
+    ramp(x, 55.07, 48, x, 55.07 + rise, 48 + run, 5);
+  }
+}
+
 function streetAndPond(k: GeometryBuilder) {
+  forecourts(k);
   k.box({ mat: 'paver', c: [0.94, 0.97, 1] }, -92, 55.22, 41, 278, 0.85, 20, 'b');
   solid(k, -92, 55.4, 41, 278, 0.67, 20);
   // the driveway cuts into the ground here, so the forecourt carries its own collision and a ramp for cars
@@ -520,10 +545,22 @@ function battery(k: GeometryBuilder) {
         k.box(old, 0, -0.5, 0, w, 3.9, d);
         k.box({ mat: 'terrain' }, 0, 3.3, 0, w + 0.6, 0.5, d + 0.6);
         solid(k, 0, 0, 0, w, 3.8, d);
-        for (let i = -1; i <= 1; i++) {
-          if (w > d) k.box(paint('#14120e', 0.9), i * 4.6, 0, -d / 2 - 0.02, 1.7, 2.3, 0.1);
-          else k.box(paint('#14120e', 0.9), -w / 2 - 0.02, 0, i * 3.4, 0.1, 2.3, 1.6);
-        }
+        // Recessed bays of the two surviving concrete blocks, one facing north and one west.
+        const north = w > d;
+        k.at(north ? 0 : -w / 2, 0, north ? -d / 2 : 0, north ? Math.PI : -Math.PI / 2, () => {
+          const trim: Style = { mat: 'concrete', c: hex('#b1aa93') };
+          k.box(trim, 0, 2.94, 0.08, (north ? w : d) + 0.32, 0.33, 0.5);
+          for (let i = -1; i <= 1; i++) {
+            const offset = i * (north ? 4.6 : 3.4);
+            k.box(paint('#211f19', 0.94), offset, 0, 0.015, 1.64, 2.3, 0.05);
+            for (const s of [-1, 1]) k.box(trim, offset + s * 0.94, -0.1, 0.1, 0.26, 2.4, 0.3);
+            k.box(trim, offset, 2.3, 0.14, 2.42, 0.26, 0.4);
+            k.box(old, offset, 0, 0.17, 2.2, 0.16, 0.46);
+            for (const dx of [-0.6, -0.3, 0, 0.3, 0.6]) k.box(IRON, offset + dx, 0.16, 0.11, 0.044, 2.14, 0.04);
+            k.box(IRON, offset, 1.1, 0.13, 1.68, 0.075, 0.045);
+            solid(k, offset, 0, 0.11, 2.14, 2.56, 0.22);
+          }
+        });
       });
     // The marker stays at the battery for the finale. The two sockets sit at grade.
     k.at(16, 0, 14, 0, () => {

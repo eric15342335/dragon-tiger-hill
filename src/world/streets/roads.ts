@@ -25,6 +25,7 @@ import {
   terrainY,
   verge,
 } from '../layout';
+import { buildFurniture, tactile } from './furniture';
 import { buildStations } from './stations';
 import { escalators, routeFour, tramway } from './transit';
 
@@ -367,6 +368,7 @@ function skirt(k: GeometryBuilder, a: V3, b: V3, deep: number, kerb: boolean) {
 
 /** Paves what is left between a street and its buildings. Runs after the city, so it can stop at their walls. */
 export function buildVerges(k: GeometryBuilder) {
+  buildFurniture(k);
   for (const r of ROADS.filter((q) => q.walk > 2.3))
     for (const s of [-1, 1]) {
       const [a, b] = [s * verge(r), s * (verge(r) + VERGE)];
@@ -544,6 +546,10 @@ export function buildRoads(k: GeometryBuilder) {
           }
           // painted at the kerb, read by whoever is stepping off it
           for (const s of [-1, 1]) {
+            if (r.walk && r.y[c - 2] === r.y[c + 2]) {
+              const [x, , z] = at(r, c, -s * (r.hw + 0.62));
+              if (!other(r, x, z, 0.5, false, true)) tactile(k, s * (r.hw + 0.62));
+            }
             const x0 = s * (r.hw - 0.25);
             const x1 = s * (r.hw - 1.35);
             const z = s * 1.05;

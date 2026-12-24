@@ -203,9 +203,16 @@ export function steps(k: GeometryBuilder, w: number, rise: number, run: number, 
   const n = Math.max(2, Math.round(rise / 0.17));
   for (let i = 0; i < n; i++) {
     const y = (rise * i) / n;
-    // the lowest step goes deep, because the lawn in front of it dips
-    const deep = i ? 0.6 : 1.6;
+    // The lawn dips at the bottom. The long paved flights also span a hollow behind Main Building.
+    const deep = i && s.mat !== 'paver' ? 0.6 : 1.6;
     k.box(s, 0, y - deep, -(run * (i + 0.5)) / n, w, rise / n + deep, run / n + 0.02, 'b');
+    if (s.mat === 'paver' || s.mat === 'walk') {
+      const top = y + rise / n + 0.018,
+        front = -(run * i) / n,
+        edge = w / 2 - 0.08;
+      const stripe = paint(i === 0 || i === n - 1 ? '#dca82e' : '#666256');
+      k.quad(stripe, [-edge, top, front], [edge, top, front], [edge, top, front - 0.06], [-edge, top, front - 0.06]);
+    }
   }
   for (const q of [-1, 1]) {
     const x = q * (w / 2 + 0.06);

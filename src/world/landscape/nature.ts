@@ -196,6 +196,10 @@ function plant(density: number) {
       const z = edge ? r.pick([p.z0 + 1, p.z1 - 1]) : r.range(p.z0, p.z1);
       if (roadsNear(x, z, 12).every((n) => n.d > verge(n.road) + 1.5)) put('shrub', x, z, r.range(0.55, 0.95));
     }
+  // Clear the paved approaches after planting, preserving the random sequence for the rest of the grove.
+  plants.shrub = plants.shrub.filter(
+    ({ x, z }) => !(x > 66 && x < 191 && z > 35 && z < 65) && !(x > 192 && x < 236 && z > -8 && z < 10),
+  );
   // street trees along the harbour road
   for (const id of ['CRW', 'QRW']) {
     const q = road(id);
