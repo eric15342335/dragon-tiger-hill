@@ -3,11 +3,11 @@
  * floor, giant Ionic loggia in front of red brick, four turrets, clock tower, four palm courtyards
  * and tiled arcades you can walk through. Local frame: front face at z = 0, building runs to z = -62.
  */
-import { ExtrudeGeometry, Matrix4, Shape, Vector2 } from 'three/webgpu';
+import { CylinderGeometry, ExtrudeGeometry, Matrix4, Shape, Vector2 } from 'three/webgpu';
 
 import { hex, type GeometryBuilder } from '../../core/geometry/geometry-builder';
 import { addLight } from '../atmosphere/lightmap';
-import { ramp, solid } from '../colliders';
+import { ramp, roundPost, solid } from '../colliders';
 import {
   arcade,
   balustrade,
@@ -92,9 +92,10 @@ function courtyard(k: GeometryBuilder, [x0, x1, z0, z1]: Rect, seed: number) {
       [0.35, 0.5, 1.1],
       [0.95, 1.5, 0.16],
       [0.2, 1.6, 0.7],
-    ])
-      k.box(PLASTER, cx, y, cz, r * 1.5, h, r * 1.5);
-    solid(k, cx, 0, cz, 2, 1.6, 2);
+    ]) {
+      k.add(PLASTER, new CylinderGeometry(r, r, h, 20), move(cx, y + h / 2, cz));
+      roundPost(k, cx, y, cz, r, h);
+    }
   }
 }
 

@@ -2,13 +2,14 @@ import { beforeEach, expect, it } from 'vitest';
 
 import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
 import { signUV } from '../../src/world/buildings/signs';
-import { boxes } from '../../src/world/colliders';
+import { boxes, posts } from '../../src/world/colliders';
 import { road, roadsNear } from '../../src/world/layout';
 import { buildStations } from '../../src/world/streets/stations';
 import { escalators, routeFour, tramway } from '../../src/world/streets/transit';
 
 beforeEach(() => {
   boxes.length = 0;
+  posts.length = 0;
 });
 
 it('keeps the signs at both station entrances and the pier distinct, clear of the road legends', () => {
@@ -45,12 +46,12 @@ it('keeps both covered flights clear of Third Street and Queen’s Road West', (
 
 it('keeps Route 4 piers between the traffic lanes and away from side streets', () => {
   routeFour(new GeometryBuilder());
-  const piers = boxes.filter((b) => b.hy > 3);
+  const piers = posts.filter((b) => b.hy > 3);
   expect(piers.length).toBeGreaterThan(10);
   for (const b of piers) {
     const near = roadsNear(b.x, b.z, 10);
     expect(near.map((n) => n.road.id)).toEqual(['CRW']);
-    expect(near[0].d + b.hz).toBeLessThan(1);
+    expect(near[0].d + b.radius).toBeLessThan(1);
   }
 });
 

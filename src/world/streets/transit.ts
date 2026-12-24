@@ -2,7 +2,7 @@
 import { CatmullRomCurve3, CylinderGeometry, Matrix4, Vector3 } from 'three/webgpu';
 
 import { hex, type GeometryBuilder, type Style, type V3 } from '../../core/geometry/geometry-builder';
-import { railing, solid } from '../colliders';
+import { railing, roundPost, solid } from '../colliders';
 import { KERB, road, roadsNear, type Road } from '../layout';
 
 const concrete: Style = { mat: 'concrete', c: hex('#bdbaae') };
@@ -34,7 +34,7 @@ export function routeFour(k: GeometryBuilder) {
       solid(k, 0, -0.3, 0, 5, 0.55, 1.8);
       k.add(concrete, shaft, new Matrix4().makeTranslation(0, 4.35, 0));
       k.add(concrete, capital, new Matrix4().makeTranslation(0, 9.1, 0));
-      solid(k, 0, 0.25, 0, 1.48, 9.55, 1.48);
+      roundPost(k, 0, 0.25, 0, 0.75, 9.55);
       k.box(concrete, 0, 9.4, 0, 3.8, 0.4, 7.6);
       for (const s of [-1, 1]) k.box(turquoise, s * 0.76, 0.25, 0, 0.09, 9.2, 0.17);
     });
@@ -84,7 +84,7 @@ export function tramway(k: GeometryBuilder) {
       const off = s * (r.hw + 1.5);
       const [x, y, z] = at(i, off, KERB);
       k.box(steel, x, y, z, 0.095, 6.25, 0.095);
-      solid(k, x, y, z, 0.095, 6.25, 0.095);
+      roundPost(k, x, y, z, 0.055, 6.25, true);
       wire(k, at(i, off, 6.3), at(i, 0, 5.65));
     }
   }

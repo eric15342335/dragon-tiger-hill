@@ -1,7 +1,7 @@
 /** Rapier world: static collision for the whole map plus helpers shared by every moving thing. */
 import { ColliderDesc, HalfSpace, init, Ray, World } from '@dimforge/rapier3d-compat';
 
-import { boxes, tri } from '../world/colliders';
+import { boxes, posts, tri } from '../world/colliders';
 import { BOUNDS, EDGE, HEIGHTS, HNX, HNZ, SIZE } from '../world/layout';
 
 export const GROUP = { world: 1, player: 2, vehicle: 4, prop: 8 } as const;
@@ -55,6 +55,22 @@ export function collisionMesh() {
     );
     add(corners, [4, 6, 5, 4, 7, 6, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]);
   }
+  // An octagon is enough for navigation. Wind the top and the walls outwards for Recast.
+  const sides = 8;
+  for (const post of posts) {
+    const base = positions.length / 3;
+    for (const y of [post.y - post.hy, post.y + post.hy])
+      for (let i = 0; i < sides; i++) {
+        const a = (i * 2 * Math.PI) / sides;
+        positions.push(post.x + post.radius * Math.cos(a), y, post.z + post.radius * Math.sin(a));
+      }
+    for (let i = 0; i < sides; i++) {
+      const a = base + i,
+        b = base + ((i + 1) % sides);
+      indices.push(a, a + sides, b + sides, a, b + sides, b);
+      if (i > 0 && i < sides - 1) indices.push(base + sides, b + sides, a + sides);
+    }
+  }
   const stamp = Math.round(mix(mix(7, positions), indices));
   return { positions: Float32Array.from(positions), indices: Uint32Array.from(indices), stamp };
 }
@@ -75,6 +91,7 @@ export async function createPhysics(): Promise<PhysicsWorld> {
         .setRotation({ x: 0, y: Math.sin(b.ry / 2), z: 0, w: Math.cos(b.ry / 2) }),
       b.soft,
     );
+  for (const p of posts) fixed(ColliderDesc.cylinder(p.hy, p.radius).setTranslation(p.x, p.y, p.z), p.soft);
   // the edge of the map is solid all the way out and all the way up, so no speed, ramp or umbrella gets past it
   for (const [x, z, nx, nz] of [
     [EDGE.minX, 0, 1, 0],

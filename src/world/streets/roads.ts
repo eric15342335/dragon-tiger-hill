@@ -9,7 +9,7 @@ import { clearance } from '../../logic/footprint';
 import { addLight } from '../atmosphere/lightmap';
 import { FOOTPRINTS, type Footprint } from '../buildings/city';
 import { signUV } from '../buildings/signs';
-import { barrier, railing, solid, triFan, triQuad } from '../colliders';
+import { barrier, railing, roundPost, solid, triFan, triQuad } from '../colliders';
 import type { Road } from '../layout';
 import {
   EDGE,
@@ -474,7 +474,8 @@ export function buildRoads(k: GeometryBuilder) {
             clear,
             (a, b, side) => {
               // the next length carries on from here, unless a junction has cut it away
-              if ((side === 'start' || side === 'end') && !other(r, a[0], a[2], 3, false, true)) return;
+              const continues = (side === 'start' && i > 0) || (side === 'end' && j < r.n - 1);
+              if (continues && !other(r, a[0], a[2], 3, false, true)) return;
               const kerb = side === 'near' || ROADS.some((n) => n === side && !outranks(n, r));
               // easing can leave a pavement lower than its own carriageway, whose edge then needs closing
               const [c, d] = side === 'near' ? [carriageway(r, a), carriageway(r, b)] : [a, b];
@@ -501,6 +502,7 @@ export function buildRoads(k: GeometryBuilder) {
       const l = at(r, i, s * (hw - 1.4));
       addLight(l[0], l[2], r.lanes === 4 ? 19 : 16, warm ? '#ff9a45' : '#d9e4ff', warm ? 0.95 : 0.6);
       k.at(p[0], p[1], p[2], Math.atan2(r.tx[i], r.tz[i]) + (s > 0 ? 0 : Math.PI), () => {
+        roundPost(k, 0, 0, 0, 0.12, h, true);
         k.add(post, new CylinderGeometry(0.06, 0.1, h, 8), new Matrix4().makeTranslation(0, h / 2, 0));
         k.add(post, new CylinderGeometry(0.14, 0.16, 0.9, 8), new Matrix4().makeTranslation(0, 0.45, 0));
         k.box(post, 0.95, h - 0.06, 0, 1.9, 0.07, 0.07);
@@ -584,7 +586,7 @@ export function buildRoads(k: GeometryBuilder) {
           (_x, y, _z, u) => [u * 6, y],
         );
         k.box(con, 0, top - 1.1, 0, 7.4, 1.1, 1.9);
-        solid(k, 0, b, 0, 2, top - b, 2);
+        roundPost(k, 0, b, 0, 1.08, top - b);
       }
     });
   }

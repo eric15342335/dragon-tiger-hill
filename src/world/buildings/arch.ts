@@ -11,7 +11,7 @@ import {
 } from 'three/webgpu';
 
 import { hex, type GeometryBuilder, type RGB, type Style } from '../../core/geometry/geometry-builder';
-import { railing, solid } from '../colliders';
+import { railing, roundPost, solid } from '../colliders';
 import { fac } from './city';
 
 export const STONE: Style = { mat: 'stone' };
@@ -87,6 +87,7 @@ export function balustrade(k: GeometryBuilder, x0: number, x1: number, y: number
 /** Ionic column: plinth, tapered shaft, volutes and abacus. */
 export function column(k: GeometryBuilder, x: number, y: number, z: number, h: number, r = 0.42) {
   const q = r / 0.42;
+  if (r >= 0.28) roundPost(k, x, y, z, 0.5 * q, h);
   k.box(PLASTER, x, y, z, 1.15 * q, 0.24, 1.15 * q);
   k.add(PLASTER, new CylinderGeometry(0.5 * q, 0.54 * q, 0.22, 18), move(x, y + 0.35, z));
   const body = h - 0.46 - 0.62 * q;
@@ -235,7 +236,7 @@ export function modern(k: GeometryBuilder, o: ModernSpec) {
     for (let x = -o.w / 2 + 1; x <= o.w / 2 - 1; x += (o.w - 2) / Math.max(1, Math.round(o.w / 7)))
       for (const z of [-o.d / 2 + 1, o.d / 2 - 1]) {
         k.add(CONCRETE, new CylinderGeometry(0.42, 0.42, base, 12), move(x, base / 2, z));
-        solid(k, x, 0, z, 0.8, base, 0.8);
+        roundPost(k, x, 0, z, 0.42, base);
       }
     k.box(
       fac([0.6, 0.6, 0.58], o.seed + 0.5, 0.85, 1, 2.4, base, 2.3, base - 0.6),

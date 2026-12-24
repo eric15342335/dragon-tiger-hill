@@ -33,6 +33,7 @@ import { dissolving } from '../../core/rendering/detail';
 import { refreshScenery, settle } from '../../core/rendering/still';
 import { rng } from '../../core/rng';
 import { FOOTPRINTS, isFree } from '../buildings/city';
+import { posts } from '../colliders';
 import { BOUNDS, groundY, PADS, road, roadsNear, terrainY, verge } from '../layout';
 
 type Part = (typeof trees)['banyan']['wood'];
@@ -205,6 +206,12 @@ function plant(density: number) {
       if (id === 'CRW' && roadsNear(x, z, 20).every((n) => n.road === q || n.d > verge(n.road) + 4))
         put('street', x, z, 0.78);
     }
+  }
+  // Street-level trunks are solid. The later forest depends on quality and cannot enter the shared navigation map.
+  for (const kind of ['palm', 'banyan', 'street'] as const) {
+    const radius = { palm: 0.25, banyan: 0.55, street: 0.2 }[kind];
+    for (const p of plants[kind])
+      posts.push({ x: p.x, y: p.y + 2 * p.s, z: p.z, radius: radius * p.s, hy: 2 * p.s, soft: false });
   }
   // forest on the slopes of Lung Fu Shan and every unbuilt bank below it
   const gap = 11.5 / Math.sqrt(density);

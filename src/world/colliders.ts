@@ -14,6 +14,30 @@ export interface BoxC {
   /** Stops bodies but not bullets, sight or the camera, like the bars of a railing. */
   soft?: boolean;
 }
+/** Upright cylinders use a shared centre and half-height in Rapier and in the walking map. */
+export interface Post {
+  x: number;
+  y: number;
+  z: number;
+  radius: number;
+  hy: number;
+  soft: boolean;
+}
+export const posts: Post[] = [];
+export function roundPost(
+  k: GeometryBuilder,
+  x: number,
+  y: number,
+  z: number,
+  radius: number,
+  height: number,
+  soft = false,
+) {
+  const [wx, wy, wz] = k.world(x, y + height / 2, z);
+  const scale = k.m.getMaxScaleOnAxis();
+  posts.push({ x: wx, y: wy, z: wz, radius: radius * scale, hy: (height * scale) / 2, soft });
+}
+
 export const boxes: BoxC[] = [];
 export const tri = { v: [] as number[], i: [] as number[] };
 const p = new Vector3(),

@@ -12,7 +12,7 @@ import {
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
 import { rng } from '../../core/rng';
 import { addLight } from '../atmosphere/lightmap';
-import { railing, ramp, solid } from '../colliders';
+import { railing, ramp, roundPost, solid, triFan, triQuad } from '../colliders';
 import { groundY, SEA_Y } from '../layout';
 import {
   balustrade,
@@ -59,6 +59,7 @@ function pool(k: GeometryBuilder, x: number, z: number, r: number, color: string
 /** Black iron campus lamp with a warm globe. */
 function globeLamp(k: GeometryBuilder, x: number, y: number, z: number, warm = '#ffc078') {
   k.at(x, y, z, 0, () => {
+    roundPost(k, 0, 0, 0, 0.12, 3.4, true);
     k.add(IRON, new CylinderGeometry(0.05, 0.09, 3.4, 8), move(0, 1.7, 0));
     k.add(IRON, new CylinderGeometry(0.16, 0.2, 0.4, 8), move(0, 0.2, 0));
     k.add({ mat: 'neon', c: hex(warm), a: [0, 0, 5.5, 0] }, new SphereGeometry(0.24, 10, 8), move(0, 3.6, 0));
@@ -103,7 +104,6 @@ function hungHingYing(k: GeometryBuilder) {
     for (const s of [-1, 1]) {
       k.box(BRICK, s * 2.48, 0, 4.55, 0.85, 4.2, 0.6);
       column(k, s * 1.78, 0.18, 5.24, 3.94, 0.29);
-      solid(k, s * 1.78, 0.18, 5.24, 0.64, 3.94, 0.64);
     }
     const arch = new Shape();
     arch.absarc(0, 0, 2.26, 0, Math.PI, false);
@@ -183,7 +183,7 @@ function modernBlocks(k: GeometryBuilder) {
   k.at(12, 56, 0, 0, () => {
     modern(k, { w: 38, d: 26, h: 51, wall: hex('#799794'), cell: [2.5, 3.9, 2.4, 3.7], seed: 0.37, fins: 'v' });
     k.add(CONCRETE, new CylinderGeometry(4.2, 4.2, 52, 16), move(0, 26, 13));
-    solid(k, 0, 0, 14, 6.8, 52, 5.4);
+    roundPost(k, 0, 0, 13, 4.2, 52);
     for (let i = 0; i < 13; i++)
       k.add(paint('#557677', 0.4, 0.22), new CylinderGeometry(4.24, 4.24, 2.4, 16), move(0, 2 + 4 * i, 13));
   });
@@ -353,7 +353,10 @@ function centennial(k: GeometryBuilder) {
   k.box(CONCRETE, -213, 63, 68, 130, 0.5, 11);
   k.box({ mat: 'terrain' }, -213, 63.4, 68, 126, 0.25, 8);
   for (let x = -270; x <= -156; x += 9.5) {
-    if (Math.abs(x + 213) > 30) k.add(CONCRETE, new CylinderGeometry(0.35, 0.35, 5, 10), move(x, 60.5, 72));
+    if (Math.abs(x + 213) > 30) {
+      k.add(CONCRETE, new CylinderGeometry(0.35, 0.35, 5, 10), move(x, 60.5, 72));
+      roundPost(k, x, 58, 72, 0.35, 5);
+    }
     addLight(x, 61, 9, '#fff0d2', 0.55);
   }
   // launch deck on the middle tower
@@ -395,8 +398,10 @@ function streetAndPond(k: GeometryBuilder) {
   k.box({ mat: 'paver', c: [0.95, 0.95, 1] }, -213, 57.22, 62, 160, 0.85, 11, 'b');
   // covered walkway down University Street
   for (let x = -200; x <= 20; x += 11) {
-    for (const z of [35, 39.4])
+    for (const z of [35, 39.4]) {
       k.add(paint('#e8e6de', 0.5, 0.2), new CylinderGeometry(0.11, 0.11, 3.4, 8), move(x, 57.7, z));
+      roundPost(k, x, 56, z, 0.11, 3.4, true);
+    }
     k.box(paint('#e8e6de', 0.5, 0.2), x, 59.3, 37.2, 0.16, 0.16, 5.6);
     addLight(x + 5, 37, 10, '#fff1d8', 0.62);
     k.box({ mat: 'neon', c: hex('#fff1d8'), a: [0, 0, 5, 0] }, x + 5, 59.36, 37.2, 1.6, 0.06, 0.14);
@@ -425,7 +430,7 @@ function streetAndPond(k: GeometryBuilder) {
     water,
     new Matrix4().makeScale(rx, 1, rz).setPosition(px, 60.32, pz),
   );
-  solid(k, px, 59.7, pz, rx * 1.6, 0.6, rz * 1.6);
+  triFan(ring.map((a) => k.world(px + rx * Math.sin(a), 60.33, pz + rz * Math.cos(a))));
   const r = rng(23);
   for (let i = 0; i < 70; i++) {
     const a = r.range(0, 6.28);
@@ -474,6 +479,8 @@ function streetAndPond(k: GeometryBuilder) {
     [-30, 49, Math.PI],
   ])
     k.at(x, groundY(x, z), z, ry, () => {
+      solid(k, 0, 0, 0, 1.8, 0.5, 0.5);
+      solid(k, 0, 0.5, -0.26, 1.8, 0.42, 0.05);
       for (const q of [-0.7, 0.7]) k.box(IRON, q, 0, 0, 0.07, 0.45, 0.5);
       for (const q of [-0.18, 0, 0.18]) k.box(paint('#7a4a26', 0.7), 0, 0.45, q, 1.8, 0.05, 0.14);
       for (const q of [0.62, 0.8]) k.box(paint('#7a4a26', 0.7), 0, q, -0.26, 1.8, 0.12, 0.05);
@@ -497,6 +504,7 @@ function battery(k: GeometryBuilder) {
             solid(k, 0, 0, 0, 0.9, 1.5, 1.64);
           });
         }
+        roundPost(k, 0, 0, 0, 2.4, 0.5);
         k.add(old, new CylinderGeometry(2.3, 2.5, 0.5, 24), move(0, 0.25, 0));
         k.add(
           paint('#4a3a2c', 0.7, 0.6),
@@ -535,7 +543,21 @@ function battery(k: GeometryBuilder) {
           new TorusGeometry(0.24, 0.05, 8, 20),
           new Matrix4().makeRotationX(Math.PI / 2).setPosition(s * 1.05, 0.04, 0.7),
         );
-      solid(k, 0, 0, 0, 0.65, 1.84, 0.65);
+      // Match the rotated, four-sided stone down to its tapered tip.
+      const rim = (radius: number, h: number) =>
+        [0, 1, 2, 3].map((i) => {
+          const a = Math.PI / 4 + (i * Math.PI) / 2;
+          return k.world(radius * Math.sin(a), h, radius * Math.cos(a));
+        });
+      const bottom = rim(0.46, 0),
+        shoulder = rim(0.34, 1.5),
+        tip = rim(0.02, 1.84);
+      for (let i = 0; i < 4; i++) {
+        const j = (i + 1) % 4;
+        triQuad(bottom[i], bottom[j], shoulder[j], shoulder[i]);
+        triQuad(shoulder[i], shoulder[j], tip[j], tip[i]);
+      }
+      triFan(tip);
     });
     const uv = signUV('p', 6);
     k.at(-30, 0, -16, 0, () => {
@@ -603,8 +625,10 @@ function pier(k: GeometryBuilder) {
         });
       solid(k, x, 3.24, z, 6.1, h * 2.6, 2.44);
     }
-  for (let x = -500; x <= 500; x += 12)
+  for (let x = -500; x <= 500; x += 12) {
     k.add(paint('#2b2e2c', 0.6, 0.6), new CylinderGeometry(0.28, 0.34, 0.6, 10), move(x, 3.5, -341.4));
+    roundPost(k, x, 3.2, -341.4, 0.31, 0.6);
+  }
   for (const x of [-90, 28, 130])
     k.at(x, 3.24, -338, 0, () => {
       // derrick-barge cranes, a Western District signature
@@ -627,6 +651,7 @@ function pier(k: GeometryBuilder) {
     });
   for (let x = -210; x <= 260; x += 26) {
     k.box(IRON, x, 3.24, -325, 0.16, 8, 0.16);
+    roundPost(k, x, 3.24, -325, 0.09, 8, true);
     k.box({ mat: 'neon', c: hex('#ffa64d'), a: [0, 0, 9, 0] }, x, 11.2, -326, 0.6, 0.14, 1.2);
     addLight(x, -329, 17, '#ff9a45', 0.85);
   }
