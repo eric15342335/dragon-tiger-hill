@@ -1,7 +1,9 @@
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 
-import { PLACES, road, roadsNear } from '../../src/world/layout';
+import { NET, directions } from '../../src/actors/vehicles/road-network';
+import { PLACES, road, roadName, roadsNear } from '../../src/world/layout';
 
+vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
 function place(id: string) {
   const p = PLACES.find((q) => q.id === id);
   if (!p) throw new Error(id);
@@ -33,4 +35,42 @@ it('reaches the junctions in order across town and uphill', () => {
   for (const id of ['WAT', 'WES', 'CEN']) crossings(id, ['CRW', 'DVR', 'QRW', 'THI', 'PFL']);
   crossings('THI', ['WAT', 'WES', 'CEN']);
   expect.soft(road('PKF').z[0], 'Pokfield ends inland').toBeGreaterThan(-190);
+});
+
+it('keeps the chase alignment continuous as the name changes at Water Street', () => {
+  const r = road('PFL');
+  expect(
+    roadName(
+      r,
+      r.x.findIndex((x) => x < 200),
+    ),
+  ).toMatchObject({ id: 'BON', zh: '般咸道' });
+  expect(
+    roadName(
+      r,
+      r.x.findIndex((x) => x < -40),
+    ),
+  ).toMatchObject({ id: 'PFL', zh: '薄扶林道' });
+  expect(directions({ x: 205, y: 40, z: -80 }, { x: -60, y: 46, z: -54 }).every((e) => e.road === 'PFL')).toBe(true);
+});
+it('leaves Centre Street open below Queen’s Road and routes through traffic around the escalators', () => {
+  const r = road('CEN');
+  const links = NET.edges()
+    .map((e) => NET.getEdgeAttributes(e))
+    .filter((e) => e.road === r.id);
+  expect(links.length).toBeGreaterThan(0);
+  expect(Math.max(...links.flatMap((e) => [r.z[e.from], r.z[e.to]]))).toBeLessThan(-187);
+  const route = directions({ x: 330, y: 12, z: -194 }, { x: 330, y: 38, z: -92 });
+  expect(route.some((e) => e.road === 'WES' || e.road === 'WAT')).toBe(true);
+});
+it('joins Pokfield and Smithfield at grade and connects both ends of Water Street', () => {
+  crossings('PKF', ['SMI', 'PFL']);
+  crossings('SMI', ['DVR', 'QRW', 'PKF']);
+  const streets = road('WAT');
+  const from = { x: -20, y: 3.6, z: -312 },
+    to = { x: -20, y: 45.7, z: -57 };
+  // At the exact crossing the route can begin with a zero-metre leg on Connaught Road.
+  const path = directions(from, to).filter((s) => s.length > 0);
+  expect(path).toHaveLength(4);
+  expect(path.every((s) => s.road === streets.id)).toBe(true);
 });

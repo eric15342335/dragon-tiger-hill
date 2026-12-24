@@ -73,4 +73,4 @@ Cloudflare refuses any file over 25 MiB, so it cannot host the single file.
 
 AGPL-3.0-or-later. Assets by other people are listed in [CREDITS.md](CREDITS.md).
 
-This is a personal, non-commercial project. It is not connected with the University of Hong Kong or with any other game. The story borrows its subject from Hong Kong news about cannabis cases. The people and events in it are made up.
+This is a personal, non-commercial project. It is not connected with the University of Hong Kong or with any other game. The story borrows its subject from Hong Kong news about cannabis cases. The people, events and businesses in the story are made up. Real shop signs help you find your way around the district. These shops have no part in the story or sponsorship of the game. Names and marks belong to their owners. See [credits](CREDITS.md) for the OpenStreetMap survey and licence.

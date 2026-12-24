@@ -55,7 +55,7 @@ The error of each point is in `map.points`.
 
 `toGame` and `toReal` in `scripts/lib/references.ts` convert both ways, and `fit` finds the values again when points change. A unit test fails when the recorded values no longer match the points.
 
-`expected` in the index is where a place would stand if the game followed the conversion. Use the difference from `game` to see what is out of order, such as a building on the wrong side of another. A difference below about 90 metres says little. For real distances, measure on the maps.
+`expected` in the index is where a place would stand if the game followed the conversion. Use the difference from `game` to see what is out of order, such as a building on the wrong side of another. A difference smaller than the fitted RMS error alone says little. For real distances, measure on the maps.
 
 ## How to compare
 
