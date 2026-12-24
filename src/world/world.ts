@@ -77,7 +77,7 @@ export async function buildWorld(
   const town = builder.finish(mats, {
     cast: (name) => q.shadows > 0 && !NO_CAST.has(name),
     reach: lite ? { 0: 55, 1: 190 } : { 0: 160, 1: 520 },
-    ...(lite ? { packingStrategy: lite.packingStrategy, cell: 1.6 } : {}),
+    ...(lite ? { packingStrategy: lite.packingStrategy, cell: 1.6 } : { cell: 1.1 }),
   });
   const detail = new Detail();
   detail.collect(town);
