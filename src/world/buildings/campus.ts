@@ -113,7 +113,8 @@ function hungHingYing(k: GeometryBuilder) {
       new ExtrudeGeometry(arch, { depth: 2.25, bevelEnabled: false, curveSegments: 10 }),
       new Matrix4().makeScale(1, 0.5, 1).setPosition(0, 4.06, 3.58),
     );
-    pool(k, 0, 7, 12, '#ffbd86');
+    // Light the recessed doorway without washing out the moon shadows across the forecourt.
+    pool(k, 0, 5, 3.8, '#ffbd86', 0.18);
   });
 }
 
