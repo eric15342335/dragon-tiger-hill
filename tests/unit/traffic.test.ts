@@ -46,3 +46,18 @@ it('stops a car at the Centre Street steps and only recycles it out of sight', (
   expect(registry.has(car)).toBe(false);
   world.free();
 });
+
+it('keeps a tram in the world but clears its interior when it encloses the camera', () => {
+  const world = new World({ x: 0, y: 0, z: 0 });
+  const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
+  const tram = registry.spawn('tram', 0, 4, 0, 0, false);
+  const eye = tram.position.clone();
+  eye.y += tram.model.centre;
+  registry.sync(1 / 60, eye);
+  expect(tram.mesh.visible).toBe(false);
+  expect(registry.has(tram)).toBe(true);
+  eye.x += 4;
+  registry.sync(1 / 60, eye);
+  expect(tram.mesh.visible).toBe(true);
+  world.free();
+});

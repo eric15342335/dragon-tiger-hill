@@ -200,6 +200,12 @@ function plant(density: number) {
   plants.shrub = plants.shrub.filter(
     ({ x, z }) => !(x > 66 && x < 191 && z > 35 && z < 65) && !(x > 192 && x < 236 && z > -8 && z < 10),
   );
+  // The retaining wall drops to pavement height at Water Street. Leave the junction
+  // open so low branches don't cover the pedestrian crossing or the follow camera.
+  const water = road('WAT');
+  plants.banyan = plants.banyan.filter(
+    ({ x, z }) => Math.hypot(x - water.x[water.n - 1], z - water.z[water.n - 1]) > 15,
+  );
   // street trees along the harbour road
   for (const id of ['CRW', 'QRW']) {
     const q = road(id);

@@ -104,7 +104,10 @@ export class VehicleRegistry {
       const from = away / share;
       // never nearer on a slow machine: the shape of a car is easy to see, and the processor gains nothing
       v.mesh.geometry = away > 40 ? v.model.far : v.model.geometry;
-      v.mesh.visible = from < 420;
+      // A passing double-decker can enclose the chase camera. Don't draw its inside walls over Kit.
+      const inside = away < 12 && v.pierce(eye, v.forward) === 0;
+      v.mesh.visible = from < 420 && !inside;
+      if (inside) continue;
       if (from < 65) this.lettering?.add(v);
       if (from < WHEEL_REACH + 3) v.writeWheels(this.wheelPool, away < WHEEL_DETAIL);
     }
