@@ -502,7 +502,15 @@ export function buildRoads(k: GeometryBuilder) {
         h = r.lanes === 4 ? 9 : 7.2; // arm points at the road
       LAMPS.push({ x: p[0], y: p[1], z: p[2], ry, h, warm });
       const l = at(r, i, s * (hw - 1.4));
-      addLight(l[0], l[2], r.lanes === 4 ? 19 : 16, warm ? '#ff9a45' : '#d9e4ff', warm ? 0.95 : 0.6);
+      addLight(
+        l[0],
+        l[2],
+        r.lanes === 4 ? 19 : 16,
+        warm ? '#ff9a45' : '#d9e4ff',
+        warm ? 0.95 : 0.6,
+        undefined,
+        l[1] + h,
+      );
       k.at(p[0], p[1], p[2], Math.atan2(r.tx[i], r.tz[i]) + (s > 0 ? 0 : Math.PI), () => {
         roundPost(k, 0, 0, 0, 0.12, h, true);
         k.add(post, new CylinderGeometry(0.06, 0.1, h, 8), new Matrix4().makeTranslation(0, h / 2, 0));

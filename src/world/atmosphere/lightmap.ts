@@ -45,6 +45,7 @@ import { U } from '../../core/rendering/shared-uniforms';
 import { cover, HEADROOM, lay } from '../../logic/shelter';
 import type { Footprint } from '../buildings/city';
 import { BOUNDS, HEIGHTS, HNX, HNZ, SEA_Y, SIZE } from '../layout';
+import { lampOutline, skyMask } from './occlusion';
 
 const G = 1024,
   S = 2048;
@@ -62,6 +63,8 @@ const glow = mk(G),
 const px = (x: number, n: number) => ((x - BOUNDS.minX) / SIZE.x) * n,
   pz = (z: number, n: number) => ((z - BOUNDS.minZ) / SIZE.z) * n;
 
+// Deferred until commitRoofs has rasterised all the buildings. No extra texture or draw per frame.
+const lamps: (() => void)[] = [];
 export function addLight(
   x: number,
   z: number,
@@ -69,6 +72,7 @@ export function addLight(
   color: string,
   power = 1,
   tube?: { dx: number; dz: number; w: number },
+  lampY?: number,
 ) {
   const blob = (g: CanvasRenderingContext2D, n: number, r: number, a: number) => {
     const X = px(x, n),
@@ -78,6 +82,12 @@ export function addLight(
     g.save();
     g.translate(X, Y);
     g.scale(1, ry / rx);
+    if (lampY !== undefined && g === glow) {
+      g.beginPath();
+      for (const [dx, dz] of lampOutline(ROOFS, x, lampY, z, r)) g.lineTo((dx * rx) / r, (dz * rx) / r);
+      g.closePath();
+      g.clip();
+    }
     const q = g.createRadialGradient(0, 0, 0, 0, 0, rx);
     g.globalAlpha = Math.min(1, a);
     q.addColorStop(0, color);
@@ -87,7 +97,9 @@ export function addLight(
     g.fillRect(-rx, -rx, rx * 2, rx * 2);
     g.restore();
   };
-  blob(glow, G, radius, 0.42 * power);
+  const pool = () => blob(glow, G, radius, 0.42 * power);
+  if (lampY === undefined) pool();
+  else lamps.push(pool);
   if (tube) {
     spark.save();
     spark.globalAlpha = Math.min(1, power);
@@ -146,10 +158,15 @@ function hidden(houses: readonly Footprint[]) {
 
 /** Uploads the finished light maps and ground heights once every lamp and building site is placed. */
 export function commitLights(houses: readonly Footprint[]) {
+  for (const paint of lamps) paint();
+  lamps.length = 0;
   const shade = hidden(houses);
   for (const [i, h] of HEIGHTS.entries()) {
     heights[i * 4] = DataUtils.toHalfFloat(h);
-    heights[i * 4 + 1] = DataUtils.toHalfFloat(Math.min(0.8, shade[i]));
+    const x = BOUNDS.minX + ((i % HNX) * SIZE.x) / (HNX - 1);
+    const z = BOUNDS.minZ + (Math.floor(i / HNX) * SIZE.z) / (HNZ - 1);
+    const blocked = skyMask(ROOFS, x, h, z);
+    heights[i * 4 + 1] = DataUtils.toHalfFloat(Math.min(0.84, 0.45 * shade[i] + 0.64 * blocked));
     heights[i * 4 + 3] = DataUtils.toHalfFloat(1);
   }
   heightTex.needsUpdate = true;

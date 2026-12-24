@@ -64,7 +64,7 @@ function globeLamp(k: GeometryBuilder, x: number, y: number, z: number, warm = '
     k.add(IRON, new CylinderGeometry(0.16, 0.2, 0.4, 8), move(0, 0.2, 0));
     k.add({ mat: 'neon', c: hex(warm), a: [0, 0, 5.5, 0] }, new SphereGeometry(0.24, 10, 8), move(0, 3.6, 0));
   });
-  addLight(x, z, 12, warm, 0.85);
+  addLight(x, z, 12, warm, 0.85, undefined, y + 3.6);
 }
 
 function hungHingYing(k: GeometryBuilder) {
