@@ -243,6 +243,8 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
   const k = new GeometryBuilder(0);
   const h = o.L / 2;
   const tram = o.service === 'tram';
+  // Terminate the cream shell under the green cap at both ends.
+  const upper = o.roof ? o.H - 0.24 : o.H;
   const low = tram ? 0.42 : 0.32;
   const paint = body(o.paint, 0.34, 0.05);
   const r = o.wheel + 0.08;
@@ -258,10 +260,10 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
       [
         ...skirt,
         [h + 0.02, o.H * 0.4],
-        [h - (tram ? 0.02 : 0.16), o.H - 0.1],
-        [h - 0.3, o.H],
-        [-h + 0.12, o.H],
-        [-h, o.H - 0.12],
+        [h - (tram ? 0.02 : 0.16), upper - 0.1],
+        [h - 0.3, upper],
+        [-h + 0.12, upper],
+        [-h, upper - 0.12],
       ],
       o.W,
       0.12,
@@ -276,10 +278,10 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
       body(o.roof, 0.34, 0.05),
       hull(
         [
-          [h - 0.13, o.H - 0.24],
+          [h - 0.075, o.H - 0.24],
           [h - 0.3, o.H + 0.02],
           [-h + 0.12, o.H + 0.02],
-          [-h - 0.01, o.H - 0.24],
+          [-h - 0.055, o.H - 0.24],
         ],
         o.W + 0.03,
         0.12,
@@ -308,7 +310,7 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
         );
       }
     }
-    k.box(GLASS, 0, y - 0.05, h + 0.005 - (d ? 0.06 : 0), o.W - 0.3, wh + 0.1, 0.06);
+    k.box(GLASS, 0, y - 0.05, h - 0.075, o.W - 0.3, wh + 0.1, 0.22);
     k.box(GLASS, 0, y, -h - 0.005, o.W - 0.6, wh, 0.05);
     k.box(body(o.band, 0.4), 0, low + deckH * d + (d ? 0.32 : 0.6), 0, o.W + 0.03, 0.16, o.L - 0.24);
   }
@@ -440,6 +442,8 @@ function scooter(): { geometry: BufferGeometry; wheels: Wheel[] } {
   guard(k, TRIM, [0.286, 0.08], [0.32, 0.04], [0.32, -0.04], [0.286, -0.08]);
   k.add(HEAD, new SphereGeometry(0.09, 10, 8), at(0, 0.92, 0.62));
   k.box(TAIL, 0, 0.7, -0.8, 0.18, 0.08, 0.05);
+  k.box(TRIM, 0, 0.852, -0.85, 0.46, 0.056, 0.46);
+  for (const x of [-0.115, 0.115]) beam(k, TRIM, [x, 0.64, -0.69], [x, 0.865, -1.02], 0.04);
   k.box(body('#e0a326', 0.5), 0, 0.9, -0.86, 0.5, 0.46, 0.48);
   k.box(body('#f4ecd9', 0.5), 0, 1.04, -0.86, 0.515, 0.16, 0.495);
   k.box(TRIM, 0, 0.49, -0.928, 0.24, 0.21, 0.035);
