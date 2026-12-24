@@ -27,7 +27,7 @@ Then read `references/files/index.json`. It joins every file with its place, its
 | `download` is null                  | The site needs a choice on a page, or does not allow scripts. Open the page yourself                                   |
 | `streetView` in the generated index | A link for a person to open. Do not download from it                                                                   |
 
-The photos used when the map was first built were not written down. The code only says that the Main Building was "rebuilt from photographs". So `used` is false everywhere, and all references were found later, in December 2026.
+The photos used when the map was first built were not written down. The code only says that the Main Building was "rebuilt from photographs". The December 2026 street survey records its sources separately. Photographs are comparison material and are not redistributed.
 
 Photos come from Wikimedia Commons at up to 1920 pixels, because Wikimedia blocks scripts that take many originals. If it still asks for a break, the script says so, and running it again later fetches the rest. If it refuses because of its robot policy, open the pages by hand, or let the owner decide whether to add a contact to the User-Agent in `scripts/lib/fetch.ts`, which that policy asks for. Remove `/thumb/` and the last part of the address for the original. Every photo has its own author and licence, so look at both before copying anything from one into the game. `CREDITS.md` lists what the game itself uses.
 
@@ -44,14 +44,14 @@ The game is in metres, x to the east, z to the south (north is negative z), y up
 
 The game is a compressed cross-section and not a scale map. Buildings are about life size, but the distances between them are shorter, and by different amounts. No single conversion fits. `map` holds the best one made of a shift, a turn and one scale, by least squares over 15 points: 13 street corners, the Main Building and Pinewood Battery.
 
-| Value             | Result                                                                                  |
-| ----------------- | --------------------------------------------------------------------------------------- |
-| Origin (x 0, z 0) | 22.283674, 114.137219                                                                   |
-| Scale             | 1.756 real metres for one metre in the game                                             |
-| Turn              | The game's axes point 7.7 degrees clockwise of true east and south                      |
-| Error             | 91 game metres RMS, from 35 (Western Street and Third Street) to 199 (Pinewood Battery) |
+| Value             | Result                                                                                                         |
+| ----------------- | -------------------------------------------------------------------------------------------------------------- |
+| Origin (x 0, z 0) | 22.2835266, 114.1377906                                                                                        |
+| Scale             | 1.69419 real metres for one metre in the game                                                                  |
+| Turn              | The game's axes point 0.2293 degrees clockwise of true east and south                                          |
+| Error             | 65.7 game metres RMS, from 24.7 (Western Street and Third Street) to 101.2 (Pokfield Road and Pok Fu Lam Road) |
 
-The error of each point is in `map.points`. Allowing a different scale in each direction brings the RMS error down to 52: about 1.3 real metres for one in the game from east to west, and about 1.7 from north to south.
+The error of each point is in `map.points`.
 
 `toGame` and `toReal` in `scripts/lib/references.ts` convert both ways, and `fit` finds the values again when points change. A unit test fails when the recorded values no longer match the points.
 
@@ -63,26 +63,17 @@ The error of each point is in `map.points`. Allowing a different scale in each d
 2. Compare what is countable first: floors, bays, towers, roof shape, colours, then what stands on each side.
 3. For routes, compare the order of side streets and junctions with `openstreetmap.json`.
 4. For terrain, compare height differences between two places, not absolute heights.
-5. Decide with the owner whether the map should stay compressed. Missions, traffic and the walking map depend on today's positions.
+5. Preserve the compressed scale. Missions, traffic and the walking map depend on today's positions.
 
-## Differences noticed so far
+## Survey checks and compromises
 
-Seen while collecting. None is fixed, and the list is not complete.
+Run `bun x vitest run tests/unit/geography.test.ts tests/unit/references.test.ts` for the landmark bearings, road order and projection. The original layout failed nine assertions. The fitted RMS was 91 m. The control points now give 65.7 m. Treat this as a survey of relative positions, not GPS navigation.
 
-- Hung Hing Ying Building stands north of the Main Building, facing its entrance. The game has it to the east. Its dome is low and pale, not green on a tall drum.
-- The Main Library is south of the Main Building. The game has it to the west.
-- The Fung Ping Shan Building is east and slightly south of the Main Building, and its front is curved. The game has it to the north-east with a flat front.
-- Loke Yew Hall is up a wide staircase. In the game its doors are on the ground floor.
-- Pinewood Battery is south-west of the Main Building. The game has it to the south-east.
-- Heights are compressed too. The ground is about 61 metres high at the Main Building and 309 at Pinewood Battery. The game has 55 and 162.
-- The City Boundary stone stands beside Hatton Road below the battery, without a plinth. The game has it at the battery, for the story.
-- Water Street goes uphill to Pok Fu Lam Road. In the game it stops at Queen's Road West. Third Street also goes on further west.
-- Pokfield Road ends at Smithfield. In the game it runs down to the harbour.
-- The upper part of Centre Street is steps with covered escalators. In the game it is a road.
-- The elevated road above Connaught Road West is missing, and so are the tram depot tracks and the turn to Kennedy Town.
-- HKU Station exit A is a tall terracotta lift tower with a bridge to the campus. In the game it is a small glass box.
-- The station entrance in Sai Ying Pun has an HKU Station sign, and so has the one on the pier, where there is no station.
-- Bonham Road and Pok Fu Lam Road are one road in the game, called Pok Fu Lam Road.
+- Hung Hing Ying faces the north entrance. The library stands south of Main Building, the museum east and a little south. The new museum frontage approximates the curve with three faces. The four additional campus blocks are simplified masses.
+- Water Street reaches the Bonham / Pok Fu Lam alignment. Third Street extends west of Water Street. Smithfield takes over at the inland end of Pokfield Road. The included stretch of Third Street still ends short of the full real street network.
+- Upper Centre Street has steps and a covered escalator over a continuous walkable incline. The traffic graph ends there at Queen’s Road West. The deck over Connaught Road and the depot sidings are scenery. Through trams follow the curved main line.
+- HKU Exit A has a tower and footbridge. Sai Ying Pun has its own sign. The connection to the pier is a fictional shuttle.
+- The battery is southwest of Main Building. Keep the 55 m and 162 m game terraces for the campus and battery, against roughly 61 m and 309 m in the terrain model. The compressed approach must be rideable. The boundary stone and its two fictional sockets stay at the battery for the finale.
 
 ## Gaps
 

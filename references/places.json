@@ -1,12 +1,12 @@
 {
   "map": {
     "origin": {
-      "lat": 22.283674,
-      "lon": 114.137219
+      "lat": 22.2835266,
+      "lon": 114.1377906
     },
-    "scale": 1.756,
-    "rotation": 7.701,
-    "rms": 90.6,
+    "scale": 1.69419,
+    "rotation": 0.2293,
+    "rms": 65.7,
     "points": [
       {
         "name": "Hill Road and Des Voeux Road West",
@@ -14,7 +14,7 @@
         "z": -250,
         "lat": 22.28683,
         "lon": 114.13543,
-        "error": 99.4
+        "error": 69.5
       },
       {
         "name": "Hill Road and Queen's Road West",
@@ -22,7 +22,7 @@
         "z": -194,
         "lat": 22.2861,
         "lon": 114.13523,
-        "error": 92
+        "error": 57.8
       },
       {
         "name": "Water Street and Queen's Road West",
@@ -30,7 +30,7 @@
         "z": -194,
         "lat": 22.2866,
         "lon": 114.13905,
-        "error": 101.6
+        "error": 96
       },
       {
         "name": "Water Street and Des Voeux Road West",
@@ -38,7 +38,7 @@
         "z": -250,
         "lat": 22.28744,
         "lon": 114.1388,
-        "error": 79.9
+        "error": 80.6
       },
       {
         "name": "Western Street and Queen's Road West",
@@ -46,7 +46,7 @@
         "z": -192,
         "lat": 22.287,
         "lon": 114.14072,
-        "error": 50.3
+        "error": 45
       },
       {
         "name": "Western Street and Des Voeux Road West",
@@ -54,7 +54,7 @@
         "z": -250,
         "lat": 22.28797,
         "lon": 114.14082,
-        "error": 52.9
+        "error": 53.6
       },
       {
         "name": "Western Street and Third Street",
@@ -62,7 +62,7 @@
         "z": -145,
         "lat": 22.28569,
         "lon": 114.14074,
-        "error": 34.6
+        "error": 24.7
       },
       {
         "name": "Western Street and Bonham Road",
@@ -70,7 +70,7 @@
         "z": -75,
         "lat": 22.28425,
         "lon": 114.14069,
-        "error": 40.4
+        "error": 32.2
       },
       {
         "name": "Centre Street and Des Voeux Road West",
@@ -78,7 +78,7 @@
         "z": -250,
         "lat": 22.28788,
         "lon": 114.14233,
-        "error": 87.6
+        "error": 66.6
       },
       {
         "name": "Centre Street and Queen's Road West",
@@ -86,7 +86,7 @@
         "z": -194,
         "lat": 22.28693,
         "lon": 114.1423,
-        "error": 80.3
+        "error": 64.7
       },
       {
         "name": "Centre Street and Third Street",
@@ -94,7 +94,7 @@
         "z": -145,
         "lat": 22.28565,
         "lon": 114.14223,
-        "error": 59.7
+        "error": 62.1
       },
       {
         "name": "Centre Street and Bonham Road",
@@ -102,7 +102,7 @@
         "z": -92,
         "lat": 22.28457,
         "lon": 114.1422,
-        "error": 48.5
+        "error": 66.4
       },
       {
         "name": "Pokfield Road and Pok Fu Lam Road",
@@ -110,7 +110,7 @@
         "z": 62,
         "lat": 22.28156,
         "lon": 114.13199,
-        "error": 123.4
+        "error": 69.9
       },
       {
         "name": "Main Building",
@@ -118,15 +118,15 @@
         "z": 3,
         "lat": 22.28405,
         "lon": 114.137858,
-        "error": 71.5
+        "error": 101.2
       },
       {
         "name": "Pinewood Battery",
-        "x": 190,
+        "x": -50,
         "z": 370,
         "lat": 22.27767,
         "lon": 114.1362,
-        "error": 198.8
+        "error": 47.4
       }
     ],
     "references": [
@@ -138,8 +138,9 @@
         "author": "OpenStreetMap contributors",
         "licence": "ODbL 1.0",
         "use": "Roads, steps, tram, coast, buildings with floors, and names, as Overpass JSON with geometry",
-        "used": false,
-        "checked": true
+        "used": true,
+        "checked": true,
+        "evidence": "Junction order, building heights and relative positions checked against the December 2026 survey for the compressed street and campus layout."
       },
       {
         "page": "https://portal.csdi.gov.hk/geoportal/?datasetId=landsd_rcd_1637211194312_35158",
@@ -149,8 +150,9 @@
         "author": "Lands Department, HKSAR",
         "licence": "Data.gov.hk terms: free reuse with attribution",
         "use": "Every building outline with base height, top height (metres above datum) and storeys, as GeoJSON",
-        "used": false,
-        "checked": true
+        "used": true,
+        "checked": true,
+        "evidence": "Junction order, building heights and relative positions checked against the December 2026 survey for the compressed street and campus layout."
       },
       {
         "page": "https://portal.csdi.gov.hk/geoportal/?datasetId=devb_wb_rcd_1639040388709_10687",
@@ -374,8 +376,8 @@
       ],
       "game": {
         "x": 98,
-        "z": 10,
-        "from": [98, -20]
+        "z": -14.8,
+        "from": [98, -29]
       },
       "source": "src/world/buildings/main-building.ts#mainBuilding"
     },
@@ -475,9 +477,9 @@
         }
       ],
       "game": {
-        "x": 176,
-        "z": 6,
-        "from": [156, 6]
+        "x": 98,
+        "z": -48,
+        "from": [109, -33]
       },
       "source": "src/world/buildings/campus.ts#hungHingYing"
     },
@@ -526,9 +528,9 @@
         }
       ],
       "game": {
-        "x": 228,
-        "z": -57,
-        "from": [228, -86]
+        "x": 206,
+        "z": 17,
+        "from": [205, -4]
       },
       "source": "src/world/buildings/campus.ts#museum"
     },
@@ -565,11 +567,11 @@
         }
       ],
       "game": {
-        "x": 12,
-        "z": 0,
-        "from": [30, 45]
+        "x": 92,
+        "z": 79,
+        "from": [76, 44]
       },
-      "source": "src/world/buildings/campus.ts#modernBlocks"
+      "source": "src/world/buildings/campus.ts#mainLibrary"
     },
     {
       "id": "sun-yat-sen-steps",
@@ -836,11 +838,11 @@
         }
       ],
       "game": {
-        "x": -58,
-        "z": -26,
-        "from": [-62, -10]
+        "x": -60,
+        "z": -72,
+        "from": [-71, -50]
       },
-      "source": "src/world/buildings/campus.ts#station"
+      "source": "src/world/streets/stations.ts#buildStations"
     },
     {
       "id": "sai-ying-pun-station",
@@ -848,7 +850,6 @@
       "zh": "西營盤站",
       "lat": 22.287092,
       "lon": 114.14447,
-      "note": "The sign in the game says HKU Station, because every entrance uses the same plate.",
       "references": [
         {
           "page": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%87%9F%E7%9B%A4_Sai_Ying_Pun_%E7%9A%87%E5%90%8E%E5%A4%A7%E9%81%93%E8%A5%BF_Queen%27s_Road_West_February_2022_Px3_MTR_Station_exit_01.jpg",
@@ -866,9 +867,9 @@
       "game": {
         "x": 316,
         "z": -176,
-        "from": [312, -191]
+        "from": [315, -202]
       },
-      "source": "src/world/buildings/campus.ts#buildCampus"
+      "source": "src/world/streets/stations.ts#buildStations"
     },
     {
       "id": "east-gate",
@@ -1119,7 +1120,6 @@
       "zh": "水街",
       "lat": 22.287,
       "lon": 114.13895,
-      "note": "In reality the street goes on uphill to Pok Fu Lam Road. In the game it stops at Queen's Road West.",
       "references": [
         {
           "page": "https://commons.wikimedia.org/wiki/File:HK_Sai_Ying_Pun_Queen%27s_Road_West_%E6%B0%B4%E8%A1%97_Water_Street_crossway_Aug-2011.jpg",
@@ -1148,8 +1148,8 @@
       ],
       "game": {
         "x": -20,
-        "z": -222,
-        "from": [-20, -300]
+        "z": -110,
+        "from": [-20, -184]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1265,7 +1265,7 @@
         "z": -145,
         "from": [330, -192]
       },
-      "source": "src/world/layout.ts#DEFS"
+      "source": "src/world/streets/transit.ts#escalators"
     },
     {
       "id": "third-street",
@@ -1312,9 +1312,9 @@
         }
       ],
       "game": {
-        "x": 240,
-        "z": -147,
-        "from": [165, -145]
+        "x": -20,
+        "z": -145,
+        "from": [58, -146]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1324,7 +1324,6 @@
       "zh": "蒲飛路",
       "lat": 22.2813,
       "lon": 114.1306,
-      "note": "The real road ends at Smithfield. In the game it runs down to the harbour.",
       "references": [
         {
           "page": "https://commons.wikimedia.org/wiki/File:Pokfield_Road_2025.jpg",
@@ -1352,9 +1351,9 @@
         }
       ],
       "game": {
-        "x": -442,
-        "z": -120,
-        "from": [-430, -188]
+        "x": -414,
+        "z": -50,
+        "from": [-422, -112]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1556,7 +1555,6 @@
       "zh": "電車路",
       "lat": 22.28683,
       "lon": 114.13543,
-      "note": "In reality the tracks turn off near Hill Road, to the depot and to Kennedy Town.",
       "references": [
         {
           "page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_Tramways_128_15-11-2022.jpg",
@@ -1584,11 +1582,11 @@
         }
       ],
       "game": {
-        "x": -205,
+        "x": -319,
         "z": -250,
-        "from": [-120, -247]
+        "from": [-297, -247]
       },
-      "source": "src/world/layout.ts#DEFS"
+      "source": "src/world/streets/transit.ts#tramway"
     },
     {
       "id": "connaught-road-west",
@@ -1596,7 +1594,6 @@
       "zh": "干諾道西",
       "lat": 22.28815,
       "lon": 114.1386,
-      "note": "The elevated road (Route 4) above it is missing from the game.",
       "references": [
         {
           "page": "https://commons.wikimedia.org/wiki/File:101_ConnaughtRdWest.jpg",
@@ -1901,9 +1898,9 @@
         }
       ],
       "game": {
-        "x": 190,
+        "x": -50,
         "z": 370,
-        "from": [186, 350]
+        "from": [-54, 350]
       },
       "source": "src/world/buildings/campus.ts#battery"
     },
@@ -1913,7 +1910,7 @@
       "zh": "維多利亞城界碑",
       "lat": 22.2790906,
       "lon": 114.1373925,
-      "note": "The two empty sockets and the plinth in the game are part of the story.",
+      "note": "The stone stays at the battery for the story. The two sockets are fictional.",
       "references": [
         {
           "page": "https://commons.wikimedia.org/wiki/File:City_Boundary_1903_-_Hatton_Road.jpg",
@@ -1929,9 +1926,9 @@
         }
       ],
       "game": {
-        "x": 206,
+        "x": -34,
         "z": 384,
-        "from": [199, 377]
+        "from": [-28, 378]
       },
       "source": "src/world/buildings/campus.ts#battery"
     },
@@ -1985,6 +1982,177 @@
         "from": [20, 268]
       },
       "source": "src/world/layout.ts#baseHeight"
+    },
+    {
+      "id": "tt-tsui",
+      "name": "T.T. Tsui Building",
+      "zh": "徐展堂樓",
+      "lat": 22.28392,
+      "lon": 114.13939,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_campus_Bonham_Road_%E5%BE%90%E5%B1%95%E5%A0%82%E6%A8%93_T_T_Tsui_Building_entrance_stairs_March-2012_Ip4.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_campus_Bonham_Road_%E5%BE%90%E5%B1%95%E5%A0%82%E6%A8%93_T_T_Tsui_Building_entrance_stairs_March-2012_Ip4.jpg/1920px-HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_campus_Bonham_Road_%E5%BE%90%E5%B1%95%E5%A0%82%E6%A8%93_T_T_Tsui_Building_entrance_stairs_March-2012_Ip4.jpg",
+          "kind": "photo",
+          "author": "CEdaRZ 1702",
+          "licence": "CC BY-SA 3.0",
+          "date": "2012-03-07",
+          "side": "Entrance",
+          "use": "Steps and canopy beside the museum",
+          "used": false,
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 226,
+        "z": 11,
+        "from": [217, -6]
+      },
+      "source": "src/world/buildings/campus.ts#museum"
+    },
+    {
+      "id": "knowles",
+      "name": "Knowles Building",
+      "zh": "鈕魯詩樓",
+      "lat": 22.283202,
+      "lon": 114.138456,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_campus_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Sun_Yat-Sen_Steps_%E4%B8%AD%E5%B1%B1%E9%9A%8E_Sun_Yat-sen_Place_%E4%B8%AD%E5%B1%B1%E5%BB%A3%E5%A0%B4_April_2017.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/HKU_campus_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Sun_Yat-Sen_Steps_%E4%B8%AD%E5%B1%B1%E9%9A%8E_Sun_Yat-sen_Place_%E4%B8%AD%E5%B1%B1%E5%BB%A3%E5%A0%B4_April_2017.jpg/1920px-HKU_campus_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Sun_Yat-Sen_Steps_%E4%B8%AD%E5%B1%B1%E9%9A%8E_Sun_Yat-sen_Place_%E4%B8%AD%E5%B1%B1%E5%BB%A3%E5%A0%B4_April_2017.jpg",
+          "kind": "photo",
+          "author": "Harnai Winniem",
+          "licence": "CC BY-SA 4.0",
+          "date": "2017-04-19",
+          "side": "From the top of the steps",
+          "use": "White grid of sun shades, 12 floors",
+          "used": false,
+          "checked": true
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg/1920px-HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
+          "kind": "photo",
+          "author": "YSSKACH WFAMOACSH TUNGA",
+          "licence": "CC BY-SA 4.0",
+          "date": "2016-01-09",
+          "side": "From a tower to the north, right of the taller tower",
+          "use": "Massing beside the K.K. Leung Building",
+          "used": false,
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 144,
+        "z": 79,
+        "from": [141, 55]
+      },
+      "source": "src/world/buildings/campus.ts#modernBlocks"
+    },
+    {
+      "id": "kk-leung",
+      "name": "K.K. Leung Building",
+      "zh": "梁銶琚樓",
+      "lat": 22.283282,
+      "lon": 114.139037,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pokfulam_campus_%E6%A2%81%E9%8A%B6%E7%90%9A%E6%A8%93_K_K_Leung_Building_facade_November_2018_SSG.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pokfulam_campus_%E6%A2%81%E9%8A%B6%E7%90%9A%E6%A8%93_K_K_Leung_Building_facade_November_2018_SSG.jpg/1920px-HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pokfulam_campus_%E6%A2%81%E9%8A%B6%E7%90%9A%E6%A8%93_K_K_Leung_Building_facade_November_2018_SSG.jpg",
+          "kind": "photo",
+          "author": "Hwom Ikwonu",
+          "licence": "CC BY-SA 4.0",
+          "date": "2018-11-18",
+          "side": "Front from below",
+          "use": "White frame with bands of dark glass",
+          "used": false,
+          "checked": true
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg/1920px-HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
+          "kind": "photo",
+          "author": "YSSKACH WFAMOACSH TUNGA",
+          "licence": "CC BY-SA 4.0",
+          "date": "2016-01-09",
+          "side": "From a tower to the north, tallest tower",
+          "use": "Height above its neighbours",
+          "used": false,
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 178,
+        "z": 74,
+        "from": [171, 54]
+      },
+      "source": "src/world/buildings/campus.ts#modernBlocks"
+    },
+    {
+      "id": "kadoorie",
+      "name": "Kadoorie Biological Sciences Building",
+      "zh": "嘉道理生物科學大樓",
+      "lat": 22.28348,
+      "lon": 114.13709,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_MTR_Station_lift_tower_glass_fence_view_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_%E5%98%89%E9%81%93%E7%90%86%E7%94%9F%E7%89%A9%E7%A7%91%E5%AD%B8%E5%A4%A7%E6%A8%93_Kadoorie_Biological_Sciences_Building_July_2016_DSC.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/HKU_MTR_Station_lift_tower_glass_fence_view_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_%E5%98%89%E9%81%93%E7%90%86%E7%94%9F%E7%89%A9%E7%A7%91%E5%AD%B8%E5%A4%A7%E6%A8%93_Kadoorie_Biological_Sciences_Building_July_2016_DSC.jpg/1920px-HKU_MTR_Station_lift_tower_glass_fence_view_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_%E5%98%89%E9%81%93%E7%90%86%E7%94%9F%E7%89%A9%E7%A7%91%E5%AD%B8%E5%A4%A7%E6%A8%93_Kadoorie_Biological_Sciences_Building_July_2016_DSC.jpg",
+          "kind": "photo",
+          "author": "Mawhal Ung SZe",
+          "licence": "CC BY-SA 4.0",
+          "date": "2016-07-15",
+          "side": "From the station lift tower",
+          "use": "Double glass wall with white shafts",
+          "used": false,
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 12,
+        "z": 0,
+        "from": [17, 27]
+      },
+      "source": "src/world/buildings/campus.ts#modernBlocks"
+    },
+    {
+      "id": "connaught-road-flyover",
+      "name": "Connaught Road West elevated road (Route 4)",
+      "zh": "干諾道西天橋",
+      "lat": 22.2876,
+      "lon": 114.1369,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:101_ConnaughtRdWest.jpg",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/101_ConnaughtRdWest.jpg/1280px-101_ConnaughtRdWest.jpg",
+          "kind": "photo",
+          "author": "Ngchikit",
+          "licence": "CC BY-SA 4.0",
+          "date": "2020-07-29",
+          "side": "From below, beside the road",
+          "use": "Deck width and round-headed piers",
+          "used": false,
+          "checked": true
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Connaught_Road_West_1.jpg",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Connaught_Road_West_1.jpg/1280px-Connaught_Road_West_1.jpg",
+          "kind": "photo",
+          "author": "Minghong",
+          "licence": "CC BY-SA 3.0",
+          "date": "2007-09-23",
+          "side": "West ramp",
+          "use": "Side of the deck",
+          "used": false,
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": -88,
+        "z": -312,
+        "from": [-121, -316]
+      },
+      "source": "src/world/streets/transit.ts#routeFour"
     }
   ],
   "missing": [
@@ -2066,93 +2234,6 @@
       ]
     },
     {
-      "id": "tt-tsui",
-      "name": "T.T. Tsui Building",
-      "zh": "徐展堂樓",
-      "lat": 22.28392,
-      "lon": 114.13939,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_campus_Bonham_Road_%E5%BE%90%E5%B1%95%E5%A0%82%E6%A8%93_T_T_Tsui_Building_entrance_stairs_March-2012_Ip4.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_campus_Bonham_Road_%E5%BE%90%E5%B1%95%E5%A0%82%E6%A8%93_T_T_Tsui_Building_entrance_stairs_March-2012_Ip4.jpg/1920px-HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_campus_Bonham_Road_%E5%BE%90%E5%B1%95%E5%A0%82%E6%A8%93_T_T_Tsui_Building_entrance_stairs_March-2012_Ip4.jpg",
-          "kind": "photo",
-          "author": "CEdaRZ 1702",
-          "licence": "CC BY-SA 3.0",
-          "date": "2012-03-07",
-          "side": "Entrance",
-          "use": "Steps and canopy beside the museum",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "knowles",
-      "name": "Knowles Building",
-      "zh": "鈕魯詩樓",
-      "lat": 22.283202,
-      "lon": 114.138456,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HKU_campus_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Sun_Yat-Sen_Steps_%E4%B8%AD%E5%B1%B1%E9%9A%8E_Sun_Yat-sen_Place_%E4%B8%AD%E5%B1%B1%E5%BB%A3%E5%A0%B4_April_2017.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/HKU_campus_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Sun_Yat-Sen_Steps_%E4%B8%AD%E5%B1%B1%E9%9A%8E_Sun_Yat-sen_Place_%E4%B8%AD%E5%B1%B1%E5%BB%A3%E5%A0%B4_April_2017.jpg/1920px-HKU_campus_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Sun_Yat-Sen_Steps_%E4%B8%AD%E5%B1%B1%E9%9A%8E_Sun_Yat-sen_Place_%E4%B8%AD%E5%B1%B1%E5%BB%A3%E5%A0%B4_April_2017.jpg",
-          "kind": "photo",
-          "author": "Harnai Winniem",
-          "licence": "CC BY-SA 4.0",
-          "date": "2017-04-19",
-          "side": "From the top of the steps",
-          "use": "White grid of sun shades, 12 floors",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg/1920px-HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
-          "kind": "photo",
-          "author": "YSSKACH WFAMOACSH TUNGA",
-          "licence": "CC BY-SA 4.0",
-          "date": "2016-01-09",
-          "side": "From a tower to the north, right of the taller tower",
-          "use": "Massing beside the K.K. Leung Building",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "kk-leung",
-      "name": "K.K. Leung Building",
-      "zh": "梁銶琚樓",
-      "lat": 22.283282,
-      "lon": 114.139037,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pokfulam_campus_%E6%A2%81%E9%8A%B6%E7%90%9A%E6%A8%93_K_K_Leung_Building_facade_November_2018_SSG.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pokfulam_campus_%E6%A2%81%E9%8A%B6%E7%90%9A%E6%A8%93_K_K_Leung_Building_facade_November_2018_SSG.jpg/1920px-HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pokfulam_campus_%E6%A2%81%E9%8A%B6%E7%90%9A%E6%A8%93_K_K_Leung_Building_facade_November_2018_SSG.jpg",
-          "kind": "photo",
-          "author": "Hwom Ikwonu",
-          "licence": "CC BY-SA 4.0",
-          "date": "2018-11-18",
-          "side": "Front from below",
-          "use": "White frame with bands of dark glass",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg/1920px-HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
-          "kind": "photo",
-          "author": "YSSKACH WFAMOACSH TUNGA",
-          "licence": "CC BY-SA 4.0",
-          "date": "2016-01-09",
-          "side": "From a tower to the north, tallest tower",
-          "use": "Height above its neighbours",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
       "id": "run-run-shaw-building",
       "name": "Run Run Shaw Building",
       "zh": "邵逸夫樓",
@@ -2180,27 +2261,6 @@
           "date": "2014-02-05",
           "side": "Entrance",
           "use": "Entrance level and planting",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "kadoorie",
-      "name": "Kadoorie Biological Sciences Building",
-      "zh": "嘉道理生物科學大樓",
-      "lat": 22.28348,
-      "lon": 114.13709,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HKU_MTR_Station_lift_tower_glass_fence_view_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_%E5%98%89%E9%81%93%E7%90%86%E7%94%9F%E7%89%A9%E7%A7%91%E5%AD%B8%E5%A4%A7%E6%A8%93_Kadoorie_Biological_Sciences_Building_July_2016_DSC.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/HKU_MTR_Station_lift_tower_glass_fence_view_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_%E5%98%89%E9%81%93%E7%90%86%E7%94%9F%E7%89%A9%E7%A7%91%E5%AD%B8%E5%A4%A7%E6%A8%93_Kadoorie_Biological_Sciences_Building_July_2016_DSC.jpg/1920px-HKU_MTR_Station_lift_tower_glass_fence_view_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_%E5%98%89%E9%81%93%E7%90%86%E7%94%9F%E7%89%A9%E7%A7%91%E5%AD%B8%E5%A4%A7%E6%A8%93_Kadoorie_Biological_Sciences_Building_July_2016_DSC.jpg",
-          "kind": "photo",
-          "author": "Mawhal Ung SZe",
-          "licence": "CC BY-SA 4.0",
-          "date": "2016-07-15",
-          "side": "From the station lift tower",
-          "use": "Double glass wall with white shafts",
           "used": false,
           "checked": true
         }
@@ -2645,39 +2705,6 @@
           "date": "2018-01-15",
           "side": "From under the flyover",
           "use": "Side by Hill Road",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "connaught-road-flyover",
-      "name": "Connaught Road West elevated road (Route 4)",
-      "zh": "干諾道西天橋",
-      "lat": 22.2876,
-      "lon": 114.1369,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:101_ConnaughtRdWest.jpg",
-          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/101_ConnaughtRdWest.jpg/1280px-101_ConnaughtRdWest.jpg",
-          "kind": "photo",
-          "author": "Ngchikit",
-          "licence": "CC BY-SA 4.0",
-          "date": "2020-07-29",
-          "side": "From below, beside the road",
-          "use": "Deck width and round-headed piers",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:Connaught_Road_West_1.jpg",
-          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Connaught_Road_West_1.jpg/1280px-Connaught_Road_West_1.jpg",
-          "kind": "photo",
-          "author": "Minghong",
-          "licence": "CC BY-SA 3.0",
-          "date": "2007-09-23",
-          "side": "West ramp",
-          "use": "Side of the deck",
           "used": false,
           "checked": true
         }
