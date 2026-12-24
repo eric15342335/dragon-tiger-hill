@@ -10,6 +10,8 @@ An open-world crime story on and around the University of Hong Kong. Kit Mak is 
 | ----------------------------------------------------------------- | ------------------------------------------------------------- |
 | ![Riding past the Main Building at sunset](docs/media/campus.jpg) | ![A green minibus on Queen's Road West](docs/media/night.jpg) |
 
+[Campus and stations](docs/map-review/campus.webp) · [Streets](docs/map-review/streets.webp) · [Shopfronts](docs/map-review/shops.webp)
+
 ## Play
 
 Open `Dragon Tiger Hill.html` in a current browser. It is one file and works without a connection. It uses WebGPU if the browser has it, and WebGL 2 if not. Add `?webgl` to the address to force WebGL 2.
