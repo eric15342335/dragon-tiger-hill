@@ -58,6 +58,7 @@ const schema = z.object({
     })
     .nullable(),
   health: z.number().positive().max(100),
+  unhurt: z.number().min(0).default(99),
   held: z.enum([...ORDER, 'umbrella']).nullable(),
   loaded: rounds,
   spare: rounds,
@@ -114,6 +115,7 @@ function snapshot(game: Game): Snapshot {
       taken: player.driving === v,
     },
     health: world.get(Vitals)?.health,
+    unhurt: game.unhurt,
     held: combat.arms.held,
     loaded: combat.arms.loaded,
     spare: combat.arms.spare,
@@ -233,6 +235,7 @@ export function resume(game: Game) {
   combat.arms = { ...UNARMED, held: kept.held, loaded: kept.loaded, spare: kept.spare };
   world.set(HeatState, { points: kept.points, unseen: 0 });
   world.set(Vitals, { health: kept.health });
+  game.unhurt = kept.unhurt;
   game.world.sky.minutes = kept.minutes;
   game.world.sky.storm = kept.storm;
   director.forecast = kept.forecast;

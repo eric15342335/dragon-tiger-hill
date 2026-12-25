@@ -75,6 +75,17 @@ const reload = async (play: Play) => {
   await page.getByRole('button', { name: '繼續' }).click();
 };
 
+test('changing graphics keeps the time since the last wound', async ({ page, play }) => {
+  await ready(play);
+  await page.evaluate(() => {
+    window.game['harm'](60);
+  });
+  await play.run(3);
+  await reload(play);
+  expect((await play.run(1)).health).toBe(40);
+  expect((await play.run(2)).health).toBeGreaterThan(40);
+});
+
 test('the pause menu holds back a failed mission, and a reload from it does not lose the restart', async ({
   page,
   play,

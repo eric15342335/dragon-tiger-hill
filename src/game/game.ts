@@ -919,7 +919,7 @@ export class Game {
     this.rig.jolt(clamp(amount / 40));
   }
   /** Seconds since the last wound. */
-  private unhurt = 99;
+  unhurt = 99;
   /** Somebody else has fired, at you or at each other. */
   private returned(s: Shot) {
     const d = this.player.position.distanceTo(s.from);
