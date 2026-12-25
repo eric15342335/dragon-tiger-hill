@@ -1,19 +1,41 @@
 /** The end of the tram line: the passenger is told to get off, put down safely, and the tram turns round only when nobody is looking. */
 import type { Page } from '@playwright/test';
 
-import { openEnds, road as roadOf } from '../../src/world/layout';
+import { TRAM_STOPS, tramTerminalS } from '../../src/world/streets/tram-stops';
 import { expect, type Play, test } from './play';
 
 const DVR = 'DVR';
-const [WEST_END, EAST_END] = openEnds(roadOf(DVR));
+const stopSample = (id: string): number => {
+  const stop = TRAM_STOPS.find((o) => o.id === id);
+  if (!stop) throw new Error(`Missing tram stop ${id}`);
+  return stop.s;
+};
+const EAST_BERTH = stopSample('sheung-wan');
+const WEST_BERTH = stopSample('kennedy-town');
 /** Where the game puts the pavement beside a stop: beyond the kerb, a little ahead of the berth. */
 const PLATFORM = { hw: 9, kerb: 0.16, beyondKerb: 0.92, ahead: 2.2 } as const;
 /** The playable map ends here; a passenger set down beyond it would be outside the game. */
 const EDGE = { minX: -464, maxX: 464, minZ: -380, maxZ: 444 } as const;
 /** Each direction's last berth, the terminal sample beyond it, and the stop the game calls that berth. */
 const LINES = {
-  east: { dir: 1, berthS: 459, fromS: 457, speed: 4, terminalS: EAST_END, id: 'sheung-wan', name: '上環' },
-  west: { dir: -1, berthS: 15, fromS: 17, speed: 4, terminalS: WEST_END, id: 'kennedy-town', name: '堅尼地城' },
+  east: {
+    dir: 1,
+    berthS: EAST_BERTH,
+    fromS: EAST_BERTH - 2,
+    speed: 4,
+    terminalS: tramTerminalS(1),
+    id: 'sheung-wan',
+    name: '上環',
+  },
+  west: {
+    dir: -1,
+    berthS: WEST_BERTH,
+    fromS: WEST_BERTH + 2,
+    speed: 4,
+    terminalS: tramTerminalS(-1),
+    id: 'kennedy-town',
+    name: '堅尼地城',
+  },
 } as const;
 type Line = (typeof LINES)[keyof typeof LINES];
 /** Where to stage a tram for a test: its line, and how far short of the berth and how fast it starts. */

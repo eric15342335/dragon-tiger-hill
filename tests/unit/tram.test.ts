@@ -12,6 +12,7 @@ import {
   nextTramStop,
   tramPlatform,
   tramStopAt,
+  tramTerminalS,
 } from '../../src/actors/vehicles/tram-stops';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
 import { simplifierReady } from '../../src/core/geometry/lod';
@@ -25,9 +26,9 @@ beforeAll(async () => {
 
 it('finds the next stop strictly ahead in each direction', () => {
   expect(nextTramStop(0, 1)?.id).toBe('kennedy-town');
-  expect(nextTramStop(15, 1)?.id).toBe('shek-tong-tsui');
-  expect(nextTramStop(14.64, 1)?.id).toBe('kennedy-town');
-  expect(nextTramStop(14.7, 1)?.id).toBe('shek-tong-tsui');
+  expect(nextTramStop(17, 1)?.id).toBe('shek-tong-tsui');
+  expect(nextTramStop(16.64, 1)?.id).toBe('kennedy-town');
+  expect(nextTramStop(16.7, 1)?.id).toBe('shek-tong-tsui');
   expect(nextTramStop(459, 1)).toBeNull();
   expect(nextTramStop(458.6, 1)?.id).toBe('sheung-wan');
 
@@ -35,9 +36,21 @@ it('finds the next stop strictly ahead in each direction', () => {
   expect(nextTramStop(79, -1)?.id).toBe('kennedy-town');
   expect(nextTramStop(79.36, -1)?.id).toBe('shek-tong-tsui');
   expect(nextTramStop(79.3, -1)?.id).toBe('kennedy-town');
-  expect(nextTramStop(15, -1)).toBeNull();
+  expect(nextTramStop(17, -1)).toBeNull();
   expect(tramStopAt(253, 0.35)?.id).toBe('sai-ying-pun');
   expect(tramStopAt(253.4, 0.35)).toBeNull();
+});
+
+it('leaves the last berth room for a queued tram when a tram is turning at either terminal', () => {
+  for (const [dir, id] of [
+    [1, 'sheung-wan'],
+    [-1, 'kennedy-town'],
+  ] as const) {
+    const end = TRAM_STOPS.find((stop) => stop.id === id);
+    if (!end) throw new Error(`Missing ${id}`);
+    // 8.2 m of tram plus the 2 m gap the traffic keeps at a standstill.
+    expect(Math.abs(tramTerminalS(dir) - end.s) * STEP).toBeGreaterThanOrEqual(8.2 + 2);
+  }
 });
 
 it('puts each platform on the stopping side, outside shelter collisions', () => {
@@ -171,8 +184,8 @@ it('brakes at a berth, holds while someone waits there, then leaves after they b
   expect(tram.x).toBeCloseTo(expected.x, 5);
   expect(tram.z).toBeCloseTo(expected.z, 5);
   expect(tram.heading).toBeCloseTo(Math.atan2(expected.tx * tram.dir, expected.tz * tram.dir), 5);
-  expect(tram.s * STEP).toBeGreaterThanOrEqual(9 * STEP);
-  expect(tram.s * STEP).toBeLessThanOrEqual(465 * STEP);
+  expect(tram.s * STEP).toBeGreaterThanOrEqual(tramTerminalS(-1) * STEP);
+  expect(tram.s * STEP).toBeLessThanOrEqual(tramTerminalS(1) * STEP);
   world.free();
 });
 
@@ -184,7 +197,7 @@ it('reports a tram resting at the end of the line as a terminus', () => {
   const traffic = new Traffic(registry, camera, 0);
   const tram = traffic.drivers.find((d) => d.tram && d.dir === 1 && d.s === 250);
   if (!tram) throw new Error('Missing eastbound tram');
-  tram.s = 465;
+  tram.s = tramTerminalS(1);
   tram.v = 0;
   tram.dwell = null;
   const p = onRoad('DVR', tram.s, tram.lane);

@@ -6,7 +6,7 @@ import { rng } from '../../core/rng';
 import { heard, pullOver } from '../../logic/horn';
 import { clamp, damp, wrapPi } from '../../logic/math';
 import { turns } from '../../logic/network';
-import { groundY, openEnds, road, STEP } from '../../world/layout';
+import { groundY, road, STEP } from '../../world/layout';
 import { NET, onRoad } from './road-network';
 import {
   TRAM_DWELL,
@@ -15,6 +15,7 @@ import {
   nextTramStop,
   tramPlatform,
   tramStopAt,
+  tramTerminalS,
   type TramStop,
 } from './tram-stops';
 import type { Vehicle } from './vehicle';
@@ -182,7 +183,8 @@ export class Traffic {
     }
     if (!near) return null;
     const r = road('DVR');
-    const [first, last] = openEnds(r);
+    const first = tramTerminalS(-1);
+    const last = tramTerminalS(1);
     let s = first;
     let best = Infinity;
     for (let i = first; i <= last; i++) {
@@ -292,8 +294,7 @@ export class Traffic {
       const setback = leadsOut(d.edge) ? 0 : d.car.model.half[2] + 1;
       return (stop - d.s) * d.dir * STEP - setback;
     }
-    const [first, last] = openEnds(road('DVR'));
-    return (d.dir > 0 ? last - d.s : d.s - first) * STEP;
+    return (tramTerminalS(d.dir) - d.s) * d.dir * STEP;
   }
   /** Sends a tram that has reached the end of the line back on the other track. Only for when nobody is looking. */
   private turnTram(d: Driver) {

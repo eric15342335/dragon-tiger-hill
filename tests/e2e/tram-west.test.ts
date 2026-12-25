@@ -1,25 +1,18 @@
 /** Westbound trams at the south-pavement stops: waiting beside the shelter, boarding, riding on and stepping off. */
 import type { Page } from '@playwright/test';
 
+import { TRAM_STOPS } from '../../src/world/streets/tram-stops';
 import { expect, type Play, test } from './play';
 
 const DVR = 'DVR';
 const STOP = { centreStreet: 389, saiYingPun: 253 } as const;
-/** Shek Tong Tsui's platform sits 2.8 m ahead of the berth, clear of the pavement hydrant. */
-const SHEK_TONG_TSUI = { id: 'shek-tong-tsui', s: 79, along: 2.8 } as const;
-interface TramStopPlace {
-  id: string;
-  s: number;
-  along?: number;
-}
 /** All five Des Voeux Road West stops, in route order, and any bespoke platform offset. */
-const PLATFORM_STOPS: readonly TramStopPlace[] = [
-  { id: 'kennedy-town', s: 15 },
-  SHEK_TONG_TSUI,
-  { id: 'sai-ying-pun', s: 253 },
-  { id: 'centre-street', s: 389 },
-  { id: 'sheung-wan', s: 459 },
-];
+const PLATFORM_STOPS = TRAM_STOPS;
+const SHEK_TONG_TSUI = (() => {
+  const stop = TRAM_STOPS.find((o) => o.id === 'shek-tong-tsui');
+  if (!stop || stop.along === undefined) throw new Error('Missing Shek Tong Tsui platform offset');
+  return { ...stop, along: stop.along };
+})();
 /** The real platform beside a berth: outside the 9 m carriageway, beyond the kerb, a little ahead of it. */
 const PLATFORM = { hw: 9, kerb: 0.16, beyondKerb: 0.92, ahead: 2.2 } as const;
 
