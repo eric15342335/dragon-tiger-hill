@@ -1432,6 +1432,7 @@ export class Game {
         if (useStore.getState().save.cash < FARE) notify(m.tram_ride, m.claim_poor, 'bad');
         else {
           spend(FARE, 'tram');
+          announce({ type: 'boarded', kind: 'tram', stolen: false });
           this.board(tram.car);
         }
       }
@@ -1519,7 +1520,6 @@ export class Game {
         () => (next ? m.tram_next({ stop: nameOf(next) }) : blank()),
         'good',
       );
-      announce({ type: 'boarded', kind: 'tram', stolen: false });
       // A tram is a passenger ride, not the parked car a story enter step is waiting for.
       return;
     }

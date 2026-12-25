@@ -147,6 +147,13 @@ test('a reload puts you back aboard', async ({ page, play }) => {
   await page.waitForFunction(() => 'game' in window, null, { timeout: 120_000 });
   const after = await riding(page);
   expect(after.in).toBe('tram');
+  const boarded = await page.evaluate(() => {
+    const kept: { state: { save: { records: { boarded: number } } } } = JSON.parse(
+      localStorage.getItem('dragon-tiger-hill') ?? '{}',
+    );
+    return kept.state.save.records.boarded;
+  });
+  expect(boarded).toBe(1);
   expect(Math.abs(after.x - before.x)).toBeLessThan(8);
 });
 
