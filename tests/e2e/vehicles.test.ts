@@ -83,6 +83,20 @@ test('a hard crash gives the driver five seconds to rest before healing', async 
   expect((await play.run(2)).health).toBeGreaterThan(62);
 });
 
+test('a driver taken to the clinic leaves an empty vehicle', async ({ page, play }) => {
+  await forecourt(page, play);
+  const after = await page.evaluate(() => {
+    const { game, lab } = window;
+    game.board(lab.bus);
+    game['harm'](100);
+    lab.run(1);
+    game.respawn();
+    lab.run(60);
+    return { phase: game.stats().phase, riding: !!game.player.vehicle, occupied: lab.bus.occupied };
+  });
+  expect(after).toEqual({ phase: 'playing', riding: false, occupied: false });
+});
+
 test('crashing into a minibus never puts you behind its wheel', async ({ page, play }) => {
   await forecourt(page, play);
   const seen = await page.evaluate(() => {

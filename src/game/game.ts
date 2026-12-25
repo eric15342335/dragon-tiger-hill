@@ -1359,7 +1359,6 @@ export class Game {
       const tram = this.traffic.tramStatus(v);
       if (intent.pressed.kick && tram && !player.driving) this.hijack(v);
       if (intent.pressed.enter) {
-        const passenger = !player.driving;
         const pain = jumpDamage(v.speed);
         player.leave(
           (x, z) =>
@@ -1374,7 +1373,6 @@ export class Game {
           const { x, y, z } = tramPlatform(tram.at, v.forward.x >= 0 ? 1 : -1);
           player.teleport(x, y + 0.12, z, Math.atan2(v.position.x - x, v.position.z - z));
         }
-        v.occupied = passenger;
         if (pain > 0) announce({ type: 'fell', damage: pain });
         this.harm(pain, 0);
       }

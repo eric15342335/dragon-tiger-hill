@@ -138,6 +138,7 @@ export class Player {
   leave(blocked: (x: number, z: number) => boolean): Vehicle | null {
     const v = this.vehicle;
     if (!v) return null;
+    v.occupied = this.passenger;
     this.vehicle = null;
     this.body.setEnabled(true);
     const side = v.model.half[0] + 0.75;
