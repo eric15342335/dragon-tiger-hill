@@ -31,6 +31,12 @@ export class Accidents {
     if (this.last.distanceTo(player.position) > 40) this.drop();
     this.last.copy(player.position);
     const v = player.vehicle;
+    // A tram passenger cannot swerve, stop the service or pay at the window, so nobody steps out in front of one.
+    if (v?.kind === 'tram') {
+      this.drop();
+      this.rested = 0;
+      return;
+    }
     if (v && Math.abs(v.speed) > 1) this.rested += dt;
     const { current } = this;
     if (!current) {

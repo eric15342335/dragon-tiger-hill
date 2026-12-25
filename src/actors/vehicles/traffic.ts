@@ -8,11 +8,20 @@ import { clamp, damp, wrapPi } from '../../logic/math';
 import { turns } from '../../logic/network';
 import { groundY, openEnds, road, STEP } from '../../world/layout';
 import { NET, onRoad } from './road-network';
+import {
+  TRAM_DWELL,
+  TRAM_STOPS,
+  nearTramPlatform,
+  nextTramStop,
+  tramPlatform,
+  tramStopAt,
+  type TramStop,
+} from './tram-stops';
 import type { Vehicle } from './vehicle';
 import type { Kind } from './vehicle-model-factory';
 import { CAR_REACH, type VehicleRegistry, TRAM_REACH } from './vehicle-registry';
 
-interface Driver {
+export interface Driver {
   car: Vehicle;
   edge: string;
   s: number;
@@ -32,9 +41,15 @@ interface Driver {
   /** Seconds left of being hooted at, and the lane pulled into for it, if there was room. */
   urged?: number;
   over?: number | null;
+  /** A tram standing at its berth, with the seconds left before it leaves. */
+  dwell?: { stop: TramStop; left: number } | null;
 }
 const MIX: readonly Kind[] = ['taxi', 'taxi', 'taxi', 'sedan', 'sedan', 'minibus', 'minibus', 'van', 'bus', 'coupe'];
 const LIMIT: Record<string, number> = { CRW: 15, DVR: 10, QRW: 10, PFL: 12, UD: 9, FLY: 13, WES: 8, CEN: 8 };
+/** Comfortable deceleration for a tram running up to its stop, in m/s². */
+const TRAM_BRAKE = 2;
+/** Samples either side of a berth within which a tram must not turn in place. */
+const BERTH_REACH = 1;
 const open = (id: string) => id !== 'HAT' && id !== 'EGD';
 /** Streets that leave the map end at a barrier. */
 const leadsOut = (edge: string) => !NET.getNodeAttribute(NET.target(edge), 'open');
@@ -100,6 +115,103 @@ export class Traffic {
   private readonly strays: Vehicle[] = [];
   adopt(car: Vehicle) {
     if (!this.strays.includes(car)) this.strays.push(car);
+  }
+  /** The tram a person on foot can get on: one waiting at this pavement, or one standing still beside them. */
+  boardable(point: {
+    x: number;
+    y: number;
+    z: number;
+  }): { car: Vehicle; stop: TramStop; next: TramStop | null } | null {
+    let waiting: { d: Driver; distance: number } | null = null;
+    for (const d of this.drivers) {
+      if (!d.tram || d.car.simulated || !d.dwell || !nearTramPlatform(point, d.dwell.stop, d.dir)) continue;
+      const p = tramPlatform(d.dwell.stop, d.dir);
+      const distance = Math.hypot(point.x - p.x, point.y - p.y, point.z - p.z);
+      if (!waiting || distance < waiting.distance) waiting = { d, distance };
+    }
+    if (waiting) {
+      const d = waiting.d;
+      const dwell = d.dwell;
+      if (dwell) return { car: d.car, stop: dwell.stop, next: nextTramStop(dwell.stop.s, d.dir) };
+    }
+    let beside: { d: Driver; distance: number } | null = null;
+    for (const d of this.drivers) {
+      if (!d.tram || d.car.simulated || Math.abs(d.car.speed) >= 1) continue;
+      const car = d.car;
+      const [dx, dz] = [point.x - car.position.x, point.z - car.position.z];
+      const along = dx * car.forward.x + dz * car.forward.z;
+      const sideways = dx * car.forward.z - dz * car.forward.x;
+      if (
+        Math.abs(sideways) >= car.model.half[0] + 1.6 ||
+        Math.abs(along) >= car.model.half[2] + 1.2 ||
+        Math.abs(point.y - car.position.y) >= 3
+      )
+        continue;
+      const distance = dx * dx + dz * dz;
+      if (!beside || distance < beside.distance) beside = { d, distance };
+    }
+    if (!beside) return null;
+    const d = beside.d;
+    const next = nextTramStop(d.s, d.dir);
+    return { car: d.car, stop: next ?? this.tramTerminus(d.dir), next };
+  }
+  /** Where an ambient tram is, where it goes next, and whether it is resting at the end of the line. */
+  tramStatus(
+    car: Vehicle,
+  ): { at: TramStop | null; next: TramStop | null; terminus: boolean; destination: TramStop | null } | null {
+    const d = this.drivers.find((o) => o.tram && o.car === car);
+    if (!d) return null;
+    const at = d.dwell?.stop ?? null;
+    const next = nextTramStop(at ? at.s : d.s, d.dir);
+    const terminus = !d.dwell && this.runway(d) < 1 && Math.abs(d.v) < 0.2;
+    return { at, next, terminus, destination: this.tramTerminus(d.dir) };
+  }
+  /** Puts a tram back near a saved spot, for a reload while somebody is riding it. */
+  restoreTram(at: { x: number; y: number; z: number }, heading: number): Vehicle | null {
+    const dir = Math.sin(heading) >= 0 ? 1 : -1;
+    let near: Driver | undefined;
+    // Keep the tram going the way the saved one was; taking the nearest of the other track would reverse it.
+    for (const sameWay of [true, false]) {
+      let nearest = Infinity;
+      for (const d of this.drivers) {
+        if (!d.tram || d.car.simulated || (sameWay && d.dir !== dir)) continue;
+        const distance = Math.hypot(d.car.position.x - at.x, d.car.position.z - at.z);
+        if (distance < nearest) [near, nearest] = [d, distance];
+      }
+      if (near) break;
+    }
+    if (!near) return null;
+    const r = road('DVR');
+    const [first, last] = openEnds(r);
+    let s = first;
+    let best = Infinity;
+    for (let i = first; i <= last; i++) {
+      const distance = (r.x[i] - at.x) ** 2 + (r.z[i] - at.z) ** 2;
+      if (distance < best) [s, best] = [i, distance];
+    }
+    // A reload at a berth puts the tram back at its doors, not just rolling past the stop it had been held at.
+    const berth = tramStopAt(s, 0.2);
+    if (berth) s = berth.s;
+    near.s = s;
+    near.dir = dir;
+    near.lane = near.dir > 0 ? -1.5 : 1.5;
+    const p = onRoad('DVR', s, near.lane);
+    near.x = p.x;
+    near.z = p.z;
+    near.heading = Math.atan2(p.tx * near.dir, p.tz * near.dir);
+    near.v = 0;
+    near.want = 7.5;
+    near.pass = null;
+    near.waited = 0;
+    near.dwell = berth ? { stop: berth, left: TRAM_DWELL } : null;
+    near.bell = this.r.range(9, 24);
+    near.car.steer = 0;
+    near.car.speed = 0;
+    near.car.place(p.x, p.y, p.z, near.heading);
+    return near.car;
+  }
+  private tramTerminus(dir: 1 | -1): TramStop {
+    return dir > 0 ? TRAM_STOPS[TRAM_STOPS.length - 1] : TRAM_STOPS[0];
   }
   private tidy(focus: Vector3, player: Vehicle | null) {
     const far = (v: Vehicle) => v.position.distanceTo(focus);
@@ -185,6 +297,7 @@ export class Traffic {
   }
   /** Sends a tram that has reached the end of the line back on the other track. Only for when nobody is looking. */
   private turnTram(d: Driver) {
+    if (d.dwell || tramStopAt(d.s, BERTH_REACH) !== null) return;
     if (this.drivers.some((o) => o.tram && o.dir !== d.dir && Math.abs(o.s - d.s) * STEP < 12)) return;
     d.dir = d.dir === 1 ? -1 : 1;
     d.lane = -d.lane;
@@ -192,6 +305,22 @@ export class Traffic {
     [d.x, d.z, d.v] = [p.x, p.z, 0];
     d.heading = Math.atan2(p.tx * d.dir, p.tz * d.dir);
     d.car.place(p.x, p.y, p.z, d.heading);
+  }
+  /** Pulls a tram up square on its stop, stops it and starts the bell before the doors-open pause. */
+  private berth(d: Driver, stop: TramStop, dt: number) {
+    const p = onRoad('DVR', stop.s, d.lane);
+    d.s = stop.s;
+    d.x = p.x;
+    d.z = p.z;
+    d.v = 0;
+    d.pass = null;
+    d.waited = 0;
+    d.heading = Math.atan2(p.tx * d.dir, p.tz * d.dir);
+    d.dwell = { stop, left: TRAM_DWELL };
+    d.bell = this.r.range(9, 24);
+    d.car.steer = damp(d.car.steer, 0, 8, dt);
+    this.followOnRoad(d, 'DVR', dt);
+    this.onBell(d.car.position);
   }
 
   private driving(car: Vehicle) {
@@ -250,6 +379,19 @@ export class Traffic {
   }
 
   private step(d: Driver, dt: number, focus: Vector3, player: Vehicle | null) {
+    if (d.tram && d.dwell) {
+      // A tram waits longer while somebody is on foot at its platform, and leaves once they are aboard.
+      const last = d.dir > 0 ? TRAM_STOPS.at(-1) : TRAM_STOPS[0];
+      const terminalBusy =
+        d.dwell.stop === last &&
+        this.drivers.some((o) => o !== d && o.tram && o.dir === d.dir && (o.s - d.s) * d.dir > 0.4);
+      if (!terminalBusy && (player || !nearTramPlatform(focus, d.dwell.stop, d.dir))) d.dwell.left -= dt;
+      d.v = 0;
+      d.car.steer = damp(d.car.steer, 0, 8, dt);
+      if (d.dwell.left <= 0) d.dwell = null;
+      this.followOnRoad(d, 'DVR', dt);
+      return;
+    }
     const [fx, fz] = [Math.sin(d.heading), Math.cos(d.heading)];
     const reach = 5 + d.v * 1.15 + d.car.model.half[2];
     d.urged = Math.max(0, (d.urged ?? 0) - dt);
@@ -292,7 +434,16 @@ export class Traffic {
         return;
       }
     }
+    // Brake for the stop even in the last fraction of a sample before the berth; the public lookup's
+    // margin is for skipping a stop just after leaving it.
+    const stop = d.tram ? nextTramStop(d.s, d.dir, 0) : null;
+    const toStop = stop ? (stop.s - d.s) * d.dir : Infinity;
+    if (stop) v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, toStop) * STEP));
     d.v = Math.min(damp(d.v, v, v < d.v ? 4 : 0.9, dt), Math.max(0, left) / dt);
+    if (d.tram && stop && (toStop <= 0.04 || (d.v * dt) / STEP >= toStop)) {
+      this.berth(d, stop, dt);
+      return;
+    }
     d.s += (d.dir * d.v * dt) / STEP;
     let id = 'DVR';
     if (d.tram) {
@@ -319,6 +470,11 @@ export class Traffic {
       }
     }
     if (d.pass && (d.s - d.pass.end) * d.dir > 0) d.pass = null;
+    this.followOnRoad(d, id, dt);
+  }
+
+  /** Points a vehicle along its lane, pitching it to the pavement under its nose and tail. */
+  private followOnRoad(d: Driver, id: string, dt: number) {
     const own = d.pass?.lane ?? d.over ?? d.lane;
     // pursue a point a little way down the lane, like a driver does; this rounds every corner naturally
     const look = 3.4 + d.v * 0.42;

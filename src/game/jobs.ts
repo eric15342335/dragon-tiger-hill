@@ -112,8 +112,13 @@ export class Jobs {
   /** At the counter again, with no vehicle there to get into. */
   private mayCallOff() {
     const { game, running } = this;
+    const at = game.player.position;
     return (
-      running?.kind === 'food' && this.left && this.near(JOB_STARTS.delivery) && !game.boardable(game.player.position)
+      running?.kind === 'food' &&
+      this.left &&
+      this.near(JOB_STARTS.delivery) &&
+      !game.boardable(at) &&
+      !game.traffic.boardable(at)
     );
   }
 

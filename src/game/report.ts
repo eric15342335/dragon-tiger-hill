@@ -199,7 +199,8 @@ export function follow(running: Game) {
     watch('window', `${innerWidth}x${innerHeight}`);
     watch('sharp', gfx.renderer.getPixelRatio().toFixed(2));
     watch('reach', String(gfx.reach));
-    watch('ride', state.get(Ride)?.kind ?? '');
+    const ride = state.get(Ride);
+    watch('ride', `${ride?.kind ?? ''}:${ride?.role ?? ''}:${ride?.at ?? ''}`);
     watch('sound', running.audio.state);
     // a new reading of the frame rate
     if (gfx.pace.ms !== ms) {

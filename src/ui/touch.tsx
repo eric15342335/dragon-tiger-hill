@@ -7,6 +7,7 @@ import {
   Aperture,
   ArrowUp,
   Banknote,
+  Bell,
   Bomb,
   Camera,
   CircleStop,
@@ -48,6 +49,7 @@ import {
   Pace,
   PhotoHint,
   Speedometer,
+  TramCard,
   Trouble,
   Viewfinder,
   Wallet,
@@ -244,7 +246,7 @@ function Strip() {
         <PadKey name="grenade" label={m.pad_grenade()} tag={m.gun_grenade()} icon={Bomb} />
       )}
       {ride?.kind && <PadKey name="radio" label={m.pad_radio()} tag={m.tag_radio()} icon={Radio} />}
-      {ride?.kind && ride.speed < STUCK && !ride.stuck && (
+      {ride?.role === 'driver' && ride.speed < STUCK && !ride.stuck && (
         <PadKey name="recover" label={m.pad_recover()} tag={m.tag_recover()} icon={RotateCcw} />
       )}
     </div>
@@ -254,9 +256,14 @@ function Strip() {
 function ThumbKeys() {
   const armed = useTrait(world, Weapon)?.gun;
   const ride = useTrait(world, Ride);
+  const passenger = ride?.role === 'passenger';
   return (
     <div className="absolute right-4 bottom-3 grid grid-cols-2 place-items-center gap-2">
-      {ride?.kind ? <PadKey name="horn" label={m.pad_horn()} icon={Megaphone} /> : <CloseKey />}
+      {ride?.kind ? (
+        <PadKey name="horn" label={passenger ? m.do_bell() : m.pad_horn()} icon={passenger ? Bell : Megaphone} />
+      ) : (
+        <CloseKey />
+      )}
       {armed === 'umbrella' ? (
         <ThumbKey name="fire" label={m.do_swing()} tag={m.tag_swing()} icon={Swords} />
       ) : armed ? (
@@ -264,18 +271,22 @@ function ThumbKeys() {
       ) : (
         <span />
       )}
-      {ride?.kind ? (
+      {ride?.kind && !passenger ? (
         <PadKey name="enter" label={m.pad_exit()} icon={DoorOpen} />
-      ) : (
+      ) : !ride?.kind ? (
         <PadKey name="sprint" label={m.pad_sprint()} icon={Zap} />
+      ) : (
+        <span />
       )}
-      {ride?.kind ? <ThumbKey name="jump" label={m.pad_brake()} icon={CircleStop} /> : <JumpKey />}
+      {ride?.kind && !passenger ? <ThumbKey name="jump" label={m.pad_brake()} icon={CircleStop} /> : null}
+      {!ride?.kind && <JumpKey />}
     </div>
   );
 }
 /** The way out for a vehicle that is going nowhere, in words, between the thumbs. */
 function StuckPlate() {
-  if (!useTrait(world, Ride)?.stuck) return null;
+  const ride = useTrait(world, Ride);
+  if (!ride?.stuck || ride.role === 'passenger') return null;
   return (
     <button
       type="button"
@@ -379,6 +390,7 @@ function Acting() {
         <Arrest />
         <StuckPlate />
         <Speedometer />
+        <TramCard />
         <ActionPlate />
       </div>
       <ThumbKeys />
