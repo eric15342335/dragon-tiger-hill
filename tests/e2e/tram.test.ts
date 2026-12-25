@@ -69,6 +69,19 @@ test('E boards a tram without stealing it, and at the next stop sets you on the 
   expect(off.z).toBeLessThan(-259);
 });
 
+test('the camera cannot trap you at the controls of a tram', async ({ page, play }) => {
+  await stop(page, play);
+  await play.press('photo');
+  await play.press('kick');
+  await play.press('enter');
+  expect((await riding(page)).in).toBe('foot');
+  await play.press('photo');
+  await play.press('kick');
+  expect((await riding(page)).in).toBe('tram');
+  await play.press('enter');
+  expect((await riding(page)).in).toBe('foot');
+});
+
 test('a tram does not take somebody who cannot pay the fare', async ({ page, play }) => {
   await play.speak('yue-HK', 4);
   await stop(page, play);

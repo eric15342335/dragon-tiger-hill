@@ -788,6 +788,7 @@ export class Game {
     const shutter = photo && (intent.pressed.jump || intent.pressed.enter);
     if (photo) {
       intent.pressed.enter = false;
+      intent.pressed.kick = false;
       if (player.grounded) intent.pressed.jump = false;
     }
     this.businesses.update(dt, intent);
