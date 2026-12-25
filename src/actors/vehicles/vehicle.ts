@@ -244,6 +244,11 @@ export class Vehicle {
     this.sync();
   }
 
+  /** Has a vehicle on rails feel a collision, which the physics does not tell it about. */
+  bump(lost: number) {
+    this.hardest = Math.max(this.hardest, lost);
+  }
+
   /** Moves a vehicle that is still on rails. */
   follow(x: number, y: number, z: number, heading: number, pitch: number, speed: number) {
     flat.setFromAxisAngle(UP, heading).multiply(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), pitch));
@@ -287,9 +292,9 @@ export class Vehicle {
       const side = Math.abs(this.velocity.x * this.forward.z - this.velocity.z * this.forward.x);
       this.slip = damp(this.slip, side, 10, dt);
       this.feel();
-      this.impact = this.hardest;
-      this.hardest = 0;
     }
+    this.impact = this.hardest;
+    this.hardest = 0;
     this.roll += this.speed * dt;
     if (dt <= 0) return;
     this.whirl = damp(this.whirl, (Math.abs(this.speed) * dt) / this.model.wheels[0].r, 6, dt);

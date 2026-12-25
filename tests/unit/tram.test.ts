@@ -17,6 +17,7 @@ import {
 } from '../../src/actors/vehicles/tram-stops';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
 import { simplifierReady } from '../../src/core/geometry/lod';
+import { tramSpeed } from '../../src/logic/tram';
 import { KERB, road, STEP } from '../../src/world/layout';
 import { TRAM_PLATFORM_AHEAD } from '../../src/world/streets/tram-stops';
 
@@ -314,5 +315,116 @@ it('keeps the trams going with somebody idle at the end of the line, looking dow
     }
   }
   expect(longest).toBeLessThan(40);
+  world.free();
+});
+
+/** Holds the lever of a tram for some seconds. */
+const run = (v: number, lever: number, seconds: number, room = Infinity) => {
+  let gone = 0;
+  for (let t = 0; t < seconds; t += 1 / 60) {
+    v = tramSpeed(v, lever, 13, room - gone, 1 / 60);
+    gone += v / 60;
+  }
+  return { v, gone };
+};
+it('pulls away slowly, needs room to stop, and never runs past the end of it', () => {
+  expect(run(0, 1, 2).v).toBeLessThan(7.5);
+  expect(run(0, 1, 8).v).toBeGreaterThan(11);
+  expect(run(0, 1, 60).v).toBeLessThanOrEqual(13);
+  const braked = run(12, -1, 10);
+  expect(braked.v).toBe(0);
+  expect(braked.gone).toBeGreaterThan(18);
+  expect(braked.gone).toBeLessThan(30);
+  // with nobody at the lever it rolls out
+  expect(run(12, 0, 5).v).toBeGreaterThan(5);
+  expect(run(12, 0, 20).v).toBe(0);
+  const end = run(12, 1, 60, 30);
+  expect(end.gone).toBeCloseTo(30, 1);
+  expect(end.gone).toBeLessThanOrEqual(30.001);
+});
+
+it('drives a taken tram up to the one in front, on to the end of the line, and back into service unseen', () => {
+  const world = new World({ x: 0, y: 0, z: 0 });
+  world.timestep = 1 / 20;
+  const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
+  const camera = new PerspectiveCamera();
+  camera.position.set(0, 80, 5000);
+  const traffic = new Traffic(registry, camera, 0);
+  const [mine, front] = [60, 250].map((s) => {
+    const d = traffic.drivers.find((o) => o.s === s);
+    if (!d) throw new Error(`No tram at ${s}`);
+    return d;
+  });
+  front.dwell = { stop: TRAM_STOPS[2], left: 60 };
+  traffic.take(mine.car);
+  expect(traffic.drivers).toHaveLength(3);
+  const focus = new Vector3(0, 0, 0);
+  const lever = new Map([[mine.car, { throttle: 1, steer: 0, handbrake: false }]]);
+  let closest = Infinity;
+  let top = 0;
+  const go = (seconds: number, player: typeof mine.car | null) => {
+    for (let i = 0; i < seconds * 20; i++) {
+      traffic.update(1 / 20, focus, player, 0, player ? lever : undefined);
+      registry.step(1 / 20, 0, player ? lever : new Map());
+      world.step();
+      registry.sync(1 / 20, camera.position);
+      top = Math.max(top, mine.v);
+      if (front.dir === mine.dir) closest = Math.min(closest, (front.s - mine.s) * STEP);
+    }
+  };
+  go(50, mine.car);
+  expect(top).toBeGreaterThan(11);
+  expect(mine.v).toBe(0);
+  expect(closest).toBeGreaterThan(mine.car.model.half[2] * 2);
+  expect(mine.car.simulated || front.car.simulated).toBe(false);
+  // the one in front goes on, turns round at the end, and lets it through
+  go(200, mine.car);
+  expect(closest).toBeGreaterThan(mine.car.model.half[2] * 2);
+  expect(mine.s).toBeCloseTo(tramTerminalS(1), 1);
+  expect(traffic.tramStatus(mine.car)).toMatchObject({ terminus: true });
+  // left there out of sight
+  mine.car.occupied = false;
+  go(1, null);
+  expect(traffic.drivers).toContain(mine);
+  expect(mine.car.occupied).toBe(true);
+  world.free();
+});
+
+it('shoves a car off the rails, and stops at one that cannot give way', () => {
+  const world = new World({ x: 0, y: 0, z: 0 });
+  world.timestep = 1 / 60;
+  const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
+  const camera = new PerspectiveCamera();
+  const traffic = new Traffic(registry, camera, 0);
+  const tram = traffic.drivers.find((d) => d.s === 60);
+  if (!tram) throw new Error('No tram');
+  traffic.take(tram.car);
+  const lever = new Map([[tram.car, { throttle: 1, steer: 0, handbrake: false }]]);
+  let felt = 0;
+  const go = (seconds: number) => {
+    for (let i = 0; i < seconds * 60; i++) {
+      traffic.update(1 / 60, tram.car.position, tram.car, 0, lever);
+      registry.step(1 / 60, 0, lever);
+      world.step();
+      registry.sync(1 / 60, camera.position);
+      felt = Math.max(felt, tram.car.impact);
+    }
+  };
+  const p = onRoad('DVR', 90, tram.lane);
+  const car = registry.spawn('sedan', p.x, p.y, p.z, tram.heading, true);
+  const from = car.position.clone();
+  go(12);
+  expect(felt).toBeGreaterThan(2.4);
+  expect(car.position.distanceTo(from)).toBeGreaterThan(5);
+  expect(tram.s).toBeGreaterThan(90);
+  // as if walls held this one
+  const q = onRoad('DVR', tram.s + 25, tram.lane);
+  registry.remove(car);
+  const wall = registry.spawn('van', q.x, q.y, q.z, tram.heading, true);
+  wall.body.lockTranslations(true, true);
+  wall.body.lockRotations(true, true);
+  go(12);
+  expect(tram.v).toBeLessThan(0.1);
+  expect(tram.car.position.distanceTo(wall.position)).toBeGreaterThan(4);
   world.free();
 });

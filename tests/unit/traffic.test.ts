@@ -241,3 +241,36 @@ it('lets one after the other over a junction, and the tram first', () => {
   expect(over.size).toBe(4);
   world.free();
 });
+
+it('goes on over a junction once a tram that somebody left standing there is gone', () => {
+  const world = new World({ x: 0, y: 0, z: 0 });
+  world.timestep = 1 / 20;
+  const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
+  const p = onRoad('DVR', 228, -1.5);
+  // from above, where every queue is in sight and nobody is cleared away
+  const camera = new PerspectiveCamera();
+  camera.position.set(p.x, p.y + 60, p.z);
+  camera.lookAt(p.x, p.y, p.z + 0.1);
+  const traffic = new Traffic(registry, camera, 25);
+  const [tram] = traffic.drivers;
+  traffic.take(tram.car);
+  Object.assign(tram, { s: 228, v: 0 });
+  const over = (seconds: number, throttle: number) => {
+    const lever = new Map([[tram.car, { throttle, steer: 0, handbrake: false }]]);
+    const [inside, through] = [new Set<Driver>(), new Set<Driver>()];
+    for (let i = 0; i < 20 * seconds; i++) {
+      traffic.update(1 / 20, camera.position, tram.car, 0, lever);
+      world.step();
+      registry.sync(1 / 20, camera.position);
+      for (const d of traffic.drivers) {
+        const far = Math.hypot(d.x - p.x, d.z - p.z);
+        if (far < 12) inside.add(d);
+        else if (far > 25 && inside.has(d)) through.add(d);
+      }
+    }
+    return through.size;
+  };
+  over(20, 0);
+  expect(over(30, 1)).toBeGreaterThan(4);
+  world.free();
+});

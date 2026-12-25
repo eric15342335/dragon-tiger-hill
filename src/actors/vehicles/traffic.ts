@@ -6,6 +6,7 @@ import { rng } from '../../core/rng';
 import { heard, pullOver } from '../../logic/horn';
 import { clamp, damp, lerp, wrapPi } from '../../logic/math';
 import { turns } from '../../logic/network';
+import { tramSpeed } from '../../logic/tram';
 import { groundY, road, STEP } from '../../world/layout';
 import { cornering, laneOf, LINES, LOCK, met, overlap, paceAt, paceOn, pointOn, type Way, wayOver } from './crossings';
 import { NET, onRoad } from './road-network';
@@ -20,7 +21,7 @@ import {
   tramTerminalS,
   type TramStop,
 } from './tram-stops';
-import type { Vehicle } from './vehicle';
+import type { Controls, Vehicle } from './vehicle';
 import type { Kind } from './vehicle-model-factory';
 import { CAR_REACH, type VehicleRegistry, TRAM_REACH } from './vehicle-registry';
 
@@ -151,6 +152,15 @@ export class Traffic {
   adopt(car: Vehicle) {
     if (!this.strays.includes(car)) this.strays.push(car);
   }
+  /** Trams without a driver of their own. They are no part of the traffic, which treats them like any parked vehicle. */
+  private readonly taken: Driver[] = [];
+  /** Lets the player drive a tram. */
+  take(car: Vehicle) {
+    const i = this.drivers.findIndex((d) => d.car === car);
+    if (i < 0) return;
+    const [d] = this.drivers.splice(i, 1);
+    this.taken.push(Object.assign(d, { dwell: null, way: null, claimed: false, held: false, waited: 0 }));
+  }
   /** The tram a person on foot can get on: one waiting at this pavement, or one standing still beside them. */
   boardable(point: {
     x: number;
@@ -194,7 +204,7 @@ export class Traffic {
   tramStatus(
     car: Vehicle,
   ): { at: TramStop | null; next: TramStop | null; terminus: boolean; destination: TramStop | null } | null {
-    const d = this.drivers.find((o) => o.tram && o.car === car);
+    const d = [...this.drivers, ...this.taken].find((o) => o.tram && o.car === car);
     if (!d) return null;
     const at = d.dwell?.stop ?? null;
     const next = nextTramStop(at ? at.s : d.s, d.dir);
@@ -301,7 +311,7 @@ export class Traffic {
     });
   }
 
-  update(dt: number, focus: Vector3, player: Vehicle | null, storm: number) {
+  update(dt: number, focus: Vector3, player: Vehicle | null, storm: number, inputs?: ReadonlyMap<Vehicle, Controls>) {
     this.timer -= dt;
     const count = Math.round(this.max * (1 - storm * 0.55));
     if (this.timer <= 0) {
@@ -322,6 +332,45 @@ export class Traffic {
       }
       this.step(d, dt, focus, player);
     }
+    for (const d of this.taken.slice()) {
+      if (d.car.health <= 0) d.car.release();
+      const unseen = d.car !== player && d.v === 0 && !this.seen(d.car.position, TRAM_REACH);
+      if (d.car.simulated) this.adopt(d.car);
+      else if (unseen) {
+        d.car.occupied = true;
+        this.drivers.push(d);
+      } else {
+        this.roll(d, dt, inputs?.get(d.car));
+        continue;
+      }
+      this.taken.splice(this.taken.indexOf(d), 1);
+    }
+  }
+  /** Moves a tram as whoever took it says, or lets it roll to a stop with nobody there. */
+  private roll(d: Driver, dt: number, input?: Controls) {
+    const { car } = d;
+    const [hx, hy, hz] = car.model.half;
+    let room = this.runway(d);
+    for (const o of [...this.drivers, ...this.taken]) {
+      const ahead = (o.s - d.s) * d.dir * STEP;
+      if (o.tram && o.dir === d.dir && ahead > 0) room = Math.min(room, ahead - hz * 2 - 1);
+    }
+    d.v = tramSpeed(d.v, input?.handbrake ? -1 : (input?.throttle ?? 0), car.model.top, room, dt);
+    for (const o of this.vehicleRegistry.all) {
+      const { x, z } = o.position.clone().sub(car.position);
+      if (!o.simulated || x * car.forward.x + z * car.forward.z < 0) continue;
+      const [at, there] = [car, o].map(({ position: p, heading }) => ({ x: p.x, y: p.y, z: p.z, heading }));
+      if (!overlap(at, [hx, hy, hz], there, o.model.half)) continue;
+      const v = o.body.linvel();
+      const closing = d.v - v.x * car.forward.x - v.z * car.forward.z;
+      // pressed a metre into the front it has nowhere to go
+      const stuck = overlap(at, [hx - 0.5, hy, hz - 1.25], there, o.model.half);
+      if (closing > 1) car.bump(closing * 0.4);
+      if (stuck) d.v = 0;
+      else if (closing > 1) d.v -= closing * 0.15;
+    }
+    d.s += (d.dir * d.v * dt) / STEP;
+    this.followOnRoad(d, 'DVR', dt);
   }
 
   /** Space to brake before a barrier or a junction with no permitted turns. */
@@ -335,7 +384,8 @@ export class Traffic {
   }
   /** Sends a tram that has reached the end of the line back on the other track. Best while nobody is looking. */
   private turnTram(d: Driver) {
-    if (this.drivers.some((o) => o.tram && o.dir !== d.dir && Math.abs(o.s - d.s) * STEP < 12)) return;
+    if ([...this.drivers, ...this.taken].some((o) => o.tram && o.dir !== d.dir && Math.abs(o.s - d.s) * STEP < 12))
+      return;
     d.dir = d.dir === 1 ? -1 : 1;
     d.lane = -d.lane;
     d.way = null;
