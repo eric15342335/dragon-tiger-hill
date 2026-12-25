@@ -233,6 +233,14 @@ export class Crowd {
     this.walks.push(w);
     return w;
   }
+  /** Somebody thrown out of a vehicle gets up there and runs for it. */
+  evict(at: Spot) {
+    const from = this.navigation.stand(at);
+    const near = (i: number) => Math.hypot(this.map[i].x - at.x, (this.map[i].y - at.y) * 4, this.map[i].z - at.z);
+    const next = this.map.reduce((best, _, i) => (near(i) < near(best) ? i : best), 0);
+    if (from) this.arrive(this.r, from, next, 1.3);
+    this.scare(at.x, at.y, at.z, 12);
+  }
   /** Has somebody stand and smoke by a bin or a wall not far off, while there are only a few doing it. */
   private lightUp(focus: Vector3) {
     const smokers = this.walks.filter((w) => w.smoke !== undefined);

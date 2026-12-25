@@ -101,7 +101,7 @@ Open `Dragon Tiger Hill.html` in a current browser. The game is a single file an
 
 On phones, you get on-screen controls. Start switches to full screen where the browser allows it, and the sights automatically settle on the gunman closest to the middle of the view. Walk over someone you have beaten to pick up their ammunition and cash.
 
-Trams stop along Des Voeux Road West: press E beside one that is standing to get on, and again to get off.
+Trams stop along Des Voeux Road West: press E beside one that is standing to get on, and again to get off. Press Q (X on a gamepad) beside it or on board to kick the driver out and drive it yourself.
 
 If something goes wrong, Settings and the error screens have a button that copies a problem report as text. Nothing is sent automatically.
 

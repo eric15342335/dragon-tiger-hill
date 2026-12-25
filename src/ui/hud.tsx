@@ -365,13 +365,22 @@ export function Announcement() {
 function KeyPrompt() {
   const prompt = useTrait(world, Prompt);
   const text = prompt?.text();
+  const take = prompt?.take();
   // the camera has the screen, and its own keys sit where this would
   if (useTrait(world, Camera35)?.active || !text) return null;
   return (
-    <p className="plate absolute bottom-28 left-1/2 flex -translate-x-1/2 items-center gap-3 px-3 py-1.5 text-lg font-bold">
-      <kbd className="rounded-[2px] bg-soot px-2.5 font-sans font-bold text-enamel">{prompt?.kick ? 'Q' : 'E'}</kbd>
-      {text}
-    </p>
+    <div className="absolute bottom-28 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-lg font-bold">
+      <p className="plate flex items-center gap-3 px-3 py-1.5">
+        <kbd className="rounded-[2px] bg-soot px-2.5 font-sans font-bold text-enamel">{prompt?.kick ? 'Q' : 'E'}</kbd>
+        {text}
+      </p>
+      {take && (
+        <p className="plate flex items-center gap-3 px-3 py-1.5">
+          <kbd className="rounded-[2px] bg-taxi px-2.5 font-sans font-bold text-white">Q</kbd>
+          {take}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -454,15 +463,23 @@ const RIDING: readonly (readonly [string, Text])[] = [
   ['R', m.do_radio],
   ['T', m.do_recover],
 ];
+const MOTORMAN: readonly (readonly [string, Text])[] = [
+  ['W S', m.do_drive],
+  ['E', m.do_enter],
+  ['H', m.do_bell],
+  ['R', m.do_radio],
+];
 const PASSENGER: readonly (readonly [string, Text])[] = [
   ['E', m.do_enter],
+  ['Q', m.tram_take],
   ['H', m.do_bell],
   ['R', m.do_radio],
 ];
 /** What the keys do right now, until the player puts it away. The way to the menu always stays on screen. */
 function Guide() {
   const open = useStore((s) => s.settings.guide);
-  const role = useTrait(world, Ride)?.role;
+  const ride = useTrait(world, Ride);
+  const role = ride?.role;
   const weapon = useTrait(world, Weapon);
   const owned = weapon?.owned ?? 0;
   // empty hands need the key too, to get something back out
@@ -488,7 +505,9 @@ function Guide() {
     ? role === 'passenger'
       ? PASSENGER
       : role === 'driver'
-        ? RIDING
+        ? ride?.kind === 'tram'
+          ? MOTORMAN
+          : RIDING
         : [...WALKING, ...armed, ...paying]
     : [];
   const all = [...list, ['M', m.tab_map], ['G', open ? m.guide_hide : m.hud_guide], ['Esc', m.hud_menu]] as const;

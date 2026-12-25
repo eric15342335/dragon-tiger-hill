@@ -48,7 +48,14 @@ const schema = z.object({
   /** In the air, where nobody can be put back. */
   aloft: z.boolean(),
   car: spot
-    .extend({ kind: z.enum(KINDS), heading: z.number(), health: z.number().positive(), prop: z.string().nullable() })
+    .extend({
+      kind: z.enum(KINDS),
+      heading: z.number(),
+      health: z.number().positive(),
+      prop: z.string().nullable(),
+      /** On a tram, whether you drive it yourself. */
+      taken: z.boolean().default(false),
+    })
     .nullable(),
   health: z.number().positive().max(100),
   held: z.enum([...ORDER, 'umbrella']).nullable(),
@@ -104,6 +111,7 @@ function snapshot(game: Game): Snapshot {
       // A tram can be shot down to nothing while still holding its passenger; keep that ride recoverable.
       health: v.kind === 'tram' ? Math.max(1, v.health) : v.health,
       prop,
+      taken: player.driving === v,
     },
     health: world.get(Vitals)?.health,
     held: combat.arms.held,
@@ -192,6 +200,7 @@ export function resume(game: Game) {
       const tram = game.traffic.restoreTram(car, car.heading);
       if (tram) {
         tram.health = car.health;
+        tram.occupied = !car.taken;
         game.board(tram);
       } else {
         // No tram left to put them back on: set the passenger down on the pavement instead of the rails.

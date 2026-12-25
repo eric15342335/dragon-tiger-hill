@@ -182,3 +182,165 @@ test('a tram glides, however fast or unevenly the screen draws', async ({ page, 
   // metres a second gained or lost from one picture to the next; braking for a stop takes 0.1
   for (const leap of leaps) expect(leap).toBeLessThan(0.5);
 });
+
+/** Holds the lever for some seconds. @returns the speed at the end, in m/s */
+const lever = (page: Page, throttle: number, seconds: number) =>
+  page.evaluate(
+    ([y, s]) => {
+      const { game } = window;
+      const read = game.input.read.bind(game.input);
+      game.input.read = (aboard, dt) => ({ ...read(aboard, dt), y: -y });
+      for (let i = 0; i < s * 30; i++) game.tick(1 / 30);
+      game.input.read = read;
+      return game.player.speed;
+    },
+    [throttle, seconds],
+  );
+
+test('Q kicks the driver out: the tram is yours, until the end of the line', async ({ page, play }) => {
+  test.setTimeout(240_000);
+  await stop(page, play);
+  await expect(page.getByText('踢走司機，自己揸').first()).toBeVisible();
+  await play.draw('prompt');
+  const cash = () => page.evaluate(() => window.game.businesses.cash);
+  const before = await cash();
+  const walkers = await page.evaluate(() => window.game.crowd.walks.map((w) => w.person.root.uuid));
+  await play.press('kick');
+  // no fare, but trouble, and the driver runs
+  const aboard = await riding(page);
+  expect(aboard.in).toBe('tram');
+  expect(aboard.heat).toBeGreaterThan(0);
+  expect(await cash()).toBe(before);
+  const driver = await page.evaluate((known) => {
+    const { crowd, player } = window.game;
+    return crowd.walks.some(
+      (w) =>
+        !known.includes(w.person.root.uuid) && w.scared > 0 && w.person.root.position.distanceTo(player.position) < 9,
+    );
+  }, walkers);
+  expect(driver).toBe(true);
+
+  expect(await lever(page, 1, 9)).toBeGreaterThan(11);
+  await play.draw('driving');
+  const braking = await page.evaluate(() => window.game.player.position.x);
+  expect(await lever(page, -1, 1)).toBeGreaterThan(5);
+  expect(await lever(page, -1, 4)).toBe(0);
+  expect((await riding(page)).x - braking).toBeGreaterThan(15);
+
+  // somebody on the rails
+  await lever(page, 1, 6);
+  const hit = await page.evaluate(() => {
+    const { game } = window;
+    const { player, crowd } = game;
+    const tram = player.vehicle;
+    const walk = crowd.walks.find((w) => w.dead < 0 && w.down <= 0);
+    if (!tram || !walk) throw new Error('Nobody to run over');
+    const points = game.stats().heat;
+    const at = tram.position.clone().addScaledVector(tram.forward, 5);
+    walk.agent.teleport(at);
+    for (let i = 0; i < 20; i++) game.tick(1 / 30);
+    return { hurt: walk.dead >= 0 || walk.down > 0, more: game.stats().heat > points };
+  });
+  expect(hit).toEqual({ hurt: true, more: true });
+
+  // behind another tram
+  const behind = await page.evaluate(() => {
+    const { game } = window;
+    const tram = game.player.vehicle;
+    const other = game.traffic.drivers.find((d) => d.tram && d.dir === 1);
+    if (!tram || !other) throw new Error('No other tram');
+    const kept = other.want;
+    other.want = 0;
+    other.v = 0;
+    other.dwell = null;
+    const me = game.traffic['taken'][0];
+    other.s = me.s + 45;
+    const read = game.input.read.bind(game.input);
+    game.input.read = (ridden, dt) => ({ ...read(ridden, dt), y: -1 });
+    for (let i = 0; i < 30 * 16; i++) {
+      game.tick(1 / 30);
+      other.dwell = null;
+    }
+    game.input.read = read;
+    const gap = other.car.position.distanceTo(tram.position);
+    const seen = { gap, speed: tram.speed, long: tram.model.half[2] * 2, railed: !other.car.simulated };
+    other.want = kept;
+    return seen;
+  });
+  expect(behind.speed).toBeLessThan(0.1);
+  expect(behind.gap).toBeGreaterThan(behind.long);
+  expect(behind.gap).toBeLessThan(behind.long + 3);
+  expect(behind.railed).toBe(true);
+  await play.draw('behind');
+
+  const end = await page.evaluate(() => {
+    const { game } = window;
+    const tram = game.player.vehicle;
+    if (!tram) throw new Error('Not aboard');
+    const read = game.input.read.bind(game.input);
+    game.input.read = (ridden, dt) => ({ ...read(ridden, dt), y: -1 });
+    let i = 0;
+    // with no officer about to end it early
+    for (; i < 30 * 240 && !game.traffic.tramStatus(tram)?.terminus; i++) {
+      game.police.clear();
+      game.tick(1 / 30);
+    }
+    for (let k = 0; k < 30 * 8; k++) {
+      game.police.clear();
+      game.tick(1 / 30);
+    }
+    game.input.read = read;
+    return {
+      terminus: game.traffic.tramStatus(tram)?.terminus,
+      driving: game.player.driving === tram,
+      seconds: i / 30,
+    };
+  });
+  expect(end).toMatchObject({ terminus: true, driving: true });
+  await play.draw('end');
+  await play.press('enter');
+  await play.run(0.5);
+  expect(await riding(page)).toMatchObject({ in: 'foot', health: 100 });
+
+  // nobody is in it now, so it can be driven off again without another crime
+  await expect(page.getByText('揸架電車').first()).toBeVisible();
+});
+
+test('a passenger can take over on the way, and a reload leaves them driving', async ({ page, play }) => {
+  await stop(page, play);
+  await away(page, play);
+  expect(await page.evaluate(() => window.game.player.driving)).toBeNull();
+  await play.press('kick');
+  expect(await page.evaluate(() => window.game.player.driving?.kind)).toBe('tram');
+  await page.evaluate(() => {
+    window.flow.send({ type: 'PAUSE' });
+  });
+  await page.getByRole('tab', { name: '設定' }).click();
+  const loaded = page.waitForEvent('load');
+  await page.getByRole('radio', { name: '低' }).click();
+  await loaded;
+  await page.waitForFunction(() => 'game' in window, null, { timeout: 120_000 });
+  expect(await page.evaluate(() => window.game.player.driving?.kind)).toBe('tram');
+});
+
+test.describe('on a phone, at the controls', () => {
+  test.use({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true });
+  test('the two ways to get on are two buttons', async ({ page, play }) => {
+    await stop(page, play);
+    await play.draw('phone-prompt');
+    await page.getByRole('button', { name: '踢走司機，自己揸' }).tap();
+    await play.run(0.1);
+    expect(await page.evaluate(() => window.game.player.driving?.kind)).toBe('tram');
+    expect(await lever(page, 1, 8)).toBeGreaterThan(10);
+    await play.draw('phone-driving');
+    await expect(page.getByRole('button', { name: '響鐘' })).toBeVisible();
+  });
+  test('a passenger has a key to take over', async ({ page, play }) => {
+    await stop(page, play);
+    await away(page, play);
+    await play.draw('phone-riding');
+    await page.getByRole('button', { name: '踢走司機，自己揸' }).tap();
+    await play.run(0.1);
+    expect(await page.evaluate(() => window.game.player.driving?.kind)).toBe('tram');
+  });
+});

@@ -147,6 +147,8 @@
   "tram_next": "Next stop: {stop}",
   "tram_at": "At {stop}",
   "tram_ride": "Tram",
+  "tram_take": "Kick the driver out and drive",
+  "tag_take": "Hijack",
   "load_signal": "Loading weather",
   "load_bricks": "Loading building textures",
   "load_roads": "Loading roads",

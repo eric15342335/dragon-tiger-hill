@@ -147,6 +147,8 @@
   "tram_next": "下一站：{stop}",
   "tram_at": "而家喺{stop}",
   "tram_ride": "電車",
+  "tram_take": "踢走司機，自己揸",
+  "tag_take": "搶車",
   "load_signal": "載入天氣系統",
   "load_bricks": "載入建築材質",
   "load_roads": "載入道路網",

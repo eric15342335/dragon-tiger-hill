@@ -36,7 +36,8 @@ export const Weapon = trait({ gun: '', owned: 0, loaded: 0, spare: 0, reloading:
 /** On your feet, off the ground long enough to open the umbrella, or hanging from it. */
 export const Stance = trait<{ doing: 'stand' | 'air' | 'glide' }>({ doing: 'stand' });
 /** What a button would do here. It is the one for getting in and using things, unless `kick` says otherwise. */
-export const Prompt = trait({ text: () => blank, kick: false });
+/** `take` is what the kick key does instead of kicking, next to what the use key does. */
+export const Prompt = trait({ text: () => blank, kick: false, take: () => blank });
 /** The large map over the game. `waits` holds the world still under it. */
 export const Atlas = trait({ open: false, waits: false });
 export const Camera35 = trait({ active: false, hint: () => blank });

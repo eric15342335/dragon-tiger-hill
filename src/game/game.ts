@@ -817,7 +817,7 @@ export class Game {
     this.leap ||= intent.pressed.jump;
     this.simulate(dt, (h) => {
       // with the physics and not with the frames, or whatever is on rails stops and leaps when the two do not match
-      this.traffic.update(h, player.position, v, U.storm.value);
+      this.traffic.update(h, player.position, v, U.storm.value, this.inputs);
       const once: Intent = { ...intent, pressed: { ...intent.pressed, jump: this.leap } };
       hurt += player.step(h, once, rig.yaw, {
         windX: U.wind.value.x * U.gust.value,
@@ -1189,7 +1189,7 @@ export class Game {
     }
     const onQuarry = this.director.ram(dt);
     for (const c of this.vehicleRegistry.all) {
-      if (c.impact < 2.4 || !c.simulated) continue;
+      if (c.impact < 2.4) continue;
       c.health = Math.max(0, c.health - (c.impact - 2) * 1.7);
       if (c !== v) continue;
       this.rig.jolt(c.impact / 13);
@@ -1338,7 +1338,8 @@ export class Game {
   /** The vehicle within reach of someone on foot, if any. */
   boardable(p: Vector3) {
     return this.vehicleRegistry.all
-      .filter((c) => c.kind !== 'tram' && c.health > 0 && c.position.distanceTo(p) < c.model.half[2] + 1.9)
+      .filter((c) => c.kind !== 'tram' || (!c.occupied && !c.simulated))
+      .filter((c) => c.health > 0 && c.position.distanceTo(p) < c.model.half[2] + 1.9)
       .filter((c) => Math.abs(c.speed) < SLOW && beside(c, p) < 1.9)
       .toSorted((a, b) => beside(a, p) - beside(b, p))
       .at(0);
@@ -1353,7 +1354,9 @@ export class Game {
     if (player.vehicle) {
       const v = player.vehicle;
       const tram = this.traffic.tramStatus(v);
+      if (intent.pressed.kick && tram && !player.driving) this.hijack(v);
       if (intent.pressed.enter) {
+        const passenger = !player.driving;
         const pain = jumpDamage(v.speed);
         player.leave(
           (x, z) =>
@@ -1368,7 +1371,7 @@ export class Game {
           const { x, y, z } = tramPlatform(tram.at, v.forward.x >= 0 ? 1 : -1);
           player.teleport(x, y + 0.12, z, Math.atan2(v.position.x - x, v.position.z - z));
         }
-        v.occupied = v.kind === 'tram';
+        v.occupied = passenger;
         if (pain > 0) announce({ type: 'fell', damage: pain });
         this.harm(pain, 0);
       }
@@ -1388,7 +1391,15 @@ export class Game {
         const { at } = tram;
         prompt = () => m.tram_off({ stop: nameOf(at) });
       } else if (tram?.terminus) prompt = m.tram_end;
-      state.set(Prompt, { text: this.accidents.prompt() ?? prompt });
+      state.set(Prompt, { text: this.accidents.prompt() ?? prompt, take: blank });
+      return;
+    }
+    const tram = this.traffic.boardable(p);
+    // whoever is close enough to fight comes first
+    const foe = this.police.nearest < KICK.reach || this.gunmen.kickable(p);
+    const take = tram && !foe && player.mode === 'foot' && player.grounded && !player.thrown;
+    if (intent.pressed.kick && take) {
+      this.hijack(tram.car);
       return;
     }
     if (intent.pressed.kick) this.kick();
@@ -1403,7 +1414,6 @@ export class Game {
       return;
     }
     const car = this.boardable(p);
-    const tram = this.traffic.boardable(p);
     const door = LIFTS.find((l) => Math.hypot(p.x - l.at.x, p.z - l.at.z) < 4 && Math.abs(p.y - l.at.y) < 3);
     const atExit = (at: { x: number; y: number; z: number }) =>
       Math.hypot(p.x - at.x, p.z - at.z) < 4.5 && Math.abs(p.y - at.y) < 4;
@@ -1446,11 +1456,12 @@ export class Game {
     }
     prompt = this.accidents.prompt() ?? this.jobs.prompt() ?? this.businesses.prompt() ?? prompt;
     const unarmed = dry(this.combat.arms);
-    const nextPrompt = held
+    const first = held
       ? { text: m.kick_free, kick: true }
       : unarmed && this.gunmen.kickable(p)
         ? { text: m.kick_him, kick: true }
         : { text: prompt, kick: false };
+    const nextPrompt = { ...first, take: take ? m.tram_take : blank };
     if (!unchanged(state.get(Prompt), nextPrompt)) state.set(Prompt, nextPrompt);
   }
   /** Kicks an officer, one of the crew or a bystander, in that order. It always works on an officer close enough to grab you. */
@@ -1481,9 +1492,22 @@ export class Game {
     const hit = near.find((w) => w.down <= 0) ?? near.at(0);
     if (hit) this.combat.batter({ kind: 'bystander', who: hit }, KICK.pain, 'kick', 'shove');
   }
-  board(car: Vehicle) {
-    if (car.kind === 'tram') {
-      this.player.board(car);
+  /** Throws the driver out of a tram, at the front door, and takes the controls. */
+  private hijack(tram: Vehicle) {
+    const { position, forward: f, model } = tram;
+    const [side, front] = [model.half[0] + 0.8, model.half[2] - 1];
+    announce({ type: 'boarded', kind: tram.kind, stolen: true });
+    this.board(tram, true);
+    this.crowd.evict({
+      x: position.x + f.x * front + f.z * side,
+      y: position.y,
+      z: position.z + f.z * front - f.x * side,
+    });
+  }
+  /** Gets into a vehicle to drive it, or into a tram that has a driver to ride along. */
+  board(car: Vehicle, drive = car.kind !== 'tram' || !car.occupied) {
+    if (!drive) {
+      this.player.board(car, true);
       this.rig.snap(car.position, car.heading);
       const status = this.traffic.tramStatus(car);
       const next = status?.next;
@@ -1496,22 +1520,26 @@ export class Game {
       // A tram is a passenger ride, not the parked car a story enter step is waiting for.
       return;
     }
-    car.release();
+    const tram = car.kind === 'tram';
+    if (tram) this.traffic.take(car);
+    else car.release();
     if (car.occupied) this.crime('joyride');
     car.occupied = true;
     this.police.surrender(car);
-    this.traffic.adopt(car);
+    if (!tram) this.traffic.adopt(car);
+    else if (!this.player.vehicle) this.rig.snap(car.position, car.heading);
     this.player.board(car);
     const { step, props } = this.director;
     // a named vehicle is the one parked for the story, not any other of its kind, unless that one has been wrecked
     const own = step?.kind === 'enter' ? props.get(step.vehicle) : undefined;
-    if (!own || own === car || own.health <= 0 || !this.vehicleRegistry.has(own))
+    if (!tram && (!own || own === car || own.health <= 0 || !this.vehicleRegistry.has(own)))
       this.director.signal({ type: 'entered', vehicle: car.kind });
     notify(() => nameOf(car.model));
   }
   private honk(v: Vehicle) {
     announce({ type: 'honked', kind: v.kind });
-    this.audio.honk(v.model.mass > 2400);
+    if (v.kind === 'tram') this.audio.dingDing(1);
+    else this.audio.honk(v.model.mass > 2400);
     this.crowd.honk(v);
     this.traffic.honk(v);
   }
@@ -1522,6 +1550,8 @@ export class Game {
   }
   /** Puts a stranded vehicle back on the nearest street. */
   private recover(v: Vehicle) {
+    // nothing on rails is ever stranded
+    if (!v.simulated) return;
     const s = safeStreet(v.position.x, v.position.z);
     v.place(s.x, s.y + 0.6, s.z, s.heading);
   }
@@ -1663,7 +1693,7 @@ export class Game {
           tuned: this.audio.station,
           // on its side, or the throttle held for a while with nothing to show for it
           stuck: v.kind !== 'tram' && (this.struggle > 1.5 || UP.clone().applyQuaternion(v.rotation).y < 0.5),
-          role: v.kind === 'tram' ? ('passenger' as const) : ('driver' as const),
+          role: player.driving ? ('driver' as const) : ('passenger' as const),
           at,
           stop,
         }

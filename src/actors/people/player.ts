@@ -102,9 +102,10 @@ export class Player {
     this.kcc.setApplyImpulsesToDynamicBodies(true);
     this.kcc.setCharacterMass(75);
   }
+  private passenger = false;
   /** What the player is at the wheel of, and answers for. A passenger on a tram drives nothing. */
   get driving() {
-    return this.vehicle?.kind === 'tram' ? null : this.vehicle;
+    return this.passenger ? null : this.vehicle;
   }
   get speed() {
     return this.vehicle ? Math.abs(this.vehicle.speed) : Math.hypot(this.velocity.x, this.velocity.z);
@@ -124,8 +125,9 @@ export class Player {
     this.body.setTranslation({ x, y: y + HALF + RADIUS + 0.05, z });
   }
 
-  board(v: Vehicle) {
+  board(v: Vehicle, passenger = false) {
     this.vehicle = v;
+    this.passenger = passenger;
     this.mode = 'vehicle';
     // the ride takes over from a kick or a knock, and step() does not count it down behind a wheel
     this.busy = 0;

@@ -24,6 +24,7 @@ import {
   RotateCw,
   Swords,
   Telescope,
+  TramFront,
   Umbrella,
   X,
   Zap,
@@ -246,7 +247,7 @@ function Strip() {
         <PadKey name="grenade" label={m.pad_grenade()} tag={m.gun_grenade()} icon={Bomb} />
       )}
       {ride?.kind && <PadKey name="radio" label={m.pad_radio()} tag={m.tag_radio()} icon={Radio} />}
-      {ride?.role === 'driver' && ride.speed < STUCK && !ride.stuck && (
+      {ride?.role === 'driver' && ride.kind !== 'tram' && ride.speed < STUCK && !ride.stuck && (
         <PadKey name="recover" label={m.pad_recover()} tag={m.tag_recover()} icon={RotateCcw} />
       )}
     </div>
@@ -257,10 +258,11 @@ function ThumbKeys() {
   const armed = useTrait(world, Weapon)?.gun;
   const ride = useTrait(world, Ride);
   const passenger = ride?.role === 'passenger';
+  const tram = ride?.kind === 'tram';
   return (
     <div className="absolute right-4 bottom-3 grid grid-cols-2 place-items-center gap-2">
       {ride?.kind ? (
-        <PadKey name="horn" label={passenger ? m.do_bell() : m.pad_horn()} icon={passenger ? Bell : Megaphone} />
+        <PadKey name="horn" label={tram ? m.do_bell() : m.pad_horn()} icon={tram ? Bell : Megaphone} />
       ) : (
         <CloseKey />
       )}
@@ -276,7 +278,13 @@ function ThumbKeys() {
       ) : (
         <PadKey name="sprint" label={m.pad_sprint()} icon={Zap} />
       )}
-      {ride?.kind ? !passenger && <ThumbKey name="jump" label={m.pad_brake()} icon={CircleStop} /> : <JumpKey />}
+      {passenger ? (
+        <PadKey name="kick" label={m.tram_take()} tag={m.tag_take()} icon={TramFront} />
+      ) : ride?.kind ? (
+        <ThumbKey name="jump" label={m.pad_brake()} icon={CircleStop} />
+      ) : (
+        <JumpKey />
+      )}
     </div>
   );
 }
@@ -298,15 +306,19 @@ function StuckPlate() {
     </button>
   );
 }
-function ActionPlate() {
-  const prompt = useTrait(world, Prompt);
-  const text = prompt?.text();
-  if (!text) return null;
-  const button = prompt?.kick ? 'kick' : 'enter';
+function Plate({
+  button,
+  text,
+  tone = '',
+}: {
+  readonly button: Button;
+  readonly text: string;
+  readonly tone?: string;
+}) {
   return (
     <button
       type="button"
-      className="arrow text-lg leading-tight"
+      className={`arrow text-lg leading-tight ${tone}`}
       ref={gone(button)}
       onPointerDown={press(button)}
       onPointerUp={lift(button)}
@@ -314,6 +326,18 @@ function ActionPlate() {
     >
       {text}
     </button>
+  );
+}
+function ActionPlate() {
+  const prompt = useTrait(world, Prompt);
+  const text = prompt?.text();
+  if (!text) return null;
+  const take = prompt?.take();
+  return (
+    <>
+      {take && <Plate button="kick" text={take} tone="text-white before:bg-taxi" />}
+      <Plate button={prompt?.kick ? 'kick' : 'enter'} text={text} />
+    </>
   );
 }
 
