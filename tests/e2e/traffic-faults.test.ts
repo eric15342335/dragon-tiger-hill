@@ -231,6 +231,20 @@ test('somebody on a crossing gets past a bus that stands on it', async ({ page, 
   expect(seconds).toBeLessThan(30);
 });
 
+test('a burnt patrol car leaves a wreck on the road', async ({ page, play }) => {
+  await bystander(page, play);
+  const wreck = await page.evaluate(() => {
+    const { game } = window;
+    const { police, vehicleRegistry } = game;
+    const car = vehicleRegistry.spawn('patrol', 98, 55.4, -30, 0, true);
+    police.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0 });
+    car.shot(100);
+    game.tick(1 / 30);
+    return { burnt: car.burnt, present: vehicleRegistry.has(car), pursuing: police.units.some((u) => u.car === car) };
+  });
+  expect(wreck).toEqual({ burnt: true, present: true, pursuing: false });
+});
+
 test('a patrol car waits beside a railing that somebody stands behind', async ({ page, play }) => {
   await bystander(page, play);
   const seen = await page.evaluate(() => {

@@ -527,13 +527,13 @@ export class Police {
     for (let i = this.units.length - 1; i >= 0; i--) {
       const u = this.units[i];
       const d = u.car.position.distanceTo(p);
-      if (d > 260 || u.car.health <= 0 || u.car.position.y < -4 || (this.units.length > force.cars && d > 60)) {
+      if (d > 260 || u.car.position.y < -4 || (this.units.length > force.cars && d > 60)) {
         this.vehicleRegistry.remove(u.car);
         this.units.splice(i, 1);
       }
     }
   }
-  /** Forgets a patrol car that somebody else is about to drive. */
+  /** Forgets a patrol car that was stolen or destroyed. */
   surrender(car: Vehicle) {
     const i = this.units.findIndex((u) => u.car === car);
     if (i >= 0) this.units.splice(i, 1);

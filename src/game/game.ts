@@ -1217,6 +1217,10 @@ export class Game {
     for (const c of this.vehicleRegistry.all) {
       if (!c.simulated || c.health > 0 || c.burnt || this.director.quarry?.car === c) continue;
       c.burnt = true;
+      if (c.kind === 'patrol') {
+        this.police.surrender(c);
+        this.traffic.adopt(c);
+      }
       const { driving } = player;
       if (c === v) player.leave(() => false);
       this.combat.explode(c.position.clone().setY(c.position.y + 0.8), c, c === driving);
