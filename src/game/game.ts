@@ -793,7 +793,7 @@ export class Game {
     this.businesses.update(dt, intent);
     if (intent.pressed.guide) useStore.getState().set({ guide: !settings.guide });
     // the scope magnifies about four times, so the view turns that much slower
-    const zoom = this.combat.scoped ? 0.25 : 1;
+    const zoom = this.combat.scoped ? 0.22 : 1;
     const pace = settings.sensitivity * steady(this.combat.aiming, this.combat.sight.foe) * zoom;
     const look = {
       x: intent.lookX * pace,
@@ -875,7 +875,7 @@ export class Game {
     const front = photo
       ? { distance: 0.4, fov: 34, side: 0 }
       : scoped
-        ? { distance: 0.4, fov: 14, side: 0 }
+        ? { distance: 0.4, fov: 12.2, side: 0 }
         : aiming
           ? { distance: indoors ? 2 : 2.5, fov: 48, side: 0.55 }
           : {
