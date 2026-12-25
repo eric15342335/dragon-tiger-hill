@@ -136,6 +136,13 @@ describe('the trigger', () => {
 });
 
 describe('where shots go', () => {
+  it('an SMG sprays better on the run than aimed from afar, and a rifle the other way round', () => {
+    const run = { aiming: false, speed: 6, kick: 1 };
+    const wide = (gun: 'smg' | 'rifle', how: typeof run) => spread(gun, how) / GUNS[gun].spread;
+    expect(wide('smg', run)).toBeLessThan(wide('rifle', run) * 0.85);
+    expect(wide('smg', { aiming: true, speed: 0, kick: 0 })).toBeCloseTo(0.46);
+    expect(wide('rifle', { aiming: true, speed: 0, kick: 0 })).toBeCloseTo(0.34);
+  });
   it('spread tightens when aiming and opens up when moving or firing fast', () => {
     const still = { aiming: true, speed: 0, kick: 0 };
     expect(spread('pistol', still)).toBeCloseTo(0.0048);

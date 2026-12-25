@@ -51,7 +51,7 @@ export const GUNS = {
     bloom: 0.4,
     climb: 0.011,
   },
-  // bolt action: one heavy shot, then the bolt. `hip` is how much wider it sprays when not aimed
+  // bolt action: one heavy shot, then the bolt
   sniper: {
     damage: 160,
     pellets: 1,
@@ -59,7 +59,6 @@ export const GUNS = {
     magazine: 5,
     reload: 3,
     spread: 0.001,
-    hip: 60,
     range: 260,
     auto: false,
     bloom: 0.6,
@@ -163,12 +162,20 @@ export function pull(a: Arms, fresh: boolean): { arms: Arms; result: Trigger } {
     result: 'fire',
   };
 }
+/** How wide a gun sprays when aimed and from the hip, and how much wider for every metre a second you move. */
+const USUAL = { aimed: 0.4, hip: 1.2, moving: 0.1 };
+const HANDLING: Partial<Record<Gun, typeof USUAL>> = {
+  // made for spraying on the run, and less for a careful shot
+  smg: { aimed: 0.46, hip: 1.1, moving: 0.07 },
+  rifle: { ...USUAL, aimed: 0.34 },
+  sniper: { ...USUAL, hip: 60 },
+};
 /** Half-angle of the cone a shot may land in, in radians. */
 export function spread(gun: Gun, how: { aiming: boolean; speed: number; kick: number }): number {
   const { spread: base, auto } = GUNS[gun];
-  const hip = 'hip' in GUNS[gun] ? GUNS.sniper.hip : 1.2;
+  const { aimed, hip, moving } = HANDLING[gun] ?? USUAL;
   // automatic fire wanders far off when the trigger is held, so short bursts pay
-  return base * (how.aiming ? 0.4 : hip) * (1 + how.speed * 0.1) * (1 + how.kick * (auto ? 3.5 : 1.4));
+  return base * (how.aiming ? aimed : hip) * (1 + how.speed * moving) * (1 + how.kick * (auto ? 3.5 : 1.4));
 }
 /** How far the view jumps after a shot, in radians: up, and to one side by `chance` from -1 to 1. */
 export function recoil(gun: Gun, how: { aiming: boolean; kick: number }, chance: number) {
