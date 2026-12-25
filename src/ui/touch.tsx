@@ -194,8 +194,10 @@ function ScopeKey() {
 /** Reloading while there is something to load, and otherwise a kick. */
 function CloseKey() {
   const w = useTrait(world, Weapon);
+  const take = useTrait(world, Prompt)?.take();
   const gun = ORDER.find((g) => g === w?.gun);
   const room = w && gun && !w.reloading && w.spare > 0 && w.loaded < GUNS[gun].magazine;
+  if (take && !room) return <span />;
   return room ? (
     <PadKey key="radio" name="radio" label={m.pad_reload()} icon={RotateCw} />
   ) : (

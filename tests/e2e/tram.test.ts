@@ -222,6 +222,7 @@ test('Q kicks the driver out: the tram is yours, until the end of the line', asy
   await stop(page, play);
   await expect(page.getByText('踢走司機，自己揸').first()).toBeVisible();
   await play.draw('prompt');
+  await expect(page.getByText('踢', { exact: true })).toHaveCount(0);
   const cash = () => page.evaluate(() => window.game.businesses.cash);
   const before = await cash();
   const walkers = await page.evaluate(() => window.game.crowd.walks.map((w) => w.person.root.uuid));
@@ -348,6 +349,7 @@ test.describe('on a phone, at the controls', () => {
   test('the two ways to get on are two buttons', async ({ page, play }) => {
     await stop(page, play);
     await play.draw('phone-prompt');
+    await expect(page.getByRole('button', { name: '踢', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: '踢走司機，自己揸' }).tap();
     await play.run(0.1);
     expect(await page.evaluate(() => window.game.player.driving?.kind)).toBe('tram');

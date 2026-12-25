@@ -496,7 +496,8 @@ function Guide() {
   ];
   const hunted = heatLevel(useTrait(world, HeatState)?.points ?? 0) > 0;
   const paying: readonly (readonly [string, Text])[] = hunted ? [['V', m.do_bribe]] : [];
-  const asking = useTrait(world, Prompt)?.text();
+  const prompt = useTrait(world, Prompt);
+  const asking = prompt?.text();
   // a counter's menu takes the same side of the screen
   // nor anything bright over the black round a scope
   const lens = useTrait(world, Camera35)?.active;
@@ -508,7 +509,7 @@ function Guide() {
         ? ride?.kind === 'tram'
           ? MOTORMAN
           : RIDING
-        : [...WALKING, ...armed, ...paying]
+        : [...WALKING.filter(([key]) => key !== 'Q' || !prompt?.take()), ...armed, ...paying]
     : [];
   const all = [...list, ['M', m.tab_map], ['G', open ? m.guide_hide : m.hud_guide], ['Esc', m.hud_menu]] as const;
   return (
