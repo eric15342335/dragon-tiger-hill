@@ -13,7 +13,7 @@ export const GUNS = {
     range: 90,
     auto: false,
     bloom: 0.3,
-    climb: 0.014,
+    climb: 0.017,
   },
   smg: {
     damage: 16,
@@ -25,7 +25,7 @@ export const GUNS = {
     range: 70,
     auto: true,
     bloom: 0.32,
-    climb: 0.007,
+    climb: 0.0085,
   },
   shotgun: {
     damage: 17,
@@ -37,7 +37,7 @@ export const GUNS = {
     range: 34,
     auto: false,
     bloom: 0.5,
-    climb: 0.045,
+    climb: 0.054,
   },
   rifle: {
     damage: 30,
@@ -49,7 +49,7 @@ export const GUNS = {
     range: 130,
     auto: true,
     bloom: 0.4,
-    climb: 0.011,
+    climb: 0.0133,
   },
   // bolt action: one heavy shot, then the bolt
   sniper: {
@@ -62,7 +62,7 @@ export const GUNS = {
     range: 260,
     auto: false,
     bloom: 0.6,
-    climb: 0.05,
+    climb: 0.06,
   },
   // thrown, not fired: the blast does the damage
   grenade: {
