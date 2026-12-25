@@ -65,6 +65,7 @@ const schema = z.object({
   loaded: rounds,
   spare: rounds,
   points: z.number().min(0).max(100),
+  unseen: z.number().min(0).default(0),
   minutes: z.number(),
   storm: z.number(),
   forecast: z.number(),
@@ -124,6 +125,7 @@ function snapshot(game: Game): Snapshot {
     loaded: combat.arms.loaded,
     spare: combat.arms.spare,
     points: world.get(HeatState)?.points,
+    unseen: world.get(HeatState)?.unseen,
     minutes: scenery.sky.minutes,
     storm: scenery.sky.storm,
     forecast: director.forecast,
@@ -237,7 +239,7 @@ export function resume(game: Game) {
   for (const bundle of kept.bundles) game.leave(bundle.who, bundle);
   // after the step has been staged, which sets some of these itself
   combat.arms = { ...UNARMED, held: kept.held, loaded: kept.loaded, spare: kept.spare };
-  world.set(HeatState, { points: kept.points, unseen: 0 });
+  world.set(HeatState, { points: kept.points, unseen: kept.unseen });
   world.set(Vitals, { health: kept.health });
   game.unhurt = kept.unhurt;
   game.played = kept.played;

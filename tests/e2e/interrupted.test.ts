@@ -75,6 +75,22 @@ const reload = async (play: Play) => {
   await page.getByRole('button', { name: '繼續' }).click();
 };
 
+test('changing graphics keeps the time spent out of police sight', async ({ page, play }) => {
+  await ready(play);
+  await page.evaluate(() => {
+    const { game } = window;
+    // At signal 1 nobody comes on foot for a driver.
+    game.player.teleport(98, 55.3, -40, 0);
+    const car = game.vehicleRegistry.spawn('taxi', 98, 55.6, -40, 0, true);
+    car.occupied = true;
+    game.board(car);
+  });
+  expect((await play.run(11)).heat).toBe(9);
+  await reload(play);
+  expect((await play.run(0)).heat).toBe(9);
+  expect((await play.run(2)).heat).toBeLessThan(8);
+});
+
 test('changing graphics keeps the time since the last wound', async ({ page, play }) => {
   await ready(play);
   await page.evaluate(() => {
