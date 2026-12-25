@@ -231,6 +231,36 @@ test('somebody on a crossing gets past a bus that stands on it', async ({ page, 
   expect(seconds).toBeLessThan(30);
 });
 
+test('police arrive from outside the view down Des Voeux Road', async ({ page, play }) => {
+  await bystander(page, play);
+  const seen = await page.evaluate(() => {
+    const { game } = window;
+    const { camera, player, police } = game;
+    player.teleport(30, 4.6, -250);
+    camera.position.set(25, 6.5, -250);
+    camera.lookAt(90, 6, -250);
+    camera.updateMatrixWorld();
+    let guards = 0;
+    let cars = 0;
+    for (let i = 0; i < 120; i++) {
+      police['addGuard'](player.position);
+      police['addUnit'](player.position);
+      guards += police.guards.length;
+      cars += police.units.length;
+      const people = police.guards.map((g) => g.person.root.position);
+      for (const at of [...people, ...police.units.map((u) => u.car.position)]) {
+        const chest = at.clone().setY(at.y + 1);
+        const { x, y, z } = chest.clone().project(camera);
+        if (Math.abs(x) < 1 && Math.abs(y) < 1 && z < 1 && police['ballistics'].open(camera.position, chest))
+          return { x: at.x, z: at.z };
+      }
+      police.clear();
+    }
+    return { guards: guards > 0, cars: cars > 0 };
+  });
+  expect(seen).toEqual({ guards: true, cars: true });
+});
+
 test('a burnt patrol car leaves a wreck on the road', async ({ page, play }) => {
   await bystander(page, play);
   const wreck = await page.evaluate(() => {

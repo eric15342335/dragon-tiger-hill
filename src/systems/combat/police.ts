@@ -208,7 +208,7 @@ export class Police {
     const near = { x: p.x + Math.sin(a) * d, y: p.y, z: p.z + Math.cos(a) * d };
     const at = this.navigation.stand(near);
     const flyweight = this.flyweights.get(this.r.pick(OFFICERS));
-    if (!flyweight || !at || !this.navigation.reaches(at, p)) return;
+    if (!flyweight || !at || this.watched(new Vector3().copy(at)) || !this.navigation.reaches(at, p)) return;
     const agent = this.navigation.enter(at, 5.9, 0.36);
     if (!agent) return;
     const person = new Person(flyweight);
@@ -242,7 +242,7 @@ export class Police {
     const s = this.r.range(e.from, e.to);
     const q = onRoad(e.road, s, 0);
     const d = Math.hypot(q.x - p.x, q.z - p.z);
-    if (d < 70 || d > 190) return;
+    if (d < 70 || d > 190 || this.watched(new Vector3().copy(q))) return;
     const dir = e.to > e.from ? 1 : -1;
     const car = this.vehicleRegistry.spawn('patrol', q.x, q.y, q.z, Math.atan2(q.tx * dir, q.tz * dir), true);
     car.occupied = true;
