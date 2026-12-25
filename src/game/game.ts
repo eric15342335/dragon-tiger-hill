@@ -1194,7 +1194,10 @@ export class Game {
       if (c !== v) continue;
       this.rig.jolt(c.impact / 13);
       this.audio.crash(c.impact / 14);
-      health -= Math.max(0, c.impact - 9) * 1.9;
+      if (c.impact > 9) {
+        health -= (c.impact - 9) * 1.9;
+        this.unhurt = 0;
+      }
       if (c !== player.driving) continue;
       if (c.impact > 5 && this.dazed <= 0) {
         announce({ type: 'crashed', kind: c.kind });

@@ -67,6 +67,22 @@ declare global {
   }
 }
 
+test('a hard crash gives the driver five seconds to rest before healing', async ({ page, play }) => {
+  await forecourt(page, play);
+  const health = await page.evaluate(() => {
+    const { game, lab } = window;
+    game.board(lab.bus);
+    lab.bus.bump(29);
+    return [30, 60, 144].map((fps) => {
+      game.tick(1 / fps);
+      return game.stats().health;
+    });
+  });
+  expect(health).toEqual([62, 62, 62]);
+  expect((await play.run(4)).health).toBe(62);
+  expect((await play.run(2)).health).toBeGreaterThan(62);
+});
+
 test('crashing into a minibus never puts you behind its wheel', async ({ page, play }) => {
   await forecourt(page, play);
   const seen = await page.evaluate(() => {
