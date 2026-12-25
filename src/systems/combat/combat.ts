@@ -232,7 +232,11 @@ export class Combat {
       );
     }
     player.person.aim = damp(player.person.aim, this.raised > 0 && !riding && shape ? 1 : 0, 12, dt);
-    if (firing) this.trigger(gun, shoulder, at, intent.pressed.fire);
+    if (firing) {
+      // A held trigger fires as soon as the wait ends, even partway through a frame.
+      const late = was.wait > 0 && !before ? Math.max(0, dt - was.wait) : 0;
+      this.trigger(gun, shoulder, at, intent.pressed.fire, late);
+    }
     this.arms = fallBack(was, this.arms);
     this.frame(gun, at, camera);
     this.report();
@@ -322,11 +326,12 @@ export class Combat {
     this.onTarget = best !== undefined;
     return best ? new Vector3(best.x, best.y, best.z) : from.addScaledVector(dir, wall);
   }
-  private trigger(gun: Gun, from: Vector3, at: Vector3, fresh: boolean) {
+  private trigger(gun: Gun, from: Vector3, at: Vector3, fresh: boolean, late = 0) {
     const { arms, result } = pull(this.arms, fresh);
     this.arms = arms;
     if (result === 'empty') this.f.audio.cue('empty', 0.8);
     if (result !== 'fire') return;
+    if (!fresh) arms.wait = Math.max(0, arms.wait - late);
     const { player, audio, effects, rig, crowd, ballistics } = this.f;
     this.quiet = 0;
     if (gun === 'grenade') {

@@ -7,6 +7,25 @@ const ready = async (play: Play) => {
   await play.skipScenes();
 };
 
+test('holding the trigger for two seconds fires the same burst at every frame rate', async ({ page, play }) => {
+  await ready(play);
+  const shots = await page.evaluate(() => {
+    const { game } = window;
+    const { combat } = game;
+    combat.give('smg', 30);
+    combat.draw('smg');
+    const full = combat.arms;
+    const intent = game.input.read(false);
+    intent.held.fire = true;
+    return [30, 60, 144].map((fps) => {
+      combat.arms = full;
+      for (let i = 0; i < fps * 2; i++) combat.update(1 / fps, intent, false);
+      return 30 - (combat.arms.loaded.smg ?? 0);
+    });
+  });
+  expect(shots).toEqual([24, 24, 24]);
+});
+
 test('unarmed officers catch someone jogging, and sprinting gets away', async ({ page, play }) => {
   await ready(play);
   const got = await page.evaluate(() => {
