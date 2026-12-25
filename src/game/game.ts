@@ -1296,9 +1296,9 @@ export class Game {
     } else notify(() => m.bribe_thrown({ sum: money(ask) }), m.bribe_thrown_body, 'good');
   }
 
-  /** Seconds of play since the page opened, and when in them you were killed or arrested. */
-  private played = 0;
-  private readonly falls: number[] = [];
+  /** Seconds played this session, and when in them you were killed or arrested. */
+  played = 0;
+  falls: number[] = [];
   private fall(how: 'nicked' | 'wiped') {
     flow.send({ type: 'DOWN', how });
     if (phase() !== 'down') return;

@@ -86,6 +86,21 @@ test('changing graphics keeps the time since the last wound', async ({ page, pla
   expect((await play.run(2)).health).toBeGreaterThan(40);
 });
 
+test('changing graphics keeps the help after a recent defeat', async ({ page, play }) => {
+  await ready(play);
+  await page.evaluate(() => {
+    const { game } = window;
+    game['harm'](100);
+    game.tick(1 / 30);
+    game.respawn();
+  });
+  await play.run(2);
+  const skill = () => page.evaluate(() => window.game.police['ballistics'].nerve());
+  expect(await skill()).toBe(0.85);
+  await reload(play);
+  expect(await skill()).toBe(0.85);
+});
+
 test('the pause menu holds back a failed mission, and a reload from it does not lose the restart', async ({
   page,
   play,
