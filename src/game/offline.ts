@@ -19,3 +19,18 @@ export async function keep() {
     trace('no offline copy', brief(fault));
   }
 }
+
+/** Throws away the copy on this device, so that everything comes from the network again. */
+export async function forget() {
+  // without a network the copy is all there is
+  if (!navigator.onLine) return;
+  try {
+    const worker = await navigator.serviceWorker.getRegistration();
+    await worker?.unregister();
+    // other sites on this origin share the cache storage: only ours go
+    const ours = (await caches.keys()).filter((key) => key.startsWith('dth-'));
+    await Promise.all(ours.map((key) => caches.delete(key)));
+  } catch (fault) {
+    trace('the offline copy stays', brief(fault));
+  }
+}

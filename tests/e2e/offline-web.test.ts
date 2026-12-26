@@ -217,6 +217,51 @@ test('the kill switch removes the worker and only our caches', async ({ context,
   expect(host.asked).toContain('/dragon-tiger-hill/manifest.webmanifest');
 });
 
+test('the reset button in the settings starts from scratch', async ({ context, page }) => {
+  test.slow();
+  await host.open('/dragon-tiger-hill/');
+  await prepare(context);
+  await visit(page);
+  await saved(page);
+  await page.evaluate(async () => {
+    await caches.open('another-site');
+    localStorage.setItem('another-site', 'stays');
+    const save = { version: 2, cash: 5000, chapter: 3, trial: 70, records: { 'metres.foot': 4000 } };
+    localStorage.setItem(
+      'dragon-tiger-hill',
+      JSON.stringify({ state: { settings: { music: 0.1 }, save }, version: 0 }),
+    );
+  });
+  await visit(page);
+  const has = () =>
+    page.evaluate(() => {
+      const { state } = JSON.parse(localStorage.getItem('dragon-tiger-hill') ?? '{"state":{"save":{}}}');
+      return [state.save.cash, state.save.chapter, state.settings?.music, localStorage.getItem('another-site')];
+    });
+  expect(await has()).toEqual([5000, 3, 0.1, 'stays']);
+
+  await page.getByRole('button', { name: '設定' }).click();
+  await page.getByRole('button', { name: '重設遊戲' }).click();
+  // a slip of the finger costs nothing
+  await page.getByRole('button', { name: '唔好住' }).click();
+  expect(await has()).toEqual([5000, 3, 0.1, 'stays']);
+
+  const copy = (await kept(page)).names.find((name) => name.startsWith('dth-')) ?? '';
+  await page.evaluate((name) => caches.open(name).then((cache) => cache.put('./mark', new Response(''))), copy);
+  await page.getByRole('button', { name: '重設遊戲' }).click();
+  const loaded = page.waitForEvent('load');
+  await page.getByRole('button', { name: '重新嚟過' }).click();
+  await loaded;
+  await page.waitForFunction(() => 'game' in window, null, { timeout: 120_000 });
+  await expect(page.getByRole('button', { name: '繼續' })).toHaveCount(0);
+  expect(await has()).toEqual([120, 0, 0.6, 'stays']);
+  const kit = await page.evaluate(() => JSON.parse(localStorage.getItem('dragon-tiger-hill') ?? '').state.save);
+  expect([kit.trial, kit.records['metres.foot']], 'the records stay').toEqual([70, 4000]);
+  const { names, urls } = await kept(page);
+  expect(names).toContain('another-site');
+  expect(urls.filter((url) => url.endsWith('/mark'))).toEqual([]);
+});
+
 test('a copy that cannot be saved leaves the game alone', async ({ context, page }) => {
   await host.open('/dragon-tiger-hill/');
   host.broken = true;

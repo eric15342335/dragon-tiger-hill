@@ -37,6 +37,8 @@ interface Store {
   reset: () => void;
 }
 
+/** Set once everything has been erased, because the game saves once more as the page closes. */
+let erased = false;
 export const useStore = create<Store>()(
   persist(
     (set) => ({
@@ -58,6 +60,7 @@ export const useStore = create<Store>()(
       storage: createJSONStorage(() => ({
         getItem: (name) => localStorage.getItem(name),
         setItem: (name, value) => {
+          if (erased) return;
           try {
             localStorage.setItem(name, value);
           } catch {
@@ -78,3 +81,9 @@ export const useStore = create<Store>()(
     },
   ),
 );
+/** Forgets the story and the settings for good, but not the records. Only a new page can save again. */
+export const erase = () => {
+  const { records, trial } = useStore.getState().save;
+  useStore.setState({ settings: DEFAULTS, save: { ...FRESH, records, trial } });
+  erased = true;
+};

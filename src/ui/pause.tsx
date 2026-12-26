@@ -1,9 +1,10 @@
 /** The pause menu: map, journal, options, controls and credits. */
 import { useTrait } from 'koota/react';
 import { Camera } from 'lucide-react';
-import { Dialog, Label, RadioGroup, Slider, Switch, Tabs } from 'radix-ui';
+import { AlertDialog, Dialog, Label, RadioGroup, Slider, Switch, Tabs } from 'radix-ui';
 import { type ReactNode, useId } from 'react';
 
+import { forget } from '../game/offline';
 import { reload } from '../game/resume';
 import { LANDMARKS, MISSIONS, TIGERS } from '../game/story';
 import { isLocale, LANGUAGES, locales, m, nameOf, percent } from '../i18n';
@@ -11,7 +12,7 @@ import type { Text } from '../logic/mission-machine';
 import { completion } from '../logic/save';
 import { flow } from '../state/flow-machine';
 import { Objective, Release, world } from '../state/observable-traits';
-import { type Settings, useStore } from '../state/settings';
+import { erase, type Settings, useStore } from '../state/settings';
 import { useGame } from './context';
 import { canFill, fill, isTouch, unfill, useFullscreen } from './fullscreen';
 import { MapSheet } from './minimap';
@@ -194,6 +195,37 @@ function Graphics() {
     </>
   );
 }
+const startOver = async () => {
+  erase();
+  await forget();
+  location.reload();
+};
+function Reset() {
+  return (
+    <AlertDialog.Root>
+      <AlertDialog.Trigger data-cuelume-tap className="plate plain mt-8 text-lg [&:hover]:border-enamel">
+        {m.reset_game()}
+      </AlertDialog.Trigger>
+      <AlertDialog.Content className="clear fixed inset-0 grid place-items-center overflow-y-auto bg-soot/75 p-4 text-soot outline-none">
+        <div className="max-w-lg rounded-[3px] border-[3px] border-soot bg-enamel p-6">
+          <AlertDialog.Title className="font-display text-3xl">{m.reset_sure()}</AlertDialog.Title>
+          <AlertDialog.Description className="mt-3">{m.reset_about()}</AlertDialog.Description>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <AlertDialog.Cancel className="arrow text-lg">{m.reset_no()}</AlertDialog.Cancel>
+            <AlertDialog.Action
+              className="plate plain text-lg [&:hover]:border-enamel"
+              onClick={() => {
+                void startOver();
+              }}
+            >
+              {m.reset_yes()}
+            </AlertDialog.Action>
+          </div>
+        </div>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
+  );
+}
 function Options() {
   return (
     <div className="max-w-xl">
@@ -213,6 +245,7 @@ function Options() {
       {isTouch && canFill && <FullScreen />}
       <Language />
       <Graphics />
+      <Reset />
     </div>
   );
 }
