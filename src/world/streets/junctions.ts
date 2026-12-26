@@ -19,6 +19,8 @@ for (let a = 0; a < ROADS.length; a++)
       bj = -1;
     for (let i = 0; i < A.n; i++)
       for (let j = 0; j < B.n; j++) {
+        // most are far apart, and this runs before the game can start
+        if (Math.abs(A.x[i] - B.x[j]) >= best) continue;
         const d = Math.hypot(A.x[i] - B.x[j], A.z[i] - B.z[j]);
         if (d < best && Math.abs(A.y[i] - B.y[j]) < 2.6) {
           best = d;
