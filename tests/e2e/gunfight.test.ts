@@ -41,6 +41,32 @@ test('a tracer is a short streak that flies, on some of the shots', async ({ pag
   expect(lengths[23]).toBe(0);
 });
 
+test('going down while the won fight fades out does not finish the job', async ({ page, play }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  await play.chapter(1);
+  const [before, after] = await page.evaluate(() => {
+    const { game, flow } = window;
+    const { director, gunmen } = game;
+    while (director.step?.kind !== 'clear') {
+      if (director.step?.kind === 'chase') director.signal({ type: 'hit', amount: 100 });
+      else if (director.step?.kind === 'enter') director.signal({ type: 'entered', vehicle: director.step.vehicle });
+      else throw new Error(`Unexpected ${director.step?.kind}`);
+      flow.send({ type: 'SKIP' });
+    }
+    game.tick(1 / 30);
+    for (const g of gunmen.standing) gunmen.wound(g, 1000);
+    while (!game['afterFade']) game.tick(1 / 30);
+    const { step } = director.run ?? {};
+    game['fall']('wiped');
+    for (let i = 0; i < 60; i++) game.tick(1 / 30);
+    return [step, director.run?.step];
+  });
+  expect(before).toBeDefined();
+  expect(after).toBe(before);
+});
+
 test('nobody shoots through a van or a plant room', async ({ page, play }) => {
   await ready(play);
   const shots = await page.evaluate(() => {

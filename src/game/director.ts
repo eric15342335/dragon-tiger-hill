@@ -24,7 +24,7 @@ import {
 } from '../logic/mission-machine';
 import { gap, ramDamage } from '../logic/ram';
 import { announce } from '../state/events';
-import { flow } from '../state/flow-machine';
+import { flow, phase } from '../state/flow-machine';
 import { Camera35, HeatState, notify, Objective, Prompt, unchanged, Vitals, world } from '../state/observable-traits';
 import { earn } from '../state/purse';
 import { useStore } from '../state/settings';
@@ -434,7 +434,8 @@ export class Director {
           // starts over, in case something else fades the picture first
           this.calm = -1;
           this.s.fade(() => {
-            this.signal({ type: 'felled', left: 0 });
+            // somebody taken down in the meantime has not won
+            if (phase() !== 'down') this.signal({ type: 'felled', left: 0 });
           });
         }
       }
