@@ -376,6 +376,10 @@ test('says once that a newer version is out, and updating keeps your place', asy
     () => play.press('photo'),
     () => play.press('photo'),
   );
+  // or an officer would have made the arrest before the signal is taken down
+  await page.evaluate(() => {
+    window.game.police['addGuard'] = () => undefined;
+  });
   const signal = (points: number) => () => page.evaluate((p) => window.game.director['s'].heat(p), points);
   await held('storm signal', signal(30), signal(0));
   await held(
