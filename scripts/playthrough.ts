@@ -64,6 +64,7 @@ const bot = await game.page.evaluateHandle(() => {
     ticks: 0,
     stuck: 0,
     back: 0,
+    pass: 0,
     tap: 0,
     downs: 0,
     last: '',
@@ -104,11 +105,14 @@ const bot = await game.page.evaluateHandle(() => {
       const k = Math.min(state.way.length - 1, near + Math.ceil((6 + Math.abs(v.speed) * 0.5) / 4));
       [x, z] = state.way[k];
     }
+    // round whatever blocks the lane, on the other side of the road, as a person would
+    state.pass -= 1 / 30;
+    if (state.pass > 0) [x, z] = [x - Math.cos(v.heading) * 3.4, z + Math.sin(v.heading) * 3.4];
     const aim = wrapPi(Math.atan2(x - p.x, z - p.z) - v.heading);
     const want =
       Math.abs(aim) > 0.5 ? 6 : Math.abs(aim) > 0.22 ? 12 : ram || g.director.step?.kind === 'cool' ? 24 : 19;
     state.stuck = Math.abs(v.speed) < 0.8 ? state.stuck + 1 / 30 : 0;
-    if (state.stuck > 1.4) [state.stuck, state.back] = [0, 1.8];
+    if (state.stuck > 1.4) [state.stuck, state.back, state.pass] = [0, 1.8, 6];
     state.back -= 1 / 30;
     const turn = clamp(aim * 1.8, -1, 1);
     i.x = state.back > 0 ? turn : -turn;
