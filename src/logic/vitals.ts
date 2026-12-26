@@ -7,7 +7,7 @@ export const MENDS = 80;
 const REST = { calm: 7.5, fighting: 15 };
 /** Health after resting for `dt` more seconds, when the last wound was `unhurt` seconds ago. */
 export const mend = (health: number, unhurt: number, dt: number, fighting: boolean) =>
-  unhurt > (fighting ? REST.fighting : REST.calm) && health < MENDS ? Math.min(MENDS, health + dt * 7.2) : health;
+  unhurt > (fighting ? REST.fighting : REST.calm) && health < MENDS ? Math.min(MENDS, health + dt * 3.6) : health;
 
 /** What new body armour stops before it is worn out. */
 export const ARMOUR = 75;

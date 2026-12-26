@@ -4,7 +4,7 @@ import { absorb, ARMOUR, mend, MENDS } from '../../src/logic/vitals';
 
 describe('health', () => {
   it('comes back by itself up to the limit and no further', () => {
-    expect(mend(40, 8, 1, false)).toBeCloseTo(47.2);
+    expect(mend(40, 8, 1, false)).toBeCloseTo(43.6);
     expect(mend(MENDS - 1, 8, 1, false)).toBe(MENDS);
     expect(mend(MENDS, 8, 1, false)).toBe(MENDS);
   });
