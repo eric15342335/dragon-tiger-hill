@@ -29,6 +29,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 
 import { KERB, ROADS } from '../src/world/layout';
 import { openGame } from './lib/game';
+import { signObstruction } from './lib/sign-clearance';
 
 const { values } = parseArgs({
   options: { page: { type: 'string', default: 'dist/index.html' }, list: { type: 'string', default: '12' } },
@@ -355,11 +356,16 @@ for (let t = 0; t < signs.owner.length; t++) {
   }
   const lowest = [a, b, c].reduce((p, r) => (r.y < p.y ? r : p));
   away.copy(lowest).addScaledVector(n, 0.05);
-  away.y += 6;
-  const street = reach(paving.bvh, away, DOWN, 8.2);
-  // nobody can walk into a sign flat against a solid wall, but it can still be buried
-  const flat = reach(physical, away.copy(lowest).addScaledVector(n, 0.05), n.negate(), 0.25);
-  if (street && (!flat || street.distance < 6)) report('low', 'sign over a street', lowest, 6 - street.distance);
+  const ceiling = reach(physical, away, UP, 6)?.point.y;
+  const flat = reach(physical, away, n.negate(), 0.25);
+  // Inspect both the pavement overhead and the one under the sign. A first hit alone can hide a low sign below a bridge.
+  ray.origin.copy(away).setY(away.y + 6);
+  ray.direction.copy(DOWN);
+  const faces = paving.bvh
+    .raycast(ray, DoubleSide, 0, 8.2)
+    .map((hit) => ({ y: hit.point.y, normal: hit.face?.normal.y ?? 0 }));
+  const street = signObstruction(lowest.y, Math.max(a.y, b.y, c.y), !!flat, ceiling, faces);
+  if (street !== undefined) report('low', 'sign over a street', lowest, street - lowest.y);
 }
 /** The steepest ground a walker gets up, as in player.ts. */
 const CLIMB = Math.cos(0.95);
