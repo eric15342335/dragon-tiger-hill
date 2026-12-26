@@ -47,7 +47,10 @@ function fit(site: Outline, claim: Claim, houses: Footprint[]): Block | string {
         reason = 'Harbour, freight yard or Connaught Road frontage';
         continue sites;
       }
-      if (p.z > -34) {
+      // Outside the two university approaches the flanking slopes are
+      // residential, including the switchbacks above Pokfield Road.
+      const flank = (p.x > 274 && p.z < 235) || (p.x < -367 && p.z < 255);
+      if (p.z > -34 && !flank) {
         reason = 'Reserved for the campus, halls and hillside paths';
         continue sites;
       }

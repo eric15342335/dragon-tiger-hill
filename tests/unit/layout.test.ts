@@ -31,6 +31,17 @@ it('leaves no ledge between a pavement and the open ground beside it', () => {
   expect(Math.max(...drops)).toBeLessThan(0.3);
 });
 
+it.each([
+  [-85, -238, -1],
+  [-68, -183, 1],
+])('recovers a car inside the single Whitty lane away from the tramway at %s,%s', (x, z, dir) => {
+  const spot = safeStreet(x, z);
+  const [lane] = roadsNear(spot.x, spot.z, 2);
+  expect(lane.road.id).toBe('WHI');
+  expect(lane.road.hw - lane.d).toBeGreaterThan(1.3);
+  expect(Math.cos(spot.heading) * dir).toBeGreaterThan(0.9);
+});
+
 it('turns Hatton Road gently enough for a minibus to follow', () => {
   const { n, tx, tz } = road('HAT');
   // a minibus circles in nine metres at 40 km/h, and needs room to spare on a road seven metres wide

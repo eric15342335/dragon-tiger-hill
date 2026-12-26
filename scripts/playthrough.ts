@@ -119,7 +119,7 @@ const bot = await game.page.evaluateHandle(() => {
     { x: 160, y: 41.6, z: -69 },
     { x: 178, y: 24, z: -143 },
     { x: 73, y: 24, z: -145 },
-    { x: -144, y: 4.4, z: -250 },
+    { x: -144, y: 4.4, z: -216 },
   ];
   /** Walks to the nearest vehicle that will do and gets in. */
   const fetch = (i: ReturnType<typeof read>, wanted: (kind: string, v: object) => boolean, tapped: boolean) => {

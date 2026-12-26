@@ -98,8 +98,8 @@ test('jumping out at 20 m/s hurts, rolls you clear, and leaves the car to run ou
   const seen = await page.evaluate(() => {
     const { game, lab } = window;
     const { player } = game;
-    // along Connaught Road West
-    const car = game.vehicleRegistry.spawn('sedan', -60, 4, -312.45, Math.PI / 2, true);
+    // Eastbound on Connaught Road West, clear of the pillars in the median.
+    const car = game.vehicleRegistry.spawn('sedan', -60, 4, -316, Math.PI / 2, true);
     player.board(car);
     lab.run(30);
     car.body.setLinvel({ x: 20, y: 0, z: 0 }, true);
@@ -343,10 +343,10 @@ test('a minibus stops at the upper floors that hang over a steep street, without
   const seen = await page.evaluate(() => {
     const { game, lab } = window;
     const { bus } = lab;
-    // Water Street, where the bay windows of one block are level with the road further up
-    bus.place(83, 36.9, -97.9, -Math.PI / 2);
+    // Western Street climbs to the height of the first-floor bay on the downhill block.
+    bus.place(180.7, 15.25, -186.96, -Math.PI / 2);
     lab.run(20);
-    game.player.teleport(85, 36.9, -97.9);
+    game.player.teleport(182.7, 15.25, -186.96);
     game.player.board(bus);
     bus.body.setLinvel({ x: -10, y: 0, z: 0 }, true);
     lab.keys.gas = 1;
@@ -357,8 +357,9 @@ test('a minibus stops at the upper floors that hang over a steep street, without
     }
     return { front: bus.position.x - bus.model.half[2], leap };
   });
-  // The bay projects from the masonry at x = 74.1.
-  expect(seen.front).toBeGreaterThan(74.1);
+  // The bay projects from the masonry at x = 172.28 to x = 173.18.
+  expect(seen.front).toBeGreaterThan(172.28);
+  expect(seen.front).toBeLessThan(174);
   expect(seen.leap).toBeLessThan(1.2);
 });
 

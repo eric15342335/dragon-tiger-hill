@@ -500,8 +500,8 @@ export class Game {
     for (const [name, x, y, z, ry, clip] of [
       ['lin', cafe.x - 1.6, cafe.y, cafe.z - 0.4, 0.3, 'talkF'],
       ['dot', SPOTS.courtyard.x + 1.5, 55.08, SPOTS.courtyard.z - 1.7, 0.9, 'talkF'],
-      ['bing', -12, 11.6, -204, 0, 'talkF'],
-      ['dot', -36.6, 162.4, 386.5, 2.2, 'look'],
+      ['bing', 71.6, 11.9, -200.4, Math.PI / 2, 'talkF'],
+      ['dot', -81.6, 162.4, 401.5, 2.2, 'look'],
     ] as const) {
       const p = new Person(flyweight(name));
       p.root.position.set(x, this.navigation.floor({ x, y, z }), z);
@@ -517,7 +517,7 @@ export class Game {
       [160, 26, 0, 'sedan'],
       [157, 18, 0, 'sedan'],
       [30, -330, 0.3, 'van'],
-      [-62, 352, 1.4, 'sedan'],
+      [-107, 367, 1.4, 'sedan'],
     ] as const) {
       const v = this.vehicleRegistry.spawn(kind, x, groundY(x, z) + 0.2, z, a, true);
       v.pinned = true;

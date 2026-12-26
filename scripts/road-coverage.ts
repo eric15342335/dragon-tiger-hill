@@ -182,8 +182,10 @@ const controls = map.points.map((p) => {
       ? JUNCTIONS.find((j) => labels.every((label) => j.links.some((l) => l.road.id === ids.get(label))))
       : undefined;
   if (labels.length === 2 && !junction) throw new Error('No junction for ' + p.name);
-  // The two non-street anchors mark the historic entrance and battery.
-  const { x, z } = junction ?? p;
+  // Compare the two landmark centres in the live map, never the old coordinates from the survey.
+  const anchor = junction ?? PLACES.find((place) => place.name === p.name);
+  if (!anchor) throw new Error('No map anchor for ' + p.name);
+  const { x, z } = anchor;
   return { name: p.name, x, z, original: p.error, offset: Math.hypot(x - target.x, z - target.z) };
 });
 const report = {

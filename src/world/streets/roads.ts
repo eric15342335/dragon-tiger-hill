@@ -245,6 +245,8 @@ const needsAccess = ([x, , z]: V3) =>
   (x > -316 && x < -293 && z > -164 && z < -131) || // The Westwood
   (x > 358 && x < 384 && z > -62 && z < -53) || // shop entrances above Eastern Street
   (x > 325 && x < 343 && z > -81 && z < -69) ||
+  (x > -62 && x < -48 && z > -144 && z < -133) || // shophouses below the Third Street bend
+  (x > 233 && x < 244 && z > -136 && z < -132) || // path behind Third Street
   (x > 128 && x < 168 && z > -86 && z < -73); // King's College
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
 function hillside(k: GeometryBuilder, r: Road, s: number) {
@@ -363,6 +365,44 @@ export function buildVerges(k: GeometryBuilder) {
     }
 }
 
+// Street-name blades on the pavement above the tram crossing. Match the
+// dark metal rail and double-sided plate beside Yip Cheong Building.
+function streetBlade(k: GeometryBuilder, r: Road, plate: number) {
+  const zebra = CROSSINGS.find((c) => c.road === r && c.dir === 1);
+  if (!zebra) return;
+  const steel: Style = { mat: 'prop', c: hex('#546560'), a: [0.5, 0.66, 0, 0] };
+  const foot = (i: number) => at(r, i, r.hw + 0.35, KERB);
+  const first = zebra.c + 2;
+  for (let i = first; i <= first + 3; i++) {
+    const p = foot(i);
+    const high = i === first + 1 ? 2.42 : 1.05;
+    k.box(steel, p[0], p[1] - 0.05, p[2], 0.075, high + 0.05, 0.075);
+    if (i === first + 1) {
+      k.at(...p, Math.atan2(-r.tz[i], r.tx[i]), () => {
+        roundPost(k, 0, 0, 0, 0.06, high);
+        k.box(steel, 0, 2.38, 0, 2.32, 0.6, 0.07, 'ns');
+        for (const s of [-1, 1])
+          k.quad(
+            { mat: 'sign' },
+            [-s * 1.15, 2.39, s * 0.036],
+            [s * 1.15, 2.39, s * 0.036],
+            [s * 1.15, 2.97, s * 0.036],
+            [-s * 1.15, 2.97, s * 0.036],
+            signUV('p', plate),
+          );
+      });
+    }
+    if (i === first + 3) break;
+    const q = foot(i + 1);
+    railing(p, q);
+    for (const y of [0.19, 1]) k.sheet(steel, lift(p, y), lift(q, y), lift(q, y + 0.05), lift(p, y + 0.05));
+    for (let j = 1; j < 7; j++) {
+      const v = (axis: number) => p[axis] + ((q[axis] - p[axis]) * j) / 7;
+      k.box(steel, v(0), v(1) + 0.23, v(2), 0.025, 0.78, 0.025, 'tb');
+    }
+  }
+}
+
 export function buildRoads(k: GeometryBuilder) {
   buildStations(k);
   addLight(-60, -26, 11, '#d8fff0', 0.9);
@@ -372,12 +412,15 @@ export function buildRoads(k: GeometryBuilder) {
   escalators(k);
   routeFour(k);
   tramway(k);
+  streetBlade(k, road('HIL'), 4);
+  streetBlade(k, road('WHI'), 10);
   const r0 = rng(42),
     post: Style = { mat: 'prop', c: hex('#5d6a66'), a: [0.55, 0.6, 0, 0] };
   for (const r of ROADS) {
     const hw = r.hw,
       W = hw + r.walk;
     const clear = Array.from({ length: r.n }, (_, i) => {
+      if (r.hill || r.lanes === 1) return 0; // No centre line on Hatton Road or one-way access lanes.
       if (r.id === 'CEN' && r.z[i] > CENTRE_MARKET) return 0;
       let c = 1;
       if (!r.elevated)
@@ -504,29 +547,29 @@ export function buildRoads(k: GeometryBuilder) {
   }
   // crossings with yellow bars and LOOK RIGHT legends
   for (const { road: r, c, dir } of CROSSINGS) {
+    // Lay SLOW in the frame of the approaching lane. Extending the
+    // zebra's tangent up a bend can send a letter over the centre line.
+    const end = c + dir * 4;
+    if (r0.chance(0.5) && r.lanes > 1 && r.tx[c] * r.tx[end] + r.tz[c] * r.tz[end] > 0.95) {
+      const j = c + dir * Math.round(6.4 / STEP);
+      const lane = -dir * r.hw * (r.lanes === 4 ? 0.75 : 0.5);
+      const z = dir * 6.4 + r.s[c] - r.s[j];
+      k.at(r.x[j], r.y[j], r.z[j], Math.atan2(r.tx[j], r.tz[j]), () => {
+        painter(k, r, j).lay(
+          { mat: 'decal', a: [1, 0, 0, 0] },
+          [lane - dir * 1.5, lane + dir * 1.5],
+          [z + dir * 2.1, z - dir * 2.1],
+          0.03,
+          signUV('slow'),
+        );
+      });
+    }
     const a = Math.atan2(r.tx[c], r.tz[c]),
       { height: rise, lay } = painter(k, r, c);
     k.at(r.x[c], r.y[c], r.z[c], a, () => {
       for (let x = -r.hw + 0.5; x < r.hw - 0.6; x += 1.15)
         lay({ mat: 'decal', c: hex('#e0a315'), a: [0, 0, 0, 0] }, [x, x + 0.6], [1.4, -1.4], 0.03);
-      const u = signUV('slow'),
-        z0 = dir * 6.4,
-        L = 2.1;
       const paint: Style = { mat: 'decal', a: [1, 0, 0, 0] };
-      // paint runs straight, so round a bend it would leave its lane
-      const end = c + dir * 4;
-      if (r0.chance(0.5) && r.tx[c] * r.tx[end] + r.tz[c] * r.tz[end] > 0.95) {
-        // Centre the word in its lane where it is painted, 6.4 m before
-        // the crossing. A tangent taken at the zebra can miss a narrow bend.
-        const lane = -dir * r.hw * (r.lanes === 4 ? 0.75 : 0.5);
-        const j = c + dir * Math.round(Math.abs(z0) / STEP);
-        const X = lane + (r.x[j] - r.x[c]) * r.tz[c] - (r.z[j] - r.z[c]) * r.tx[c];
-        const w = dir * 1.5;
-        // read from the lane it is in, by whoever drives up to the crossing
-        const near = z0 + dir * L;
-        const far = z0 - dir * L;
-        lay(paint, [X - w, X + w], [near, far], 0.03, u);
-      }
       // painted at the kerb, read by whoever is stepping off it. Traffic keeps left, so the near lane of a two-way
       // street comes from the right on both sides
       for (const s of [-1, 1]) {

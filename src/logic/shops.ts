@@ -149,10 +149,10 @@ const STORY: readonly Zone[] = [
   // the pier, the yard and the battery
   [62, -332, 55],
   [118, -322, 45],
-  [-50, 370, 70],
+  [-95, 385, 70],
   // the rings of the delivery round
   [72, -225, RING],
-  [-144, -250, RING],
+  [-144, -216, RING],
   [-318, -250, RING],
   [-430, -222, RING],
   [-414, -50, RING],
@@ -181,7 +181,7 @@ const JUNCTIONS: Partial<Record<string, readonly number[]>> = {
   THI: [73, 178, 270],
   BON: [174, 269, 352],
   CRW: [45, 188, 276, 364],
-  HIL: [-250, -194],
+  HIL: [-216, -168],
   WES: [-282, -226, -201, -177, -143, -112],
   WAT: [-252, -192, -145],
   CEN: [-284, -224, -199, -173, -140, -109],

@@ -97,6 +97,23 @@ function wings(k: GeometryBuilder) {
   ])
     k.at(x, 0, z, (a * Math.PI) / 2, () => {
       const span = w / bays;
+      if (x === 15.5) {
+        // Western Street falls away enough for another classroom floor
+        // on the downhill six bays. The uphill end stays behind the bank.
+        const length = 6 * span;
+        const mid = (w - length) / 2;
+        k.box(BRICK, mid, -4.18, 0, length, 4.58, 0.18, 'n');
+        k.box(lintel, mid, -4.23, 0.04, length, 0.19, 0.23, 'n');
+        for (let i = 0; i < 6; i++) windowBay(k, w / 2 - (i + 0.5) * span, -3.2, 0.09, i + 12, 1.32, 2.3);
+        for (const i of [1, 3, 4, 6]) {
+          const cx = -w / 2 + (i + 0.5) * span;
+          const level = i % 2 ? 5.02 : 8.77;
+          k.box(CONCRETE, cx, level, 0.21, 0.99, 0.52, 0.44, 'n');
+          for (let j = 0; j < 4; j++) k.box(IRON, cx - 0.08, level + 0.08 + j * 0.11, 0.44, 0.71, 0.046, 0.04, 'n');
+          solid(k, cx, level, 0.21, 0.99, 0.52, 0.44);
+        }
+        for (const y of [-3.98, 0.34]) k.box(PLASTER, mid, y, 0.11, length, 0.12, 0.18, 'n');
+      }
       if (a === 2) {
         k.box(BRICK, 0, -4.18, 0, w, 4.58, 0.18, 'n');
         for (let i = 0; i < bays; i++) windowBay(k, -w / 2 + (i + 0.5) * span, -3.2, 0.09, i + 1, 1.28, 2.3);
@@ -150,7 +167,12 @@ function entrance(k: GeometryBuilder) {
 function portico(k: GeometryBuilder) {
   // The public footway falls sharply towards Western Street. Continue the
   // middle bay out to the level part of the Bonham Road pavement.
-  block(k, STONE, 13.6, 17.8, 12.4, 17.5, -2.4, 0.04);
+  block(k, STONE, 9.6, 17.8, 12.4, 17.5, -2.4, 0.04);
+  // Leave the centre of the landing open. The railing guards the fall
+  // down Western Street alongside the lower windows.
+  for (let i = 0; i <= 12; i++) k.box(IRON, 17.67, 0.04, 12.54 + i * 0.2, 0.05, 1.03, 0.05, 'tb');
+  for (const y of [0.21, 1.06]) k.box(IRON, 17.67, y, 13.74, 0.08, 0.065, 2.47);
+  solid(k, 17.67, 0.04, 13.74, 0.1, 1.08, 2.47);
   block(k, STONE, 17.8, 18.14, 12.4, 17.5, -2.4, -0.12);
   k.at(8.1, 0, 6.4, 0, () => {
     const radius = 7.4;
@@ -309,11 +331,26 @@ function garden(k: GeometryBuilder) {
     block(k, lintel, x - 0.17, x + 0.17, 13.8, 16.79, 2.16, 2.23);
   }
   block(k, leaf[1], -7.8, 0.7, 11.88, 14.18, 0.9, 0.96);
-  // The flower bed reads from the upper gallery above the court.
-  const flowers = paint('#423458');
-  for (const [row, line] of ['#  #   ###', '# #   #   ', '##    #   ', '# #   #   ', '#  #   ###'].entries())
+  // Seen from the gallery. Adapt the changing anniversary bed to the
+  // school's centenary theme. Each dark clump stands above the lawn.
+  const flowers = paint('#442953');
+  const bed = [
+    '#  #  ###   #   ##   ## ',
+    '# #  #     ##  #  # #  #',
+    '##   #      #  #  # #  #',
+    '# #  #      #  #  # #  #',
+    '#  #  ###  ###  ##   ## ',
+  ];
+  for (const [row, line] of bed.entries())
     for (let i = 0; i < line.length; i++)
-      if (line[i] === '#') k.box(flowers, -1.58 - i * 0.44, 0.96, 13.74 - row * 0.33, 0.45, 0.02, 0.35, 'b');
+      if (line[i] === '#')
+        k.add(
+          flowers,
+          shrub,
+          new Matrix4().makeScale(0.24, 0.17, 0.23).setPosition(0.25 - i * 0.33, 1.03, 13.74 - row * 0.34),
+        );
+  for (const x of [-7.15, 0.12])
+    k.add(paint('#aaa34a'), shrub, new Matrix4().makeScale(0.35, 0.25, 0.3).setPosition(x, 1.05, 14.52));
   for (const [l, r] of [
     [-12, 0.75],
     [2.3, 5],

@@ -65,7 +65,7 @@ export const TARGETS: Record<string, { x: number; y: number; z: number }> = {
   yard: { x: 118, y: 3.4, z: -322 },
   /** Moves to wherever the van comes to a halt. */
   van: { x: 0, y: 47, z: -58 },
-  battery: { x: -52, y: 162, z: 376 },
+  battery: { x: -97, y: 162, z: 391 },
 };
 export const syncTargets = () => {
   Object.assign(TARGETS['cafe'], { x: CAFE.x, z: CAFE.z });
@@ -74,9 +74,9 @@ export const syncTargets = () => {
 export const COURSES: Record<string, readonly (readonly [number, number, number])[]> = {
   drops: [
     [72, 6.9, -225],
-    [-144, 4.4, -250],
+    [-144, 4.4, -216],
     [-318, 4.4, -250],
-    [-430, 8, -222],
+    [-430, 6.5, -222],
     [-414, 40, -50],
     [-300, 50, 8],
     [-100, 47, -51],
@@ -317,9 +317,9 @@ export const LANDMARKS: readonly {
     id: 'battery',
     name: 'Pinewood Battery',
     zh: '松林炮台',
-    x: -48,
+    x: -93,
     y: 163,
-    z: 380,
+    z: 395,
     r: 60,
     fact: m.fact_battery,
   },
@@ -339,13 +339,13 @@ export const TIGERS: readonly (readonly [number, number, number])[] = [
   [78.7, 56, 15],
   [-22, 61, 100],
   [-224, 106, 100],
-  [-54, 163, 384],
+  [-99, 163, 399],
   [150, 4.4, -331],
-  [-198, 26, -192],
+  [-150.12, 25.6, -191.26],
   [204, 25, -142],
   [-414, 41, -42],
   [271, 18, -173],
-  [6, 146, 285],
+  [-52, 146.5, 286],
   [-90, 57, 57],
   [112, 56, -39],
 ];

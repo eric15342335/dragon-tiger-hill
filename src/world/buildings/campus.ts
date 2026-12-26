@@ -45,7 +45,7 @@ export const SPOTS = {
   mtr: { x: -58, y: 56, z: -22 },
   mtrSaiYingPun: { x: 405, y: 7.6, z: -230 },
   mtrPier: { x: 12, y: 3.8, z: -324 },
-  stone: { x: -34, y: 162, z: 384 },
+  stone: { x: -79, y: 162, z: 399 },
   pier: { x: 62, y: 3.2, z: -332 },
   museum: { x: 206, y: 55, z: 4 },
 } as const;
@@ -534,7 +534,7 @@ function streetAndPond(k: GeometryBuilder) {
 
 function battery(k: GeometryBuilder) {
   const old: Style = { mat: 'concrete', c: hex('#8f8a72') };
-  k.at(-50, 162, 370, 0, () => {
+  k.at(-95, 162, 385, 0, () => {
     k.box({ mat: 'walk', c: [0.9, 0.88, 0.8] }, -4, 0.02, -12, 34, 0.06, 18, 'b');
     solid(k, -4, -0.5, -12, 34, 0.58, 18);
     for (const [x, z] of [
@@ -651,10 +651,10 @@ function battery(k: GeometryBuilder) {
       });
   });
   for (const [x, z] of [
-    [-64, 356],
-    [-34, 374],
-    [-26, 386],
-    [-80, 380],
+    [-109, 371],
+    [-79, 389],
+    [-71, 401],
+    [-125, 395],
   ])
     globeLamp(k, x, 162, z, '#ffb060');
 }

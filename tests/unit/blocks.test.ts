@@ -7,6 +7,7 @@ import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
 import { clearOfStory } from '../../src/logic/shops';
 import { fillBlocks } from '../../src/world/buildings/blocks';
 import { buildCity, FOOTPRINTS, type Footprint } from '../../src/world/buildings/city';
+import { yipCheong } from '../../src/world/buildings/yip-cheong';
 import { boxes } from '../../src/world/colliders';
 import { roadsNear, terrainY, verge } from '../../src/world/layout';
 
@@ -53,6 +54,26 @@ it('skips newly occupied plots without adding stale geometry or colliders', () =
   expect(placed).toHaveLength(0);
   expect(boxes.length).toBe(before);
   expect(Array.from(scene.drawn())).toHaveLength(0);
+});
+
+it('keeps Yip Cheong Building on the uphill side of the tram corner, off all three pavements', () => {
+  const houses: Footprint[] = [];
+  const start = boxes.length;
+  yipCheong(new GeometryBuilder(), houses);
+  const [site] = houses;
+  expect(site.surveyId).toBe('3196416434T20050430');
+  const hill = roadsNear(site.x, site.z, 18).find((r) => r.road.id === 'HIL');
+  if (!hill) throw new Error('Missing Hill Road');
+  expect(hill.side).toBe(1);
+  const walls = boxes.slice(start);
+  const top = Math.max(...walls.map((p) => p.y + p.hy));
+  const foot = Math.min(...walls.map((p) => p.y - p.hy));
+  expect(top - foot).toBeCloseTo(44.4);
+  for (const { x, z } of probes(site)) {
+    expect(terrainY(x, z)).toBeGreaterThanOrEqual(foot);
+    expect(roadsNear(x, z, 16).every((r) => r.d > verge(r.road))).toBe(true);
+    expect(clearOfStory(x, z)).toBe(true);
+  }
 });
 
 it('builds each baked plot once, clear of streets and missions and solid to the roof', () => {

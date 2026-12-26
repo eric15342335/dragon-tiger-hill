@@ -1,6 +1,7 @@
 /** Where the city ends and what stands in the way: the edge of the map, railings, and trams at the end of the line. */
 import type { Page } from '@playwright/test';
 
+import { TRAM_STOPS } from '../../src/world/streets/tram-stops';
 import { expect, type Play, test } from './play';
 
 async function begin(play: Play) {
@@ -316,15 +317,17 @@ for (const [name, bar] of Object.entries(BARS))
 
 test('a tram waits at the end of the line and never turns round in front of anyone', async ({ page, play }) => {
   await begin(play);
-  const { turned, waited, back } = await page.evaluate(() => {
+  const terminus = TRAM_STOPS.at(-1);
+  if (!terminus) throw new Error('no eastbound terminus');
+  const { turned, waited, back } = await page.evaluate((stop) => {
     const { game, streets } = window;
     const { player, traffic } = game;
     const tram = traffic.drivers.find((d) => d.tram && d.dir === 1);
     if (!tram) throw new Error('no tram');
-    const berth = streets.onRoad('DVR', 459, 11);
+    const berth = streets.onRoad('DVR', stop, 11);
     player.teleport(berth.x, berth.y + 0.2, berth.z, Math.PI / 2);
     game.rig.snap(player.position, Math.PI / 2);
-    tram.s = 445;
+    tram.s = stop - 14;
     const start = streets.onRoad('DVR', tram.s, tram.lane);
     [tram.x, tram.z, tram.heading] = [start.x, start.z, Math.PI / 2];
     let most = 0;
@@ -337,7 +340,7 @@ test('a tram waits at the end of the line and never turns round in front of anyo
     game.rig.snap(player.position, 0);
     for (let i = 0; i < 600; i++) game.tick(1 / 30);
     return { turned: most, waited: speed, back: { dir: tram.dir, heading: tram.car.heading } };
-  });
+  }, terminus.s);
   expect(turned).toBeLessThan(0.3);
   expect(waited).toBeLessThan(0.5);
   expect(back.dir).toBe(-1);

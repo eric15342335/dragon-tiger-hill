@@ -1,4 +1,4 @@
-import { init, World } from '@dimforge/rapier3d-compat';
+import { World } from '@dimforge/rapier3d-compat';
 import { MeshBasicNodeMaterial, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { beforeAll, expect, it, vi } from 'vitest';
 
@@ -16,30 +16,32 @@ import {
   tramTerminalS,
 } from '../../src/actors/vehicles/tram-stops';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
-import { simplifierReady } from '../../src/core/geometry/lod';
 import { KERB, road, STEP } from '../../src/world/layout';
 import { TRAM_PLATFORM_AHEAD } from '../../src/world/streets/tram-stops';
+import { prepareFleet } from './traffic-fleet';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
-beforeAll(async () => {
-  await Promise.all([init(), simplifierReady]);
-});
+beforeAll(prepareFleet);
 
 it('finds the next stop strictly ahead in each direction', () => {
   expect(nextTramStop(0, 1)?.id).toBe('kennedy-town');
   expect(nextTramStop(17, 1)?.id).toBe('whitty-street-depot');
   expect(nextTramStop(16.64, 1)?.id).toBe('kennedy-town');
   expect(nextTramStop(16.7, 1)?.id).toBe('whitty-street-depot');
-  expect(nextTramStop(459, 1)).toBeNull();
-  expect(nextTramStop(458.6, 1)?.id).toBe('western-market');
+  const market = TRAM_STOPS.find((s) => s.id === 'western-market');
+  if (!market) throw new Error('Missing Western Market');
+  expect(nextTramStop(market.s, 1)).toBeNull();
+  expect(nextTramStop(market.s - 0.4, 1)?.id).toBe('western-market');
 
   expect(nextTramStop(100, -1)?.id).toBe('whitty-street-depot');
   expect(nextTramStop(79, -1)?.id).toBe('kennedy-town');
   expect(nextTramStop(79.36, -1)?.id).toBe('whitty-street-depot');
   expect(nextTramStop(79.3, -1)?.id).toBe('kennedy-town');
   expect(nextTramStop(17, -1)).toBeNull();
-  expect(tramStopAt(253, 0.35)?.id).toBe('water-street');
-  expect(tramStopAt(253.4, 0.35)).toBeNull();
+  const water = TRAM_STOPS.find((s) => s.id === 'water-street');
+  if (!water) throw new Error('Missing Water Street');
+  expect(tramStopAt(water.s, 0.35)?.id).toBe('water-street');
+  expect(tramStopAt(water.s + 0.4, 0.35)).toBeNull();
 });
 
 it('puts each platform on the stopping side, outside shelter collisions', () => {
