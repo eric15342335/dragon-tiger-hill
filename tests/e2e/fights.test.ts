@@ -283,3 +283,25 @@ test('scraping a wall is nothing to the police, unless it is a real crash', asyn
   });
   expect(heat).toEqual([0, 0, 12]);
 });
+
+test('officers reach the narrow forecourt from outside the camera view', async ({ page, play }) => {
+  await ready(play);
+  const approaches = await page.evaluate(() => {
+    const { player, police, rig, navigation } = window.game;
+    return [-Math.PI / 2, Math.PI / 2].map((yaw) => {
+      police.clear();
+      player.teleport(98, 55.3, -40, yaw);
+      rig.snap(player.position, yaw);
+      // Ten dispatches fit in the four seconds before the search goes cold.
+      for (let i = 0; i < 10 && police.guards.length < 3; i++) police['addGuard'](player.position);
+      return police.guards.map(({ person }) => ({
+        visible: police.watched(person.root.position),
+        reachable: navigation.reaches(person.root.position, player.position),
+      }));
+    });
+  });
+  for (const officers of approaches) {
+    expect(officers).toHaveLength(3);
+    for (const officer of officers) expect(officer).toEqual({ visible: false, reachable: true });
+  }
+});
