@@ -162,7 +162,7 @@ export function stepFences(dt: number, movers: readonly Mover[], camera: Camera,
     crashes.set(v, { speed, left: CRASH });
     // the game reads the lost speed as a crash, and takes it out of the vehicle and whoever is in it
     const { x, y, z } = v.body.linvel();
-    v.body.setLinvel({ x: x * 0.6, y, z: z * 0.6 }, true);
+    v.body.setLinvel({ x: x * 0.8, y, z: z * 0.8 }, true);
   }
   for (const one of sections) {
     if (one.struck > 0) one.struck -= dt;

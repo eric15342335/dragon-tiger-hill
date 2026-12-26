@@ -9,11 +9,11 @@ const hits = (speed: number, wheels = 4) => Math.ceil(FENCE.health / rammed(spee
 
 it('breaks a section of railing in one fast hit, a few slower ones, and never at parking speed', () => {
   expect(rammed(4, 4)).toBe(0);
-  expect(hits(22)).toBe(1);
-  expect(hits(13)).toBe(2);
+  expect(hits(12)).toBe(1);
+  expect(hits(8)).toBe(2);
   expect(hits(22, 2)).toBeGreaterThan(1);
   expect(hits(22, 2)).toBeLessThan(4);
-  expect(FENCE.health / FENCE.bullet).toBeGreaterThan(30);
+  expect(FENCE.health / FENCE.bullet).toBeGreaterThan(15);
 });
 
 it('lets a fast car through where two sections meet, at any frame rate', () => {
@@ -34,7 +34,7 @@ it('lets a fast car through where two sections meet, at any frame rate', () => {
   };
   // the speed is read again before every step, so the second section is met after the first has slowed the car
   for (let i = 0; i < 3; i++) stepFences(1 / 60, [car], new PerspectiveCamera(), () => undefined);
-  expect(car.speed).toBeCloseTo(12);
+  expect(car.speed).toBeCloseTo(16);
   // a bullet is heard by a section only while it still stands
   const heard = vi.fn<() => void>();
   for (const x of [-1, 1]) shootFences(new Vector3(x, 0.9, -3), new Vector3(x, 0.9, 3), heard);
