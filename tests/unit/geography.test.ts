@@ -1,7 +1,10 @@
 import { expect, it, vi } from 'vitest';
 
+import places from '../../references/places.json';
+import { toGame } from '../../scripts/lib/references';
 import { NET, directions } from '../../src/actors/vehicles/road-network';
 import { PLACES, road, roadName, roadsNear } from '../../src/world/layout';
+import { JUNCTIONS } from '../../src/world/streets/junctions';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
 function place(id: string) {
@@ -19,6 +22,19 @@ it('keeps the campus and battery on the surveyed sides of Main Building', () => 
   expect.soft(place('battery').x, 'Battery west').toBeLessThan(main.x);
   expect.soft(place('battery').z, 'Battery south').toBeGreaterThan(main.z);
 });
+it('keeps the hilltop and the Pokfield junction on their survey controls', () => {
+  const pokfield = road('PKF');
+  for (const [name, actual] of [
+    ['Pinewood Battery', place('battery')],
+    ['Pokfield Road and Pok Fu Lam Road', { x: pokfield.x[pokfield.n - 1], z: pokfield.z[pokfield.n - 1] }],
+  ] as const) {
+    const control = places.map.points.find((p) => p.name === name);
+    if (!control) throw new Error(name);
+    const target = toGame(control, places.map);
+    expect(Math.hypot(target.x - actual.x, target.z - actual.z), name).toBeLessThan(road('PFL').hw);
+  }
+});
+
 function crossings(id: string, other: string[]) {
   const r = road(id);
   let last = -1;
@@ -31,10 +47,29 @@ function crossings(id: string, other: string[]) {
   }
 }
 it('reaches the junctions in order across town and uphill', () => {
-  for (const id of ['DVR', 'QRW']) crossings(id, ['HIL', 'WAT', 'WES', 'CEN']);
+  for (const id of ['DVR', 'QRW']) crossings(id, ['HIL', 'WHI', 'WAT', 'WES', 'CEN']);
   for (const id of ['WAT', 'WES', 'CEN']) crossings(id, ['CRW', 'DVR', 'QRW', 'THI', 'PFL']);
   crossings('THI', ['WAT', 'WES', 'CEN']);
   expect.soft(road('PKF').z[0], 'Pokfield ends inland').toBeGreaterThan(-190);
+});
+
+it('routes uphill along Whitty Street and keeps through traffic out of its northern yard', () => {
+  const r = road('WHI');
+  const links = NET.edges()
+    .map((edge) => NET.getEdgeAttributes(edge))
+    .filter((s) => s.road === r.id);
+  expect(links).toHaveLength(1);
+  const { from, to } = links[0];
+  expect(roadsNear(r.x[from], r.z[from], 2).some((n) => n.road.id === 'DVR')).toBe(true);
+  expect(roadsNear(r.x[to], r.z[to], 2).some((n) => n.road.id === 'QRW')).toBe(true);
+  expect(r.y[to]).toBeGreaterThan(r.y[from]);
+  // Interior corners on OSM ways 26409145 and 24210563, either side of the tram line.
+  for (const [x, z] of [
+    [-84.8, -238.2],
+    [-72.4, -195.3],
+    [-64.6, -169.3],
+  ])
+    expect(roadsNear(x, z, r.hw).some((n) => n.road === r)).toBe(true);
 });
 
 it('keeps the chase alignment continuous as the name changes at Water Street', () => {
@@ -67,10 +102,18 @@ it('joins Pokfield and Smithfield at grade and connects both ends of Water Stree
   crossings('PKF', ['SMI', 'PFL']);
   crossings('SMI', ['DVR', 'QRW', 'PKF']);
   const streets = road('WAT');
-  const from = { x: 45, y: 3.6, z: -312 },
-    to = { x: 86, y: 43.6, z: -63 };
-  // At the exact crossing the route can begin with a zero-metre leg on Connaught Road.
-  const path = directions(from, to).filter((s) => s.length > 0);
+  // The surveyed x=45 is halfway between samples on Connaught Road.
+  // Follow the same snapped junctions used by the driving graph.
+  const points = ['CRW', 'DVR', 'QRW', 'THI', 'PFL'].map((street) => {
+    const joint = JUNCTIONS.find((j) => ['WAT', street].every((id) => j.links.some((l) => l.road.id === id)));
+    const at = joint?.links.find((l) => l.road === streets);
+    if (!joint || !at) throw new Error('Missing Water Street junction at ' + street);
+    return { joint, i: at.i };
+  });
+  expect(points[0].i).toBe(0);
+  expect(points[4].i).toBe(streets.n - 1);
+  const path = directions(points[0].joint, points[4].joint).filter((s) => s.length > 0);
   expect(path).toHaveLength(4);
   expect(path.every((s) => s.road === streets.id)).toBe(true);
+  expect(path.map((s) => [s.from, s.to])).toEqual(points.slice(1).map((p, i) => [points[i].i, p.i]));
 });

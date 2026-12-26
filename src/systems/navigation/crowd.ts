@@ -61,9 +61,9 @@ const CAMPUS: readonly Spot[] = [
   [2, 60, 94],
   [-20, 60, 98],
   [-45, 60, 92],
-  [-55, 162, 372],
-  [-35, 162, 380],
-  [-65, 162, 384],
+  [-100, 162, 387],
+  [-80, 162, 395],
+  [-110, 162, 399],
 ].map(([x, y, z]) => ({ x, y, z }));
 
 const pavements = (): Spot[][] =>
@@ -119,6 +119,8 @@ export interface Walk {
   smoke?: number | undefined;
 }
 const NEAR = 42;
+/** Detour's DT_CROWD_OPTIMIZE_VIS checks for a straight route across adjacent navmesh polygons. */
+const OPTIMIZE_VIS = 8;
 /** No more than this many have a cigarette lit at once. */
 export const SMOKERS = 4;
 /** Seconds between two draws on a cigarette, and how long the hand takes over one. */
@@ -316,10 +318,10 @@ export class Crowd {
       stub(w);
       w.scared = 7 + this.r.range(0, 4);
       // whoever runs for their life runs straight across
-      w.agent.queryFilterType = ANYWHERE;
       w.still = 0;
       const k = 26 / Math.max(d, 1);
       w.resume = null;
+      this.stray(w);
       const away =
         this.navigation.wander({ x: p.x + (p.x - x) * k, y: p.y, z: p.z + (p.z - z) * k }, 5) ??
         this.navigation.wander(p, 22);
@@ -345,6 +347,7 @@ export class Crowd {
       w.hurry = 4;
       w.still = 0;
       w.resume = null;
+      this.stray(w);
       w.agent.requestMoveTarget(kerb);
     }
   }
@@ -388,6 +391,10 @@ export class Crowd {
   /** Only on the way round a vehicle may people step off the crossing, or the way would lead them back into it. */
   private stray(w: Walk) {
     w.agent.queryFilterType = w.resume || w.scared > 0 || w.claim ? ANYWHERE : ON_FOOT;
+    // A turn along a zebra's polygon edge can steer the walker back under the
+    // bumper. Take a visible shortcut to the next corner only during a detour.
+    if (w.resume) w.agent.updateFlags |= OPTIMIZE_VIS;
+    else w.agent.updateFlags &= ~OPTIMIZE_VIS;
   }
 
   update(dt: number, player: Vector3, cars: Iterable<Vehicle>, driven: Vehicle | null, storm: number) {

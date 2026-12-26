@@ -131,8 +131,8 @@ for (const base of ['/dragon-tiger-hill/', '/'])
     await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     const spare = await page.evaluate(async () => {
       const src = document.getElementById('audio/more/walk-2.mp3')?.getAttribute('src') ?? '';
-      // to the end, as the game does, or Safari may not get round to keeping it
-      await (await fetch(src)).arrayBuffer();
+      const response = await fetch(src);
+      if (!response.ok || !(await response.arrayBuffer()).byteLength) throw new Error('Empty spare track');
       return new URL(src, location.href).href;
     });
     // The worker awaits cache.put before returning the song. Check the entry

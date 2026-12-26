@@ -1,6 +1,7 @@
 /** Faults between people, vehicles and what is drawn on them, each set up directly. */
 import type { Page } from '@playwright/test';
 
+import { CROSSINGS, JUNCTIONS } from '../../src/world/streets/junctions';
 import { expect, type Play, test } from './play';
 
 /** Free roam on the forecourt, with one pedestrian standing beside the player and the traffic out of the way. */
@@ -203,12 +204,15 @@ test('a vehicle in traffic carries whoever stands on its roof, not whoever stand
 
 test('somebody on a crossing gets past a bus that stands on it', async ({ page, play }) => {
   await bystander(page, play);
-  const seconds = await page.evaluate(() => {
+  const junction = JUNCTIONS.find((j) => ['DVR', 'WAT'].every((id) => j.links.some((link) => link.road.id === id)));
+  const dvr = junction?.links.find((link) => link.road.id === 'DVR');
+  const crossing = CROSSINGS.find(({ road, i, dir }) => road === dvr?.road && i === dvr.i && dir === 1);
+  if (!crossing) throw new Error('no east zebra at Water Street');
+  const seconds = await page.evaluate((zebra) => {
     const { game, streets } = window;
     const { crowd, navigation, player, traffic, vehicleRegistry } = game;
     traffic.update = () => undefined;
     // the zebra over Des Voeux Road West at Water Street, with the nose of the bus just past its edge
-    const zebra = 273;
     const [from, to] = [-11, 11].map((side) => navigation.stand(streets.onRoad('DVR', zebra, side)));
     const walk = crowd.walks[0];
     if (!from || !to) throw new Error('no crossing');
@@ -230,7 +234,7 @@ test('somebody on a crossing gets past a bus that stands on it', async ({ page, 
       t += 1 / 30;
     }
     return t;
-  });
+  }, crossing.c);
   expect(seconds).toBeLessThan(30);
 });
 

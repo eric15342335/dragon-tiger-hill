@@ -28,13 +28,14 @@ interface RoadDef {
   zh: string;
   hw: number;
   walk: number;
-  lanes: 2 | 4;
+  lanes: 1 | 2 | 4;
   pts: P[];
   elevated?: boolean;
   tram?: boolean;
   hill?: boolean;
 }
 
+const WHITTY_TRAM_Z = -215.5;
 const DEFS: RoadDef[] = [
   {
     id: 'CRW',
@@ -62,7 +63,14 @@ const DEFS: RoadDef[] = [
       [-430, -245, 4.4],
       [-394, -250, 4.4],
       [-355, -250, 4.4],
-      [-144, -250, 4.4],
+      [-269, -250, 4.4],
+      [-236, -250, 4.4],
+      [-200, -238, 4.4],
+      [-170, -225, 4.4],
+      [-144, -216, 4.4],
+      [-106, -208, 4.4],
+      [-77, -216, 4.4],
+      [-35, -234, 4.4],
       [0, -250, 4.4],
       [62, -252, 4.4],
       [88, -251, 4.4],
@@ -86,8 +94,13 @@ const DEFS: RoadDef[] = [
     pts: [
       [-472, -194, 12],
       [-300, -190, 12],
-      [-156, -194, 12],
-      [-100, -196, 12],
+      [-258, -190, 12],
+      [-228, -185, 12],
+      [-156, -168, 12],
+      [-100, -153, 12],
+      [-64, -146, 12],
+      [-38, -163, 12],
+      [0, -187, 12],
       [20, -192, 12],
       [60, -192, 12],
       [82, -192, 12],
@@ -122,8 +135,8 @@ const DEFS: RoadDef[] = [
       [-160, -46, 48],
       [-240, -26, 49],
       [-300, 8, 50],
-      [-338, 62, 52.5],
-      [-350, 140, 56],
+      [-326, 76, 52.8],
+      [-349, 132, 56],
       [-364, 260, 61],
       [-380, 452, 68],
     ],
@@ -142,12 +155,13 @@ const DEFS: RoadDef[] = [
       [250, 40, 61],
       [215, 96, 69],
       [150, 136, 75],
+      [114, 144, 76.5],
       [60, 150, 78],
       [-40, 148, 79],
       [-140, 152, 77],
       [-230, 151, 72],
       [-300, 142, 63],
-      [-350, 140, 56],
+      [-349, 132, 56],
     ],
   },
   {
@@ -159,18 +173,18 @@ const DEFS: RoadDef[] = [
     lanes: 2,
     hill: true,
     pts: [
-      [60, 150, 78],
-      [110, 182, 88],
-      [175, 208, 100],
-      [224, 234, 110],
-      [225, 262, 115],
-      [183, 283, 121],
-      [100, 262, 131],
-      [30, 268, 140],
-      [4, 292, 146],
-      [-32, 313, 151],
-      [-63, 329, 157],
-      [-72, 348, 162],
+      [114.4, 143, 76.5],
+      [101, 176, 83.5],
+      [76, 207, 92.2],
+      [56, 237, 100],
+      [60, 276, 110],
+      [44, 318, 121],
+      [13, 325, 128],
+      [-21, 294, 139],
+      [-52, 286, 145.5],
+      [-92, 289, 151.5],
+      [-118, 310, 157],
+      [-117, 363, 162],
     ],
   },
   {
@@ -187,8 +201,9 @@ const DEFS: RoadDef[] = [
       [-216, -62, 47.2],
       [-199, -92, 42],
       [-170, -140, 33],
-      [-156, -194, 25],
-      [-144, -250, 14.5],
+      [-156, -168, 29],
+      [-146, -216, 20],
+      [-143, -248, 14.5],
       [-135, -280, 7.2],
       [-118, -299, 4.1],
       [-99, -309, 3.66],
@@ -203,8 +218,8 @@ const DEFS: RoadDef[] = [
     walk: 3,
     lanes: 2,
     pts: [
-      [-144, -250, 4.4],
-      [-156, -194, 12],
+      [-144, -216, 4.4],
+      [-156, -168, 12],
     ],
   },
   {
@@ -271,8 +286,14 @@ const DEFS: RoadDef[] = [
     walk: 2.4,
     lanes: 2,
     pts: [
-      [-100, -146, 24],
-      [0, -145, 24],
+      [-23, -100, 35],
+      [-21, -110, 35],
+      [-17, -132, 27.8],
+      [-14, -145, 24.5],
+      [-8, -154, 24],
+      [2, -158, 24],
+      [29, -156, 24],
+      [56, -145, 24],
       [73, -145, 24],
       [178, -143, 24],
       [270, -140, 24],
@@ -387,8 +408,13 @@ const DEFS: RoadDef[] = [
       [-427, -118, 27],
       [-410, -94, 32],
       [-414, -50, 40],
-      [-395, 20, 49],
-      [-338, 62, 52.5],
+      // The western return to Smithfield is compressed inside the edge of play.
+      [-440, 40, 48],
+      [-452, 102, 52.8],
+      [-417, 143, 55.5],
+      [-378, 132, 55.9],
+      [-363, 127, 56],
+      [-349, 132, 56],
     ],
   },
   {
@@ -400,10 +426,29 @@ const DEFS: RoadDef[] = [
     lanes: 2,
     pts: [
       [200, -80.5, 40.2],
-      [190, -62, 43.5],
+      [190, -62, 43.1], // ease the uphill pavement into Bonham Road before the bend
       [166, -45, 50.5],
       [144, -37, 54.9],
       [136, -36.4, 55.05],
+    ],
+  },
+  {
+    // Whitty Street, OSM 26409145 and 24210563. Both one-lane arms
+    // run away from the tramway. The north arm ends at the service yard.
+    id: 'WHI',
+    name: 'Whitty Street',
+    zh: '屈地街',
+    hw: 2.05,
+    walk: 1.9,
+    lanes: 1,
+    pts: [
+      [-90, -255, 3.8],
+      [-84.8, -238.2, 4.4],
+      [-78.5, WHITTY_TRAM_Z, 4.4],
+      [-73.8, -201, 4.4],
+      [-68.4, -183, 7.8],
+      [-62.4, -163, 12],
+      [-57.5, -148.5, 12],
     ],
   },
 ];
@@ -580,6 +625,12 @@ export function roadsNear(x: number, z: number, max: number, elevated = false): 
 export function safeStreet(x: number, z: number, preferNearSide = false) {
   const [{ road: r, i, side }] = roadsNear(x, z, 2000);
   const j = clamp(i, ...openEnds(r));
+  // A two-metre offset puts a recovered car on the kerb of Whitty Street.
+  // Centre it in the single lane and face away from the tram crossing.
+  if (r.id === 'WHI') {
+    const dir = r.z[j] < WHITTY_TRAM_Z ? -1 : 1;
+    return { x: r.x[j], y: r.y[j], z: r.z[j], heading: Math.atan2(dir * r.tx[j], dir * r.tz[j]) };
+  }
   const way = preferNearSide && j === i ? -side : j < i ? -1 : 1;
   const [tx, tz] = [r.tx[j] * way, r.tz[j] * way];
   return { x: r.x[j] + tz * 2, y: r.y[j], z: r.z[j] - tx * 2, heading: Math.atan2(tx, tz) };
@@ -692,7 +743,7 @@ export const PADS: Pad[] = [
   { name: 'library', x0: 54, x1: 124, z0: 58, z1: 104, y: 57 },
   { name: 'shaw-steps', x0: 104, x1: 121, z0: 97, z1: 108, y: 57 },
   { name: 'knowles', x0: 126, x1: 194, z0: 58, z1: 100, y: 59 },
-  { name: 'battery', x0: -90, x1: -8, z0: 344, z1: 398, y: 162 },
+  { name: 'battery', x0: -135, x1: -53, z0: 359, z1: 413, y: 162 },
 ];
 
 const PROFILE: [number, number][] = [
@@ -746,8 +797,19 @@ const BELCHER_BANK: [number, number][] = [
   [-50, 37],
   [-40, 40],
 ];
+// Shift the profile with the two streets through Hill Road. Without this
+// the old Queen's Road terrace reaches the backs of the tram-side shops.
+const tramLine = road('DVR').pts.map(([x, z]): [number, number] => [x, z]);
+const queensLine = road('QRW').pts.map(([x, z]): [number, number] => [x, z]);
 function baseHeight(x: number, z: number) {
   let h = lerp(section(z, PROFILE), section(z, LADDER), smooth(78, 180, x) * smooth(-30, -48, z));
+  if (x > -236 && x < 0 && z > -312 && z < -95) {
+    const tram = section(x, tramLine);
+    const queens = section(x, queensLine);
+    const offset = lerp(tram + 250, queens + 194, clamp((z - tram) / (queens - tram)));
+    const blend = smooth(-236, -213, x) * smooth(0, -32, x) * smooth(-312, -250, z) * smooth(-95, -139, z);
+    h = lerp(h, section(z - offset, PROFILE), blend);
+  }
   const up = smooth(120, 260, z);
   h += up * (noise(x * 0.009, z * 0.009) * 13 + noise(x * 0.03, z * 0.03) * 3.2);
   h -= up * 26 * smooth(200, 480, Math.abs(x - 40)); // the spur falls away east and west
@@ -762,6 +824,17 @@ function baseHeight(x: number, z: number) {
   // the western flank runs down to Pok Fu Lam Road, which would otherwise lie in a trench fifty metres deep
   const flank = 57 + (z - 140) * 0.04 + Math.max(0, x + 345) * 0.6;
   if (h > flank) h = lerp(h, flank, smooth(60, 150, z));
+  // Follow the switchbacks, rather than carving a sheer trench through
+  // the north-south height profile. Hatton's outside drops to the rail.
+  if ((x > -158 && x < 141 && z > 155 && z < 398) || (x < -332 && z > 0 && z < 181)) {
+    const n = roadsNear(x, z, 35).find(({ road: r }) => r.hill || r.id === 'PKF');
+    if (n) {
+      const blend = smooth(35, 11, n.d) * (n.road.hill ? smooth(155, 182, z) : smooth(0, 54, z));
+      const run = Math.max(0, n.d - n.road.hw);
+      const rise = n.road.hill ? n.side * run * (n.side < 0 ? 0.38 : 0.16) : clamp(h - n.y, -run * 0.23, run * 0.23);
+      h = lerp(h, n.y + rise, blend);
+    }
+  }
   return h;
 }
 
@@ -770,21 +843,29 @@ export function naturalHeight(x: number, z: number) {
   let h = baseHeight(x, z);
   for (const p of PADS) {
     const d = Math.max(p.x0 - x, x - p.x1, p.z0 - z, z - p.z1);
-    if (d < 9) h = lerp(p.y, h, smooth(0, 9, d));
+    const apron = p.name === 'battery' ? 40 : 9;
+    if (d < apron) h = lerp(p.y, h, smooth(0, apron, d));
   }
+  // Seat the granite landing below the curved portico. Its outer step
+  // meets the footway before the grade falls away to Western Street.
+  if (x >= 156 && x <= 168 && z >= -86 && z <= -77) h = Math.min(h, 40.95);
   return h;
 }
 export const verge = (r: Road) => r.hw + (r.walk || 0.8);
 
 function carvedHeight(x: number, z: number) {
   let h = naturalHeight(x, z);
-  const near = roadsNear(x, z, 20);
+  const near = roadsNear(x, z, 25);
   let ws = 0,
     ys = 0,
     wm = 0;
   for (const n of near) {
-    const e = verge(n.road),
-      w = 1 - smooth(e + 1.6, e + (n.road.hill ? 9 : 7), n.d);
+    // Leave a level threshold outside the shops and spread the climb at the
+    // west end of Third Street, where it turns uphill above Queen's Road.
+    const e = verge(n.road);
+    const apron = n.road.id === 'QRW' && x > -230 && x < 0 ? 1.9 : 1.6;
+    const turn = n.road.id === 'THI' && x < 4 ? smooth(4, -22, x) : 0;
+    const w = 1 - smooth(e + apron, e + (n.road.hill ? 9 : 7 + turn * 10), n.d);
     if (w <= 0) continue;
     const p = w ** 6;
     ws += p;
@@ -866,7 +947,7 @@ export const PLACES: Place[] = [
   { id: 'street', name: 'University Street', zh: '大學街', x: -90, z: 40, r: 70 },
   { id: 'lily', name: 'Lily Pond', zh: '荷花池', x: 6, z: 100, r: 36 },
   { id: 'centennial', name: 'Centennial Campus', zh: '百周年校園', x: -215, z: 95, r: 74 },
-  { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: -50, z: 368, r: 52 },
+  { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: -95, z: 385, r: 52 },
   { id: 'lfs', name: 'Lung Fu Shan', zh: '龍虎山', x: 90, z: 270, r: 150 },
   { id: 'pier', name: 'Western Cargo Pier', zh: '西環貨運碼頭', x: 40, z: -334, r: 90 },
   { id: 'kings', name: "King's College", zh: '英皇書院', x: 148, z: -97, r: 34 },

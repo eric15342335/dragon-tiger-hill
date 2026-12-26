@@ -194,7 +194,7 @@ function thinkTank(k: GeometryBuilder) {
   for (let i = 0; i < 5; i++) k.box(light, 0, 7.61, 0.5 + i * 3.15, 7.4, 0.08, 1.4);
   k.at(0, 3.56, 0.2, Math.PI, () => {
     block(k, plaster, 0, 0, -0.1, 6.8, 1.16, 0.16);
-    plate(k, 11, 6.7, 1.12);
+    plate(k, 12, 6.7, 1.12);
     for (const x of [-2.5, 2.5]) k.box(IRON, x, 1.16, 0, 0.05, 3.05, 0.05);
   });
   for (let i = -5; i <= 5; i++) {

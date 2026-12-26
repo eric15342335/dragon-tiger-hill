@@ -2,8 +2,34 @@ import { expect, it } from 'vitest';
 
 import survey from '../../references/places.json';
 import { toGame } from '../../scripts/lib/references';
-import { road, roadsNear } from '../../src/world/layout';
+import { road, roadsNear, terrainY, verge } from '../../src/world/layout';
 import { JUNCTIONS } from '../../src/world/streets/junctions';
+
+it('meets the surveyed Hill Road corners below the flyover with overhead clearance for double-deckers', () => {
+  const crossings = survey.map.points.filter((point) => point.name.startsWith('Hill Road and '));
+  expect(crossings).toHaveLength(2);
+  for (const p of crossings) {
+    const { x, z } = toGame(p, survey.map);
+    const street = p.name.includes('Queen') ? 'QRW' : 'DVR';
+    const joint = JUNCTIONS.find((j) => [street, 'HIL'].every((id) => j.links.some((l) => l.road.id === id)));
+    if (!joint) throw new Error(p.name);
+    expect(Math.hypot(joint.x - x, joint.z - z), p.name).toBeLessThan(2);
+    const deck = roadsNear(joint.x, joint.z, 5, true).find((n) => n.road.id === 'FLY');
+    if (!deck) throw new Error('Missing flyover at ' + p.name);
+    expect(deck.y - joint.y, p.name).toBeGreaterThan(7);
+  }
+});
+
+it('keeps a usable ground floor behind the uphill tram-side shops at Hill Road', () => {
+  const tram = road('DVR');
+  for (const x of [-175, -163, -134, -126]) {
+    const i = tram.x.findIndex((p) => p >= x);
+    // Centre of a five-metre shop, with its door 1.2 m behind the pavement.
+    const offset = verge(tram) + 1.2 + 2.5;
+    const ground = terrainY(tram.x[i] - tram.tz[i] * offset, tram.z[i] + tram.tx[i] * offset);
+    expect(ground - tram.y[i], 'shop near ' + x).toBeLessThan(1.5);
+  }
+});
 
 it('puts Western and Centre streets at their surveyed tram, market and Third Street corners', () => {
   for (const p of survey.map.points.filter((point) => /^(Western|Centre) Street and (?!Bonham)/.test(point.name))) {

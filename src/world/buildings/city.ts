@@ -22,6 +22,7 @@ import { bays, dressShopfronts, homeless, placeCopyShop, shopfront, verticalSign
 import { CAFE_SIGN } from './signs';
 import { westernPoliceStation } from './western-police-station';
 import { westwood } from './westwood';
+import { yipCheong } from './yip-cheong';
 
 const C = 2,
   RX = Math.ceil(SIZE.x / C),
@@ -65,7 +66,7 @@ reserve(326, 342, -87, -75);
 reserve(126, 172, -119, -76);
 reserve(121, 170, -301, -267);
 reserve(-295, -233, -239, -207);
-reserve(-97, -35, -293, -261);
+reserve(-26, 38, -298, -258);
 reserve(-327, -222, -173, -49);
 // Keep new planting off the Shaw stairs, Lodge, Old Halls and School of Chinese.
 reserve(79, 147, 97, 128);
@@ -384,7 +385,7 @@ function office(k: GeometryBuilder, r: Rng, w: number, d: number, floors: number
     s = r(),
     fh = 3.7,
     H = 5 + floors * fh;
-  k.box(fac(hex('#bdb6a8'), s, 0.95, 1, 4, 5, 3.6, 4.2), 0, 0, 0, w, 5, d, 'tb');
+  k.box(fac(hex('#bdb6a8'), s, 0.95, 1, 4, 5, 3.6, 4.2), 0, 0, 0, w, 5, d, 'b');
   k.box(fac(c, s, 0.42, 1, 1.6, fh, 1.52, 3), 0, 5, 0, w * 0.96, floors * fh, d * 0.96, 'b');
   k.box(metal('#7e8b8a', 0.35, 0.8), 0, H, 0, w * 0.98, 1.8, d * 0.98);
   k.box(con, 0, H + 1.8, 0, w * 0.4, 4, d * 0.4);
@@ -495,9 +496,13 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
       if (r.chance(0.25)) continue;
       const w = r.range(16, 21),
         d = r.range(16, 20);
-      if (roadsNear(x, z, 16, true).length || !claim(x, z, 0, w + 3, d + 3)) continue;
+      // The return behind Queen's Road West narrows at Whitty Street.
+      // Keep the block on its terrace, clear of the uphill pavement.
+      const narrow = x === -81 && z === -172;
+      const side = narrow ? 13 : d;
+      if (roadsNear(x, z, 16, true).length || !claim(x, z, 0, (narrow ? side : w) + 3, side + 3)) continue;
       const y = groundY(x, z);
-      put(x, z, r.chance(0.5) ? 0 : Math.PI / 2, d, d, y, () => tower(k, r, d, d, r.int(12, 32), 0, true));
+      put(x, z, r.chance(0.5) ? 0 : Math.PI / 2, side, side, y, () => tower(k, r, side, side, r.int(12, 32), 0, true));
     }
   for (const [x, z, f] of [
     [330, 40, 30],
@@ -536,7 +541,7 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
     ['3189416428P20060312', 0, 0, 56, 26, 10.2],
     ['3189816436T20050430', 0, 1.8, 55.6, 19.8, 71.8],
   ]);
-  estate(-66, -277, 0, kwanYickTwo, [
+  estate(6, -278, 0.15, kwanYickTwo, [
     ['3225216517P20060312', 0, 0, 56, 26, 6],
     ['3222116498T20050430', -18, 0, 16, 22.8, 67.4],
     ['3225316505T20050430', -4, 0, 12, 16, 76.4],
@@ -553,6 +558,7 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
   k.at(154, 4.4 + KERB, -237, Math.PI + 0.16, () => westernPoliceStation(k));
   FOOTPRINTS.push({ x: 154, z: -237, ry: 0.16, w: 20.6, d: 15.5, h: 22, surveyId: '3252016543T20050430' });
   westwood(k, FOOTPRINTS);
+  yipCheong(k, FOOTPRINTS);
   kiLingLane(k);
   expand(k, FOOTPRINTS, claim);
   dressShopfronts(k);

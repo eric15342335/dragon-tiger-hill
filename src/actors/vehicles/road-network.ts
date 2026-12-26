@@ -10,16 +10,18 @@ interface Spot {
   y: number;
   z: number;
 }
-// The covered part of Centre Street is pedestrian-only.
+// Centre Street ends at the market. The northern arm of Whitty Street
+// gives access to the service yard, with no onward street for through traffic.
 const centreEnd = road('CEN').z.findIndex((z) => z >= CENTRE_MARKET);
-const drivable = (id: string, i: number) => id !== 'CEN' || i <= centreEnd + 1;
+const whittyStart = Math.min(...JUNCTIONS.flatMap((j) => j.links.filter((l) => l.road.id === 'WHI').map((l) => l.i)));
+const drivable = (id: string, i: number) => (id !== 'CEN' || i <= centreEnd + 1) && (id !== 'WHI' || i >= whittyStart);
 export const NET = buildNetwork(
   ROADS.map((r) => ({
     id: r.id,
     n: r.n,
     step: STEP,
-    oneWay: r.elevated,
-    ends: r.id === 'CEN' ? ([0, centreEnd] as const) : openEnds(r),
+    oneWay: r.elevated || r.lanes === 1,
+    ends: r.id === 'CEN' ? ([0, centreEnd] as const) : r.id === 'WHI' ? ([whittyStart, r.n - 1] as const) : openEnds(r),
   })),
   JUNCTIONS.map((j, i) => ({
     id: `j${i}`,

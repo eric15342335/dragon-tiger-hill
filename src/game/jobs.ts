@@ -45,9 +45,9 @@ const ADDRESSES: readonly Place[] = [
 ];
 /** Where the rings of the time trial hang: along the streets and up the hill. */
 const TRIAL: readonly (readonly [number, number, number])[] = [
-  [-144, 4.4, -250],
+  [-144, 4.4, -216],
   [-318, 4.4, -250],
-  [-430, 8, -222],
+  [-430, 6.5, -222],
   [-414, 40, -50],
   [-300, 50, 8],
   [-100, 47, -51],

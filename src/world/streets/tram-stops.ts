@@ -14,9 +14,9 @@ export interface TramStop {
 export const TRAM_STOPS: readonly TramStop[] = [
   { id: 'kennedy-town', name: 'Kennedy Town', zh: '堅尼地城', s: 17 },
   { id: 'whitty-street-depot', name: 'Whitty Street Depot', zh: '屈地街電車廠', s: 79, along: 2.8 },
-  { id: 'water-street', name: 'Water Street', zh: '水街', s: 253 },
-  { id: 'western-street', name: 'Western Street', zh: '西邊街', s: 345 },
-  { id: 'western-market', name: 'Western Market', zh: '西港城', s: 459 },
+  { id: 'water-street', name: 'Water Street', zh: '水街', s: 261 },
+  { id: 'western-street', name: 'Western Street', zh: '西邊街', s: 353 },
+  { id: 'western-market', name: 'Western Market', zh: '西港城', s: 467 },
 ];
 
 /** Seconds a tram stands at a stop while nobody is waiting on its platform. */

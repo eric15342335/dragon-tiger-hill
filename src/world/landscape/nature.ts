@@ -257,6 +257,22 @@ function plant(density: number) {
       put(r.chance(0.16) ? 'street' : 'forest', px, pz, r.range(0.95, 1.6), terrainY(px, pz));
       if (r.chance(0.35 * density)) put('shrub', px + 3, pz + 2, r.range(0.9, 1.5), terrainY(px + 3, pz + 2));
     }
+  // The wooded edge follows Hatton Road. Keep the drop and railing visible,
+  // and keep the trunks clear of vehicles on the inside of bends.
+  const trail = road('HAT');
+  for (const side of [-1, 1]) {
+    for (let i = side < 0 ? 18 : 20; i < trail.n - 10; i += 4) {
+      const offset = side * r.range(6.1, 7.7);
+      const x = trail.x[i] - offset * trail.tz[i],
+        z = trail.z[i] + offset * trail.tx[i];
+      put('forest', x, z, r.range(0.84, 1.12), terrainY(x, z));
+      for (const shift of [-1.8, 1.8]) {
+        const px = x + shift * trail.tx[i],
+          pz = z + shift * trail.tz[i];
+        put('shrub', px, pz, r.range(0.92, 1.55), terrainY(px, pz));
+      }
+    }
+  }
   for (const p of plants.forest.concat(plants.street.slice(planted)))
     posts.push({ x: p.x, y: p.y + 2 * p.s, z: p.z, radius: 0.22 * p.s, hy: 2 * p.s, soft: false, offMap: true });
   const bark = hex('#5b4a3a');

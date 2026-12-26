@@ -145,6 +145,7 @@ const PLATES: SignDef[] = [
   { zh: '西營盤站', en: 'Sai Ying Pun Station', c: '#ffffff', bg: '#141c26' },
   { zh: '西環海旁', en: 'Harbourfront', c: '#ffffff', bg: '#25637e' },
   { zh: '圖書館', en: 'MAIN LIBRARY', c: '#242626', bg: '#f5f1eb' },
+  { zh: '屈地街', en: 'Whitty Street', c: '#111', bg: '#f3f3ee' },
   { zh: 'THINK TANK', c: '#172437', bg: '#fcfaf4' },
 ];
 const WIDTH = 2048;
@@ -184,9 +185,11 @@ export function signUV(
   if (kind === 'p') {
     w = 512;
     h = 128;
-    // The two free cells between LOOK RIGHT and SLOW hold the library plates.
+    // The two free cells between LOOK RIGHT and SLOW hold the library and Whitty Street.
     x = i < 8 ? (i % 4) * 512 : i < 10 ? 1536 : 512;
     y = i < 8 ? 1024 + Math.floor(i / 4) * 128 : 1280 + (i % 2) * 128;
+    // The large letters of THINK TANK stay clear at half the size, beside the price cards.
+    if (i === 12) [x, y, w, h] = [1152, 3840, 256, 64];
   }
   if (kind === 'look') {
     w = 512;

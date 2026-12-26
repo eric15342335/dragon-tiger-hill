@@ -63,6 +63,7 @@ export const LINES = Object.fromEntries(
 export function laneOf(edge: string) {
   const { from, to, road: id } = NET.getEdgeAttributes(edge);
   const q = road(id);
+  if (q.lanes === 1) return 0;
   const lane = Math.sign(from - to) * (id === 'DVR' ? 5.7 : q.lanes === 4 ? 0.74 * q.hw : q.hw * 0.48);
   return q.elevated ? -Math.abs(lane) : lane;
 }

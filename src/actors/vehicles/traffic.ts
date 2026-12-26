@@ -86,6 +86,7 @@ const LIMIT: Record<string, number> = {
   FIR: 6,
   SEC: 6,
   HIG: 7,
+  WHI: 6,
 };
 /** Comfortable deceleration for a tram running up to its stop, in m/s². */
 const TRAM_BRAKE = 2;
@@ -112,7 +113,7 @@ const exits = Object.fromEntries(
   NET.edges().map((edge) => {
     const onward = turns(NET, edge, open).filter((e) => !back(edge, e));
     const buses = onward.filter(
-      (e) => !['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG'].includes(NET.getEdgeAttribute(e, 'road')),
+      (e) => !['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG', 'WHI'].includes(NET.getEdgeAttribute(e, 'road')),
     );
     return [edge, { car: options(onward), bus: options(buses) }] as const;
   }),
@@ -300,13 +301,13 @@ export class Traffic {
     // with room to stop before the junction, and never in the middle of one
     const s = this.r.range(a.from + (dir * LINES[edge].clear) / STEP, a.to - (dir * (LINES[edge].stop + 10)) / STEP);
     const q = road(a.road);
-    const lane = -dir * (a.road === 'DVR' ? 5.7 : q.lanes === 4 ? this.r.pick([0.27, 0.74]) * q.hw : q.hw * 0.48);
+    const lane = q.lanes === 4 && !q.tram ? -dir * this.r.pick([0.27, 0.74]) * q.hw : laneOf(edge);
     const p = onRoad(a.road, s, q.elevated ? -Math.abs(lane) : lane);
     const d = Math.hypot(p.x - focus.x, p.z - focus.z);
     if (d < near || d > CAR_REACH || this.seen(p) || this.drivers.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 14))
       return;
     const kind = this.r.chance(COUPE) ? 'coupe' : this.r.pick(MIX);
-    if (kind === 'bus' && ['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG', 'HIL', 'WAT', 'UD'].includes(a.road))
+    if (kind === 'bus' && ['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG', 'HIL', 'WHI', 'WAT', 'UD'].includes(a.road))
       return;
     const heading = Math.atan2(p.tx * dir, p.tz * dir);
     const car = this.vehicleRegistry.spawn(kind, p.x, p.y, p.z, heading, false);

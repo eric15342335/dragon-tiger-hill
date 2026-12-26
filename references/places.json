@@ -1349,7 +1349,8 @@
           "date": "2010-03-07",
           "side": "Pavement and carriageway",
           "use": "Street under the flyover",
-          "used": false,
+          "used": true,
+          "evidence": "src/world/buildings/yip-cheong.ts#yipCheong",
           "checked": true
         },
         {
@@ -1367,8 +1368,45 @@
       ],
       "game": {
         "x": -150,
-        "z": -222,
-        "from": [-143, -249]
+        "z": -192,
+        "from": [-137, -211]
+      },
+      "source": "src/world/layout.ts#DEFS"
+    },
+    {
+      "id": "whitty-street",
+      "name": "Whitty Street",
+      "zh": "屈地街",
+      "lat": 22.2867727,
+      "lon": 114.1365253,
+      "references": [
+        {
+          "page": "https://www.openstreetmap.org/way/24210563",
+          "download": null,
+          "kind": "map",
+          "author": "OpenStreetMap contributors",
+          "licence": "ODbL 1.0",
+          "use": "One lane uphill from Des Voeux Road West to Queen's Road West",
+          "used": true,
+          "evidence": "The WHI centreline and direction use the projected geometry in the December 2026 map extract. Ways 1112252930 and 1112252942 locate the two pavements.",
+          "checked": true
+        },
+        {
+          "page": "https://www.openstreetmap.org/way/26409145",
+          "download": null,
+          "kind": "map",
+          "author": "OpenStreetMap contributors",
+          "licence": "ODbL 1.0",
+          "use": "The northern arm towards the harbour",
+          "used": true,
+          "evidence": "The WHI access lane north of the tram line follows this projected way and the adjoining pavements 1112252919 and 1112252920. It stops short of Connaught Road West.",
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": -73,
+        "z": -195,
+        "from": [-82, -214]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1570,9 +1608,9 @@
         }
       ],
       "game": {
-        "x": -20,
-        "z": -145,
-        "from": [58, -146]
+        "x": -17,
+        "z": -132,
+        "from": [-5, -154]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1609,9 +1647,9 @@
         }
       ],
       "game": {
-        "x": -414,
-        "z": -50,
-        "from": [-422, -112]
+        "x": -378,
+        "z": 132,
+        "from": [-399, 141]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1699,9 +1737,9 @@
         }
       ],
       "game": {
-        "x": 226,
-        "z": 262,
-        "from": [222, 234]
+        "x": 52,
+        "z": 234,
+        "from": [75, 207]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -2180,9 +2218,9 @@
         }
       ],
       "game": {
-        "x": -50,
-        "z": 370,
-        "from": [-54, 350]
+        "x": -95,
+        "z": 385,
+        "from": [-99, 365]
       },
       "source": "src/world/buildings/campus.ts#battery"
     },
@@ -2208,9 +2246,9 @@
         }
       ],
       "game": {
-        "x": -34,
-        "z": 384,
-        "from": [-28, 378]
+        "x": -79,
+        "z": 399,
+        "from": [-73, 393]
       },
       "source": "src/world/buildings/campus.ts#battery"
     },
@@ -2544,6 +2582,28 @@
           "used": true,
           "checked": true,
           "evidence": "src/world/buildings/kings-college.ts#kingsCollege"
+        },
+        {
+          "page": "https://www.kings.edu.hk/en/centenial_anniversary/centennial-celebration-kick-ceremony-cum-home-coming-day",
+          "download": null,
+          "kind": "text",
+          "author": "King's College",
+          "licence": "Reference only. No text or artwork reproduced.",
+          "use": "The KC100 motif from the homecoming celebrations. The planting is an interpretation of the older garden photograph.",
+          "used": true,
+          "evidence": "src/world/buildings/kings-college.ts#garden",
+          "checked": true
+        },
+        {
+          "page": "https://www.amo.gov.hk/tc/historic-buildings/monuments/hong-kong-island/monuments_101/index.html",
+          "download": null,
+          "kind": "text",
+          "author": "Antiquities and Monuments Office",
+          "licence": "Reference only. No text or artwork reproduced.",
+          "use": "Three red-brick wings, curved entrance at the junction, galleries and mouldings. The clock tower has been removed.",
+          "used": true,
+          "evidence": "src/world/buildings/kings-college.ts#portico",
+          "checked": true
         }
       ],
       "game": {
@@ -2682,9 +2742,9 @@
         }
       ],
       "game": {
-        "x": -66,
-        "z": -277,
-        "from": [-48, -238]
+        "x": 6,
+        "z": -278,
+        "from": [4, -241]
       },
       "source": "src/world/buildings/kwan-yick-west.ts#kwanYickTwo"
     },

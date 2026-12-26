@@ -33,8 +33,11 @@ it('stops a car at the western end of Third Street and only recycles it out of s
     registry.sync(1 / 60, camera.position);
   }
   expect(registry.has(car)).toBe(true);
-  expect(car.position.x).toBeLessThan(x - 5);
-  expect(car.position.x).toBeGreaterThanOrEqual(road('THI').x[last]);
+  // The west end curves uphill. Measure along the final lane up to the closure.
+  const end = onRoad('THI', last, laneOf(edge));
+  const beforeEnd = (p: { x: number; z: number }) => (p.x - end.x) * end.tx + (p.z - end.z) * end.tz;
+  expect(beforeEnd(car.position)).toBeLessThan(beforeEnd({ x, z }) - 5);
+  expect(beforeEnd(car.position)).toBeGreaterThanOrEqual(0);
   expect(car.speed).toBeLessThan(0.1);
   camera.lookAt(x + 200, car.position.y, z - 44);
   traffic.update(1 / 60, camera.position, null, 0);
@@ -177,7 +180,7 @@ it.each([
   const traffic = new Traffic(registry, new PerspectiveCamera(), 0);
   const d = drive(traffic, registry, kind, street('WAT', 'QRW', 'DVR'), 50);
   // left into Des Voeux Road West
-  d.turn = street('DVR', 'WAT', 'HIL');
+  d.turn = street('DVR', 'WAT', 'WHI');
   d.way = wayOver(d.car, d.edge, d.turn, d.lane);
   d.gone = (d.s - d.way.from) * d.dir * STEP;
   const start = d.heading;
@@ -209,12 +212,12 @@ it('lets one after the other over a junction, and the tram first', () => {
   traffic.drivers.splice(0, traffic.drivers.length, tram);
   // Approach from the east so that the Water Street stop is beyond the junction.
   // Let the tram approach the same junction as the three cars, from 40 metres back.
-  const crossing = NET.getEdgeAttribute(street('DVR', 'HIL', 'WAT'), 'to');
+  const crossing = NET.getEdgeAttribute(street('DVR', 'WHI', 'WAT'), 'to');
   Object.assign(tram, { s: crossing + 40 / STEP, v: 7.5 });
   const cars = [
     drive(traffic, registry, 'taxi', street('WAT', 'QRW', 'DVR'), 50),
     drive(traffic, registry, 'bus', street('WAT', 'CRW', 'DVR'), 50),
-    drive(traffic, registry, 'taxi', street('DVR', 'HIL', 'WAT'), 60),
+    drive(traffic, registry, 'taxi', street('DVR', 'WHI', 'WAT'), 60),
   ];
   // up in the air, or they would brake for whoever is there
   const focus = cars[0].car.position.clone().setY(60);
@@ -244,7 +247,7 @@ it('goes on over a junction once a tram that somebody left standing there is gon
   world.timestep = 1 / 20;
   const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
   // just short of the middle of the junction with Water Street
-  const spot = NET.getEdgeAttribute(street('DVR', 'HIL', 'WAT'), 'to') + 2;
+  const spot = NET.getEdgeAttribute(street('DVR', 'WHI', 'WAT'), 'to') + 2;
   const p = onRoad('DVR', spot, -1.5);
   // from above, where every queue is in sight and nobody is cleared away
   const camera = new PerspectiveCamera();
