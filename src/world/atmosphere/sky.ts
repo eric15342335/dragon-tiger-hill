@@ -233,8 +233,9 @@ export class Sky {
     this.lastBake.zenith.copy(U.zenith.value);
     this.lastBake.horizon.copy(U.horizon.value);
     // into the same texture: a new one would have every material that reads the sky compiled again
+    const first = !this.envTarget;
     this.envTarget = this.pmrem.fromScene(this.probe, 0.02, 1, 100, { renderTarget: this.envTarget });
     this.scene.environment = this.envTarget.texture;
-    refreshScenery();
+    if (first) refreshScenery();
   }
 }
