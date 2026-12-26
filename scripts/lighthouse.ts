@@ -40,7 +40,10 @@ const scoreOf = (id: string) => {
   const total = ran.reduce((sum, a) => sum + a.weight, 0);
   return total ? ran.reduce((sum, a) => sum + a.weight * (a.score ?? 0), 0) / total : 0;
 };
-let failed = false;
+// any other audit that breaks would drop out of the average unseen
+const broken = Object.values(result.lhr.audits).filter((a) => a.scoreDisplayMode === 'error' && a.id !== 'charset');
+for (const { id, errorMessage } of broken) process.stdout.write(`${id} did not run: ${errorMessage}\n`);
+let failed = broken.length > 0;
 for (const [id, { auditRefs }] of Object.entries(result.lhr.categories)) {
   const [score, floor] = [scoreOf(id), FLOORS[id] ?? 0];
   const low = score < floor;
