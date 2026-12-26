@@ -122,6 +122,8 @@ export class Explosives {
       const b = this.bombs[i];
       const at = b.mesh.position;
       b.fuse -= dt;
+      // it leaves the hand as small as it was in there, and grows until it can be seen from afar
+      b.mesh.scale.setScalar(Math.min(1, 0.5 + (FUSE - b.fuse) * 2));
       b.v.y -= 9.8 * dt;
       const across = Math.hypot(b.v.x, b.v.z);
       // each ray reaches as far as this frame's movement, or a fast grenade is through the wall before it looks

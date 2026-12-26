@@ -1,7 +1,7 @@
 /** The player's side of a gunfight: aiming, shooting, what each shot meets, and what it does there. */
 import { type Material, type PerspectiveCamera, Vector3 } from 'three/webgpu';
 
-import { createUmbrella, type Firearm } from '../../actors/people/firearm-factory';
+import { createGrenade, createUmbrella, type Firearm } from '../../actors/people/firearm-factory';
 import type { Person } from '../../actors/people/person';
 import type { Player } from '../../actors/people/player';
 import type { Vehicle } from '../../actors/vehicles/vehicle';
@@ -27,6 +27,7 @@ import {
   strike,
   swap,
   take,
+  THROW,
   UMBRELLA,
   UNARMED,
 } from '../../logic/arms';
@@ -141,6 +142,7 @@ export class Combat {
     return held === 'umbrella' ? this.umbrella : this.f.guns.get(held);
   }
   private readonly umbrella = createUmbrella();
+  private readonly grenade = createGrenade();
 
   private foes(): Foe[] {
     return [
@@ -192,12 +194,16 @@ export class Combat {
       audio.cue('empty', 0.7);
     }
     if ((!riding && intent.pressed.radio) || (this.arms.held && !this.arms.loaded[this.arms.held])) this.refill();
+    const free = !riding && !busy && player.mode !== 'glide';
+    if (!free) this.fumble();
+    else if (this.windup > 0) this.wind(dt);
     this.fire.update(dt, U.storm.value, camera.quaternion, player.position, player.vehicle);
-    if (intent.pressed.grenade && !riding && !busy && player.mode !== 'glide') this.pitch();
+    if (intent.pressed.grenade && free) this.pitch();
     const held = busy || player.mode === 'glide' ? null : this.arms.held;
     const gun = held === 'umbrella' ? null : held;
     const shape = held ? (this.shape(held) ?? null) : null;
-    player.person.hold(riding ? null : shape, this.f.material);
+    const inHand = player.person.toss > 0 ? null : shape;
+    player.person.hold(riding ? null : this.windup > 0 ? this.grenade : inHand, this.f.material);
     this.sight.hit = Math.max(0, this.sight.hit - dt);
     this.sight.down = Math.max(0, this.sight.down - dt);
     const scoped = gun === 'sniper' && !riding && intent.held.aim;
@@ -232,7 +238,7 @@ export class Combat {
         dt,
       );
     }
-    player.person.aim = damp(player.person.aim, this.raised > 0 && !riding && shape ? 1 : 0, 12, dt);
+    player.person.aim = damp(player.person.aim, this.raised > 0 && !riding && inHand ? 1 : 0, 12, dt);
     if (firing) {
       // A held trigger fires as soon as the wait ends, even partway through a frame.
       const late = was.wait > 0 && !before ? Math.max(0, dt - was.wait) : 0;
@@ -289,17 +295,38 @@ export class Combat {
         .at(0) ?? null
     );
   }
-  /** Throws a grenade the way you are looking. */
+  /** Seconds until the grenade in the hand leaves it, or 0. */
+  private windup = 0;
+  /** Starts to throw a grenade. It is only taken from the pocket once it leaves the hand. */
   private pitch() {
-    const next = lob(this.arms);
-    if (!next) return;
-    this.arms = next;
-    const { player, camera } = this.f;
-    const shoulder = player.position.clone().setY(player.position.y + 1.5);
-    this.fire.throw(shoulder, camera.getWorldDirection(new Vector3()));
-    this.f.threw();
+    if (!lob(this.arms)) return;
+    this.arms = { ...this.arms, wait: GUNS.grenade.interval };
+    this.windup = THROW.lands;
+    this.f.player.person.toss = THROW.interval;
     this.f.audio.cue('rack', 0.8);
-    player.act('kick', 0.4);
+  }
+  /** Turns the way you are looking, and lets go when the arm is far enough forward. */
+  private wind(dt: number) {
+    const { player, camera, ballistics } = this.f;
+    const way = camera.getWorldDirection(new Vector3());
+    player.face(Math.atan2(way.x, way.z), dt);
+    this.windup = Math.max(0, this.windup - dt);
+    const next = lob({ ...this.arms, wait: 0 });
+    if (this.windup > 0 || !next) return;
+    this.arms = { ...next, wait: this.arms.wait };
+    const shoulder = player.position.clone().setY(player.position.y + 1.5);
+    if (this.arms.held === 'grenade' && this.target) way.copy(this.chest(this.target)).sub(shoulder).normalize();
+    const hand = player.person.grasp('R', new Vector3());
+    // a hand poked through a wall is not a way through it
+    this.fire.throw(ballistics.clear(shoulder, hand, 0, null) ? hand : shoulder, way);
+    this.f.threw();
+  }
+  /** Gives up a throw that is cut short. The grenade never left the pocket. */
+  fumble() {
+    const { person } = this.f.player;
+    if (this.windup > 0) person.hold(null, this.f.material);
+    this.windup = 0;
+    person.toss = 0;
   }
   private refill() {
     const next = reload(this.arms);
@@ -329,18 +356,17 @@ export class Combat {
   }
   private trigger(gun: Gun, from: Vector3, at: Vector3, fresh: boolean, late = 0) {
     const { arms, result } = pull(this.arms, fresh);
+    if (gun === 'grenade' && result === 'fire') {
+      this.quiet = 0;
+      this.pitch();
+      return;
+    }
     this.arms = arms;
     if (result === 'empty') this.f.audio.cue('empty', 0.8);
     if (result !== 'fire') return;
     if (!fresh) arms.wait = Math.max(0, arms.wait - late);
     const { player, audio, effects, rig, crowd, ballistics } = this.f;
     this.quiet = 0;
-    if (gun === 'grenade') {
-      this.f.audio.cue('rack', 0.8);
-      this.fire.throw(from, at.clone().sub(from).normalize());
-      this.f.threw();
-      return;
-    }
     const [a, b] = SOUNDS[gun];
     audio.cue(b && Math.random() < 0.5 ? b : a);
     rig.jolt(gun === 'shotgun' ? 0.5 : 0.16);

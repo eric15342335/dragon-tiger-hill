@@ -33,11 +33,11 @@ import { MOVING } from '../../core/geometry/geometry-builder';
 import { simplifierReady, simplify } from '../../core/geometry/lod';
 import { fading } from '../../core/rendering/detail';
 import type { Suit } from '../../core/rendering/dress';
-import { UMBRELLA } from '../../logic/arms';
+import { THROW, UMBRELLA } from '../../logic/arms';
 import { inPlace } from '../../logic/gait';
 import { clamp, lerp } from '../../logic/math';
 import { type Arm, orient, reach } from './arm-solver';
-import { type Club, type Firearm, wristAt } from './firearm-factory';
+import { type Club, type Firearm, PALM, wristAt } from './firearm-factory';
 import { clenched, FIST, type Side } from './hand';
 import { BONES, type BoneName, PARENT } from './skeleton';
 
@@ -313,6 +313,14 @@ const SWING = [
   { at: 0.26, fist: [0.4, -0.12, 0.32], shaft: [1, -0.15, 0.1], twist: 0.7 },
   { at: UMBRELLA.interval, fist: [0.2, -0.45, 0.25], shaft: [0.5, -0.7, 0.5], twist: 0 },
 ] as const;
+/** An overhand throw, told the same way. The shaft is where the fingers point. */
+const TOSS = [
+  { at: 0, fist: [-0.18, -0.15, 0.15], shaft: [-0.1, 0.5, 0.8], twist: -0.2 },
+  { at: 0.1, fist: [-0.22, 0.2, -0.14], shaft: [-0.1, 1, -0.3], twist: -0.55 },
+  { at: THROW.lands, fist: [-0.08, 0.3, 0.38], shaft: [0, 0.6, 0.8], twist: 0.15 },
+  { at: 0.32, fist: [0.14, -0.06, 0.45], shaft: [0.2, -0.5, 0.85], twist: 0.45 },
+  { at: THROW.interval, fist: [0.1, -0.45, 0.25], shaft: [0.2, -0.9, 0.4], twist: 0 },
+] as const;
 
 export class Person {
   readonly root = new Object3D();
@@ -401,6 +409,8 @@ export class Person {
   private held: Firearm | Club | null = null;
   /** Seconds left of a swing of what is in the right hand. */
   swing = 0;
+  /** Seconds left of a throw with the right hand. */
+  toss = 0;
   /** 0 with the right hand by the side, 1 with it at the mouth. */
   drag = 0;
 
@@ -441,12 +451,24 @@ export class Person {
     return out.copy(this.held.muzzle).applyMatrix4(this.gun.matrixWorld);
   }
 
+  /** The back as it was before the last swing or throw turned it. */
+  private readonly unturned = new Quaternion();
+  private turned = false;
+
   update(dt: number) {
+    // the mixer leaves a bone alone while its clip holds it still, as in the air, and every turn would add to the last
+    if (this.turned) this.bones.get('spine')?.quaternion.copy(this.unturned);
+    this.turned = false;
     this.mixer.update(dt);
     this.swing = Math.max(0, this.swing - dt);
-    if (this.swing > 0 && this.held) this.sweep(this.held.grip.turn);
+    if (this.swing > 0 && this.held) this.sweep(SWING, this.swing, this.held.grip.turn);
     if (this.drag > 0) this.toMouth();
-    if (this.aim < 0.01) return;
+    if (this.aim >= 0.01) this.brace();
+    this.toss = Math.max(0, this.toss - dt);
+    if (this.toss > 0) this.sweep(TOSS, this.toss, PALM.turn);
+  }
+  /** Takes up the shooting stance above the belt. */
+  private brace() {
     const hips = this.bones.get('hips')?.quaternion ?? new Quaternion();
     for (const [name, pose] of stance(this.held?.stance ?? 'photo'))
       this.bones
@@ -466,17 +488,19 @@ export class Person {
     const hand = this.arms.R.hand.getWorldQuaternion(new Quaternion());
     reach(this.arms.R, wrist, hand, ELBOW.R.clone().applyQuaternion(facing), this.drag);
   }
-  /** Takes the right arm and the back through the swing. */
-  private sweep(grip: Quaternion) {
-    const t = UMBRELLA.interval - this.swing;
+  /** Takes the right arm and the back through a swing or a throw with `left` seconds to go. */
+  private sweep(keys: typeof SWING | typeof TOSS, left: number, grip: Quaternion) {
+    const t = keys[keys.length - 1].at - left;
     const next = Math.max(
       1,
-      SWING.findIndex((k) => k.at > t),
+      keys.findIndex((k) => k.at > t),
     );
-    const [a, b] = [SWING[next - 1], SWING[next]];
+    const [a, b] = [keys[next - 1], keys[next]];
     const part = (t - a.at) / (b.at - a.at);
-    const amount = clamp(Math.min(t / 0.06, this.swing / 0.18));
+    const amount = clamp(Math.min(t / 0.06, left / 0.18));
     const spine = this.bones.get('spine');
+    if (spine) this.unturned.copy(spine.quaternion);
+    this.turned = true;
     spine?.quaternion.premultiply(tilt.setFromAxisAngle(UP, lerp(a.twist, b.twist, part) * amount));
     this.root.updateWorldMatrix(true, true);
     const facing = this.root.getWorldQuaternion(new Quaternion());

@@ -276,6 +276,8 @@ export const steady = (aiming: boolean, onTarget: boolean) => (aiming ? 0.65 : 1
 export const KICK = { reach: 2.4, pain: 15, seconds: 5 };
 /** The folded umbrella: `lands` is how many seconds into the swing it hits, and `interval` how long a swing takes. */
 export const UMBRELLA = { reach: 2.9, pain: 34, interval: 0.5, lands: 0.16 };
+/** An overhand throw: `lands` is how many seconds into it the grenade leaves the hand, and `interval` how long it takes. */
+export const THROW = { interval: 0.5, lands: 0.22 };
 /** Rounds left for a gun, loaded or not. */
 export const rounds = (a: Arms, gun: Held) => (a.loaded[gun] ?? 0) + (a.spare[gun] ?? 0);
 /** Whether there is nothing left to shoot with. Someone who never had a gun is not out of bullets. */

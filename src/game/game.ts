@@ -724,6 +724,7 @@ export class Game {
   }
   private converse(dt: number) {
     this.player.person.aim = 0;
+    this.combat.fumble();
     if (phase() === 'ending') this.audio.score('title');
     else this.score(true);
     const p = this.player.position;
@@ -1309,6 +1310,7 @@ export class Game {
   respawn() {
     const { how } = flow.getSnapshot().context;
     this.businesses.close();
+    this.combat.fumble();
     this.jobs.drop();
     this.accidents.drop();
     const { cash } = useStore.getState().save;

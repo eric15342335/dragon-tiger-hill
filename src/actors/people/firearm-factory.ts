@@ -3,6 +3,7 @@ import {
   BoxGeometry,
   type BufferGeometry,
   CylinderGeometry,
+  IcosahedronGeometry,
   Matrix4,
   type Quaternion,
   TorusGeometry,
@@ -104,6 +105,14 @@ export function createUmbrella(): Club {
     grip: hold('R', [0, 0, 0], [0, -0.85, 0.5], [1, 0, 0]),
     stance: null,
   };
+}
+/** The right hand around a ball: fingers forward and palm down. */
+export const PALM = hold('R', [0, 0, 0], [0, 0, 1], [0, -1, 0]);
+/** What is in the hand until a grenade is thrown. */
+export function createGrenade(): Club {
+  const k = new GeometryBuilder(0);
+  k.add({ mat: 'body', c: hex('#304530'), a: [0.6, 0, 0, 0] }, new IcosahedronGeometry(0.055, 0));
+  return { geometry: k.geo('body', 0, 0).build(), grip: PALM, stance: null };
 }
 export const createFirearms = (): ReadonlyMap<Gun, Firearm> =>
   new Map([

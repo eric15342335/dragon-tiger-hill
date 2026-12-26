@@ -1,6 +1,6 @@
 /** Everyone can be hurt: bystanders die, officers stay down, and it is paid for in trouble. */
 import { roadsNear, ROADS } from '../../src/world/layout';
-import { expect, type Play, test } from './play';
+import { expect, inOrder, type Play, test } from './play';
 
 const ready = async (play: Play) => {
   await play.open();
@@ -314,6 +314,160 @@ test('a limb that comes off leaves the body and flies on its own', async ({ page
   });
   expect(got.scale).toBeLessThan(0.01);
   expect(got.pieces).toBeGreaterThanOrEqual(2);
+});
+
+/** Presses a button for one frame of `dt` seconds. */
+const tap = (play: Play, button: 'grenade' | 'fire' | 'swap', dt = 1 / 30) =>
+  play.page.evaluate(
+    ([name, step]) => {
+      const { game } = window;
+      const read = game.input.read.bind(game.input);
+      game.input.read = (riding, seconds) => {
+        const i = read(riding, seconds);
+        i.pressed[name] = true;
+        return i;
+      };
+      game.tick(step);
+      game.input.read = read;
+    },
+    [button, dt] as const,
+  );
+
+for (const way of ['grenade', 'fire'] as const)
+  test(`a grenade leaves the hand that throws it, by the ${way} button`, async ({ page, play }) => {
+    await ready(play);
+    await page.evaluate((fire) => {
+      const { combat } = window.game;
+      combat.give('grenade', 8);
+      combat.give('rifle', 24);
+      combat.draw(fire ? 'grenade' : 'rifle');
+    }, way === 'fire');
+    /** One throw at a frame rate: when it lets go, how far from the hand, and what is left in the pocket. */
+    const thrown = async (rate: number) => {
+      await play.run(2.5);
+      await tap(play, way, 1 / rate);
+      return page.evaluate((dt) => {
+        const { game } = window;
+        const { combat, player } = game;
+        const count = () => (combat.arms.loaded.grenade ?? 0) + (combat.arms.spare.grenade ?? 0);
+        const before = count();
+        const early = combat.fire.bombs.length;
+        const hand = player.position.clone();
+        let seconds = dt;
+        while (!combat.fire.bombs.length && seconds < 1) {
+          player.person.grasp('R', hand);
+          game.tick(dt);
+          seconds += dt;
+        }
+        const [{ mesh, v }] = combat.fire.bombs;
+        // back to where it was let go
+        const gap = mesh.position.clone().addScaledVector(v, -dt).distanceTo(hand);
+        const up = hand.y - player.position.y;
+        return { early, seconds, gap, up, spent: before - count() };
+      }, 1 / rate);
+    };
+    await inOrder([30, 60, 144], async (rate) => {
+      const got = await thrown(rate);
+      expect(got.early).toBe(0);
+      expect(got.gap).toBeLessThan(0.02);
+      expect(got.up).toBeGreaterThan(1.55);
+      expect(got.seconds).toBeGreaterThan(0.21);
+      expect(got.seconds).toBeLessThan(0.28);
+      expect(got.spent).toBe(1);
+    });
+  });
+
+test('a throw that is cut short keeps the grenade, and any other spends one', async ({ page, play }) => {
+  await ready(play);
+  const got: Record<string, { left: number; thrown: number }> = {};
+  const cuts = ['nothing', 'pause', 'swap', 'car', 'knock', 'umbrella', 'scene', 'down'] as const;
+  await inOrder(cuts, async (how) => {
+    await page.evaluate(() => {
+      const { game } = window;
+      game.player.leave(() => false);
+      game.player.teleport(98, 55.3, -36, 0);
+      game.player.busy = 0;
+      game.combat.arms = { held: null, loaded: {}, spare: {}, wait: 0, reloading: 0, kick: 0 };
+      game.combat.give('grenade', 3);
+      game.combat.fire.onBoom = () => undefined;
+    });
+    await play.run(2.5);
+    await tap(play, 'grenade');
+    await play.run(0.1);
+    if (how === 'swap') await tap(play, 'swap');
+    got[how] = await page.evaluate((cut) => {
+      const { game, flow } = window;
+      const { combat, player } = game;
+      const { x, y, z } = player.position;
+      const run = (frames: number) => {
+        for (let i = 0; i < frames; i++) game.tick(1 / 30);
+      };
+      if (cut === 'pause') flow.send({ type: 'PAUSE' });
+      if (cut === 'car') game.board(game.vehicleRegistry.spawn('sedan', x + 5, y + 0.3, z, 0, true));
+      if (cut === 'knock') Object.assign(player, { thrown: true, busy: 1 });
+      if (cut === 'umbrella') {
+        player.teleport(x, y + 9, z);
+        Object.assign(player, { mode: 'glide', grounded: false });
+      }
+      if (cut === 'scene') flow.send({ type: 'SCENE', id: 'intro', lines: 1 });
+      if (cut === 'down') flow.send({ type: 'DOWN', how: 'nicked' });
+      run(2);
+      if (cut === 'pause') flow.send({ type: 'RESUME' });
+      if (cut === 'scene') flow.send({ type: 'SKIP' });
+      if (cut === 'down') game.respawn();
+      let thrown = 0;
+      for (let i = 0; i < 20; i++) {
+        run(1);
+        thrown = Math.max(thrown, combat.fire.bombs.length);
+      }
+      return { left: (combat.arms.loaded.grenade ?? 0) + (combat.arms.spare.grenade ?? 0), thrown };
+    }, how);
+  });
+  const [spent, kept] = [
+    { left: 2, thrown: 1 },
+    { left: 3, thrown: 0 },
+  ];
+  expect(got).toEqual({
+    nothing: spent,
+    pause: spent,
+    swap: spent,
+    car: kept,
+    knock: kept,
+    umbrella: kept,
+    scene: kept,
+    down: kept,
+  });
+});
+
+test('a grenade is not thrown through a wall that the hand reaches through', async ({ page, play }) => {
+  await ready(play);
+  await page.evaluate(() => {
+    const { game } = window;
+    game.combat.give('grenade', 2);
+    game.rig.snap(game.player.position, 0);
+  });
+  await tap(play, 'grenade');
+  const past = await page.evaluate(() => {
+    const { game } = window;
+    const { combat, player } = game;
+    const { ballistics } = combat['f'];
+    // a sheet between the shoulder and where the hand lets go
+    const sheet = player.position.z + 0.25;
+    ballistics.obstacle = (from, dir, range) => {
+      const distance = (sheet - from.z) / dir.z;
+      return dir.z !== 0 && distance >= 0 && distance <= range ? { distance, car: null } : null;
+    };
+    let [most, reach] = [-Infinity, -Infinity];
+    for (let i = 0; i < 20; i++) {
+      game.tick(1 / 30);
+      reach = Math.max(reach, player.person.grasp('R', player.position.clone()).z - sheet);
+      for (const { mesh } of combat.fire.bombs) most = Math.max(most, mesh.position.z - sheet);
+    }
+    return { most, reach };
+  });
+  expect(past.reach).toBeGreaterThan(0);
+  expect(past.most).toBeGreaterThan(-Infinity);
+  expect(past.most).toBeLessThan(0);
 });
 
 test('a grenade blows up where it lands, and the fire it leaves burns people', async ({ page, play }) => {
