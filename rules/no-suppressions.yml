@@ -19,6 +19,10 @@ rule:
     - pattern: $T.only($$$)
     - pattern: $T.todo($$$)
     - pattern: $T.fixme($$$)
+    - pattern: $T.skipIf($$$)
+    - pattern: $T.runIf($$$)
+    - pattern: $T.fails($$$)
+    - pattern: xit($$$)
 ---
 id: no-double-cast
 language: Tsx

@@ -19,3 +19,8 @@ it('steers a police car round what is in its way, on the open side, or else keep
   expect(behind.most).toBeGreaterThan(6);
   expect(behind.most).toBeLessThan(11);
 });
+
+it('goes wide of a car stopped across the road', () => {
+  const broadside = { ...car(0, 15, 0), fx: 1, fz: 0 };
+  expect(Math.abs(swerve(car(0, 0, 15), [0, 40], [broadside], () => true).x)).toBeCloseTo(4.1);
+});
