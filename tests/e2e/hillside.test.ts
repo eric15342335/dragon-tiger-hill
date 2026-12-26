@@ -82,11 +82,11 @@ test('the exhibition terrace links the pond to the Shaw staircase', async ({ pla
     });
     // Climb from the library and turn around the western handrail onto
     // that same terrace. Each turn starts where the previous one ended.
-    player.teleport(112.5, 57.3, 96.66, 0);
+    player.teleport(112.5, 57.3, 99.16, 0);
     const p = player.position;
     for (const [x, z] of [
-      [112.5, 110.85],
-      [109.5, 110.85],
+      [112.5, 113.35],
+      [109.5, 113.35],
       [109.5, 107.3],
       [95, 107.3],
     ]) {

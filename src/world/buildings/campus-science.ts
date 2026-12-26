@@ -154,7 +154,7 @@ function secondWing(k: GeometryBuilder) {
   // A continuous verandah above the cutting keeps the building accessible
   // from the Lily Pond to the west and the shared Shaw landing to the east.
   slab(k, STONE, 94.8, 67, 106.8, 31.6, 0.4, 7.4);
-  slab(k, STONE, 109.45, 67, 110.95, 2.3, 0.4, 0.9);
+  slab(k, STONE, 109.45, 67, 112.2, 2.3, 0.4, 3.4);
   for (const x of [79.65, 86.77, 94, 101.2, 108.85]) {
     slab(k, tile, x, 55.5, 104.12, 1.06, 11.5, 1.1);
   }
@@ -166,7 +166,7 @@ function secondWing(k: GeometryBuilder) {
     [79.13, 103.23, 31.35, 0],
     [79.13, 106.33, 4, -Math.PI / 2],
     [79.13, 110.33, 2.57, 0],
-    [110.48, 103.23, 6.87, -Math.PI / 2],
+    [110.48, 103.23, 9.37, -Math.PI / 2],
   ])
     k.at(x, 67.4, z, turn, () => {
       const n = Math.ceil(length / 1.68);
