@@ -48,6 +48,7 @@ import {
   type Material,
   MeshBasicNodeMaterial,
   type MeshBasicMaterialParameters,
+  DataTexture,
   type Texture,
 } from 'three/webgpu';
 
@@ -210,6 +211,10 @@ export async function createLiteMaterials(lamps: Lamps, size: number, soft: bool
   const signs = await signAtlas();
   const leaves = foliageAtlas();
   const panes = await paneTexture(S, size);
+  // `panes` holds a copy, and a phone should not keep both
+  const none = new Uint8Array(4);
+  const blank = new DataTexture(none);
+  for (const s of Object.values(S)) Object.assign(s, { map: blank, normal: blank, colour: none, bumps: none });
   const wp = positionWorld;
   const vc = attribute('color', 'vec4');
   const tag = attribute('tag', 'vec4');
