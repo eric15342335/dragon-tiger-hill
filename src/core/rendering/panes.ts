@@ -60,12 +60,12 @@ const home = (lit: boolean) => (s: Sheet, r: Rand) => {
 const office = (lit: boolean) => (s: Sheet, r: Rand) => {
   s.wall(grey(120), 0, 0, N, N);
   s.glass(
-    lit ? r.pick(['#dfeaf2', '#f3efdc', '#cfe0ea']) : r.pick(['#27343c', '#2d3c44']),
+    lit ? r.pick(['#b9c6cf', '#d8c79c', '#a9bcc8']) : r.pick(['#27343c', '#2d3c44']),
     8,
     26,
     N - 16,
     N - 40,
-    lit ? 0.9 : 0.05,
+    lit ? 0.68 : 0.05,
   );
   if (lit) for (const x of [40, 120, 200]) s.glass('#ffffff', x, 34, 44, 7, 1);
   if (lit) s.glass('#7d868a', r.int(16, 120), 170, 90, 72, 0.4);

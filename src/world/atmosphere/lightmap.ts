@@ -263,4 +263,4 @@ export const ripples = Fn(([wet]: [Nd]) => {
   return out;
 });
 /** Rings of water catch the light on one side and lose it on the other. */
-export const relief = (slope: Nd) => slope.x.add(slope.y).mul(3.5).add(1);
+export const relief = (slope: Nd) => slope.x.add(slope.y).mul(0.6).add(1);

@@ -104,7 +104,9 @@ function domeColor(noise: Texture, full: boolean) {
     );
     const edge = oneMinus(smoothstep(0.3, 0.75, density));
     const silver = pow(saturate(cs), 7).mul(1.3).add(0.22);
-    const litCloud = mix(U.horizon.mul(0.85), U.sunCol, 0.35).mul(silver.mul(edge).add(0.5));
+    const litCloud = mix(U.horizon.mul(0.85), U.sunCol, 0.35)
+      .mul(silver.mul(edge).add(0.5))
+      .mul(oneMinus(U.night.mul(0.45)));
     const under = U.horizon.mul(mix(0.8, 0.3, U.storm)).add(vec3(0.006, 0.007, 0.01));
     const dark = mix(litCloud, under, U.overcast.mul(0.92));
     // city light bouncing off the cloud base

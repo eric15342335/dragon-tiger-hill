@@ -115,7 +115,7 @@ function skylineTexture() {
 function farSkyline(tex: Texture) {
   const t = texture(tex, vec2(uv().x, oneMinus(uv().y)));
   const lum = max(t.r, max(t.g, t.b));
-  const windows = smoothstep(0.42, 0.75, lum);
+  const windows = smoothstep(0.06, 0.24, lum);
   const m = new MeshBasicNodeMaterial({ transparent: true, side: DoubleSide, depthWrite: false });
   const silhouette = mix(U.horizon.mul(0.5), U.zenith.mul(0.55), 0.4).mul(mix(0.55, 1, t.g.mul(3)));
   return Object.assign(m, {
