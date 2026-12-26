@@ -12,6 +12,9 @@ const approaches = [
   ['Shaw Podium', 112.5, 57.3, 99.16, 112.5, 67.4, 114.12],
   ['Starr', -303.26, 51.81, -11.96, -302.58, 52.2, -16.81],
   ['Lady Ho Tung', -273.26, 50.14, -25.96, -272.58, 50.5, -30.81],
+  ['Innovation Wing', -21.6, 60.37, 84, -21.6, 60.07, 75.64],
+  ['Geological Museum', -42, 60.37, 86, -48.2, 60.07, 86],
+  ['Innovation Wing Two', 95, 67.7, 104.5, 95, 67.4, 109.83],
 ] as const;
 
 test('Kit walks up the campus stairs without jumping and stops at the closed doors', async ({ play, page }) => {
@@ -54,4 +57,51 @@ test('Kit walks up the campus stairs without jumping and stops at the closed doo
     expect.soft(across, name).toBeLessThan(0.7);
     expect.soft(height, name).toBeLessThan(0.1);
   }
+});
+
+test('the exhibition terrace links the pond to the Shaw staircase', async ({ play, page }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const [up, down, crossing] = await page.evaluate(() => {
+    const { game } = window;
+    const { player, input } = game;
+    game.director.start(99);
+    const read = input.read.bind(input);
+    input.read = (riding) => {
+      const intent = read(riding);
+      intent.y = -1;
+      return intent;
+    };
+    player.teleport(44, 60.3, 104.8, Math.PI / 2);
+    const trip = [1, -1].map((direction) => {
+      game.rig.snap(player.position, (direction * Math.PI) / 2);
+      const target = direction === 1 ? 94 : 44;
+      for (let i = 0; i < 700 && (target - player.position.x) * direction > 0; i++) game.tick(1 / 30);
+      return { x: player.position.x, y: player.position.y, z: player.position.z };
+    });
+    // Climb from the library and turn around the western handrail onto
+    // that same terrace. Each turn starts where the previous one ended.
+    player.teleport(112.5, 57.3, 96.66, 0);
+    const p = player.position;
+    for (const [x, z] of [
+      [112.5, 110.85],
+      [109.5, 110.85],
+      [109.5, 107.3],
+      [95, 107.3],
+    ]) {
+      for (let i = 0; i < 320 && Math.hypot(x - p.x, z - p.z) > 0.14; i++) {
+        game.rig.snap(p, Math.atan2(x - p.x, z - p.z));
+        game.tick(1 / 30);
+      }
+    }
+    return [...trip, { x: p.x, y: p.y, z: p.z }];
+  });
+  expect(up.x).toBeGreaterThanOrEqual(94);
+  expect(up.y).toBeCloseTo(67.4, 1);
+  expect(down.x).toBeLessThanOrEqual(44);
+  expect(down.y).toBeCloseTo(60, 1);
+  expect(Math.abs(up.z - down.z)).toBeLessThan(0.3);
+  expect(Math.hypot(crossing.x - 95, crossing.z - 107.3)).toBeLessThan(0.2);
+  expect(crossing.y).toBeCloseTo(67.4, 1);
 });
