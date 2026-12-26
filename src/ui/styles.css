@@ -122,9 +122,18 @@
     clip-path: inherit;
     transition: background-color 120ms;
   }
-  .arrow:hover::before,
   .arrow:active::before {
     background: var(--color-sodium);
+  }
+  /* a phone keeps the last thing you tapped hovered */
+  @media (hover: hover) {
+    .arrow:hover::before {
+      background: var(--color-sodium);
+    }
+    .plain:hover {
+      background: var(--color-soot);
+      color: var(--color-enamel);
+    }
   }
   .arrow:focus-visible::before {
     background: var(--color-sodium);
@@ -137,7 +146,6 @@
       background-color 120ms,
       color 120ms;
   }
-  .plain:hover,
   .plain:active {
     background: var(--color-soot);
     color: var(--color-enamel);

@@ -51,7 +51,7 @@ export const duration = (seconds: number) => {
     ? m.rec_minutes({ minutes })
     : m.rec_hours({ hours: amount(Math.floor(minutes / 60)), minutes: minutes % 60 });
 };
-export const percent = (n: number) => new Intl.NumberFormat('en-HK', { style: 'percent' }).format(n);
+export const percent = (n: number) => format(n, { style: 'percent' });
 /** The title is a name, so it reads the same in every language. */
 export const TITLE = { name: 'Dragon Tiger Hill', zh: '龍虎山' } as const;
 export const blank: Text = () => '';

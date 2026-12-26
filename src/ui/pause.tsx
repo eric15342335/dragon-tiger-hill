@@ -568,13 +568,13 @@ export function PauseMenu() {
       <Dialog.Content
         aria-describedby={undefined}
         onEscapeKeyDown={escape}
-        className="clear absolute inset-0 overflow-y-auto overscroll-contain bg-enamel p-4 text-lg text-soot outline-none md:p-10"
+        className="clear absolute inset-0 overflow-y-auto overscroll-contain bg-enamel p-4 text-lg text-soot outline-none md:p-10 short:px-6 short:py-2"
       >
         {/* wider on a big screen, or the map sits small in the middle of a tall box */}
         <div className="mx-auto max-w-[max(64rem,min(110rem,150dvh))]">
           <header className="flex items-start justify-between gap-4">
-            <div>
-              <Dialog.Title className="font-display text-3xl md:text-4xl">{m.paused()}</Dialog.Title>
+            <div className="short:flex short:flex-wrap short:items-baseline short:gap-x-4">
+              <Dialog.Title className="font-display text-3xl md:text-4xl short:text-2xl">{m.paused()}</Dialog.Title>
               {goal && <p className="mt-1 font-semibold">{goal}</p>}
             </div>
             <div className="flex flex-row-reverse flex-wrap gap-3">
@@ -582,7 +582,7 @@ export function PauseMenu() {
               <UpdateButton />
             </div>
           </header>
-          <Tabs.Root defaultValue="map" className="mt-5">
+          <Tabs.Root defaultValue="map" className="mt-5 short:mt-1">
             <Tabs.List aria-label={m.menu()} className="flex overflow-x-auto border-b-[3px] border-soot">
               {PAGES.map(({ id, label }) => (
                 <Tabs.Trigger
@@ -596,7 +596,7 @@ export function PauseMenu() {
               ))}
             </Tabs.List>
             {PAGES.map(({ id, Page }) => (
-              <Tabs.Content key={id} value={id} className="pt-6 pb-10">
+              <Tabs.Content key={id} value={id} className="pt-6 pb-10 short:pt-3">
                 <Page />
               </Tabs.Content>
             ))}

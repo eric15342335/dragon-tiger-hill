@@ -16,6 +16,7 @@ import { Atlas, HeatState, Objective, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
 import { BUSINESSES } from '../systems/economy/businesses';
 import { FOOTPRINTS } from '../world/buildings/city';
+import { MAIN, MAIN_PLAN } from '../world/buildings/main-levels';
 import { fronts } from '../world/buildings/shopfronts';
 import { BOUNDS, PADS, PLACES, ROADS, SIZE } from '../world/layout';
 import { useGame } from './context';
@@ -50,7 +51,7 @@ function mapSheet(): HTMLCanvasElement {
     g.restore();
   }
   g.fillStyle = '#a9573f';
-  g.fillRect(59, -28, 78, 62);
+  g.fillRect(MAIN.x - 39 * MAIN_PLAN, MAIN.z - 35 * MAIN_PLAN, 78 * MAIN_PLAN, 70 * MAIN_PLAN);
   g.lineCap = 'round';
   g.lineJoin = 'round';
   for (const pass of [0, 1])
@@ -345,6 +346,7 @@ const wholeMap = (game: Game, zoomed: boolean) => (el: HTMLCanvasElement) => {
   requestAnimationFrame(draw);
   return () => {
     stop();
+    cancelAnimationFrame(due);
     for (const [type, hear] of heard) el.removeEventListener(type, hear);
   };
 };
@@ -415,7 +417,7 @@ export function MapSheet({ className = '' }: { readonly className?: string }) {
         <Bearings />
         <button
           type="button"
-          className="plate absolute bottom-2 left-2 min-h-11 px-3 py-1 text-base font-bold"
+          className="plate absolute bottom-2 left-2 min-h-12 px-3 py-1 text-base font-bold"
           onClick={() => {
             setZoomed(!zoomed);
           }}
