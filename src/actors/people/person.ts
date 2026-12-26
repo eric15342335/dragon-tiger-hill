@@ -198,9 +198,9 @@ function portrait(body: BufferGeometry) {
     const y = uv.getY(i) / 0.6;
     const eyes = x > 0.39 && x < 0.61 && y > 0.265 && y < 0.32;
     const mouth = x > 0.44 && x < 0.56 && y > 0.38 && y < 0.43;
-    // A collapsed neck seam pulls a triangle of chest skin up into the throat.
-    const collar = x > 0.16 && x < 0.84 && y > 0.77 && y < 0.86;
-    return eyes || mouth || collar ? 1 : 0;
+    // 1 locks the point, 2 permits movement only along seams. Crossing the split between
+    // head and body pulled triangles up into the throat and split the shirt collar.
+    return eyes || mouth ? 1 : 2;
   });
   return simplify(body, 0.45, 0.01, lock);
 }
