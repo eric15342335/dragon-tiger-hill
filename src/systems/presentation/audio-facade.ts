@@ -386,7 +386,7 @@ export class AudioFacade {
     this.windGain.gain.rampTo(s.gust * 0.8, 0.3);
     this.windTone.frequency.rampTo(220 + s.gust * 420, 0.5);
     const rolling = s.rails && !s.paused ? s.rpm * 0.05 : 0;
-    this.tyreGain.gain.rampTo(Math.max(rolling, clamp((s.slip - 3.2) / 9) * 0.16), 0.05);
+    this.tyreGain.gain.rampTo(s.paused ? 0 : Math.max(rolling, clamp((s.slip - 3.2) / 9) * 0.16), 0.05);
     this.siren.frequency.rampTo(720 + Math.sin(s.t * 3.4) * 260, 0.05);
     this.sirenGain.gain.rampTo(s.paused ? 0 : s.siren * 0.07, 0.2);
     if (s.riding !== this.driving) {
