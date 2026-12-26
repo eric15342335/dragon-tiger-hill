@@ -3,6 +3,8 @@
   "name": "dragon-tiger-hill",
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./dist-web" },
+  // side branches are built as previews, which Wrangler refuses to do without this block
+  "previews": {},
   "observability": {
     "logs": { "enabled": true, "head_sampling_rate": 1, "invocation_logs": true, "persist": true },
     "traces": { "enabled": true, "head_sampling_rate": 1, "persist": true },
