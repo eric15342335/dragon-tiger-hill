@@ -317,7 +317,9 @@ function centennial(k: GeometryBuilder) {
       };
       switch (t.name) {
         case 'Shaw':
-          for (const side of [-1, 1]) core(0, side * 19, 19.5, 12.5, 16);
+          // the western one stops short of the pavement of Pok Fu Lam Road
+          core(-2.25, -19, 15, 12.5, 16);
+          core(0, 19, 19.5, 12.5, 16);
           for (const z of [-10.8, 10.8])
             for (const x of [-10.5, 10.5]) {
               k.box(CONCRETE, x, -15, z, 0.82, 15, 0.82, 'tb');
