@@ -14,7 +14,7 @@ import {
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
 import { rng } from '../../core/rng';
 import { addLight } from '../atmosphere/lightmap';
-import { railing, ramp, roundPost, solid, triFan, triQuad } from '../colliders';
+import { railing, ramp, roundPost, solid, triFan, triQuad, triShape } from '../colliders';
 import { groundY, SEA_Y } from '../layout';
 import { standLamp } from '../streets/lamps';
 import {
@@ -109,11 +109,11 @@ function hungHingYing(k: GeometryBuilder) {
     // Pale drum, shallow cap, and the barrel-vaulted entrance opposite Main.
     k.add(PLASTER, new CylinderGeometry(4.2, 4.2, 2.2, 24), move(0, 6.1, 0));
     k.add(PLASTER, new CylinderGeometry(4.5, 4.4, 0.36, 24), move(0, 7.2, 0));
-    k.add(
-      paint('#fff0dc', 0.7),
-      new SphereGeometry(4.38, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2),
-      new Matrix4().makeScale(1, 0.59, 1).setPosition(0, 7.35, 0),
-    );
+    roundPost(k, 0, 5, 0, 4.4, 2.38);
+    const dome = new SphereGeometry(4.38, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2);
+    const above = new Matrix4().makeScale(1, 0.59, 1).setPosition(0, 7.35, 0);
+    k.add(paint('#fff0dc', 0.7), dome, above);
+    triShape(k, dome, above);
     k.box(PLASTER, 0, 0, 2.8, 9.6, 5.32, 3.6);
     solid(k, 0, 0, 2.8, 9.6, 5.32, 3.6);
     k.box(paint('#452618'), 0, 0.16, 4.65, 2.1, 3.35, 0.16);
@@ -126,11 +126,10 @@ function hungHingYing(k: GeometryBuilder) {
     const arch = new Shape();
     arch.absarc(0, 0, 2.26, 0, Math.PI, false);
     arch.absarc(0, 0, 1.98, Math.PI, 0, true);
-    k.add(
-      PLASTER,
-      new ExtrudeGeometry(arch, { depth: 2.25, bevelEnabled: false, curveSegments: 10 }),
-      new Matrix4().makeScale(1, 0.5, 1).setPosition(0, 4.06, 3.58),
-    );
+    const vault = new ExtrudeGeometry(arch, { depth: 2.25, bevelEnabled: false, curveSegments: 10 });
+    const over = new Matrix4().makeScale(1, 0.5, 1).setPosition(0, 4.06, 3.58);
+    k.add(PLASTER, vault, over);
+    triShape(k, vault, over);
     // Light the recessed doorway without washing out the moon shadows across the forecourt.
     pool(k, 0, 5, 3.8, '#ffbd86', 0.18);
   });
@@ -470,8 +469,10 @@ function streetAndPond(k: GeometryBuilder) {
   for (const [a, b] of [
     [-203, -155],
     [-62, 23],
-  ])
+  ]) {
     k.box(paint('#cfd6d2', 0.35, 0.5), (a + b) / 2, 59.46, 37.2, b - a, 0.14, 6);
+    solid(k, (a + b) / 2, 59.46, 37.2, b - a, 0.14, 6);
+  }
   // grand stair up to Sun Yat-sen Place and the Lily Pond
   k.at(-39, 56, 66.4, Math.PI, () => steps(k, 14, 4.05, 9, { mat: 'walk', c: [1.06, 1, 0.9] }));
   k.at(-146, 56, 51.5, Math.PI, () => steps(k, 10, 2.05, 5.2, { mat: 'walk', c: [1.06, 1, 0.9] }));

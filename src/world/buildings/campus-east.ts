@@ -124,6 +124,8 @@ function lab(k: GeometryBuilder, chemistry: boolean) {
     mass(k, tile, 0, -3, 0, w, h + 1.4, d);
     mass(k, PLASTER, 0, h - 1.6, 0, w + 0.16, 0.37, d + 0.16);
     mass(k, metal, 0, h - 1.23, -0.81, 5.7, 1.23, 4.88);
+    // the topmost sunshade all round
+    if (chemistry) solid(k, 0, h - 1.74, 0, w + 1.24, 0.15, d + 1.24);
     const pitch = (h - 1.6 - 2 * rise) / 8;
     for (let side = 0; side < 4; side++) {
       const span = side % 2 === 0 ? w : d,

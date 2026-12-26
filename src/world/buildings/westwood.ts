@@ -144,6 +144,7 @@ export function westwood(k: GeometryBuilder, plots: Footprint[]) {
       k.box(shell, 0, h, 0, 9.7, 3.7, 9.7);
       solid(k, 0, h, 0, 9.7, 3.7, 9.7);
       k.box(cream, 0, height - 0.6, 0, 10.5, 0.6, 10.5);
+      solid(k, 0, height - 0.6, 0, 10.5, 0.6, 10.5);
     });
     plots.push({ x, z, w, d: w, h: height, ry: angle, surveyId });
   }

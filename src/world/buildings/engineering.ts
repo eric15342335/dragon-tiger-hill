@@ -172,6 +172,7 @@ function stationApproach(k: GeometryBuilder) {
     const from = 1.45 / run;
     const roof: Style = { mat: 'glass', c: hex('#d8dfdc'), a: [0.87, 0.04, 0.18, 0] };
     k.sheet(roof, at(edge, from, 3.4), at(-edge, from, 3.4), at(-edge, 1, 3.4), at(edge, 1, 3.4));
+    ramp(...k.world(...at(0, from, 3.4)), ...k.world(...at(0, 1, 3.4)), edge);
     // The lower walkway looks straight into the end of the embankment.
     k.quad(terracotta, [-edge, -0.8, run], [edge, -0.8, run], at(edge, 1), at(-edge, 1), [0, 0, width, 0.8 + rise]);
     for (const side of [-1, 1]) {

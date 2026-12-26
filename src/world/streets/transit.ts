@@ -99,6 +99,7 @@ function depot(k: GeometryBuilder) {
   k.box(concrete, -299, 3, -278.7, 108, 1.56, 28.6);
   solid(k, -299, 3, -278.7, 108, 1.56, 28.6);
   k.box(turquoise, -266, 10.7, -280, 40, 0.55, 24);
+  solid(k, -266, 10.7, -280, 40, 0.55, 24);
   for (const x of [-285, -266, -247])
     for (const z of [-291, -269]) {
       k.box(steel, x, 4.56, z, 0.35, 6.14, 0.35);
@@ -232,6 +233,7 @@ function vault(k: GeometryBuilder, at: Slope, ribs: readonly number[]) {
   for (let q = 0; q < heights.length - 1; q++) {
     const [x, h, next] = [0.5 + q * width, heights[q], heights[q + 1]];
     k.sheet(pale, at(0, x, h), at(1, x, h), at(1, x + width, next), at(0, x + width, next));
+    triQuad(at(0, x, h), at(1, x, h), at(1, x + width, next), at(0, x + width, next));
     for (const t of ribs) {
       k.sheet(
         red,

@@ -16,6 +16,7 @@ const HARBOURFRONT = 9;
 /** A glass canopy on lit beams, with the name of the station along its outer edge. It faces south. */
 function canopy(k: GeometryBuilder, plate: number, width: number, depth: number) {
   k.box(glazing, 0, 0, depth / 2, width, 0.1, depth);
+  solid(k, 0, 0, depth / 2, width, 0.1, depth);
   for (let i = -3; i <= 3; i++) {
     const x = (i * (width - 0.2)) / 6;
     k.box(trim, x, -0.16, depth / 2, 0.16, 0.3, depth);
@@ -75,6 +76,7 @@ function footbridge(k: GeometryBuilder) {
     k.box(grey, 0, -0.1, 0, 5.7, 0.1, 40);
     solid(k, 0, -1.05, 0, 5.6, 1.05, 40);
     k.box(glazing, 0, 3.7, 0, 5.8, 0.14, 40);
+    solid(k, 0, 3.7, 0, 5.8, 0.14, 40);
     for (const x of [-2.68, 2.68]) {
       k.box(grey, x, 0, 0, 0.2, 0.92, 40);
       k.box(trim, x, 1.05, 0, 0.13, 0.1, 40);

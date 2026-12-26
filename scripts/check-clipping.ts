@@ -1,5 +1,5 @@
 /**
- * Looks for ground that clips. It pulls the finished geometry out of a build and asks fifteen questions with
+ * Looks for ground that clips. It pulls the finished geometry out of a build and asks sixteen questions with
  * three-mesh-bvh, half a metre at a time:
  *
  *   poke      does the hillside show through a road, pavement or floor?
@@ -16,6 +16,7 @@
  *   covered   does anything stand in front of a sign?
  *   pit       does the ground beside a building drop away more steeply than a person can climb?
  *   window    is any window or louvre of a facade below the paving in front of it?
+ *   sink      does anybody who comes down on a roof or a canopy fall through it?
  *   ghost     is something thick and solid-looking drawn where bodies, bullets and the camera pass through?
  *
  *   bun run clipping              report, and fail if anything is found
@@ -27,7 +28,7 @@ import { importNavMesh, getNavMeshPositionsAndIndices, init } from 'recast-navig
 import { BufferAttribute, BufferGeometry, DoubleSide, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 
-import { KERB, ROADS } from '../src/world/layout';
+import { EDGE, KERB, ROADS } from '../src/world/layout';
 import { openGame } from './lib/game';
 import { signObstruction } from './lib/sign-clearance';
 
@@ -97,6 +98,7 @@ const KINDS = [
   'covered',
   'pit',
   'window',
+  'sink',
   'ghost',
 ] as const;
 interface Finding {
@@ -498,6 +500,24 @@ for (let t = 0; t < triangles.length; t += 3) {
         });
     }
 }
+// an umbrella can come down anywhere, so everything as wide as a person that is seen from above has to hold them
+const seenFromAbove = (x: number, z: number) => reach(seenFloor.bvh, away.set(x, 400, z), DOWN, 450);
+for (let x = EDGE.minX; x < EDGE.maxX; x += 1)
+  for (let z = EDGE.minZ; z < EDGE.maxZ; z += 1) {
+    const top = seenFromAbove(x, z);
+    if (!top?.face || Math.abs(top.face.normal.y) < 0.7) continue;
+    const { y } = top.point;
+    const by = y + 1 - (reach(physical, away.set(x, y + 1, z), DOWN, 450)?.point.y ?? y + 1);
+    // where there is nothing solid further down either, there is only the sea
+    if (by < 1.5) continue;
+    const wide = [
+      [0.4, 0],
+      [-0.4, 0],
+      [0, 0.4],
+      [0, -0.4],
+    ].every(([dx, dz]) => Math.abs((seenFromAbove(x + dx, z + dz)?.point.y ?? 0) - y) < 0.4);
+    if (wide) found.push({ kind: 'sink', what: seenFloor.owner[top.faceIndex ?? 0], x, y, z, by: by - 1 });
+  }
 const WAYS = Array.from(
   { length: 16 },
   (_, k) => new Vector3(Math.cos((k * Math.PI) / 8), 0, Math.sin((k * Math.PI) / 8)),

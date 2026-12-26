@@ -67,6 +67,7 @@ function roundel(k: GeometryBuilder) {
 function canopy(k: GeometryBuilder, y: number) {
   const clear: Style = { mat: 'glass', c: [0.39, 0.62, 0.6], a: [0.35, 0, 0, 0] };
   k.box(clear, 0, y, 6.6, 12.72, 0.1, 1.59);
+  solid(k, 0, y, 6.6, 12.72, 0.1, 1.59);
   k.box(frame, 0, y - 0.05, 7.38, 12.71, 0.14, 0.09);
   for (let j = -5; j <= 5; j++) k.box(frame, j * 1.24, y - 0.095, 6.6, 0.062, 0.11, 1.58);
 }
@@ -167,7 +168,7 @@ function second(k: GeometryBuilder) {
   for (let i = 0; i < 16; i++) k.box(louvre, -2.66, 4.03 + i * 0.169, 5.98, 7.28, 0.101, 0.22, 'n');
   for (const x of [-6.13, -4.43, -2.69, -0.9, 0.87]) k.box(frame, x, 3.98, 6.07, 0.081, 2.79, 0.096, 'tbn');
   k.box(glass, 3, 4.18, 5.94, 3.75, 2.52, 0.13, 'tbnew');
-  k.box(frame, 3.1, 6.68, 6.63, 4.34, 0.21, 1.97);
+  block(k, frame, 3.1, 6.68, 6.63, 4.34, 0.21, 1.97);
   for (let i = 0; i < 4; i++) k.box(frame, 3.1, 4.06 + i * 0.67, 6.04, 4.33, 0.053, 0.09, 'tbn');
   block(k, frame, 0.94, 0, 6.78, 0.18, 6.72, 0.18);
   for (const x of [-5.93, -4.21]) k.box(steel, x, 0, 6.86, 0.04, 0.82, 0.04);

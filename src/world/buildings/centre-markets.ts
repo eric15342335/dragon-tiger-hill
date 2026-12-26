@@ -6,7 +6,7 @@
 import { IcosahedronGeometry } from 'three/webgpu';
 
 import type { GeometryBuilder, Style } from '../../core/geometry/geometry-builder';
-import { solid } from '../colliders';
+import { solid, triQuad } from '../colliders';
 import { move, paint } from './arch';
 import type { Footprint } from './city';
 import { HORIZONTAL, signUV } from './signs';
@@ -135,6 +135,7 @@ function stall(k: GeometryBuilder, base = -0.36) {
 }
 function awning(k: GeometryBuilder, colour: Style) {
   k.sheet(colour, [-3, 3.42, 0], [3, 3.42, 0], [3, 2.8, 1.76], [-3, 2.8, 1.76]);
+  triQuad(k.world(-3, 3.42, 0), k.world(3, 3.42, 0), k.world(3, 2.8, 1.76), k.world(-3, 2.8, 1.76));
   k.box(colour, 0, 2.57, 1.74, 6, 0.24, 0.06);
   for (const x of [-2.94, 2.94]) {
     k.sheet(steel, [x, 2.25, 0], [x, 2.8, 1.7], [x, 2.87, 1.7], [x, 2.32, 0]);

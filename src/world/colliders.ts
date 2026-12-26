@@ -1,5 +1,5 @@
 import type { Collider } from '@dimforge/rapier3d-compat';
-import { Matrix4, Quaternion, Vector3 } from 'three/webgpu';
+import { type BufferGeometry, Matrix4, Quaternion, Vector3 } from 'three/webgpu';
 
 /** Collects static collision while the world is being drawn, then hands it to Rapier in one go. */
 import type { GeometryBuilder } from '../core/geometry/geometry-builder';
@@ -115,6 +115,15 @@ export function triFan(corners: readonly number[][]) {
   const o = tri.v.length / 3;
   for (const c of corners) tri.v.push(...c);
   for (let n = 2; n < corners.length; n++) tri.i.push(o, o + n - 1, o + n);
+}
+/** Makes a drawn shape solid just as it is, for domes and the like. */
+export function triShape(k: GeometryBuilder, shape: BufferGeometry, at: Matrix4) {
+  const o = tri.v.length / 3;
+  const corners = shape.getAttribute('position');
+  for (let n = 0; n < corners.count; n++)
+    tri.v.push(...p.fromBufferAttribute(corners, n).applyMatrix4(at).applyMatrix4(k.m).toArray());
+  const { index } = shape;
+  for (let n = 0; n < (index?.count ?? corners.count); n++) tri.i.push(o + (index?.getX(n) ?? n));
 }
 /** Ramp from (x0,y0,z0) to (x1,y1,z1) with a given half-width — used under every staircase. */
 export function ramp(x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, hw: number) {

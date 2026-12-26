@@ -6,7 +6,7 @@ import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geome
 import type { Rng } from '../../core/rng';
 import { along, clearOfStory, displayFor, displayIndex, type Front, matchFronts, SHUTTER } from '../../logic/shops';
 import { addLight } from '../atmosphere/lightmap';
-import { solid } from '../colliders';
+import { solid, triQuad } from '../colliders';
 import { groundY, type Road, roadsNear } from '../layout';
 import { driedGoods } from './dried-goods';
 import { con, fac, metal } from './facade';
@@ -257,6 +257,12 @@ function dress(k: GeometryBuilder, b: Bay, display: number, shop?: Tenant | Neig
   if (!branded && b.awning && climb(k, 0, 1.35) < 0.23) {
     const cloth: Style = { mat: 'prop', c: hex(b.awning), a: [0.8, 0, 0.02, 0] };
     k.sheet(cloth, [-edge, 2.85, 1.35], [edge, 2.85, 1.35], [edge, 3.28, 0.23], [-edge, 3.28, 0.23]);
+    triQuad(
+      k.world(-edge, 2.85, 1.35),
+      k.world(edge, 2.85, 1.35),
+      k.world(edge, 3.28, 0.23),
+      k.world(-edge, 3.28, 0.23),
+    );
   }
   if (shop) stock(k, b, shop);
   if (real && shop.category === 'amusement') poster(k, b, shop, hours);
