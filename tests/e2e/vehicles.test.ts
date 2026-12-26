@@ -188,7 +188,7 @@ const drive = (page: Page, who: 'walker' | 'officer' | 'gunman', speed: number) 
       const { game, lab } = window;
       const { crowd, police, gunmen, vehicleRegistry, player } = game;
       vehicleRegistry.remove(lab.bus);
-      player.teleport(98, 55.4, -24);
+      player.teleport(98, 55.4, -26.4);
       lab.run(240);
       if (kind === 'officer')
         for (let i = 0; !police.guards.length && i < 40; i++) {
@@ -222,7 +222,7 @@ const drive = (page: Page, who: 'walker' | 'officer' | 'gunman', speed: number) 
       player.leave(() => false);
       vehicleRegistry.remove(car);
       // out of reach of anyone who would shoot or arrest
-      player.teleport(98, 55.4, 10);
+      player.teleport(98, 61, 10);
       let up = false;
       for (let i = 0; i < 60 * 13 && !up; i++) {
         lab.run(1);

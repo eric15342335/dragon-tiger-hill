@@ -33,6 +33,7 @@ import { dissolving } from '../../core/rendering/detail';
 import { settle } from '../../core/rendering/still';
 import { rng } from '../../core/rng';
 import { FOOTPRINTS, isFree } from '../buildings/city';
+import { GALLERY } from '../buildings/main-levels';
 import { posts } from '../colliders';
 import { BOUNDS, groundY, PADS, road, roadsNear, terrainY, verge } from '../layout';
 
@@ -163,7 +164,7 @@ function plant(density: number) {
         [-4.6, 3.7],
         [4.6, 3.7],
       ])
-        put('palm', cx + dx, cz + dz, 1.12, 55.7);
+        put('palm', cx + dx, cz + dz, 1.12, GALLERY + 0.63);
   for (let i = 0; i < 6; i++) for (const s of [-1, 1]) put('palm', 98 + s * (11 + i * 3.6), -30.4, 0.86);
   // wall trees: banyans gripping the masonry of Bonham and Pok Fu Lam Road
   const pfl = road('PFL');

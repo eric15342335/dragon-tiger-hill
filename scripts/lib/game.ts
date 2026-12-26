@@ -1,6 +1,7 @@
 /** Opens a build of the game in a headless browser, ready to be stepped by hand. Shared by every script that looks at it. */
 import { chromium, firefox } from '@playwright/test';
 
+import { GALLERY } from '../../src/world/buildings/main-levels';
 import { PROCESSOR } from './site';
 
 export interface Opening {
@@ -23,7 +24,7 @@ export const SPOTS: Record<string, readonly [number, number, number, number]> = 
   battery: [-40, 162.3, 392, 3.14],
   pier: [20, 3.6, -326, 1.57],
   bonham: [120, 48, -48, 1.57],
-  courtyard: [78.7, 55.3, 14, 3.14],
+  courtyard: [78.7, GALLERY + 0.3, 14, 3.14],
   centennial: [-170, 56.3, 46, 0.6],
   hill: [20, 144.5, 275, 2.2],
 };

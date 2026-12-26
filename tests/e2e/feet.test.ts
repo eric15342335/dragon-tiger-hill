@@ -7,12 +7,14 @@ const PLACES = [
   ['the lift on University Street', -204, 58, 59.2],
   ['the grass roof the lift goes to', -222, 105.02, 90],
   ['the launch deck', -213, 105.14, 84],
-  ['a tiled corridor of the Main Building', 71, 55.07, -15],
-  ['the stone stairs in its hall', 98, 57, -20],
+  ['a tiled corridor of the Main Building', 71, 60.67, -15.8],
+  ['the stone stairs in its hall', 98, 59.08, -20],
   ['the stairs to the Lily Pond', 8, 58, 70.5],
   ['the roof garden of the learning commons', -240, 63.65, 68],
   ['the sloping forecourt', 141, 54.9, -36],
   ['the paving below the Lily Pond', -16, 60.07, 82],
+  ['the parquet inside Loke Yew Hall', 98, 60.67, 0],
+  ['the East Wing stairs', 143.825, 57.87, -1],
 ] as const;
 
 test('shoes rest on the floor that is drawn', async ({ play, page }) => {

@@ -365,7 +365,7 @@ test('nobody shoots through a thick wall, on the campus, in the street or under 
       throw new Error('no house');
     };
     return {
-      campus: stand([79, 55.05, 0], [79, 55.05, 8]),
+      campus: stand([79, 60.7, 0], [79, 60.7, 8]),
       street: street(),
       stairs: stand([94.2, 55.05, -19], [102.2, 55.05, -19]),
       open: stand([98, 55.05, -36], [90, 55.05, -36]),

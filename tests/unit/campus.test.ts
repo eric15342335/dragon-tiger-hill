@@ -2,6 +2,7 @@ import { beforeAll, expect, it, vi } from 'vitest';
 
 import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
 import { buildCampus, SPOTS } from '../../src/world/buildings/campus';
+import { GALLERY, GRAND_STAIR, MAIN, STOREY, TILE } from '../../src/world/buildings/main-levels';
 import { boxes, tri } from '../../src/world/colliders';
 import { PLACES } from '../../src/world/layout';
 
@@ -12,7 +13,11 @@ beforeAll(() => {
 });
 
 const solidAt = (x: number, y: number, z: number) =>
-  boxes.some((b) => Math.abs(x - b.x) < b.hx && Math.abs(y - b.y) < b.hy && Math.abs(z - b.z) < b.hz);
+  boxes.some((b) => {
+    const [dx, dz] = [x - b.x, z - b.z];
+    const [c, s] = [Math.cos(b.ry), Math.sin(b.ry)];
+    return Math.abs(dx * c - dz * s) < b.hx && Math.abs(y - b.y) < b.hy && Math.abs(dz * c + dx * s) < b.hz;
+  });
 
 it('puts the actual campus buildings at their map pins', () => {
   for (const id of ['hhy', 'library', 'museum']) {
@@ -27,15 +32,38 @@ it('puts the actual campus buildings at their map pins', () => {
 });
 
 it('raises Loke Yew Hall above the lobby while leaving room for the two side aisles', () => {
-  const landing = boxes.find((b) => b.x === 98 && b.z > -18 && b.z < -15 && b.hx > 2 && b.hx < 3);
+  const landing = boxes.find(
+    (b) => b.x === MAIN.x && Math.abs(b.z - b.hz - (MAIN.z - GRAND_STAIR.end)) < 1e-7 && b.hx > 2,
+  );
   if (!landing) throw new Error('No raised hall landing');
-  expect(landing.y + landing.hy).toBeGreaterThan(58);
+  expect(landing.y + landing.hy).toBeCloseTo(GALLERY, 8);
   const top = tri.v.find(
     (_value, i) =>
       i % 3 === 1 && Math.abs(tri.v[i - 1] - 98) < 3 && Math.abs(tri.v[i + 1] - (landing.z - landing.hz)) < 1e-8,
   );
   expect(top).toBeCloseTo(landing.y + landing.hy, 10);
   for (const x of [94, 102]) expect(solidAt(x, 56, -19)).toBe(false);
+});
+
+it('joins the front stair landing to the hall, east side entrance and four courts on 1/F', () => {
+  const floor = SPOTS.courtyard.y;
+  expect(floor - SPOTS.forecourt.y).toBeGreaterThan(4);
+  const clear = (x: number, z: number) => {
+    expect(solidAt(x, floor - 0.04, z), 'unsupported floor at ' + x + ',' + z).toBe(true);
+    for (const up of [0.1, 1.7]) expect(solidAt(x, floor + up, z), 'blocked at ' + x + ',' + z).toBe(false);
+  };
+  clear(SPOTS.courtyard.x, SPOTS.courtyard.z);
+  clear(SPOTS.courtyard.x + 1.5, SPOTS.courtyard.z - 1.7);
+  for (let z = -17; z <= 17.75; z += 0.25) clear(98, z);
+  // Four risers onto the dais.
+  for (let i = 0; i < 4; i++) {
+    const z = 18.1 + i * 0.36;
+    expect(solidAt(98, floor + 0.22 * (i + 1) - 0.05, z)).toBe(true);
+    expect(solidAt(98, floor + 0.22 * (i + 1) + 0.05, z)).toBe(false);
+  }
+  for (let x = 79; x <= 117; x += 0.4) clear(x, -16);
+  for (const x of [79, 117]) for (const z of [-9, 15]) clear(x, z);
+  for (let x = 98; x <= 139; x += 0.4) clear(x, -1);
 });
 
 it('keeps the Centennial glass wall solid all the way to both end columns', () => {
@@ -77,11 +105,14 @@ it('ends the museum paving at the foot of the T.T. Tsui entrance stairs', () => 
 });
 
 it('is stone all the way up under the hall stairs, and no higher than their ramp', () => {
-  const landing = boxes.find((b) => b.x === 98 && b.z > -18 && b.z < -15 && b.hx > 2 && b.hx < 3);
+  const landing = boxes.find(
+    (b) => b.x === MAIN.x && Math.abs(b.z - b.hz - (MAIN.z - GRAND_STAIR.end)) < 1e-7 && b.hx > 2,
+  );
   if (!landing) throw new Error('No raised hall landing');
-  const [foot, head] = [-23.6, landing.z - landing.hz];
+  const [foot, head] = [MAIN.z - GRAND_STAIR.start, landing.z - landing.hz];
+  const halfTread = (head - foot) / Math.round(STOREY / 0.17) / 2;
   for (const z of [-22, -20, -18]) {
-    const ramp = 55 + (3.6 * (z - foot)) / (head - foot);
+    const ramp = MAIN.y + TILE + (STOREY * (z - foot + halfTread)) / (head - foot);
     for (const x of [96, 100]) {
       expect(solidAt(x, ramp - 0.25, z), `under ${z}`).toBe(true);
       expect(solidAt(x, ramp + 0.02, z), `over ${z}`).toBe(false);

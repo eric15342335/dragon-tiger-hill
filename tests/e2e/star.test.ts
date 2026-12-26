@@ -16,7 +16,7 @@ test('the objective star stays on its target on the large map, zoomed in too', a
   await play.start();
   await play.skipScenes();
   await page.evaluate(() => {
-    window.game.player.teleport(107, 55.3, -8.75, 0);
+    window.game.player.teleport(107, 60.9, -8.75, 0);
     window.game.tick(1 / 30);
   });
   await page.keyboard.down('KeyM');

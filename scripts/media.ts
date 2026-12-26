@@ -39,7 +39,7 @@ const SHOTS: readonly Shot[] = [
   { name: 'hillside', eye: [-195, 108, 80], at: [-216, 102, 105], minutes: 1080 },
   // campus and stations
   { name: 'hung-hing-ying', eye: [98, 3.5, -34], at: [98, 6, -48], fov: 75, minutes: NOON },
-  { name: 'loke-yew-hall', eye: [98, 2.5, -30], at: [98, 3, -14], minutes: NOON },
+  { name: 'loke-yew-hall', eye: [98, 1.7, -30], at: [98, 5, -14], minutes: NOON },
   { name: 'fung-ping-shan', eye: [205, 6, -14], at: [206, 6, 17], minutes: NOON },
   { name: 'hku-station', eye: [-88, 3, -50], at: [-52, 6, -72], minutes: NOON },
   { name: 'sai-ying-pun-station', eye: [315, 3, -200], at: [316, 3, -176], minutes: NOON },

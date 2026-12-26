@@ -32,12 +32,14 @@ import {
 } from './arch';
 import { fac } from './facade';
 import { mainBuilding } from './main-building';
+import { GALLERY, MAIN } from './main-levels';
 import { signUV } from './signs';
 
 /** World positions other systems need: spawn points, objectives, lifts. */
 export const SPOTS = {
   forecourt: { x: 98, y: 55, z: -36 },
-  courtyard: { x: 117.1, y: 55, z: -8.75 },
+  // Leave room for two people to stand beside the pool rather than in it.
+  courtyard: { x: MAIN.x + 20.1, y: GALLERY, z: MAIN.z + 21.95 },
   lilyPond: { x: 14, y: 60, z: 88 },
   liftBase: { x: -204, y: 58, z: 59.2 },
   liftRoof: { x: -213, y: 105.14, z: 84 },
@@ -724,7 +726,7 @@ function pier(k: GeometryBuilder) {
 }
 
 export function buildCampus(k: GeometryBuilder) {
-  k.at(98, 55, -28, Math.PI, () => mainBuilding(k));
+  k.at(MAIN.x, MAIN.y, MAIN.z, Math.PI, () => mainBuilding(k));
   hungHingYing(k);
   museum(k);
   mainLibrary(k);

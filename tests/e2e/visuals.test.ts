@@ -125,7 +125,7 @@ for (const tier of TIERS) {
     const street = await rain([60, 12.4, -187, 1.57]);
     expect(street.pixels).toBeGreaterThan(50);
     expect(street.heard).toBeGreaterThan(0.5);
-    expect(await rain([98, 55.3, -19, 0])).toEqual({ pixels: 0, heard: 0 });
+    expect(await rain([98, 60, -19, 0])).toEqual({ pixels: 0, heard: 0 });
   });
 
   test(`drops burst on the paving, not in the air above it, ${tier}`, async ({ page, play }) => {
