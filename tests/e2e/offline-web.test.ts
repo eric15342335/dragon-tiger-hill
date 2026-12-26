@@ -124,6 +124,9 @@ for (const base of ['/dragon-tiger-hill/', '/'])
     // the spare songs are not saved ahead, and one that has been played is kept
     expect(urls.filter((url) => url.includes('/audio/more/'))).toEqual([]);
     await page.reload();
+    // Wait for this navigation to be controlled, then finish reading the
+    // response before polling the worker's cache. Headers alone can race it.
+    await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
     const spare = await page.evaluate(async () => {
       const src = document.getElementById('audio/more/walk-2.mp3')?.getAttribute('src') ?? '';
       // to the end, as the game does, or Safari may not get round to keeping it
