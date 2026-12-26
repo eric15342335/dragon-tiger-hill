@@ -1266,7 +1266,8 @@ export class Game {
     const drowned = player.position.y < -1.2;
     // explosions and bullets have already been taken off the stored value
     health -= vit.health - (state.get(Vitals)?.health ?? vit.health);
-    health = mend(health, this.unhurt, dt);
+    const fighting = seen || this.combat.quiet < 9 || this.gunmen.standing.some((g) => g.sighted);
+    health = mend(health, this.unhurt, dt, fighting);
     U.hurt.value = damp(U.hurt.value, clamp((60 - health) / 60) + held * 0.4, 5, dt);
     const nextVitals = { health: Math.max(0, health), arrest: held };
     if (!unchanged(state.get(Vitals), nextVitals)) state.set(Vitals, nextVitals);

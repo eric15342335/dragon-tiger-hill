@@ -96,7 +96,7 @@ test('changing graphics keeps the time since the last wound', async ({ page, pla
   await page.evaluate(() => {
     window.game['harm'](60);
   });
-  await play.run(3);
+  await play.run(5);
   await reload(play);
   expect((await play.run(1)).health).toBe(40);
   expect((await play.run(2)).health).toBeGreaterThan(40);
