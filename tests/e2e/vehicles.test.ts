@@ -414,14 +414,14 @@ test('a minibus stops at the upper floors that hang over a steep street, without
     lab.run(20);
     game.player.teleport(182.7, 15.25, -186.96);
     game.player.board(bus);
-    bus.body.setLinvel({ x: 10, y: 0, z: 0 }, true);
+    bus.body.setLinvel({ x: -10, y: 0, z: 0 }, true);
     lab.keys.gas = 1;
     let leap = 0;
     for (let i = 0; i < 150; i++) {
       lab.run(1);
       leap = Math.max(leap, bus.body.linvel().y);
     }
-    return { front: bus.position.x + bus.model.half[2], leap };
+    return { front: bus.position.x - bus.model.half[2], leap };
   });
   // The bay projects from the masonry at x = 172.28 to x = 173.18.
   expect(seen.front).toBeGreaterThan(172.28);

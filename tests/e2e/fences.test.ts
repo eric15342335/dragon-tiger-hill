@@ -30,7 +30,7 @@ test('a roadside railing bends when nudged, breaks one section at speed and is s
           Math.hypot(o.at.x - r.at.x - r.along[0] * way * 2, o.at.z - r.at.z - r.along[1] * way * 2) < 0.3 && o !== r,
       );
     // one in the middle of a straight run along Queen's Road West
-    const one = rails.find((r) => Math.abs(r.at.z + 199) < 12 && next(r, 1) && next(r, -1));
+    const one = rails.find((r) => r.at.x > 20 && Math.abs(r.at.z + 192) < 9 && next(r, 1) && next(r, -1));
     if (!one) throw new Error('no run of railing');
     const [left, right] = [next(one, 1), next(one, -1)];
     const { x, y, z } = one.at;

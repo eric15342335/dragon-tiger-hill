@@ -76,9 +76,9 @@ test('every vehicle climbs a kerb', async ({ page, play }) => {
   await play.skipScenes();
   const reached = await page.evaluate(() => {
     const { vehicleRegistry, physics } = window.game;
-    // Des Voeux Road West runs along z = -250 and its kerb is 9 metres to the south
+    // Des Voeux Road West runs along z = -252 here and its kerb is 9 metres to the south
     return (['taxi', 'coupe', 'scooter', 'minibus', 'van'] as const).map((kind) => {
-      const car = vehicleRegistry.spawn(kind, 40, 5, -250, 0, true);
+      const car = vehicleRegistry.spawn(kind, 65, 5, -252, 0, true);
       for (let i = 0; i < 210; i++) {
         vehicleRegistry.step(1 / 60, 0, new Map([[car, { throttle: 1, steer: 0, handbrake: false }]]));
         physics.step();
@@ -86,7 +86,7 @@ test('every vehicle climbs a kerb', async ({ page, play }) => {
       }
       const { z } = car.position;
       vehicleRegistry.remove(car);
-      return { kind, past: z > -238.5 };
+      return { kind, past: z > -240.5 };
     });
   });
   expect(reached.filter((r) => !r.past)).toEqual([]);

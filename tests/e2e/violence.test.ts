@@ -234,12 +234,14 @@ test('an officer you keep kicking dies, and stays knocked down until then', asyn
       game.tick(1 / 30);
     }
     const [g] = police.guards;
-    police.guards.length = 1;
     const read = game.input.read.bind(game.input);
     let kicks = 0;
     for (; kicks < 12 && g.dead < 0; kicks++) {
       const { x, y, z } = g.person.root.position;
       player.teleport(x, y, z - 1, 0);
+      // onto the ground first, and whoever came along since would take the kick
+      for (let i = 0; i < 6; i++) game.tick(1 / 30);
+      police.guards.length = 1;
       game.input.read = (riding) => {
         const intent = read(riding);
         intent.pressed.kick = true;
