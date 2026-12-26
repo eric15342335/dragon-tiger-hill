@@ -345,9 +345,10 @@
           "licence": "CC BY-SA 4.0",
           "date": "2016-04-06",
           "side": "Entrance hall, looking in",
-          "use": "The hall is up a wide staircase, which the game does not have",
-          "used": false,
-          "checked": true
+          "use": "The wide centre stair in the vestibule and the two corridors beside it",
+          "used": true,
+          "checked": true,
+          "evidence": "main-building.ts hallStairs has a central stone flight, dark balusters, round windows and two green boards."
         },
         {
           "page": "https://commons.wikimedia.org/wiki/File:20250906_Loke_Yew_Hall.jpg",
@@ -358,8 +359,9 @@
           "date": "2025-09-06",
           "side": "Doors at the top of the staircase",
           "use": "Door surround, balustrades and ceiling",
-          "used": false,
-          "checked": true
+          "used": true,
+          "checked": true,
+          "evidence": "loke-yew-hall.ts entrance frames the open doors in timber. The landing in main-building.ts has balustrades and a coffered ceiling."
         },
         {
           "page": "https://commons.wikimedia.org/wiki/File:HKU_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_Pok_Fu_Lam_Road_%E8%96%84%E6%89%B6%E6%9E%97%E6%A0%A1%E5%9C%92_Pokfulam_compus_Loke_Yew_Hall_Main_Building_August_2022_Px3_16.jpg",
@@ -370,7 +372,56 @@
           "date": "2022-08-22",
           "side": "Staircase seen from outside the entrance",
           "use": "Entrance arch and the line of the stairs",
-          "used": false,
+          "used": true,
+          "checked": true,
+          "evidence": "main-building.ts entrance and hallStairs line up the middle arch, the stairs and the hall door."
+        },
+        {
+          "page": "https://www.civil.hku.hk/cpd/laram/Innotech_Forum_Venue_New.pdf",
+          "download": null,
+          "kind": "plan",
+          "author": "HKU Department of Civil Engineering",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Main Building, first floor",
+          "use": "Central stairs and landing, hall and side galleries between the four open courts",
+          "used": true,
+          "evidence": "main-building.ts joins hallStairs and the four courts on 1/F. loke-yew-hall.ts leaves openings onto the galleries.",
+          "checked": true
+        },
+        {
+          "page": "https://www.asiaglobalinstitute.hku.hk/storage/app/media/AGD/pdf/AGD2017_Booklet_Final.pdf",
+          "download": null,
+          "kind": "plan",
+          "author": "HKU Asia Global Institute",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Ground and first floors of the Main Building",
+          "use": "Compare the small G/F entrance area with the larger first floor",
+          "used": true,
+          "evidence": "main-building.ts limits public G/F space to the entrance and its side aisles.",
+          "checked": true
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/accessible-entrances-major-buildings-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Loke Yew Hall access",
+          "use": "First-floor side entrance via the East Wing",
+          "used": true,
+          "evidence": "main-building.ts eastEntrance reaches the hall via a level gallery. The outside approach is simplified to a flight of stairs.",
+          "checked": true
+        },
+        {
+          "page": "https://caes.hku.hk/conference2026/files/2026/05/LYH-1024x768.jpeg",
+          "download": null,
+          "kind": "photo",
+          "author": "HKU Centre for Applied English Studies",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Loke Yew Hall looking towards the stage",
+          "use": "Finish of the floor, walls, ceiling and stage",
+          "used": true,
+          "evidence": "loke-yew-hall.ts uses timber panelling, high shutters, pale pilasters, recessed ceiling bays and a gold curtain.",
           "checked": true
         }
       ],
@@ -397,8 +448,9 @@
           "date": "2013-01-30",
           "side": "Court with the round pool",
           "use": "Colonnade, brick wall with round windows, paving",
-          "used": false,
-          "checked": true
+          "used": true,
+          "checked": true,
+          "evidence": "main-building.ts courtyard uses round windows over timber sashes and a colonnade on each side."
         },
         {
           "page": "https://commons.wikimedia.org/wiki/File:The_inside_of_The_University_of_Hong_Kong_Main_Building_with_a_pool.JPG",
@@ -409,8 +461,9 @@
           "date": "2013-08-24",
           "side": "Court with the round pool, along the colonnade",
           "use": "Size and shape of the pool and its steps",
-          "used": false,
-          "checked": true
+          "used": true,
+          "checked": true,
+          "evidence": "main-building.ts courtyard puts a low circular pool with a pale stone lip in the front court."
         },
         {
           "page": "https://commons.wikimedia.org/wiki/File:The_garden_in_The_University_of_Hong_Kong_main_building..JPG",
@@ -421,8 +474,9 @@
           "date": "2013-08-24",
           "side": "Planted court",
           "use": "A court with lawn and brick paths instead of a pool",
-          "used": false,
-          "checked": true
+          "used": true,
+          "checked": true,
+          "evidence": "main-building.ts courtyard sets four beds and palms around a clear cross path in the planted courts."
         }
       ],
       "game": {
