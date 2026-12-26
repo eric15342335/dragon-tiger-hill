@@ -5,8 +5,24 @@ import { ARMOUR } from './vitals';
 
 export type Trade = 'dealer' | 'clinic' | 'shop';
 /** One lot of rounds, which is a magazine, and a gun, which comes with two of them. */
-const ROUNDS: Record<Gun, number> = { pistol: 80, smg: 150, shotgun: 150, rifle: 220, sniper: 250, grenade: 200 };
-const PIECE: Record<Gun, number> = { pistol: 600, smg: 2500, shotgun: 3000, rifle: 6000, sniper: 9000, grenade: 200 };
+const ROUNDS: Record<Gun, number> = {
+  pistol: 80,
+  smg: 150,
+  shotgun: 150,
+  rifle: 220,
+  sniper: 250,
+  rpg: 1500,
+  grenade: 200,
+};
+const PIECE: Record<Gun, number> = {
+  pistol: 600,
+  smg: 2500,
+  shotgun: 3000,
+  rifle: 6000,
+  sniper: 9000,
+  rpg: 9000,
+  grenade: 200,
+};
 export const HEAL = 200;
 export const VEST = 800;
 /** What a ride on a tram costs, however far. */

@@ -14,7 +14,7 @@ const chance = fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true });
 describe('counters', () => {
   it('sell rounds for guns you own and the other guns themselves', () => {
     const list = offers('dealer', { arms, health: 100, armour: 0, cash: 10_000 });
-    expect(list.map((o) => o.kind)).toEqual(['rounds', 'gun', 'gun', 'gun', 'gun', 'rounds', 'armour']);
+    expect(list.map((o) => o.kind)).toEqual(['rounds', 'gun', 'gun', 'gun', 'gun', 'gun', 'rounds', 'armour']);
   });
   it('sell a gun with two magazines, and more rounds one magazine at a time', () => {
     const list = offers('dealer', { arms, health: 100, armour: 0, cash: 10_000 });
@@ -24,12 +24,27 @@ describe('counters', () => {
       GUNS.shotgun.magazine * 2,
       GUNS.rifle.magazine * 2,
       GUNS.sniper.magazine * 2,
+      GUNS.rpg.magazine * 2,
       GUNS.grenade.magazine,
       0,
     ]);
     const [rounds] = list;
     expect(offers('dealer', { arms, health: 100, armour: 0, cash: rounds.price })[0].ok).toBe(true);
     expect(offers('dealer', { arms, health: 100, armour: 0, cash: rounds.price - 1 })[0].ok).toBe(false);
+  });
+  it('prices the RPG at 9,000 with two warheads and 1,500 per extra warhead until full', () => {
+    const fresh = offers('dealer', { arms: UNARMED, health: 100, armour: 0, cash: 9_000 }).find(
+      (o) => 'gun' in o && o.gun === 'rpg',
+    );
+    expect(fresh).toEqual({ kind: 'gun', gun: 'rpg', count: 2, price: 9_000, full: false, ok: true });
+    const owned = offers('dealer', { arms: take(UNARMED, 'rpg', 1), health: 100, armour: 0, cash: 1_500 }).find(
+      (o) => 'gun' in o && o.gun === 'rpg',
+    );
+    expect(owned).toEqual({ kind: 'rounds', gun: 'rpg', count: 1, price: 1_500, full: false, ok: true });
+    const full = offers('dealer', { arms: take(UNARMED, 'rpg', 5), health: 100, armour: 0, cash: 20_000 }).find(
+      (o) => 'gun' in o && o.gun === 'rpg',
+    );
+    expect(full).toEqual({ kind: 'rounds', gun: 'rpg', count: 1, price: 1_500, full: true, ok: false });
   });
   it('list nothing in a shop, which is only there to be robbed, and a cure and a pill in the clinic', () => {
     expect(offers('shop', { arms, health: 40, armour: 0, cash: 10_000 })).toEqual([]);

@@ -64,6 +64,19 @@ export const GUNS = {
     bloom: 0.6,
     climb: 0.06,
   },
+  // recoilless rocket launcher: one flat-flying warhead per tube
+  rpg: {
+    damage: 0,
+    pellets: 0,
+    interval: 1.2,
+    magazine: 1,
+    reload: 2.6,
+    spread: 0.002,
+    range: 95,
+    auto: false,
+    bloom: 0.5,
+    climb: 0.045,
+  },
   // thrown, not fired: the blast does the damage
   grenade: {
     damage: 0,
@@ -79,11 +92,27 @@ export const GUNS = {
   },
 } as const;
 export type Gun = keyof typeof GUNS;
-export const ORDER = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'grenade'] as const satisfies readonly Gun[];
+export const ORDER = [
+  'pistol',
+  'smg',
+  'shotgun',
+  'rifle',
+  'sniper',
+  'rpg',
+  'grenade',
+] as const satisfies readonly Gun[];
 /** Kit's umbrella, folded. It is always there, needs no rounds and so is no gun. */
 export type Held = Gun | 'umbrella';
 /** Rounds you can carry outside the magazine. */
-const POCKETS: Record<Gun, number> = { pistol: 96, smg: 180, shotgun: 36, rifle: 144, sniper: 30, grenade: 8 };
+const POCKETS: Record<Gun, number> = {
+  pistol: 96,
+  smg: 180,
+  shotgun: 36,
+  rifle: 144,
+  sniper: 30,
+  rpg: 4,
+  grenade: 8,
+};
 
 export interface Arms {
   held: Held | null;
@@ -169,6 +198,7 @@ const HANDLING: Partial<Record<Gun, typeof USUAL>> = {
   smg: { aimed: 0.46, hip: 1.1, moving: 0.07 },
   rifle: { ...USUAL, aimed: 0.34 },
   sniper: { ...USUAL, hip: 60 },
+  rpg: { aimed: 0.2, hip: 1, moving: 0.08 },
 };
 /** Half-angle of the cone a shot may land in, in radians. */
 export function spread(gun: Gun, how: { aiming: boolean; speed: number; kick: number }): number {
@@ -193,7 +223,15 @@ export function damage(gun: Gun, distance: number, head: boolean): number {
  * What one shot from anybody but the player does to somebody who can fight back. Far less than the player's own, so that
  * a gunfight lasts long enough to join it or run from it.
  */
-export const GRAZE: Record<Gun, number> = { pistol: 9, smg: 6, shotgun: 17, rifle: 12, sniper: 40, grenade: 0 };
+export const GRAZE: Record<Gun, number> = {
+  pistol: 9,
+  smg: 6,
+  shotgun: 17,
+  rifle: 12,
+  sniper: 40,
+  rpg: 0,
+  grenade: 0,
+};
 /** Seconds someone needs to get you in their sights. Whatever they fire before that goes wide. */
 const SETTLE = 0.9;
 /**
@@ -279,6 +317,25 @@ export const KICK = { reach: 2.4, pain: 15, seconds: 5 };
 export const UMBRELLA = { reach: 2.9, pain: 34, interval: 0.5, lands: 0.16 };
 /** An overhand throw: `lands` is how many seconds into it the grenade leaves the hand, and `interval` how long it takes. */
 export const THROW = { interval: 0.5, lands: 0.22 };
+/** RPG blast distances (metres), raw vehicle damage (half of a bus, all of any other vehicle), flat burn and coast drop. */
+export const RPG = { radius: 7, half: 9, outer: 12, damage: 100, flat: 80, drop: 0.1 / 3 };
+/** Vertical drop (metres) for a rocket step of length `step` with `horiz` horizontal travel after `flown` metres. */
+export function rocketDrop(flown: number, step: number, horiz: number): number {
+  if (step <= 0 || horiz <= 0 || flown + step <= RPG.flat) return 0;
+  const coast = Math.min(step, flown + step - RPG.flat);
+  return horiz * (coast / step) * RPG.drop;
+}
+const BLAST_CURVE = Math.log(0.5) / Math.log((RPG.outer - RPG.half) / (RPG.outer - RPG.radius));
+/** Raw vehicle damage from an RPG blast at `distance` metres: 100 on a direct hit (half a bus, all of a car). */
+export const blastVehicle = (distance: number, direct: boolean) =>
+  direct ? RPG.damage : Math.max(0, 1 - distance / RPG.radius) * RPG.damage;
+/** Human damage from an RPG blast at `distance` metres: instant kill to 7 m, 50% at 9 m, tapering smoothly to 0 at 12 m. */
+export function blastHuman(distance: number, maxHealth: number): number {
+  if (distance <= RPG.radius) return Infinity;
+  if (distance >= RPG.outer) return 0;
+  const t = (RPG.outer - distance) / (RPG.outer - RPG.radius);
+  return maxHealth * t ** BLAST_CURVE;
+}
 /** Rounds left for a gun, loaded or not. */
 export const rounds = (a: Arms, gun: Held) => (a.loaded[gun] ?? 0) + (a.spare[gun] ?? 0);
 /** Whether there is nothing left to shoot with. Someone who never had a gun is not out of bullets. */

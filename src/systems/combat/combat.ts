@@ -10,6 +10,8 @@ import { noticed } from '../../core/rendering/detail';
 import { U } from '../../core/rendering/shared-uniforms';
 import {
   type Arms,
+  blastHuman,
+  blastVehicle,
   damage,
   type Gun,
   fallBack,
@@ -22,6 +24,7 @@ import {
   recoil,
   reload,
   rounds,
+  RPG,
   settle,
   spread,
   strike,
@@ -54,6 +57,7 @@ const SOUNDS: Record<Gun, readonly Cue[]> = {
   shotgun: ['shotgun-1'],
   rifle: ['rifle-1', 'rifle-2'],
   sniper: ['shotgun-1'],
+  rpg: ['shotgun-1'],
   grenade: ['rack'],
 };
 export interface Field {
@@ -120,11 +124,17 @@ export class Combat {
     };
     f.police.foes = () => ENEMIES.officer.flatMap((side) => armed[side]());
     f.gunmen.foes = () => ENEMIES.crew.flatMap((side) => armed[side]());
-    this.fire = new Explosives(f.ballistics, f.effects);
+    this.fire = new Explosives(f.ballistics, f.effects, f.material);
     f.effects.group.add(this.fire.group);
     this.fire.onBoom = (at) => {
       this.explode(at);
       this.fire.ignite(at, 1.8, 7, true);
+      this.f.crime('gunfire');
+    };
+    this.fire.onRocketCheck = (from, dir, range) => this.person(from, dir, range)?.distance ?? null;
+    this.fire.onRocketBoom = (at, car) => {
+      this.explode(at, null, false, 'rpg', car);
+      this.fire.ignite(at, 2.4, 9, true, 0, 'rpg');
       this.f.crime('gunfire');
     };
     this.fire.onBeat = (patch) => {
@@ -376,6 +386,35 @@ export class Combat {
     if (!fresh) arms.wait = Math.max(0, arms.wait - late);
     const { player, audio, effects, rig, crowd, ballistics } = this.f;
     this.quiet = this.fired = 0;
+    if (gun === 'rpg') {
+      audio.cue('shotgun-1', 1, 0.62);
+      rig.jolt(0.7);
+      const { up, side } = recoil(gun, { aiming: this.aiming, kick: arms.kick }, Math.random() * 2 - 1);
+      if (!player.vehicle) rig.recoil(up, side);
+      const muzzle = player.vehicle ? from.clone() : player.person.muzzle(new Vector3());
+      const origin = ballistics.clear(from, muzzle, 0.2, player.vehicle) ? muzzle : from;
+      const cone = spread(gun, { aiming: this.aiming, speed: player.vehicle ? 3 : player.speed, kick: arms.kick });
+      // Aim directly from the muzzle when the target is far enough away to eliminate parallax.
+      const dir = at
+        .clone()
+        .sub(at.distanceTo(origin) > 1.5 ? origin : from)
+        .normalize();
+      dir.x += (Math.random() - 0.5) * 2 * cone;
+      dir.y += (Math.random() - 0.5) * 2 * cone;
+      dir.z += (Math.random() - 0.5) * 2 * cone;
+      dir.normalize();
+      this.fire.launch(origin, dir);
+      effects.puff(origin.clone().addScaledVector(dir, -1.0), 0.95);
+      effects.puff(origin.clone().addScaledVector(dir, -1.4), 1.3);
+      effects.blaze(origin, 26);
+      announce({ type: 'fired', gun, hit: false, head: false });
+      crowd.scare(player.position.x, player.position.y, player.position.z, 80);
+      if (this.noise <= 0) {
+        this.noise = 1.6;
+        this.f.crime('gunfire');
+      }
+      return;
+    }
     const [a, b] = SOUNDS[gun];
     audio.cue(b && Math.random() < 0.5 ? b : a);
     rig.jolt(gun === 'shotgun' ? 0.5 : 0.16);
@@ -519,8 +558,14 @@ export class Combat {
   bled({ root }: Person) {
     this.f.gore.stain(root.position, 1.5);
   }
-  /** Blast damage around a burning vehicle. `car` is the one that went up, and `own` whether the player was in it. */
-  explode(at: Vector3, car: Vehicle | null = null, own = false) {
+  /** Blast damage around a burning vehicle or explosive. `car` is the one that went up, and `own` whether the player was in it. */
+  explode(
+    at: Vector3,
+    car: Vehicle | null = null,
+    own = false,
+    source: 'grenade' | 'rpg' = 'grenade',
+    direct: Vehicle | null = null,
+  ) {
     const { gunmen, police, player, audio, rig, crowd } = this.f;
     const d = player.position.distanceTo(at);
     audio.cue('blast', 1 - Math.min(0.95, d / 140));
@@ -533,10 +578,11 @@ export class Combat {
     // from a little above where it went off, so that a kerb is not a wall
     const heart = at.clone().setY(at.y + 0.4);
     const reached = (p: Vector3, up: number) => this.f.ballistics.open(heart, p.clone().setY(p.y + up));
+    const rocket = source === 'rpg';
     const force = (p: Vector3) => Math.max(0, 1 - p.distanceTo(at) / 8.5) * 150;
     /** Whether the blast killed them. */
-    const caught = (person: Person, wound: (amount: number) => boolean) => {
-      const pain = force(person.root.position);
+    const caught = (person: Person, wound: (amount: number) => boolean, max: number) => {
+      const pain = rocket ? blastHuman(person.root.position.distanceTo(at), max) : force(person.root.position);
       if (pain <= 0 || !reached(person.root.position, 1.1)) return false;
       const chest = person.root.position.clone().setY(person.root.position.y + 1.1);
       const out = chest.clone().sub(at).normalize();
@@ -547,9 +593,9 @@ export class Combat {
       return true;
     };
     const mine = car === null || this.holed.has(car) || own;
-    const blast = { type: 'killed', weapon: car ? 'vehicle' : 'grenade', cause: 'blast' } as const;
+    const blast = { type: 'killed', weapon: car ? 'vehicle' : source, cause: 'blast' } as const;
     for (const g of gunmen.standing)
-      if (caught(g.person, (n) => gunmen.wound(g, n)) && mine) announce({ ...blast, victim: g.boss ?? 'crew' });
+      if (caught(g.person, (n) => gunmen.wound(g, n), g.most) && mine) announce({ ...blast, victim: g.boss ?? 'crew' });
     if (car && mine) announce({ type: 'wrecked', kind: car.kind });
     if (car) {
       const { half, centre } = car.model;
@@ -559,36 +605,54 @@ export class Combat {
       if (wheel) this.fire.blast.wheel(wheel.at, wheel.radius, this.f.ballistics.floor(wheel.at));
     }
     for (const v of this.f.cars.all) {
+      if (v === car) continue;
+      if (rocket) {
+        const hit = v === direct;
+        const dmg = blastVehicle(v.position.distanceTo(at), hit);
+        if (dmg <= 0 || (!hit && !reached(v.position, v.model.centre))) continue;
+        if (mine) this.holed.add(v);
+        v.shot(dmg);
+        if (v.simulated) v.topple(at, hit ? 5 : dmg / 25);
+        this.f.struck(v, dmg);
+        continue;
+      }
       const pain = force(v.position);
-      if (v === car || pain <= 0 || !v.simulated || !reached(v.position, v.model.centre)) continue;
+      if (pain <= 0 || !v.simulated || !reached(v.position, v.model.centre)) continue;
       if (mine) this.holed.add(v);
       v.health = Math.max(0, v.health - pain * 0.4);
       v.topple(at, pain / 25);
       this.f.struck(v, pain * 0.2);
     }
     for (const g of police.guards)
-      if (caught(g.person, (n) => police.wound(g, n)) && mine) {
+      if (caught(g.person, (n) => police.wound(g, n), 100) && mine) {
         announce({ ...blast, victim: 'officer' });
         this.f.crime('murder');
       }
     for (const w of crowd.walks)
-      if (caught(w.person, (n) => crowd.wound(w, n)) && mine) {
+      if (caught(w.person, (n) => crowd.wound(w, n), 60) && mine) {
         w.purse = true;
         announce({ ...blast, victim: 'bystander' });
         this.f.crime('murder');
       }
-    const pain = player.vehicle ? 0 : force(player.position);
-    if (pain > 0 && reached(player.position, 1.1)) this.f.hurt(pain * 0.6);
+    const playerDist = player.position.distanceTo(at);
+    const pain = player.vehicle
+      ? 0
+      : rocket
+        ? playerDist <= RPG.radius
+          ? 1000
+          : blastHuman(playerDist, 100)
+        : force(player.position) * 0.6;
+    if (pain > 0 && reached(player.position, 1.1)) this.f.hurt(pain);
   }
 
   /** What a patch of fire does to everything standing in it. */
-  private scorch({ p, radius, mine, over }: Patch) {
+  private scorch({ p, radius, mine, over, source }: Patch) {
     const { gunmen, police, player, crowd } = this.f;
     const inside = (at: Vector3, reach = radius) =>
       Math.abs(at.y - p.y) < 2 && Math.hypot(at.x - p.x, at.z - p.z) < reach;
     const heart = p.clone().setY(p.y + 0.5);
     const reached = (to: Vector3, up: number) => this.f.ballistics.open(heart, to.clone().setY(to.y + up));
-    const weapon = over ? 'vehicle' : 'grenade';
+    const weapon = over ? 'vehicle' : (source ?? 'grenade');
     const murder = (killed: boolean, whom: 'officer' | 'bystander') => {
       if (!killed || !mine) return;
       announce({ type: 'killed', victim: whom, weapon, cause: 'fire' });

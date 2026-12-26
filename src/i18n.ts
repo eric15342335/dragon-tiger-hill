@@ -31,6 +31,7 @@ export const gunName = (gun: Gun) =>
     shotgun: m.gun_shotgun,
     rifle: m.gun_rifle,
     sniper: m.gun_sniper,
+    rpg: m.gun_rpg,
     grenade: m.gun_grenade,
   })[gun]();
 const format = (n: number, options: Intl.NumberFormatOptions) =>

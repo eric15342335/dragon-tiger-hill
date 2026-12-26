@@ -1002,7 +1002,7 @@ export class Game {
     this.effects.shot(s.from, s.to);
     if (d < 90) this.combat.quiet = 0;
     this.audio.cue(
-      s.gun === 'shotgun' || s.gun === 'sniper' || s.gun === 'grenade'
+      s.gun === 'shotgun' || s.gun === 'sniper' || s.gun === 'rpg' || s.gun === 'grenade'
         ? 'shotgun-1'
         : `${s.gun}-${Math.random() < 0.5 ? 1 : 2}`,
       clamp(1 - d / 90) * 0.75,

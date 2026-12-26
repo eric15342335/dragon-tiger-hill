@@ -5,6 +5,7 @@ import {
   Group,
   IcosahedronGeometry,
   InstancedMesh,
+  type Material,
   Matrix4,
   Mesh,
   MeshBasicNodeMaterial,
@@ -13,8 +14,10 @@ import {
   Vector3,
 } from 'three/webgpu';
 
+import { createWarhead } from '../../actors/people/firearm-factory';
 import type { Person } from '../../actors/people/person';
 import type { Vehicle } from '../../actors/vehicles/vehicle';
+import { rocketDrop, RPG } from '../../logic/arms';
 import { burnt } from '../../logic/fire';
 import { Blast } from '../presentation/blast';
 import type { Effects } from '../presentation/effects';
@@ -22,12 +25,14 @@ import type { Ballistics } from './ballistics';
 
 const DOWN = new Vector3(0, -1, 0);
 const UP = new Vector3(0, 1, 0);
+const FORWARD = new Vector3(0, 0, 1);
 const PATCHES = 10;
 const TONGUES = 10;
 const ALIGHT = 8;
 /** Seconds from the throw to the bang, and between two helpings of damage from a fire. */
 const FUSE = 1.7;
 const BEAT = 0.25;
+const ROCKET = { speed: 60, life: 3.5, trail: 0.02 };
 
 export interface Patch {
   p: Vector3;
@@ -37,6 +42,8 @@ export interface Patch {
   mine: boolean;
   /** Height of a wreck that is burning, so that flames stand on top of it, or 0 on open ground. */
   over: number;
+  /** What started the fire, for kill records. */
+  source?: 'grenade' | 'rpg';
 }
 interface Alight {
   left: number;
@@ -47,6 +54,13 @@ interface Bomb {
   v: Vector3;
   fuse: number;
 }
+interface Rocket {
+  mesh: Mesh;
+  v: Vector3;
+  age: number;
+  trail: number;
+  flown: number;
+}
 
 const additive = () =>
   new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false });
@@ -55,24 +69,31 @@ export class Explosives {
   readonly group = new Group();
   readonly patches: Patch[] = [];
   readonly bombs: Bomb[] = [];
+  readonly rockets: Rocket[] = [];
   private readonly alight = new Map<Person, Alight>();
   private readonly flames: InstancedMesh;
   readonly blast = new Blast();
   private readonly body = new IcosahedronGeometry(0.11, 0);
+  private readonly warhead = createWarhead();
   private readonly iron = Object.assign(new MeshBasicNodeMaterial(), { colorNode: vec3(0.03, 0.06, 0.03) });
   private beat = 0;
   private time = 0;
   private readonly m = new Matrix4();
   private readonly s = new Vector3();
   private readonly p = new Vector3();
+  private readonly dir = new Vector3();
 
   onBoom: (at: Vector3) => void = () => undefined;
+  /** Returns the distance to the first person along a rocket step, or null. */
+  onRocketCheck: (from: Vector3, dir: Vector3, range: number) => number | null = () => null;
+  onRocketBoom: (at: Vector3, car: Vehicle | null) => void = () => undefined;
   /** A helping of fire for whoever stands in a patch. */
   onBeat: (patch: Patch) => void = () => undefined;
 
   constructor(
     private readonly ballistics: Ballistics,
     private readonly effects: Effects,
+    private readonly material: Material,
   ) {
     const side = uv().x.sub(0.5).abs().mul(uv().y.add(1));
     this.flames = new InstancedMesh(
@@ -102,14 +123,22 @@ export class Explosives {
       fuse: FUSE,
     });
   }
+  /** Fires a shaped-charge warhead along `dir` from `from`. */
+  launch(from: Vector3, dir: Vector3) {
+    const mesh = new Mesh(this.warhead, this.material);
+    mesh.position.copy(from);
+    mesh.quaternion.setFromUnitVectors(FORWARD, dir);
+    this.group.add(mesh);
+    this.rockets.push({ mesh, v: dir.clone().multiplyScalar(ROCKET.speed), age: 0, trail: 0, flown: 0 });
+  }
   /** Something going up. */
   fireball(at: Vector3) {
     this.blast.burst(at, this.ballistics.floor(at));
   }
   /** Sets the ground alight. The oldest fire goes out when there are too many. */
-  ignite(at: Vector3, radius: number, seconds: number, mine: boolean, over = 0) {
+  ignite(at: Vector3, radius: number, seconds: number, mine: boolean, over = 0, source: 'grenade' | 'rpg' = 'grenade') {
     const p = at.clone().setY(this.ballistics.floor(at));
-    this.patches.push({ p, radius, left: seconds, mine, over });
+    this.patches.push({ p, radius, left: seconds, mine, over, source });
     if (this.patches.length > PATCHES) this.patches.shift();
   }
   /** Someone walks away burning. `again` hurts them once more. */
@@ -156,6 +185,46 @@ export class Explosives {
       this.onBoom(at.clone());
     }
   }
+  private flyRockets(dt: number, own: Vehicle | null) {
+    for (let i = this.rockets.length - 1; i >= 0; i--) {
+      const r = this.rockets[i];
+      const at = r.mesh.position;
+      r.age += dt;
+      r.trail -= dt;
+      const speed = r.v.length();
+      const step = speed * dt;
+      const horiz = Math.hypot(r.v.x, r.v.z) * dt;
+      const drop = rocketDrop(r.flown, step, horiz);
+      const [dx, dy, dz] = [r.v.x * dt, r.v.y * dt - drop, r.v.z * dt];
+      const dist = Math.hypot(dx, dy, dz);
+      this.dir.set(dx, dy, dz).divideScalar(dist || 1);
+      r.mesh.quaternion.setFromUnitVectors(FORWARD, this.dir);
+      const wall = this.ballistics.obstacle(at, this.dir, dist + 0.18, own);
+      const foe = this.onRocketCheck(at, this.dir, dist + 0.18);
+      const hitDist = wall && foe !== null ? Math.min(wall.distance, foe) : (wall?.distance ?? foe);
+      const hitCar = wall && (foe === null || wall.distance <= foe) ? wall.car : null;
+      if (hitDist !== null || r.age >= ROCKET.life) {
+        if (hitDist !== null) at.addScaledVector(this.dir, Math.max(0, hitDist - 0.08));
+        const impact = at.clone();
+        this.group.remove(r.mesh);
+        r.mesh.dispose();
+        this.rockets.splice(i, 1);
+        this.onRocketBoom(impact, hitCar);
+        continue;
+      }
+      at.x += dx;
+      at.y += dy;
+      at.z += dz;
+      r.flown += step;
+      if (r.flown <= RPG.flat && r.trail <= 0) {
+        r.trail = ROCKET.trail;
+        const tail = this.p.copy(at).addScaledVector(this.dir, -0.25);
+        this.effects.puff(tail, 0.38);
+        this.blast.plume(tail, 0, 0.55);
+        this.effects.blaze(at, 12);
+      }
+    }
+  }
 
   private tongue(i: number, at: Vector3, height: number, facing: Quaternion) {
     const flicker = 0.75 + 0.25 * Math.sin(this.time * 17 + i * 2.3);
@@ -166,6 +235,7 @@ export class Explosives {
   update(dt: number, storm: number, facing: Quaternion, ear: Vector3, own: Vehicle | null) {
     this.time += dt;
     this.fly(dt, own);
+    this.flyRockets(dt, own);
     this.beat -= dt;
     const beat = this.beat <= 0;
     if (beat) this.beat = BEAT;

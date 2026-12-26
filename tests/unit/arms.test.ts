@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import {
   type Arms,
+  blastHuman,
+  blastVehicle,
   damage,
   dry,
   fallBack,
@@ -14,7 +16,9 @@ import {
   pull,
   recoil,
   reload,
+  rocketDrop,
   rounds,
+  RPG,
   settle,
   spread,
   steady,
@@ -420,5 +424,54 @@ describe('small print', () => {
     const after = lob(one);
     expect(after && rounds(after, 'grenade')).toBe(0);
     expect(lob({ ...one, wait: 0.1 })).toBeNull();
+  });
+});
+
+describe('rpg', () => {
+  it('carries one loaded warhead and up to four spare in the pockets', () => {
+    const fresh = take(UNARMED, 'rpg', 2);
+    expect(fresh).toMatchObject({ held: 'rpg', loaded: { rpg: 1 }, spare: { rpg: 1 } });
+    expect(take(fresh, 'rpg', 99).spare.rpg).toBe(4);
+  });
+  it('reloads one warhead at a time after firing and orders right after sniper', () => {
+    expect(ORDER.indexOf('rpg')).toBe(ORDER.indexOf('sniper') + 1);
+    const fired = pull(take(UNARMED, 'rpg', 2), true);
+    expect(fired.result).toBe('fire');
+    expect(fired.arms).toMatchObject({ loaded: { rpg: 0 }, spare: { rpg: 1 } });
+    expect(dry(fired.arms)).toBe(false);
+    const reloaded = settle(reload(settle(fired.arms, GUNS.rpg.interval)), GUNS.rpg.reload);
+    expect(reloaded).toMatchObject({ loaded: { rpg: 1 }, spare: { rpg: 0 }, reloading: 0 });
+    expect(dry(pull(reloaded, true).arms)).toBe(true);
+  });
+  it('uses a 7 m blast radius and deals 100 raw vehicle damage with linear falloff', () => {
+    expect(RPG.radius).toBe(7);
+    expect(blastVehicle(0, true)).toBe(100);
+    expect(blastVehicle(3.5, false)).toBe(50);
+    expect(blastVehicle(7, false)).toBe(0);
+  });
+  it('instant-kills humans within 7 m, takes 50% at 9 m, tapers smoothly, and deals 0 from 12 m', () => {
+    for (const max of [60, 100, 600]) {
+      for (const d of [0, 5, 7]) expect(blastHuman(d, max)).toBe(Infinity);
+      expect(blastHuman(9, max)).toBeCloseTo(max * 0.5);
+      expect(blastHuman(12, max)).toBe(0);
+      expect(blastHuman(15, max)).toBe(0);
+    }
+    const samples = [7.5, 8, 9, 10, 11, 11.5].map((d) => blastHuman(d, 100));
+    for (let i = 1; i < samples.length; i++) expect(samples[i]).toBeLessThan(samples[i - 1]);
+  });
+  it('flies flat for 80 m then drops 10 cm per 3 m horizontal after fuel runs out', () => {
+    expect(rocketDrop(0, 80, 80)).toBe(0);
+    expect(rocketDrop(79, 1, 1)).toBe(0);
+    expect(rocketDrop(80, 3, 3)).toBeCloseTo(0.1);
+    expect(rocketDrop(110, 30, 30)).toBeCloseTo(1);
+    expect(rocketDrop(79, 4, 4)).toBeCloseTo(0.1);
+    let dropAt80 = 0;
+    let dropped = 0;
+    for (let i = 0; i < 110; i++) {
+      dropped += rocketDrop(i, 1, 1);
+      if (i === 79) dropAt80 = dropped;
+    }
+    expect(dropAt80).toBe(0);
+    expect(dropped).toBeCloseTo(1);
   });
 });
