@@ -203,12 +203,20 @@ export class Police {
   }
 
   private addGuard(p: Vector3) {
-    const a = this.r.range(0, 6.28);
+    let a = this.r.range(0, 6.28);
     const d = this.r.range(24, 40);
-    const near = { x: p.x + Math.sin(a) * d, y: p.y, z: p.z + Math.cos(a) * d };
-    const at = this.navigation.stand(near);
     const flyweight = this.flyweights.get(this.r.pick(OFFICERS));
-    if (!flyweight || !at || !this.navigation.reaches(at, p)) return;
+    if (!flyweight) return;
+    // Between a hillside and a closed building, only a narrow arc might lead to the player.
+    let at = null;
+    for (let i = 0; i < 8; i++, a += Math.PI / 4) {
+      const spot = this.navigation.stand({ x: p.x + Math.sin(a) * d, y: p.y, z: p.z + Math.cos(a) * d });
+      if (spot && !this.watched(new Vector3().copy(spot)) && this.navigation.reaches(spot, p)) {
+        at = spot;
+        break;
+      }
+    }
+    if (!at) return;
     const agent = this.navigation.enter(at, 5.9, 0.36);
     if (!agent) return;
     const person = new Person(flyweight);
