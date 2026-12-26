@@ -7,7 +7,6 @@ test.use({
   launchOptions: {
     args: [
       '--enable-unsafe-webgpu',
-      '--enable-features=Vulkan',
       '--use-angle=swiftshader',
       '--use-webgpu-adapter=swiftshader',
       '--ignore-gpu-blocklist',
