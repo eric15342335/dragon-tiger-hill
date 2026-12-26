@@ -196,8 +196,11 @@ export class Graphics {
     await parts.reduce((before, slice) => before.then(() => each(slice)), Promise.resolve());
     // all of it at once, for whatever only shows up in company
     for (const [o, mask] of layers) o.layers.mask = mask;
+    // the scene and the shadow maps are drawn once for every frame of the page: without a new one nothing is drawn here
+    await breathe();
     await draw();
     for (const back of undo) back();
+    await breathe();
     redraw();
     this.render();
     this.resize(camera);
