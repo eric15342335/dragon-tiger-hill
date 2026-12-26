@@ -89,6 +89,9 @@ const body = ({ position, forward, speed, model }: Vehicle) => ({
   hz: model.half[2],
 });
 
+/** Living officers are removed once they fall this far behind. */
+const FOOT_RANGE = 85;
+
 export class Police {
   readonly guards: Guard[] = [];
   readonly units: Unit[] = [];
@@ -97,8 +100,8 @@ export class Police {
   onShot: (s: Shot) => void = () => undefined;
   /** Whom they fight besides the player. */
   foes: () => readonly Mark[] = () => [];
-  /** Whether the player would see someone there vanish. */
-  watched: (at: Vector3) => boolean = () => false;
+  /** Whether the player would see someone appear or vanish. */
+  watched: (at: Vector3, far?: number) => boolean = () => false;
   /** Where an officer with nobody to look for goes next. */
   round: (at: Vector3, beat: [number, number] | null) => NonNullable<Guard['beat']> = (at) => ({
     beat: [0, 0],
@@ -211,7 +214,7 @@ export class Police {
     let at = null;
     for (let i = 0; i < 8; i++, a += Math.PI / 4) {
       const spot = this.navigation.stand({ x: p.x + Math.sin(a) * d, y: p.y, z: p.z + Math.cos(a) * d });
-      if (spot && !this.watched(new Vector3().copy(spot)) && this.navigation.reaches(spot, p)) {
+      if (spot && !this.watched(new Vector3().copy(spot), FOOT_RANGE) && this.navigation.reaches(spot, p)) {
         at = spot;
         break;
       }
@@ -524,8 +527,8 @@ export class Police {
       const d = g.person.root.position.distanceTo(p);
       const gone =
         g.dead < 0
-          ? d > 85 || (this.living > force.foot && d > 30)
-          : (d > 85 || (g.dead > 40 && d > 30)) && !this.watched(g.person.root.position);
+          ? d > FOOT_RANGE || (this.living > force.foot && d > 30)
+          : (d > FOOT_RANGE || (g.dead > 40 && d > 30)) && !this.watched(g.person.root.position);
       if (gone) {
         if (g.dead < 0) this.navigation.leave(g.agent);
         g.person.dispose();

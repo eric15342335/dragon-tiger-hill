@@ -109,7 +109,7 @@ export class Combat {
 
   constructor(private readonly f: Field) {
     // however far off, for they are drawn however far off, and a scope brings them near
-    f.gunmen.watched = f.police.watched = ({ x, y, z }) => noticed(f.camera, x, y, z, 0, Infinity);
+    f.gunmen.watched = f.police.watched = ({ x, y, z }, far = Infinity) => noticed(f.camera, x, y, z, 0, far);
     const armed: Record<Side, () => readonly Mark[]> = {
       officer: () => f.police.guards.filter((g) => g.down <= 0).map((g) => g.mark),
       crew: () => f.gunmen.standing.map((g) => g.mark),
