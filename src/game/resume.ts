@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import type { Kind } from '../actors/vehicles/vehicle-model-factory';
 import { U } from '../core/rendering/shared-uniforms';
+import { trace } from '../core/trace';
 import { ORDER, UNARMED } from '../logic/arms';
 import { LEADERS } from '../logic/economy';
 import { PLACES, recess, STAGES } from '../logic/wat';
@@ -177,7 +178,9 @@ function take(): Snapshot | null {
     const text = sessionStorage.getItem(KEY);
     sessionStorage.removeItem(KEY);
     if (text === null) return null;
-    return schema.safeParse(JSON.parse(text)).data ?? null;
+    const kept = schema.safeParse(JSON.parse(text));
+    if (!kept.success) trace('resume refused', kept.error.message);
+    return kept.data ?? null;
   } catch {
     return null;
   }
