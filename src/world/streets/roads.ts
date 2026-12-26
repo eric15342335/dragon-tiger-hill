@@ -243,7 +243,7 @@ const needsAccess = ([x, , z]: V3) =>
   (x > -67 && x < -53 && z > -67 && z < -61) ||
   (x > 398 && x < 412 && z < -226 && z > -235) ||
   (x > -316 && x < -293 && z > -164 && z < -131) || // The Westwood
-  (x > 358 && x < 368 && z > -61 && z < -53) || // shop entrance above Eastern Street
+  (x > 358 && x < 384 && z > -62 && z < -53) || // shop entrances above Eastern Street
   (x > 325 && x < 343 && z > -81 && z < -69) ||
   (x > 128 && x < 168 && z > -86 && z < -73); // King's College
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
@@ -285,8 +285,10 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
       both(rubble, lift(w0, -0.6), lift(q0, -0.6), lift(q0, A), lift(w0, A), [0, 0, 0.5, A]);
       triQuad(lift(w0, -0.6), lift(q0, -0.6), lift(q0, A), lift(w0, A));
     }
-    if (here.kind === 'rail' && (list[i - 1]?.kind !== 'rail' || next?.kind !== 'rail'))
+    if (here.kind === 'rail' && (list[i - 1]?.kind !== 'rail' || next?.kind !== 'rail')) {
       both(kerb, lift(w0, -1.2), lift(q0, -4), lift(q0, 0.42), lift(w0, 0.42));
+      triQuad(lift(w0, -1.2), lift(q0, -4), lift(q0, 0.42), lift(w0, 0.42));
+    }
     if (!next || next.kind !== here.kind) continue;
     const [w1, q1, B] = [at(r, i + 1, s * e), at(r, i + 1, s * (e + 0.5)), next.height];
     if (here.kind === 'wall') {
@@ -306,6 +308,8 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
     }
     both(kerb, lift(w1, -1.2), lift(w0, -1.2), lift(w0, 0.42), lift(w1, 0.42));
     both(kerb, lift(q1, -4), lift(q0, -4), lift(q0, 0.42), lift(q1, 0.42));
+    // The concrete back extends below the upright barrier on a steep bank.
+    triQuad(lift(q1, -4), lift(q0, -4), lift(q0, 0.42), lift(q1, 0.42));
     // twisted on a slope, so both faces must fold along the same diagonal
     k.sheet(kerb, lift(w1, 0.42), lift(w0, 0.42), lift(q0, 0.42), lift(q1, 0.42));
     for (const y of [0.74, 1.05]) k.sheet(steel, lift(w0, y), lift(w1, y), lift(w1, y + 0.06), lift(w0, y + 0.06));
