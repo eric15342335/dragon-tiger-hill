@@ -18,7 +18,7 @@ import { cornerRound, shove } from '../../logic/collision';
 import { clamp, damp, wrapPi } from '../../logic/math';
 import type { Stretch } from '../../logic/network';
 import { swerve } from '../../logic/swerve';
-import { STEP } from '../../world/layout';
+import { roadsNear, STEP } from '../../world/layout';
 import type { NavigationFacade, Spot } from '../navigation/navigation-facade';
 import type { Ballistics, Fighter, Mark, Shot } from './ballistics';
 
@@ -207,6 +207,9 @@ export class Police {
 
   /** Somewhere out of your view to come from. Between large buildings most places are inside one of them. */
   private approach(p: Vector3): Spot | null {
+    // nobody turns up on a roof or an elevated road that has no way up from the street
+    const [{ road, i }] = roadsNear(p.x, p.z, 2000);
+    if (!this.navigation.reaches(p, { x: road.x[i], y: road.y[i], z: road.z[i] })) return null;
     for (let tries = 0; tries < 8; tries++) {
       const a = this.r.range(0, 6.28);
       const d = this.r.range(24, 40);

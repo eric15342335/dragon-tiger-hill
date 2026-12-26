@@ -305,3 +305,27 @@ test('officers reach the narrow forecourt from outside the camera view', async (
     for (const officer of officers) expect(officer).toEqual({ visible: false, reachable: true });
   }
 });
+
+test('officers on foot stay off an elevated road that has no way up', async ({ play, page }) => {
+  await ready(play);
+  const came = await page.evaluate(() => {
+    const { game } = window;
+    const { player, police } = game;
+    police.onShot = () => undefined;
+    const most = (x: number, y: number, z: number) => {
+      police.clear();
+      player.teleport(x, y, z, 0);
+      game['heat'](20);
+      let n = 0;
+      for (let i = 0; i < 240; i++) {
+        game.tick(1 / 30);
+        n = Math.max(n, police.guards.length);
+      }
+      return { n, y: Math.round(player.position.y) };
+    };
+    // Connaught Road West, and Route 4 above it
+    return [most(0, 3.9, -312), most(0, 15.6, -312)];
+  });
+  expect(came[0].n).toBeGreaterThan(0);
+  expect(came[1]).toEqual({ n: 0, y: 15 });
+});

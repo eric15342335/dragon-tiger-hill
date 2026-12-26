@@ -131,7 +131,8 @@ export class NavigationFacade {
   /** Whether there is a way on foot from one place to another. */
   reaches(from: Spot, to: Spot): boolean {
     const end = this.path(from, to).at(-1);
-    return end !== undefined && Math.hypot(end.x - to.x, end.z - to.z) < 2.5;
+    // a road straight below a bridge is not the end of the way to it
+    return end !== undefined && Math.hypot(end.x - to.x, end.z - to.z) < 2.5 && Math.abs(end.y - to.y) < 3;
   }
   enter(p: Spot, speed: number, radius = 0.34, filter = ANYWHERE): CrowdAgent | null {
     const at = this.stand(p);
