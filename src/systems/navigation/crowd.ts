@@ -375,15 +375,18 @@ export class Crowd {
       }
       const corner = cornerRound(out ?? here, c.local(goal), c.model.half, open);
       const via = corner ? this.navigation.stand(c.beside(corner, p.y)) : null;
-      w.resume = via ? goal : null;
+      // past the last corner too, or the zebra would lead them back under the bumper
+      w.resume = goal;
       this.stray(w);
       w.agent.requestMoveTarget(via ?? goal);
     }
-    if (near || !w.resume) return;
-    // the vehicle drove off while they were on their way round it
-    const there = w.agent.target();
-    if (Math.hypot(p.x - there.x, p.z - there.z) >= 0.9) return;
+    if (!w.resume) return;
+    // until they are there, or the vehicle is behind them or drove off while they were on their way round it
     const goal = w.resume;
+    const there = w.agent.target();
+    const arrived = Math.hypot(p.x - there.x, p.z - there.z) < 0.9;
+    const onward = Math.hypot(goal.x - there.x, goal.z - there.z) < 0.9;
+    if (near ? !arrived || !onward : !arrived && !onward) return;
     w.resume = null;
     this.stray(w);
     w.agent.requestMoveTarget(goal);
