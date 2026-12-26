@@ -170,7 +170,7 @@ export class VehicleRegistry {
       for (const pane of v.mesh.children) pane.visible = away <= 40;
       // A passing double-decker can enclose the chase camera. Don't draw its inside walls over Kit.
       const inside = away < 12 && v.pierce(eye, v.forward) === 0;
-      v.mesh.visible = from < 420 && !inside;
+      v.mesh.visible = from < Number(v.mesh.userData['reach']) && !inside;
       if (inside) continue;
       if (from < 65 && !v.burnt) this.lettering?.add(v);
       if (from < WHEEL_REACH + 3) v.writeWheels(this.wheelPool, away < WHEEL_DETAIL);
