@@ -241,6 +241,7 @@ const underFlyover = (p: V3) =>
   roadsNear(p[0], p[2], 12, true).some((n) => Math.abs(n.y - p[1]) < 4 && n.d < n.road.hw + 1.4);
 const needsAccess = ([x, , z]: V3) =>
   (x > -67 && x < -53 && z > -67 && z < -61) ||
+  (x > -197 && x < -189 && z > -53 && z < -47) || // HKU Station C1
   (x > 398 && x < 412 && z < -226 && z > -235) ||
   (x > -316 && x < -293 && z > -164 && z < -131) || // The Westwood
   (x > 358 && x < 384 && z > -62 && z < -53) || // shop entrances above Eastern Street

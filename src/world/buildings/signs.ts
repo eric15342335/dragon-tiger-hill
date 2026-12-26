@@ -98,6 +98,8 @@ export const HORIZONTAL: SignDef[] = [
   { zh: '譚榮芬創科翼', en: 'TAM WING FAN INNOVATION WING', c: '#263135', bg: '#c4d3d3' },
   { zh: '譚榮芬創科翼二期', en: 'TAM WING FAN INNOVATION WING TWO', c: '#f6f1dd', bg: '#272524' },
   { zh: '香港大學校園', en: 'THE UNIVERSITY OF HONG KONG', c: '#503b2d', bg: '#eee6d9' },
+  { zh: '香港大學', en: 'The University of Hong Kong', c: '#fbf4dd', bg: '#322c28' },
+  { zh: '徐展堂樓', en: 'T.T. TSUI BUILDING', c: '#302927', bg: '#ded7c8' },
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */

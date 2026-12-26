@@ -73,6 +73,8 @@ reserve(166, 200, 127, 159);
 reserve(197, 245, 107, 153);
 reserve(234, 252, -14, 14);
 reserve(-359, -242, -296, -261);
+// HKU Station C1 lift tower and stairs.
+reserve(-205, -187, -70, -50);
 // Clear the full gliding corridor, including the outer edges of the rings.
 reserve(-219, -197, -299, -82);
 // The outside of the bend is a steep cutting, not a building site.

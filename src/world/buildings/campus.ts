@@ -30,6 +30,7 @@ import {
   steps,
   STONE,
 } from './arch';
+import { buildCampusAccess, tsuiEntrance } from './campus-access';
 import { buildHillside } from './campus-hillside';
 import { buildScience } from './campus-science';
 import { fac } from './facade';
@@ -143,6 +144,14 @@ function museum(k: GeometryBuilder) {
           if (side || x) sash(k, x, 0.95, 0.09, 0.8, 1.85, x + side);
           sash(k, x, 4.32, 0, 1.43, 2.7, x + side, !x, STONE);
           sash(k, x, 8.89, 0, 1.43, 2.35, x + side + 0.9, false, STONE);
+          // The tall museum sashes are divided into small panes.
+          for (const [y, height] of [
+            [4.32, 2.7],
+            [8.89, 2.35],
+          ]) {
+            for (const dx of [-0.36, 0.36]) k.box(IRON, x + dx, y, 0.078, 0.034, height, 0.04);
+            for (let i = 1; i < 5; i++) k.box(IRON, x, y + (height * i) / 5, 0.083, 1.43, 0.04, 0.04);
+          }
         }
         for (const x of [-4.5, -1.5, 1.5, 4.5]) k.box(STONE, x, 3.76, 0.06, 0.46, 8.4, 0.16);
         cornice(k, -4.5, 4.5, 3.67, 0, 0.5);
@@ -169,15 +178,7 @@ function museum(k: GeometryBuilder) {
     );
     pool(k, 0, 11, 13, '#ffbf74');
   });
-  // The brick T.T. Tsui tower stands on the east side of the old museum.
-  k.at(226, 55, 11, Math.PI, () => {
-    modern(k, { w: 14, d: 18, h: 46, wall: hex('#b77462'), cell: [3.5, 3.7, 1.8, 2.3], seed: 0.84, pilotis: 5 });
-    k.box(PLASTER, 0, 4.5, 8.6, 14.2, 0.64, 2.6);
-    for (const x of [-6, 6]) k.box(PLASTER, x, 5, 9, 0.65, 41, 0.5);
-    k.at(0, 0, 11, 0, () => steps(k, 8, 1.7, 4, STONE));
-    k.box(STONE, 0, 0, 6.2, 8, 1.7, 1.6);
-    solid(k, 0, 0, 6.2, 8, 1.7, 1.6);
-  });
+  tsuiEntrance(k);
 }
 
 function modernBlocks(k: GeometryBuilder) {
@@ -708,6 +709,7 @@ export function buildCampus(k: GeometryBuilder) {
   k.at(MAIN.x, MAIN.y, MAIN.z, Math.PI, () => mainBuilding(k));
   hungHingYing(k);
   museum(k);
+  buildCampusAccess(k);
   mainLibrary(k);
   modernBlocks(k);
   centennial(k);

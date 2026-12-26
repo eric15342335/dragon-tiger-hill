@@ -577,7 +577,8 @@
           "date": "2014-01-07",
           "side": "Front, straight on from below",
           "use": "Three bays, windows, door and pilasters",
-          "used": false,
+          "used": true,
+          "evidence": "Added the fine divisions across the two rows of upper sash windows and compared the position of the adjoining tower.",
           "checked": true
         }
       ],
@@ -2138,16 +2139,92 @@
           "date": "2012-03-07",
           "side": "Entrance",
           "use": "Steps and canopy beside the museum",
-          "used": false,
+          "used": true,
+          "checked": true,
+          "evidence": "The entrance has a broad stair, recessed doors, metal canopy, blue rails and a stone surround."
+        },
+        {
+          "page": "https://www.amo.gov.hk/filemanager/amo/common/form/dminfo/DM118_Related_Information_En.pdf",
+          "download": null,
+          "kind": "text",
+          "author": "Antiquities and Monuments Office",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Fung Ping Shan Building, east wing",
+          "use": "Where the passage meets the museum",
+          "used": true,
+          "evidence": "museumBridge meets the east lift on the uppermost museum floor. The new stair fits beside the T.T. Tsui tower.",
+          "checked": true
+        },
+        {
+          "page": "https://umag.hku.hk/about/history/",
+          "download": null,
+          "kind": "text",
+          "author": "University Museum and Art Gallery, HKU",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Link between the two buildings",
+          "use": "Bridge and second lift added in 2013",
+          "used": true,
+          "evidence": "These entrances connect to a covered gallery. Exhibition halls and lift doors stay closed.",
           "checked": true
         }
       ],
       "game": {
-        "x": 226,
+        "x": 228,
         "z": 11,
-        "from": [217, -6]
+        "from": [222.8, -3]
       },
-      "source": "src/world/buildings/campus.ts#museum"
+      "source": "src/world/buildings/campus-access.ts#tsuiEntrance"
+    },
+    {
+      "id": "hku-station-c1",
+      "name": "HKU Station, exit C1",
+      "zh": "香港大學站 C1 出口",
+      "lat": 22.2844548,
+      "lon": 114.1346392,
+      "references": [
+        {
+          "page": "https://www.scifac.hku.hk/f/event/7512/16227/Direction_from_MTR_to_Large_Moot_Court.pdf",
+          "download": null,
+          "kind": "photo",
+          "author": "HKU Faculty of Science",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "C1 tower and footbridge, page 2",
+          "use": "Lift landing and silver canopy. Looking uphill, salmon parapet on the left and glass on the right.",
+          "used": true,
+          "evidence": "station and crossing put the lift behind the glass screen on the north side and carry the covered walk over Pok Fu Lam Road.",
+          "checked": true
+        },
+        {
+          "page": "https://web.edu.hku.hk/f/page/680/MTR%20HKU%20C1%20to%20RHT.pdf",
+          "download": null,
+          "kind": "plan",
+          "author": "HKU Faculty of Education",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Approach to campus",
+          "use": "Route map on page 1, overhead university sign and pale bridge ceiling in the photographs on page 2",
+          "used": true,
+          "evidence": "The short turn links the public stair beside the lift doors to the north end of the deck.",
+          "checked": true
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/wheelchair-friendly-routes-hku-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Routes 1 and 9",
+          "use": "C1 approaches Centennial at LG1. The separate museum route meets T.T. Tsui at 1/F.",
+          "used": true,
+          "evidence": "The podium is above the crossing. Stairs substitute for lifts and escalators, with heights adapted to the game road.",
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": -198.6,
+        "z": -63.1,
+        "from": [-195, -49]
+      },
+      "source": "src/world/buildings/campus-access.ts#station"
     },
     {
       "id": "knowles",
