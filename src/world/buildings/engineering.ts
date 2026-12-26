@@ -170,7 +170,8 @@ function stationApproach(k: GeometryBuilder) {
     ramp(...k.world(...at(0, 0)), ...k.world(...at(0, 1)), edge);
     // The station canopy projects over the first metre of the approach.
     const from = 1.45 / run;
-    k.sheet(glass, at(edge, from, 3.4), at(-edge, from, 3.4), at(-edge, 1, 3.4), at(edge, 1, 3.4));
+    const roof: Style = { mat: 'glass', c: hex('#d8dfdc'), a: [0.87, 0.04, 0.18, 0] };
+    k.sheet(roof, at(edge, from, 3.4), at(-edge, from, 3.4), at(-edge, 1, 3.4), at(edge, 1, 3.4));
     // The lower walkway looks straight into the end of the embankment.
     k.quad(terracotta, [-edge, -0.8, run], [edge, -0.8, run], at(edge, 1), at(-edge, 1), [0, 0, width, 0.8 + rise]);
     for (const side of [-1, 1]) {
@@ -190,6 +191,8 @@ function stationApproach(k: GeometryBuilder) {
       k.sheet(glass, at(bar, 0, 0.11), at(bar, 1, 0.11), at(bar, 1, 0.99), at(bar, 0, 0.99));
       k.sheet(rail, at(bar, 0, 0.99), at(bar, 1, 0.99), at(bar, 1, 1.07), at(bar, 0, 1.07));
       k.sheet(cream, at(bar, from, 3.2), at(bar, 1, 3.2), at(bar, 1, 3.42), at(bar, from, 3.42));
+      k.sheet(roof, at(bar, from, 2.84), at(bar, 1, 2.84), at(bar, 1, 3.2), at(bar, from, 3.2));
+      k.sheet(rail, at(bar, from, 2.78), at(bar, 1, 2.78), at(bar, 1, 2.84), at(bar, from, 2.84));
       for (let i = 0; i < sections; i++) {
         const t = i / sections,
           next = (i + 1) / sections;
@@ -203,6 +206,7 @@ function stationApproach(k: GeometryBuilder) {
       solid(k, 0, -0.8, t * run, width, 0.8 + (i * rise) / sections, run / sections);
       k.box(cream, ...at(0, t, 3.15), width, 0.25, 0.2);
       k.box(lamp, ...at(0, t, 3.09), 1.66, 0.06, 0.14);
+      if (i > 0) k.box(cream, ...at(0, i / sections, 3.28), width, 0.12, 0.085);
     }
   });
 }
@@ -214,7 +218,13 @@ function hakingPassage(k: GeometryBuilder) {
     const wall: Style = { mat: 'brick', c: [1.31, 1.7, 1.97] };
     block(k, bronze, 0, -0.4, -0.76, 6.72, 0.4, 1.52);
     block(k, paving, 0, -0.4, -5.91, 6.72, 1.08, 8.78);
-    for (let i = 0; i < 4; i++) block(k, terracotta, -0.56, 0, -(i + 0.5) * 0.38, 4.56, (i + 1) * 0.17, 0.38);
+    const step = paint('#ce8956', 0.67, 0.04, 0.25);
+    const nosing = paint('#ecbb84', 0.6, 0.1, 0.37);
+    for (let i = 0; i < 4; i++) {
+      const y = (i + 1) * 0.17;
+      block(k, step, -0.56, 0, -(i + 0.5) * 0.38, 4.56, y, 0.38);
+      k.box(nosing, -0.56, y, -i * 0.38 - 0.032, 4.53, 0.009, 0.064, 'b');
+    }
     ramp(...k.world(-0.56, 0, 0.19), ...k.world(-0.56, 0.68, -1.33), 2.28);
     for (const z of [0, -0.76, -1.52]) k.box(rail, -0.56, (-z * 0.68) / 1.52, z, 0.056, 1, 0.056);
     k.sheet(rail, [-0.56, 0.98, 0], [-0.56, 1.04, 0], [-0.56, 1.72, -1.52], [-0.56, 1.66, -1.52]);
