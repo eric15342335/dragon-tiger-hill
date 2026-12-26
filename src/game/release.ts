@@ -21,8 +21,11 @@ const calm = ({ combat, director, gunmen }: Game) =>
   combat.quiet > 9 &&
   !combat.scoped;
 
+/** Which release this page is. The single file does not say. */
+export const version = () => document.querySelector<HTMLMetaElement>('meta[name=version]')?.content;
+
 export function watch(game: Game) {
-  const own = document.querySelector<HTMLMetaElement>('meta[name=version]')?.content;
+  const own = version();
   // the single file has no version and nowhere to ask
   if (!own) return;
   let newest = own;

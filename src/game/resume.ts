@@ -9,7 +9,9 @@ import { PLACES, recess, STAGES } from '../logic/wat';
 import { flow, phase } from '../state/flow-machine';
 import { HeatState, Vitals, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
+import type { Spot } from '../systems/navigation/navigation-facade';
 import type { Game } from './game';
+import { version } from './release';
 import { MISSIONS, TARGETS } from './story';
 
 const KEY = 'dragon-tiger-hill-resume';
@@ -43,6 +45,8 @@ const job = z.object({
   metres: z.number(),
 });
 const schema = z.object({
+  /** Which release set this aside. */
+  release: z.string().optional(),
   at: spot,
   heading: z.number(),
   /** In the air, where nobody can be put back. */
@@ -103,6 +107,7 @@ function snapshot(game: Game): Snapshot {
   const v = player.vehicle;
   const prop = [...director.props].find(([, car]) => car === v)?.[0] ?? null;
   return schema.parse({
+    release: version(),
     at: player.position,
     heading: player.heading,
     // a failed attempt still waiting on its fade goes back to the checkpoint too
@@ -202,10 +207,14 @@ export function resume(game: Game) {
   // a chase or a flight cannot be picked up half way, so those go back to where they can be tried from
   const steps = story && MISSIONS[story.chapter]?.steps;
   const step = steps?.[story?.run.step ?? 0];
-  const again = story !== null && (step?.kind === 'chase' || kept.aloft);
-  const at = again ? story.checkpoint : (kept.aloft && game.navigation.rescue(kept.at)) || kept.at;
+  // a newer release may have put a building there
+  const clear = <T extends Spot>(q: T): T =>
+    kept.release === version() || game.navigation.open(q) ? q : { ...q, ...game.navigation.rescue(q) };
+  const built = clear(kept.at) !== kept.at;
+  const again = story !== null && (step?.kind === 'chase' || kept.aloft || built);
+  const at = again ? clear(story.checkpoint) : (kept.aloft && game.navigation.rescue(kept.at)) || clear(kept.at);
   player.teleport(at.x, at.y, at.z, kept.heading);
-  if (car && !again) {
+  if (car && !again && !built) {
     if (car.kind === 'tram') {
       const tram = game.traffic.restoreTram(car, car.heading);
       if (tram) {
@@ -229,7 +238,7 @@ export function resume(game: Game) {
     director.resume(
       story.chapter,
       { ...run, status: 'active' },
-      story.checkpoint,
+      clear(story.checkpoint),
       story.van,
       again ? null : story.fight,
     );

@@ -91,6 +91,30 @@ test('changing graphics keeps the time spent out of police sight', async ({ page
   expect((await play.run(2)).heat).toBeLessThan(8);
 });
 
+test('an update that has put a building where you stood puts you back in the open', async ({ page, play }) => {
+  await ready(play);
+  const inside = [6, 56, -45];
+  const before = await page.evaluate(([x, y, z]) => {
+    const { navigation, player } = window.game;
+    player.teleport(x, y, z);
+    return navigation.open({ x, y, z });
+  }, inside);
+  expect(before).toBe(false);
+  // as if an older release had set it aside
+  await page.addInitScript(() => {
+    const key = 'dragon-tiger-hill-resume';
+    const kept = sessionStorage.getItem(key);
+    if (kept) sessionStorage.setItem(key, JSON.stringify({ ...JSON.parse(kept), release: 'older' }));
+  });
+  await reload(play);
+  const after = await page.evaluate(() => {
+    const { navigation, player } = window.game;
+    return { open: navigation.open(player.position), at: player.position.toArray() };
+  });
+  expect(after.open).toBe(true);
+  expect(Math.hypot(...after.at.map((v, i) => v - (inside[i] ?? 0)))).toBeGreaterThan(1);
+});
+
 test('changing graphics keeps the time since the last wound', async ({ page, play }) => {
   await ready(play);
   await page.evaluate(() => {
