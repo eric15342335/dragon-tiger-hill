@@ -38,6 +38,11 @@ describe('shelter', () => {
     expect(a.top).toEqual(b.top);
     expect(Math.max(...a.top)).toBe(9);
   });
+  it('ignores a triangle squashed to a single point', () => {
+    const c = field();
+    lay(c, [0.25, 3, 0.25, 0.25, 3, 0.25, 0.25, 3, 0.25], [0, 1, 2]);
+    expect(above(c, 0.25, 0.25)).toBe(OPEN);
+  });
   it('covers exactly the area of a slab, whichever way its triangles wind', async () => {
     await fc.assert(
       fc.property(fc.integer({ min: -9, max: 0 }), fc.integer({ min: 1, max: 9 }), fc.boolean(), (from, to, turn) => {

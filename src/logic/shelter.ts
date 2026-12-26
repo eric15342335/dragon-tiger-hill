@@ -28,7 +28,7 @@ export function lay(c: Cover, p: ArrayLike<number>, index: ArrayLike<number>) {
     const [vx, vy, vz] = [p[k] - ax, p[k + 1] - ay, p[k + 2] - az];
     // twice the area as seen from above, which is next to nothing for a wall
     const flat = ux * vz - uz * vx;
-    if (Math.abs(flat) < 0.3 * Math.hypot(uy * vz - uz * vy, flat, ux * vy - uy * vx)) continue;
+    if (Math.abs(flat) <= 0.3 * Math.hypot(uy * vz - uz * vy, flat, ux * vy - uy * vx)) continue;
     const from = (a: number, u: number, v: number, min: number) =>
       Math.max(0, Math.ceil((a + Math.min(0, u, v) - min) / c.cell - 0.5));
     const to = (a: number, u: number, v: number, min: number, n: number) =>
