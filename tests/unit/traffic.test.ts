@@ -206,9 +206,13 @@ it('lets one after the other over a junction, and the tram first', () => {
   const world = new World({ x: 0, y: 0, z: 0 });
   const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
   const traffic = new Traffic(registry, new PerspectiveCamera(), 0);
-  const [tram] = traffic.drivers;
-  traffic.drivers.length = 1;
-  Object.assign(tram, { s: 208, v: 7.5 });
+  const tram = traffic.drivers.find((d) => d.tram && d.dir === -1);
+  if (!tram) throw new Error('No westbound tram');
+  traffic.drivers.splice(0, traffic.drivers.length, tram);
+  // Approach from the east so that the Water Street stop is beyond the junction.
+  // Let the tram approach the same junction as the three cars, from 40 metres back.
+  const crossing = NET.getEdgeAttribute(street('DVR', 'HIL', 'WAT'), 'to');
+  Object.assign(tram, { s: crossing + 40 / STEP, v: 7.5 });
   const cars = [
     drive(traffic, registry, 'taxi', street('WAT', 'QRW', 'DVR'), 50),
     drive(traffic, registry, 'bus', street('WAT', 'CRW', 'DVR'), 50),

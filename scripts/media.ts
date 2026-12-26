@@ -45,7 +45,7 @@ const SHOTS: readonly Shot[] = [
   { name: 'sai-ying-pun-station', eye: [405, 3, -215], at: [405, 3, -238], minutes: NOON },
   // streets
   { name: 'centre-street', eye: [270, 3, -220], at: [270, 6, -140], minutes: NOON },
-  { name: 'water-street', eye: [-20, 3, -196], at: [-20, 4, -140], minutes: NOON },
+  { name: 'water-street', eye: [82, 3, -196], at: [73, 4, -140], minutes: NOON },
   { name: 'third-street', eye: [-48, 3, -147], at: [10, 3, -145], minutes: NOON },
   { name: 'connaught-road-west', eye: [-120, 3, -312], at: [-60, 3, -312], minutes: NOON },
   { name: 'tram-depot', eye: [-297, 3, -245], at: [-340, 3, -251], minutes: NOON, ride: ['tram', -316, -249, -1.57] },

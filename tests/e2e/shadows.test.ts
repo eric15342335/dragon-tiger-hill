@@ -97,7 +97,7 @@ test('your contact shadow lies on the flyover you stand on, not on the street be
       if (who === player.person) ground = at.y;
       return footing(who, at);
     };
-    player.teleport(-204, 33.2, -140, 0);
+    player.teleport(-170, 33.2, -140, 0);
     for (let i = 0; i < 30; i++) game.tick(1 / 60);
     return player.position.y - ground;
   });

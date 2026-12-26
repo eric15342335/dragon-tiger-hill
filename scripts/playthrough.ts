@@ -49,7 +49,8 @@ const bot = await game.page.evaluateHandle(() => {
       const dir = s.to >= s.from ? 1 : -1;
       const points: Point[] = [];
       for (let i = s.from; (s.to - i) * dir >= 0; i += dir * 2) {
-        const q = onRoad(s.road, i, -dir * 1.7);
+        // Use the outer lane under Route 4. A minibus 1.7 m from the centre line clips its piers.
+        const q = onRoad(s.road, i, -dir * (s.road === 'CRW' ? 5.9 : 1.7));
         points.push([q.x, q.z]);
       }
       return points;
@@ -115,10 +116,10 @@ const bot = await game.page.evaluateHandle(() => {
   };
   const hideouts: Spot[] = [
     { x: 269, y: 39, z: -69 },
-    { x: 160, y: 41, z: -74 },
+    { x: 160, y: 41.6, z: -69 },
     { x: 178, y: 24, z: -143 },
-    { x: -20, y: 24, z: -145 },
-    { x: -205, y: 4.4, z: -250 },
+    { x: 73, y: 24, z: -145 },
+    { x: -144, y: 4.4, z: -250 },
   ];
   /** Walks to the nearest vehicle that will do and gets in. */
   const fetch = (i: ReturnType<typeof read>, wanted: (kind: string, v: object) => boolean, tapped: boolean) => {

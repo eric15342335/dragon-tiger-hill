@@ -1069,9 +1069,9 @@
         }
       ],
       "game": {
-        "x": -204,
+        "x": -170,
         "z": -140,
-        "from": [-215, -190]
+        "from": [-160, -190]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1108,9 +1108,9 @@
         }
       ],
       "game": {
-        "x": -206,
+        "x": -150,
         "z": -222,
-        "from": [-205, -300]
+        "from": [-143, -249]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1147,9 +1147,9 @@
         }
       ],
       "game": {
-        "x": -20,
+        "x": 80,
         "z": -110,
-        "from": [-20, -184]
+        "from": [82, -184]
       },
       "source": "src/world/layout.ts#DEFS"
     },

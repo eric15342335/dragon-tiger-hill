@@ -321,7 +321,8 @@ test('a tram waits at the end of the line and never turns round in front of anyo
     const { player, traffic } = game;
     const tram = traffic.drivers.find((d) => d.tram && d.dir === 1);
     if (!tram) throw new Error('no tram');
-    player.teleport(440, 4.6, -238, Math.PI / 2);
+    const berth = streets.onRoad('DVR', 459, 11);
+    player.teleport(berth.x, berth.y + 0.2, berth.z, Math.PI / 2);
     game.rig.snap(player.position, Math.PI / 2);
     tram.s = 445;
     const start = streets.onRoad('DVR', tram.s, tram.lane);

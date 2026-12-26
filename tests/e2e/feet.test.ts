@@ -98,8 +98,8 @@ test('people keep their feet on the ground when they run up a steep street', asy
     const w = crowd.walks.find((o) => o.dead < 0 && !o.odd && o.smoke === undefined);
     // the pavement of Water Street, from the foot of its steepest part to the top
     const [from, to] = [
-      { x: -17.9, y: 14.5, z: -176 },
-      { x: -17.9, y: 23.5, z: -153 },
+      { x: 86.3, y: 14.5, z: -176 },
+      { x: 79.1, y: 23.5, z: -153 },
     ].map((p) => navigation.stand(p));
     if (!w || !from || !to) throw new Error('nobody to run, or nowhere');
     w.agent.teleport(from);

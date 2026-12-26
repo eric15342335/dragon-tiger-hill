@@ -60,7 +60,7 @@ export const TARGETS: Record<string, { x: number; y: number; z: number }> = {
   roof: SPOTS.liftRoof,
   pier: SPOTS.pier,
   stone: SPOTS.stone,
-  minibus: { x: -20, y: 12, z: -205 },
+  minibus: { x: 74, y: 12.2, z: -200 },
   farm: SPOTS.farm,
   yard: { x: 118, y: 3.4, z: -322 },
   /** Moves to wherever the van comes to a halt. */
@@ -73,20 +73,20 @@ export const syncTargets = () => {
 
 export const COURSES: Record<string, readonly (readonly [number, number, number])[]> = {
   drops: [
-    [-20, 8, -222],
-    [-205, 4.4, -250],
+    [72, 6.9, -225],
+    [-144, 4.4, -250],
     [-318, 4.4, -250],
     [-430, 8, -222],
     [-414, 40, -50],
     [-300, 50, 8],
     [-100, 47, -51],
-    [160, 41, -74],
+    [160, 41.6, -69],
     [178, 24, -143],
     [273, 7.4, -224],
     [275, 4.4, -284],
     [188, 3.6, -312],
   ],
-  // straight down the gap over the Hill Road Flyover, the one line off the roof that clears every building
+  // straight down the gap beside the Hill Road Flyover, the one line off the roof that clears every building
   sky: [
     [-212, 98, 22],
     [-212, 87, -34],
@@ -307,7 +307,7 @@ export const LANDMARKS: readonly {
     id: 'flyover',
     name: 'Hill Road Flyover',
     zh: '山道天橋',
-    x: -204,
+    x: -170,
     y: 33,
     z: -140,
     r: 90,

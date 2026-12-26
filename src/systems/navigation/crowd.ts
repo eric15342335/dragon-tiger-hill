@@ -353,10 +353,15 @@ export class Crowd {
         return { along: x * fx + z * fz, across: x * fz - z * fx };
       };
       const here = local(p);
-      const out = pushOut(here.along, here.across, c.model.half, 0.4);
+      // A clipped corner can steer a walker back against the side. Do not reset
+      // their velocity every tick while they still have room to slide past.
+      const out =
+        w.resume && !pushOut(here.along, here.across, c.model.half, 0.35)
+          ? null
+          : pushOut(here.along, here.across, c.model.half, 0.4);
       const there = w.agent.target();
-      // at the corner it was making for, so on to the next one
-      const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.9;
+      // Corners are 0.9 m from the body. Leave 0.4 m clear before turning.
+      const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.5;
       if (!out && !rounded) continue;
       const at = ({ along, across }: { along: number; across: number }) => ({
         x: c.position.x + fx * along + fz * across,
@@ -370,7 +375,15 @@ export class Crowd {
         w.person.root.position.set(to.x, w.person.root.position.y, to.z);
         p = w.agent.position();
       }
-      const corner = cornerRound(out ?? here, local(goal), c.model.half);
+      const destination = local(goal);
+      let corner = cornerRound(out ?? here, destination, c.model.half);
+      // Walk beyond the far side before the pavement filter can turn us back towards a blocked zebra.
+      const side = Math.sign(destination.across);
+      const width = c.model.half[0];
+      const past = side * here.across - width;
+      if (!corner && rounded && past > 0.35 && past < 2 && Math.abs(destination.across) > width + 3) {
+        corner = { along: here.along, across: side * (width + 3) };
+      }
       const via = corner ? this.navigation.stand(at(corner)) : null;
       w.resume = via ? goal : null;
       this.stray(w);

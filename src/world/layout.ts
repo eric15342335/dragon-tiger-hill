@@ -62,8 +62,9 @@ const DEFS: RoadDef[] = [
       [-430, -245, 4.4],
       [-394, -250, 4.4],
       [-355, -250, 4.4],
-      [-205, -250, 4.4],
+      [-144, -250, 4.4],
       [0, -250, 4.4],
+      [62, -252, 4.4],
       [88, -251, 4.4],
       [128, -256, 4.4],
       [150, -259, 4.4],
@@ -85,10 +86,11 @@ const DEFS: RoadDef[] = [
     pts: [
       [-472, -194, 12],
       [-300, -190, 12],
+      [-156, -194, 12],
       [-100, -196, 12],
       [20, -192, 12],
       [60, -192, 12],
-      [85, -192, 12],
+      [82, -192, 12],
       [125, -210, 9.5],
       [180, -226, 7.4],
       [273, -224, 7.4],
@@ -114,6 +116,7 @@ const DEFS: RoadDef[] = [
       [200, -80.5, 40.2],
       [174, -69, 41],
       [150, -66, 42],
+      [86, -63, 43.6],
       [60, -62, 44],
       [-60, -54, 46.5],
       [-160, -46, 48],
@@ -181,15 +184,15 @@ const DEFS: RoadDef[] = [
     pts: [
       [-226, -30, 48.9],
       [-223, -46, 48.7],
-      [-219, -62, 47.2],
-      [-212, -92, 42],
-      [-204, -140, 33],
-      [-200, -192, 25],
-      [-198, -250, 14.5],
-      [-191, -280, 7.2],
-      [-178, -297, 4.1],
-      [-162, -304.5, 3.66],
-      [-140, -309, 3.6],
+      [-216, -62, 47.2],
+      [-199, -92, 42],
+      [-170, -140, 33],
+      [-156, -194, 25],
+      [-144, -250, 14.5],
+      [-135, -280, 7.2],
+      [-118, -299, 4.1],
+      [-99, -309, 3.66],
+      [-77, -310, 3.6],
     ],
   },
   {
@@ -200,9 +203,8 @@ const DEFS: RoadDef[] = [
     walk: 3,
     lanes: 2,
     pts: [
-      [-205, -312, 3.6],
-      [-205, -250, 4.4],
-      [-208, -194, 12],
+      [-144, -250, 4.4],
+      [-156, -194, 12],
     ],
   },
   {
@@ -213,15 +215,16 @@ const DEFS: RoadDef[] = [
     walk: 3,
     lanes: 2,
     pts: [
-      [-20, -312, 3.6],
-      [-20, -250, 4.4],
-      [-20, -194, 12],
-      [-20, -182, 12.4],
-      [-20, -154, 23.5],
-      [-20, -145, 24],
-      [-20, -136, 24.35],
-      [-20, -72, 45],
-      [-20, -57, 45.7],
+      [45, -312, 3.6],
+      [62, -252, 4.4],
+      [77, -211, 11.6],
+      [82, -192, 12],
+      [81, -181, 12.5],
+      [74, -154, 23.5],
+      [73, -145, 24],
+      [74, -136, 24.35],
+      [85, -78, 42.9],
+      [86, -63, 43.6],
     ],
   },
   {
@@ -269,8 +272,8 @@ const DEFS: RoadDef[] = [
     lanes: 2,
     pts: [
       [-100, -146, 24],
-      [-20, -145, 24],
-      [65, -145, 24],
+      [0, -145, 24],
+      [73, -145, 24],
       [178, -143, 24],
       [270, -140, 24],
       [356, -138, 24],
@@ -421,7 +424,7 @@ export const CENTRE_MARKET = -224;
 export const STEP = 2;
 /** One continuous alignment for the chase. The street name changes at Water Street. */
 export function roadName(r: Road, i: number) {
-  return r.id === 'PFL' && r.x[i] > -20
+  return r.id === 'PFL' && r.x[i] > 86
     ? { id: 'BON', name: 'Bonham Road', zh: '般咸道' }
     : { id: r.id, name: r.name, zh: r.zh };
 }
@@ -574,12 +577,19 @@ export function roadsNear(x: number, z: number, max: number, elevated = false): 
 }
 
 /** The nearest open spot on the streets, on the left of the road. Beside a closure it faces back into the city. */
-export function safeStreet(x: number, z: number) {
-  const [{ road: r, i }] = roadsNear(x, z, 2000);
+export function safeStreet(x: number, z: number, preferNearSide = false) {
+  const [{ road: r, i, side }] = roadsNear(x, z, 2000);
   const j = clamp(i, ...openEnds(r));
-  const way = j < i ? -1 : 1;
+  const way = preferNearSide && j === i ? -side : j < i ? -1 : 1;
   const [tx, tz] = [r.tx[j] * way, r.tz[j] * way];
   return { x: r.x[j] + tz * 2, y: r.y[j], z: r.z[j] - tx * 2, heading: Math.atan2(tx, tz) };
+}
+
+/** Stand a metre behind the kerb on the same side as the taxi's stopping point. */
+export function pickupKerb(x: number, z: number) {
+  const [{ road: r, i, side }] = roadsNear(x, z, 2000);
+  const offset = side * (r.hw + Math.min(1, r.walk / 2));
+  return { x: r.x[i] - r.tz[i] * offset, y: r.y[i] + KERB, z: r.z[i] + r.tx[i] * offset };
 }
 
 const RANK: Record<string, number> = {
@@ -716,6 +726,7 @@ const LADDER: [number, number][] = [
   [-140, 24],
   [-109, 32],
   [-69, 39],
+  [-48, 42.9],
   [-30, 50],
 ];
 function section(z: number, profile: [number, number][]) {
@@ -735,7 +746,7 @@ const BELCHER_BANK: [number, number][] = [
   [-40, 40],
 ];
 function baseHeight(x: number, z: number) {
-  let h = lerp(section(z, PROFILE), section(z, LADDER), smooth(78, 180, x) * smooth(-30, -68, z));
+  let h = lerp(section(z, PROFILE), section(z, LADDER), smooth(78, 180, x) * smooth(-30, -48, z));
   const up = smooth(120, 260, z);
   h += up * (noise(x * 0.009, z * 0.009) * 13 + noise(x * 0.03, z * 0.03) * 3.2);
   h -= up * 26 * smooth(200, 480, Math.abs(x - 40)); // the spur falls away east and west
