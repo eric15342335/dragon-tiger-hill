@@ -77,7 +77,7 @@ test('every vehicle climbs a kerb', async ({ page, play }) => {
   const reached = await page.evaluate(() => {
     const { vehicleRegistry, physics } = window.game;
     // Cross the south kerb of Des Voeux Road West at right angles.
-    const p = window.streets.onRoad('DVR', 95, 0);
+    const p = window.streets.onRoad('DVR', 102, 0);
     const kerb = window.streets.groundY(p.x - 11 * p.tz, p.z + 11 * p.tx) - p.y;
     return (['taxi', 'coupe', 'scooter', 'minibus', 'van'] as const).map((kind) => {
       const car = vehicleRegistry.spawn(kind, p.x, p.y + 0.6, p.z, Math.atan2(-p.tz, p.tx), true);

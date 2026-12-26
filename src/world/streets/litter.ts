@@ -92,6 +92,9 @@ function flat(
     const ys = corners.map((p) => p[1]);
     if (Math.max(...ys) - Math.min(...ys) > 0.04) return;
   }
+  // nor may a sheet bridge a bend in the paving, or its middle touches the ground
+  const middle = corners.reduce((sum, p) => sum + p[1], 0) / 4;
+  if (Math.abs(middle - ground(r, s, off, up)[1]) > 0.004) return;
   k.quad(st, ...corners);
 }
 
@@ -208,7 +211,8 @@ export function buildLitter(k: GeometryBuilder) {
         if (off === null) continue;
         const at = side * (off - 0.1);
         const [wx, wy, wz] = ground(r, i, at, 0);
-        if (d.chance(0.45)) bags(k, d, r, i + 0.8, at);
+        // they lie a little further on, where the wall may have ended
+        if (d.chance(0.45) && wall(r, i + 1, side) !== null) bags(k, d, r, i + 0.8, at);
         if (walled([wx, wy, wz]) || !clearOfStops(wx, wz) || !d.chance(0.5)) continue;
         butts(k, d, r, i, at, 9);
         SMOKING.push({ x: wx, y: wy, z: wz, heading: heading(r, i, side) });

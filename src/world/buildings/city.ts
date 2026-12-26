@@ -12,7 +12,7 @@ import { BOUNDS, KERB, PADS, ROADS, SIZE, groundY, road, roadsNear, terrainY, ve
 import { inDepotMouth } from '../streets/beside';
 import { standFence } from '../streets/fences';
 import { TRAM_PLATFORM_AHEAD, TRAM_STOPS } from '../streets/tram-stops';
-import { fillBlocks } from './blocks';
+import { draw, fillBlocks } from './blocks';
 import { centreMarkets } from './centre-markets';
 import { con, fac, metal, roofHut } from './facade';
 import { kiLingLane } from './ki-ling-lane';
@@ -99,6 +99,25 @@ function claim(x: number, z: number, ry: number, w: number, d: number) {
     }
   for (const k of cells) occupied[k] = 2;
   return true;
+}
+const banks = new Map<number, boolean>();
+/** Whether open ground within eight metres of a plot is a bank too steep to climb, which a wall would make into a pit. */
+function besideBank(x: number, z: number, ry: number, w: number, d: number) {
+  const [c, s] = [Math.cos(ry), Math.sin(ry)];
+  for (let a = -w / 2 - 8; a <= w / 2 + 8; a += C)
+    for (let b = -d / 2 - 8; b <= d / 2 + 8; b += C) {
+      const [px, pz] = [x + a * c + b * s, z - a * s + b * c];
+      const i = cell(px, pz);
+      if (i < 0 || occupied[i]) continue;
+      let bank = banks.get(i);
+      if (bank === undefined) {
+        const y = terrainY(px, pz);
+        bank = Math.hypot(terrainY(px + 1, pz) - y, terrainY(px, pz + 1) - y) > 1.3;
+        banks.set(i, bank);
+      }
+      if (bank) return true;
+    }
+  return false;
 }
 export interface Footprint {
   surveyId?: string;
@@ -589,6 +608,43 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
     if (claim(x, z, 0, 26, 26)) put(x, z, 0, 24, 24, groundY(x, z), () => tower(k, r, 24, 24, f, 0, true));
   placeCopyShop();
   infill(k);
+  // The survey and the deep blocks above leave plots along the streets. Narrow, shallow houses close them, on a
+  // generator of their own so that nothing built before moves.
+  const own = rng(1857);
+  for (const w of [18, 13, 9, 6])
+    for (const d of [14, 10, 7, 4.5])
+      for (const back of [0.15, 1.2, 2.4])
+        for (const q of ROADS) {
+          if (q.elevated) continue;
+          for (const side of [-1, 1])
+            for (let i = 4; i < q.n - 4; i++) {
+              // the campus and the hill above it stay open
+              if (q.z[i] < -300 || q.z[i] > -50) continue;
+              const off = side * (verge(q) + back + d / 2),
+                x = q.x[i] - q.tz[i] * off,
+                z = q.z[i] + q.tx[i] * off,
+                ry = Math.atan2(q.tz[i] * side, -q.tx[i] * side);
+              const [c, n] = [Math.cos(ry), Math.sin(ry)];
+              // the middle first: most of the street is built on by now
+              const open = [0, -0.5, 0.5].every((u) =>
+                [0, -0.5, 0.5].every((v) => {
+                  const [px, pz] = [x + u * w * c + v * d * n, z - u * w * n + v * d * c];
+                  return isFree(px, pz) && clearOfStory(px, pz);
+                }),
+              );
+              if (!open || besideBank(x, z, ry, w, d) || !claim(x, z, ry, w, d)) continue;
+              const half = Math.ceil(w / 4);
+              const y = Math.min(...q.y.slice(Math.max(0, i - half), i + half + 1)) + KERB;
+              put(x, z, ry, w, d, y, () => {
+                // there are only so many real shops, and the two shopping streets come first
+                if (q.id === 'DVR' || q.id === 'QRW')
+                  return d < 10 || own.chance(0.6) ? tongLau(k, own, w, d) : slab(k, own, w, d, own.int(8, 16));
+                const storeys = own.int(5, d < 10 ? 9 : 16);
+                const surveyId = `${own.int(0, 9999)}`;
+                return draw(k, { surveyId, x, z, ry, w, d, h: storeys * 3.1, storeys, high: 0, low: 0 });
+              });
+            }
+        }
   dressShopfronts(k);
   // pedestrian rails, bus shelters and the litter of street life on the flat streets
   const rail = metal('#8b9691', 0.45, 0.7);

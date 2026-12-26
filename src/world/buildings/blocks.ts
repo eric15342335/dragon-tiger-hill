@@ -22,7 +22,8 @@ const sill = hex('#b2aa9c');
 const shell = hex('#cdc3b7');
 const concrete = (c: RGB) => ({ mat: 'concrete', c });
 
-function draw(k: GeometryBuilder, b: Block) {
+/** @returns the height of its roof, which the lift overrun stands on */
+export function draw(k: GeometryBuilder, b: Block) {
   const { w, d, h, storeys, low, high } = b;
   const id = Number.parseInt(b.surveyId, 10);
   const tint = paints[id % paints.length];
@@ -60,6 +61,7 @@ function draw(k: GeometryBuilder, b: Block) {
     if (sw > 2.1) k.box(concrete(hex('#586166')), 0, top + 1.15, sd / 2 + 0.015, sw * 0.67, 0.71, 0.04, 'tbnew');
     solid(k, 0, top, 0, sw, roof, sd);
   }
+  return top;
 }
 
 /** The city's grid samples every 1.5 m. Claim a clear margin around each
