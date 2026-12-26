@@ -1,4 +1,5 @@
 /** What first-time players tripped over: beams for bullets, shots through walls, aiming, an empty gun and sudden arrests. */
+import { GALLERY, MAIN } from '../../src/world/buildings/main-levels';
 import { expect, type Play, test } from './play';
 import { layOn, range, view } from './sniper';
 
@@ -132,6 +133,16 @@ test('sights just beside someone still find them', async ({ page, play }) => {
 
 test('an empty gun says what to do, and a kick gets you more bullets', async ({ page, play }) => {
   await ready(play);
+  // The west court is open between the planters. An officer chasing a shot in the forecourt can intercept the kicks.
+  await page.evaluate(
+    ({ x, y, z }) => {
+      const { player, rig } = window.game;
+      player.teleport(x, y + 0.3, z, 0);
+      rig.snap(player.position, 0);
+    },
+    { x: MAIN.x - 22, y: GALLERY, z: MAIN.z + 20.5 },
+  );
+  await play.run(0.5);
   await page.evaluate(() => {
     const { game } = window;
     const { gunmen, player, combat, police } = game;
