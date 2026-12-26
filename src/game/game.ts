@@ -509,6 +509,8 @@ export class Game {
       p.play(clip);
       p.root.name = name;
       this.scene.add(p.root);
+    // nothing can be asked of the physics before its first step, and they would stand at the heights written here
+    this.physics.step();
       this.extras.push(p);
     }
     for (const [x, z, a, kind] of [

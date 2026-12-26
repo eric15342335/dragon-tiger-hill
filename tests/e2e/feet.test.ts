@@ -118,3 +118,13 @@ test('people keep their feet on the ground when they run up a steep street', asy
   expect(worst.climbed).toBeGreaterThan(5);
   expect(worst.off).toBeLessThan(0.05);
 });
+
+test('people of the story stand on the ground, not at the height somebody wrote down', async ({ play, page }) => {
+  await play.open();
+  const off = await page.evaluate(() => {
+    const { extras, navigation } = window.game;
+    return extras.map(({ root }) => [root.name, Math.abs(root.position.y - navigation.floor(root.position))] as const);
+  });
+  expect(off.length).toBeGreaterThan(3);
+  for (const [who, gap] of off) expect.soft(gap, who).toBeLessThan(0.02);
+});
