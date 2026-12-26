@@ -15,6 +15,12 @@ const approaches = [
   ['Innovation Wing', -21.6, 60.37, 84, -21.6, 60.07, 75.64],
   ['Geological Museum', -42, 60.37, 86, -48.2, 60.07, 86],
   ['Innovation Wing Two', 95, 67.7, 104.5, 95, 67.4, 109.83],
+  ['Chow Yei Ching loading bay', -142.55, 56.37, 19, -142.55, 56.07, 23.18],
+  ['Chow Yei Ching upper walk', -142.55, 59.9, 19, -142.55, 59.6, 23.18],
+  ['Hsu Long Sing', -115.4, 56.37, 19, -115.4, 56.07, 23.18],
+  ['Simon Lee', -115.4, 59.9, 19, -115.4, 59.6, 23.18],
+  ['Haking Wong 4/F', -82.7, 56.37, 19, -82.7, 56.07, 23.18],
+  ['Haking Wong 5/F', -82.7, 59.9, 19, -82.7, 59.6, 23.18],
 ] as const;
 
 test('Kit walks up the campus stairs without jumping and stops at the closed doors', async ({ play, page }) => {
@@ -56,6 +62,42 @@ test('Kit walks up the campus stairs without jumping and stops at the closed doo
     expect.soft(ahead, name).toBeLessThan(0.45);
     expect.soft(across, name).toBeLessThan(0.7);
     expect.soft(height, name).toBeLessThan(0.1);
+  }
+});
+
+test('Upper University Street joins both flights and the lower route stays open', async ({ play, page }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const points = await page.evaluate(() => {
+    const { game } = window;
+    const { player, input } = game;
+    game.director.start(99);
+    const read = input.read.bind(input);
+    input.read = (riding) => {
+      const intent = read(riding);
+      intent.y = -1;
+      return intent;
+    };
+    const p = player.position;
+    function walk(x: number, z: number) {
+      const limit = 120 + Math.ceil(15 * Math.hypot(x - p.x, z - p.z));
+      for (let i = 0; i < limit && Math.hypot(x - p.x, z - p.z) > 0.14; i++) {
+        game.rig.snap(p, Math.atan2(x - p.x, z - p.z));
+        game.tick(1 / 30);
+      }
+      return { distance: Math.hypot(x - p.x, z - p.z), y: p.y };
+    }
+    // Start on the A2 footbridge and cross the paved approach, then
+    // climb the east stair and descend the west stair without jumping.
+    player.teleport(-60, 56.35, -33, 0);
+    const upper = [walk(-60, 20), walk(-151, 20), walk(-151, 6)];
+    player.teleport(-151, 56.4, 20, Math.PI / 2);
+    return [...upper, walk(-60, 20), walk(-60, 32)];
+  });
+  for (const [i, p] of points.entries()) {
+    expect(p.distance).toBeLessThan(0.2);
+    expect(p.y).toBeCloseTo([59.6, 59.6, 56, 56.07, 56.07][i], 1);
   }
 });
 
