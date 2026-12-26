@@ -14,6 +14,7 @@ const CACHE = 'dth-' + VERSION;
 const root = new URL('./', self.location).href;
 const SPARE = 'assets/audio/more/';
 const urls = new Set(FILES.map((f) => new URL(f, root).href));
+const songs = SONGS.map((f) => new URL(f, root).href);
 // a server may vary on Origin, and module scripts ask with it
 const saved = (url) => caches.match(url, { cacheName: CACHE, ignoreVary: true }).catch(() => undefined);
 
@@ -39,6 +40,12 @@ self.addEventListener('install', (event) => event.waitUntil((async () => {
 self.addEventListener('activate', (event) => event.waitUntil((async () => {
   // a release still on its way is filling a cache of its own, and will tidy up when its turn comes
   if (self.registration.installing || self.registration.waiting) return;
+  // a spare song that has been played moves along to the new release
+  const cache = await caches.open(CACHE);
+  for (const url of songs) {
+    const song = await caches.match(url, { ignoreVary: true });
+    if (song) await cache.put(url, song).catch(() => undefined);
+  }
   // other sites on this origin share the cache storage: only ours go
   for (const key of await caches.keys()) if (key.startsWith('dth-') && key !== CACHE) await caches.delete(key);
 })()));
@@ -96,13 +103,15 @@ type Out = { type: 'chunk'; code: string } | { type: 'asset'; source: string | U
 export function worker(bundle: Readonly<Record<string, Out>>): string {
   const hash = createHash('sha256').update(WORKER);
   const files: string[] = [];
+  const songs: string[] = [];
   for (const [name, out] of Object.entries(bundle).toSorted(([a], [b]) => a.localeCompare(b))) {
     if (name.endsWith('.map')) continue;
     // './' and not index.html: Cloudflare answers the latter with a redirect, which a navigation refuses
-    if (!name.startsWith('assets/audio/more/')) files.push(name === 'index.html' ? './' : `./${name}`);
+    (name.startsWith('assets/audio/more/') ? songs : files).push(name === 'index.html' ? './' : `./${name}`);
     hash.update(name).update(out.type === 'chunk' ? out.code : out.source);
   }
-  return `const VERSION = '${hash.digest('hex').slice(0, 10)}';\nconst FILES = ${JSON.stringify(files)};\n${WORKER}`;
+  const lists = `const FILES = ${JSON.stringify(files)};\nconst SONGS = ${JSON.stringify(songs)};`;
+  return `const VERSION = '${hash.digest('hex').slice(0, 10)}';\n${lists}\n${WORKER}`;
 }
 
 export const offline = (): Plugin => ({

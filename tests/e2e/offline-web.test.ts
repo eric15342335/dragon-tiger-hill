@@ -163,6 +163,12 @@ test('brings a new release at the next online start, and never mixes it with the
   await visit(page);
   await saved(page);
   const before = (await kept(page)).names;
+  // a spare song that has been played
+  const song = await page.evaluate(async ([name]) => {
+    const src = document.getElementById('audio/more/walk-2.mp3')?.getAttribute('src') ?? '';
+    await (await caches.open(name)).add(src);
+    return new URL(src, location.href).href;
+  }, before);
 
   host.release = 2;
   // A browser stops drawing a tab that you leave, but without a window every tab stays visible, and the title screen's
@@ -188,6 +194,7 @@ test('brings a new release at the next online start, and never mixes it with the
   const last = await context.newPage();
   await visit(last);
   await expect.poll(async () => (await kept(last)).names, { timeout: 60_000 }).toEqual(['dth-release2']);
+  expect((await kept(last)).urls, 'the song came along').toContain(song);
   await context.setOffline(true);
   await visit(last);
   await expect(last.locator('head')).toHaveAttribute('data-release', '2');
