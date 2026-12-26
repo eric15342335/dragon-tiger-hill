@@ -83,9 +83,35 @@ const shots = await Array.fromAsync(POSES, async (pose) => {
       person.root.updateMatrixWorld(true);
       const { x, y, z } = person.root.position;
       const turn = person.root.rotation.y + 1.2;
-      g.camera.position.set(x + Math.sin(turn) * 1.6, y + 1.5, z + Math.cos(turn) * 1.6);
-      g.camera.lookAt(x, y + (name ? 1.25 : 0.7), z);
-      g.camera.updateMatrixWorld();
+      const { camera } = g;
+      if (name) {
+        // Keep the close view of hands and weapon.
+        camera.position.set(x + Math.sin(turn) * 1.6, y + 1.5, z + Math.cos(turn) * 1.6);
+        camera.lookAt(x, y + 1.25, z);
+      } else {
+        // The root stays at the feet even when the body falls or hangs.
+        // Measure this pose, then fit it inside the frame below the caption.
+        const { mesh } = person;
+        mesh.computeBoundingBox();
+        if (!mesh.boundingBox) throw new Error(`No bounds for ${clip}`);
+        const centre = mesh.boundingBox.getCenter(camera.position.clone()).applyMatrix4(mesh.matrixWorld);
+        const radius =
+          (mesh.boundingBox.getSize(camera.position.clone()).length() * mesh.matrixWorld.getMaxScaleOnAxis()) / 2;
+        const distance = (radius / Math.sin((camera.getEffectiveFOV() * Math.PI) / 360)) * 1.2;
+        camera.position.set(Math.sin(turn), 0.46, Math.cos(turn)).setLength(distance).add(centre);
+        camera.lookAt(centre);
+      }
+      camera.updateMatrixWorld();
+      if (!name) {
+        const { mesh } = person;
+        const p = camera.position.clone();
+        const captionBottom = 1 - (2 * 22) / 360; // 22 px label in a 360 px frame
+        for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
+          mesh.getVertexPosition(i, p).applyMatrix4(mesh.matrixWorld).project(camera);
+          if (Math.abs(p.x) > 1 || p.y > captionBottom || p.y < -1 || Math.abs(p.z) > 1)
+            throw new Error(`Player cropped in ${clip}`);
+        }
+      }
       return person.survey();
     },
     { ...pose, swung },
