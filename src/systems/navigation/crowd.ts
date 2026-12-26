@@ -357,10 +357,11 @@ export class Crowd {
       if (Math.abs(c.position.y - p.y) > 3 || Math.abs(dx) > 8 || Math.abs(dz) > 8) continue;
       near = true;
       const here = c.local(p);
-      const out = shove(here.along, here.across, c.speed, c.model.half, 0.4, dt);
+      const open = (q: typeof here) => this.navigation.open(c.beside(q, p.y));
+      const out = shove(here.along, here.across, c.speed, c.model.half, 0.4, dt, open);
       const there = w.agent.target();
       // at the corner it was making for, so on to the next one
-      const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.9;
+      const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.25;
       if (!out && !rounded) continue;
       const goal = w.resume ?? { ...there };
       if (out) {
@@ -369,7 +370,7 @@ export class Crowd {
         w.person.root.position.set(to.x, w.person.root.position.y, to.z);
         p = w.agent.position();
       }
-      const corner = cornerRound(out ?? here, c.local(goal), c.model.half);
+      const corner = cornerRound(out ?? here, c.local(goal), c.model.half, open);
       const via = corner ? this.navigation.stand(c.beside(corner, p.y)) : null;
       w.resume = via ? goal : null;
       this.stray(w);

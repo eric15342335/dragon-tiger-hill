@@ -30,9 +30,11 @@ describe('a vehicle and somebody on foot', () => {
 
 it('puts anybody inside a vehicle out by its nearest side', () => {
   const half = [1, 1, 3] as const;
-  expect(pushOut(0.5, 1.1, half, 0.4)).toEqual({ along: 0.5, across: 1.4 });
-  expect(pushOut(3.2, -0.2, half, 0.4)).toEqual({ along: 3.4, across: -0.2 });
-  expect(pushOut(0, 0, half, 0.4)).toEqual({ along: 0, across: 1.4 });
+  expect(pushOut(0.5, 1.1, half, 0.4)).toEqual({ along: 0.5, across: 1.45 });
+  expect(pushOut(3.2, -0.2, half, 0.4)).toEqual({ along: expect.closeTo(3.45), across: -0.2 });
+  expect(pushOut(0, 0, half, 0.4)).toEqual({ along: 0, across: 1.45 });
+  // not into the wall it is parked beside
+  expect(pushOut(0.5, 1.1, half, 0.4, (q) => q.across < 1.2)).toEqual({ along: 0.5, across: -1.45 });
   expect(pushOut(0, 1.5, half, 0.4)).toBeNull();
   expect(pushOut(3.5, 0, half, 0.4)).toBeNull();
 });
@@ -45,7 +47,7 @@ it('pushes nobody along in front of a moving vehicle for long', () => {
     if (out) [along, across] = [out.along + at, out.across];
   }
   // beside it, with its nose past them
-  expect(across).toBeCloseTo(CAR[0] + 0.4);
+  expect(across).toBeCloseTo(CAR[0] + 0.45);
   expect(at + CAR[2]).toBeGreaterThan(along);
 });
 
@@ -56,6 +58,11 @@ it('leads round the corners of a vehicle that stands in the way', () => {
   const first = cornerRound({ along: 0.5, across: -1.4 }, goal, half);
   expect(first).toEqual({ along: 3.9, across: -1.9 });
   expect(cornerRound({ along: 3.9, across: -1.9 }, goal, half)).toEqual({ along: 3.9, across: 1.9 });
+  // with a wall at that end of it they go round the other
+  expect(cornerRound({ along: 0.5, across: -1.4 }, goal, half, (c) => c.along < 0)).toEqual({
+    along: -3.9,
+    across: -1.9,
+  });
   // there is no way to a place inside it
   expect(cornerRound({ along: 0, across: -1.4 }, { along: 0, across: 0 }, half)).toBeNull();
 });

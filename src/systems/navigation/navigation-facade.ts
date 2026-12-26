@@ -56,6 +56,11 @@ export class NavigationFacade {
     const { success, point } = this.query.findClosestPoint(p, { halfExtents: REACH });
     return success ? point : null;
   }
+  /** Whether there is room to stand right there, and not only somewhere near. */
+  open(p: Spot): boolean {
+    const at = this.stand(p);
+    return at !== null && Math.hypot(at.x - p.x, at.z - p.z) < 0.25;
+  }
   /** The height of the ground itself. The walking map is only roughly right: on slopes it runs up to 0.7 m above. */
   floor({ x, y, z }: Spot): number {
     const drop = castWorld(this.world, { x, y: y + 1, z }, DOWN, 3);

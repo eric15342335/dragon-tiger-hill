@@ -30,18 +30,29 @@ export function meet(
 export const dreads = (across: number, speed: number, [width]: readonly [number, number, number]) =>
   Math.abs(speed) > DEADLY && Math.abs(across) - width < 0.6;
 
-/** Where somebody `margin` metres thick goes who is inside a vehicle's outline: out by the nearest side. */
+/**
+ * Where somebody `margin` metres thick goes who is inside a vehicle's outline: out by the nearest side with room to stand
+ * at, which `open` knows, or the nearest of all.
+ */
 export function pushOut(
   along: number,
   across: number,
   [width, , length]: readonly [number, number, number],
   margin: number,
-): { along: number; across: number } | null {
+  open: (place: Local) => boolean = () => true,
+): Local | null {
   const [side, end] = [width + margin - Math.abs(across), length + margin - Math.abs(along)];
   if (side <= 0 || end <= 0) return null;
-  return side < end
-    ? { along, across: (Math.sign(across) || 1) * (width + margin) }
-    : { along: (Math.sign(along) || 1) * (length + margin), across };
+  // and a little further, or rounding would have them inside again, and stopped again, in every frame
+  const [wide, long] = [width + margin + 0.05, length + margin + 0.05];
+  const [x, z] = [Math.sign(across) || 1, Math.sign(along) || 1];
+  const ways = [
+    { far: side, to: { along, across: x * wide } },
+    { far: end, to: { along: z * long, across } },
+    { far: 2 * wide - side, to: { along, across: -x * wide } },
+    { far: 2 * long - end, to: { along: -z * long, across } },
+  ].toSorted((a, b) => a.far - b.far);
+  return (ways.find(({ to }) => open(to)) ?? ways[0]).to;
 }
 
 interface Local {
@@ -59,20 +70,23 @@ export function shove(
   half: readonly [number, number, number],
   margin: number,
   dt: number,
+  open?: (place: Local) => boolean,
 ) {
-  const out = pushOut(along, across, half, margin);
+  const out = pushOut(along, across, half, margin, open);
   if (!out || out.across !== across || Math.abs(speed) < 0.3) return out;
   return { along: out.along, across: across + (Math.sign(across) || 1) * 4 * dt };
 }
 
 /**
  * The corner of a vehicle to make for first, when the straight way from `from` to `goal` goes through it. Null when the
- * way is clear, or when there is none. All in the vehicle's own space.
+ * way is clear, or when there is none. `open` says whether there is room to stand at a corner, which may be in a wall. All
+ * in the vehicle's own space.
  */
 export function cornerRound(
   from: Local,
   goal: Local,
   [width, , length]: readonly [number, number, number],
+  open: (corner: Local) => boolean = () => true,
 ): Local | null {
   const apart = (a: Local, b: Local) => Math.hypot(a.along - b.along, a.across - b.across);
   const clear = (a: Local, b: Local) => {
@@ -93,9 +107,9 @@ export function cornerRound(
     return enter >= leave;
   };
   if (clear(from, goal)) return null;
-  const corners = [-1, 1].flatMap((end) =>
-    [-1, 1].map((side) => ({ along: end * (length + 0.9), across: side * (width + 0.9) })),
-  );
+  const corners = [-1, 1]
+    .flatMap((end) => [-1, 1].map((side) => ({ along: end * (length + 0.9), across: side * (width + 0.9) })))
+    .filter(open);
   const onward = (c: Local) =>
     clear(c, goal)
       ? apart(c, goal)

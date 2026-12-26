@@ -368,7 +368,8 @@ export class Police {
     for (const c of this.vehicleRegistry.all) {
       if (Math.abs(c.position.y - at.y) > 3 || Math.hypot(c.position.x - at.x, c.position.z - at.z) > 8) continue;
       const { along, across } = c.local(at);
-      const out = shove(along, across, c.speed, c.model.half, 0.4, dt);
+      const open = (q: { along: number; across: number }) => this.navigation.open(c.beside(q, at.y));
+      const out = shove(along, across, c.speed, c.model.half, 0.4, dt, open);
       if (!out) continue;
       g.agent.teleport(c.beside(out, at.y));
       // that also makes them forget where they were going
@@ -382,7 +383,9 @@ export class Police {
     for (const c of this.vehicleRegistry.all) {
       if (c === own || Math.abs(c.position.y - at.y) > 3 || c.position.distanceTo(new Vector3().copy(at)) > 12)
         continue;
-      const corner = cornerRound(c.local(at), c.local(goal), c.model.half);
+      const corner = cornerRound(c.local(at), c.local(goal), c.model.half, (q) =>
+        this.navigation.open(c.beside(q, at.y)),
+      );
       const via = corner && this.navigation.stand(c.beside(corner, at.y));
       if (via) return via;
     }
