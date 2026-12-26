@@ -88,16 +88,27 @@ test('Upper University Street joins both flights and the lower route stays open'
       }
       return { distance: Math.hypot(x - p.x, z - p.z), y: p.y };
     }
-    // Start on the A2 footbridge and cross the paved approach, then
-    // climb the east stair and descend the west stair without jumping.
+    // Walk uphill from the A2 bridge, descend and climb the east stair,
+    // then follow the whole upper gallery to the west stair.
     player.teleport(-60, 56.35, -33, 0);
-    const upper = [walk(-60, 20), walk(-151, 20), walk(-151, 6)];
+    const upper = [
+      walk(-60, -10),
+      walk(-60, 8),
+      walk(-60, 20),
+      walk(-60, 32),
+      walk(-60, 20),
+      walk(-66, 20),
+      walk(-66, 6),
+      walk(-66, 20),
+      walk(-151, 20),
+      walk(-151, 6),
+    ];
     player.teleport(-151, 56.4, 20, Math.PI / 2);
     return [...upper, walk(-60, 20), walk(-60, 32)];
   });
   for (const [i, p] of points.entries()) {
     expect(p.distance).toBeLessThan(0.2);
-    expect(p.y).toBeCloseTo([59.6, 59.6, 56, 56.07, 56.07][i], 1);
+    expect(p.y).toBeCloseTo([57.365, 58.844, 59.6, 60.28, 59.6, 59.6, 56, 59.6, 59.6, 56, 56.07, 56.07][i], 1);
   }
 });
 

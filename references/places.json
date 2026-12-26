@@ -970,6 +970,28 @@
           "evidence": "The fifth floor meets University Street and the fourth serves the restaurant. The lower Chow Yei Ching access is at the loading bay."
         },
         {
+          "page": "https://cps.hku.hk/contact/",
+          "download": "https://cps.hku.hk/wp-content/uploads/2026/08/guide_2-scaled.jpg",
+          "kind": "photo",
+          "author": "HKU RoboCPS Lab",
+          "licence": "Reference only",
+          "use": "Junction at the end of the A2 footbridge",
+          "used": true,
+          "checked": true,
+          "evidence": "The paved upper walk leads under a white slatted canopy to a tiled entrance."
+        },
+        {
+          "page": "https://cps.hku.hk/contact/",
+          "download": "https://cps.hku.hk/wp-content/uploads/2026/08/guide_3-scaled.jpg",
+          "kind": "photo",
+          "author": "HKU RoboCPS Lab",
+          "licence": "Reference only",
+          "use": "Corridor at the 5/F junction",
+          "used": true,
+          "checked": true,
+          "evidence": "Four steps with a centre rail lead into the corridor after the turn for Upper University Street."
+        },
+        {
           "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/wheelchair-friendly-routes-hku-main-estate",
           "download": null,
           "kind": "text",
