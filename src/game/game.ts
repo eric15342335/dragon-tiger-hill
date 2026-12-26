@@ -47,7 +47,7 @@ import {
   SIGNALS,
   stormFor,
 } from '../logic/heat';
-import { clamp, damp } from '../logic/math';
+import { clamp, damp, ease } from '../logic/math';
 import { STATIONS } from '../logic/music';
 import type { Stretch } from '../logic/network';
 import { collect, restock } from '../logic/save';
@@ -1657,7 +1657,8 @@ export class Game {
         : phase() === 'title' || phase() === 'loading'
           ? 0.08
           : this.director.forecast;
-    sky.storm = damp(sky.storm, target, target < sky.storm ? 0.16 : 0.32, dt);
+    // cloud covers the whole sky within the first fifth, so without a limit one crime would black it out in a second
+    sky.storm = ease(sky.storm, target, target < sky.storm ? 0.16 : 0.32, 0.01, dt);
     weather.update(dt, sky.storm, this.time, this.camera.position);
     this.gore.update(dt, sky.storm);
     harbour.update(this.time, sky.storm);

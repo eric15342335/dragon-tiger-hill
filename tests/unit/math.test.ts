@@ -1,7 +1,7 @@
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 
-import { clamp, damp, lerp, smooth, wrapPi } from '../../src/logic/math';
+import { clamp, damp, ease, lerp, smooth, wrapPi } from '../../src/logic/math';
 
 const real = fc.double({ min: -1e4, max: 1e4, noNaN: true });
 
@@ -17,6 +17,11 @@ describe('math', () => {
     expect([smooth(0, 10, -1), smooth(0, 10, 5), smooth(0, 10, 11)]).toEqual([0, 0.5, 1]);
     expect(smooth(0, 1, 0.25)).toBeCloseTo(0.15625);
     expect(smooth(10, 0, 10)).toBe(0);
+  });
+  it('eases no faster than its limit, and slows down as it arrives', () => {
+    expect(ease(0, 1, 0.3, 0.02, 0.5)).toBeCloseTo(0.01);
+    expect(ease(1, 0, 0.3, 0.02, 0.5)).toBeCloseTo(0.99);
+    expect(ease(0.99, 1, 0.3, 0.02, 0.5)).toBeCloseTo(damp(0.99, 1, 0.3, 0.5));
   });
   it('damps the same amount however the time is sliced', async () => {
     await fc.assert(

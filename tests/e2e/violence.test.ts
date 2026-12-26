@@ -493,6 +493,8 @@ test('a grenade blows up where it lands, and the fire it leaves burns people', a
     player.teleport(patch.p.x, patch.p.y + 0.1, patch.p.z);
     for (let i = 0; i < 45; i++) game.tick(1 / 30);
     const burnt = before - game.stats().health;
+    // out of the fire: no rain comes in time to save anybody who stays in it
+    player.teleport(x, y + 0.3, z);
     for (let i = 0; i < 300; i++) game.tick(1 / 30);
     return { killed, fire, burnt, left: combat.fire.patches.length };
   });

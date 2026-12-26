@@ -8,6 +8,9 @@ export function smooth(a: number, b: number, v: number): number {
 }
 /** Frame-rate independent exponential damping. */
 export const damp = (a: number, b: number, rate: number, dt: number): number => lerp(a, b, 1 - Math.exp(-rate * dt));
+/** Like `damp`, but never faster than `most` a second. */
+export const ease = (a: number, b: number, rate: number, most: number, dt: number): number =>
+  a + clamp(damp(a, b, rate, dt) - a, -most * dt, most * dt);
 /** Wraps an angle to (-π, π]. */
 export function wrapPi(angle: number): number {
   const turn = Math.PI * 2;
