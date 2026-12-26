@@ -34,7 +34,19 @@ import { nerve, RECENT } from '../logic/difficulty';
 import { type Boss, FARE, LEADERS, lossShare, purse, spoils } from '../logic/economy';
 import { clearance } from '../logic/footprint';
 import { jumpDamage } from '../logic/glide';
-import { arrest, cool, type Crime, eased, forceFor, GRAB, heatLevel, offend, SIGNALS, stormFor } from '../logic/heat';
+import {
+  arrest,
+  cool,
+  type Crime,
+  eased,
+  forceFor,
+  GRAB,
+  grabs,
+  heatLevel,
+  offend,
+  SIGNALS,
+  stormFor,
+} from '../logic/heat';
 import { clamp, damp } from '../logic/math';
 import { STATIONS } from '../logic/music';
 import type { Stretch } from '../logic/network';
@@ -497,6 +509,8 @@ export class Game {
     }
     // the regulars: people with somewhere to be in the story
     const cafe = TARGETS['cafe'];
+    // nothing can be asked of the physics before its first step, and they would stand at the heights written here
+    this.physics.step();
     for (const [name, x, y, z, ry, clip] of [
       ['lin', cafe.x - 1.6, cafe.y, cafe.z - 0.4, 0.3, 'talkF'],
       ['dot', SPOTS.courtyard.x + 1.5, 55.08, SPOTS.courtyard.z - 1.7, 0.9, 'talkF'],
@@ -509,8 +523,6 @@ export class Game {
       p.play(clip);
       p.root.name = name;
       this.scene.add(p.root);
-    // nothing can be asked of the physics before its first step, and they would stand at the heights written here
-    this.physics.step();
       this.extras.push(p);
     }
     for (const [x, z, a, kind] of [
@@ -538,12 +550,19 @@ export class Game {
 
   crime(c: Crime) {
     const h = state.get(HeatState);
-    if (h) this.heat(offend(h, c).points);
+    if (c === 'murder') this.killings += 1;
+    if (h) this.heat(offend(h, c, this.risen).points);
   }
+  /** People and officers killed since the police last lost interest. */
+  killings = 0;
+  /** Seconds since the signal last went up. */
+  private risen = Infinity;
   private heat(points: number) {
     const before = heatLevel(state.get(HeatState)?.points ?? 0);
     state.set(HeatState, { points, unseen: 0 });
-    if (heatLevel(points) > before) announce({ type: 'signalled', signal: SIGNALS[heatLevel(points)] });
+    if (heatLevel(points) <= before) return;
+    this.risen = 0;
+    announce({ type: 'signalled', signal: SIGNALS[heatLevel(points)] });
   }
 
   /** Begins (or continues) play from the title screen. */
@@ -1178,6 +1197,8 @@ export class Game {
     return slope + c;
   }
 
+  /** Whether officers on foot were after an arrest in the last update. */
+  private grabbed = true;
   private justice(dt: number, fall: number) {
     const { player } = this;
     const v = player.vehicle;
@@ -1209,13 +1230,17 @@ export class Game {
       }
       // running the van down is the job, so it brings no trouble
       if (onQuarry) continue;
+      if (this.bolted > 0) continue;
+      const touches = (o: Vehicle) =>
+        o !== c && o.position.distanceTo(c.position) < o.model.half[2] + c.model.half[2] + 0.6;
       if (this.police.units.some((u) => u.car.position.distanceTo(c.position) < 5.5)) this.crime('ram');
-      else if (c.impact > 5 && this.bolted <= 0) {
-        this.crime('wreck');
-        this.bolted = 2;
-      }
+      // a wall or a post is nobody's business until you hit it very hard
+      else if (c.impact > (this.vehicleRegistry.all.some(touches) ? 5 : 12)) this.crime('wreck');
+      else continue;
+      this.bolted = 2;
     }
     this.bolted -= dt;
+    this.risen += dt;
     this.dazed -= dt;
     for (const c of this.vehicleRegistry.all) {
       if (!c.simulated || c.health > 0 || c.burnt || this.director.quarry?.car === c) continue;
@@ -1248,17 +1273,21 @@ export class Game {
     // read this late, so that the crimes above count
     const heat = state.get(HeatState);
     if (!heat) return;
-    const force = forceFor(heat.points);
+    const { armed, ...sent } = forceFor(heat.points);
+    const { killings } = this;
+    this.grabbed = grabs({ armed, health, killings, quiet: this.combat.quiet, before: this.grabbed });
+    const force = { ...sent, armed, grabs: this.grabbed };
     const seen = this.police.update(dt, player, force, this.inputs);
     if (this.police.paid) notify(m.bribe_done, m.bribe_done_body, 'good');
     // read again: the police add to it too, as when you shove one of them
     const now = state.get(HeatState) ?? heat;
     const cooled = cool(this.police.paid ? eased(now) : now, dt, seen);
+    if (cooled.points === 0) this.killings = 0;
     const storm = stormFor(cooled.points, this.director.forecast);
     const nextHeat = { ...cooled, storm };
     if (!unchanged(now, nextHeat)) state.set(HeatState, nextHeat);
     const held = arrest(vit.arrest, dt, {
-      distance: now.points > 0 ? this.police.nearest : Infinity,
+      distance: now.points > 0 && (v || force.grabs) ? this.police.nearest : Infinity,
       speed: player.speed,
       riding: v !== null,
       armed: force.armed,
@@ -1323,6 +1352,7 @@ export class Game {
     this.keep();
     state.set(Vitals, { health: 100, arrest: 0 });
     this.unhurt = 99;
+    this.killings = 0;
     this.police.clear();
     flow.send({ type: 'RESPAWN' });
     if (this.director.step) this.director.signal({ type: 'fail', reason: 'taken' });

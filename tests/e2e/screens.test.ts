@@ -29,7 +29,7 @@ for (const [locale, deviceScaleFactor] of [
         combat.give('grenade', 4);
         combat.give('sniper', 10);
         combat.draw('sniper');
-        for (let i = 0; i < 12; i++) window.game.crime('officer');
+        window.game['heat'](100);
       });
       await play.run(0.3);
       await look(page, play, 'armed and wanted at signal 10', DESKTOPS, [/^10$/u]);

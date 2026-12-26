@@ -14,19 +14,22 @@ import { castWorld, GROUP } from '../../core/physics';
 import { rng } from '../../core/rng';
 import { KICK } from '../../logic/arms';
 import { AGAIN, bought, COUNT, honest, SEE } from '../../logic/bribe';
+import { cornerRound, shove } from '../../logic/collision';
 import { clamp, damp, wrapPi } from '../../logic/math';
 import type { Stretch } from '../../logic/network';
 import { swerve } from '../../logic/swerve';
 import { STEP } from '../../world/layout';
-import type { NavigationFacade } from '../navigation/navigation-facade';
+import type { NavigationFacade, Spot } from '../navigation/navigation-facade';
 import type { Ballistics, Fighter, Mark, Shot } from './ballistics';
 
 export interface Force {
   foot: number;
   cars: number;
   armed: boolean;
-  /** How well they shoot, from 0 to 1. */
+  /** How well they shoot, from 0 to 1. At 0 they shoot at nobody. */
   skill: number;
+  /** Whether those on foot try to take hold of you, rather than shoot. */
+  grabs: boolean;
 }
 
 export interface Guard extends Fighter {
@@ -266,7 +269,7 @@ export class Police {
     this.most = force.armed ? 17 : Infinity;
     if (force.foot === 0) this.lost = 0;
     if (this.lost < 1.5) this.known.copy(player.position);
-    const foes = this.foes();
+    const foes = force.skill > 0 ? this.foes() : [];
     const seen = [
       ...this.guards.map((g) => this.stepGuard(g, dt, player, force, foes)),
       ...this.units.map((u) => this.stepUnit(u, dt, player, force.cars > 0, inputs)),
@@ -291,6 +294,7 @@ export class Police {
       g.person.update(dt);
       return false;
     }
+    this.keepOut(g, dt);
     const at = g.agent.position();
     this.navigation.walk(g.person, at, dt);
     if (g.taking > 0) {
@@ -307,7 +311,8 @@ export class Police {
     const [busy, armed, sees] = [active || foe !== null, force.armed || foe !== null, g.sees || foe !== null];
     g.seen = sees ? g.seen + dt : 0;
     g.blocked -= dt;
-    const shooting = armed && sees && (foe !== null || d > 3.5) && d < 34 && g.blocked <= 0;
+    const willing = foe !== null || !force.grabs || (player.vehicle !== null && d > 3.5);
+    const shooting = armed && sees && willing && d < 34 && g.blocked <= 0;
     if (!busy) this.giveWay(g, dt, d < 1 ? [dx / (d || 1), dz / (d || 1)] : null);
     g.replan -= dt;
     if (g.replan < 0) {
@@ -316,12 +321,13 @@ export class Police {
       if (busy) g.beat = null;
       if (!busy) this.patrol(g);
       else if (!close) {
-        if (sees) g.agent.requestMoveTarget(p);
+        if (sees) g.agent.requestMoveTarget(this.skirt(at, p, player.vehicle));
         else {
-          // spread out and search around the last place you were seen
-          g.replan = this.r.range(1.2, 2.6);
-          const spot = this.navigation.wander(this.known, this.lost < 3 ? 2 : 16);
-          if (spot) g.agent.requestMoveTarget(spot);
+          // to the last place you were seen, then spread out and search around it
+          const fresh = this.lost < 3;
+          if (!fresh) g.replan = this.r.range(1.2, 2.6);
+          const spot = fresh ? this.navigation.stand(this.known) : this.navigation.wander(this.known, 16);
+          if (spot) g.agent.requestMoveTarget(this.skirt(at, spot, player.vehicle));
         }
       } else g.agent.resetMoveTarget();
       g.agent.maxSpeed = busy ? (shooting ? 3 : armed ? 5.9 : 6.8) : 1.4;
@@ -341,12 +347,38 @@ export class Police {
     g.person.update(dt);
     g.wait -= dt;
     if (shooting && g.seen > 0.9 && g.wait < 0) {
-      g.wait = this.r.range(0.9, 1.9);
+      g.wait = this.r.range(0.75, 1.58);
       this.shoot(g, foe ?? player, force.skill);
     }
     if (g.sees && Math.abs(at.y - player.position.y) < 2.4)
       this.nearest = Math.min(this.nearest, Math.hypot(player.position.x - at.x, player.position.z - at.z));
     return g.sees;
+  }
+  /** Keeps an officer out of every vehicle. */
+  private keepOut(g: Guard, dt: number) {
+    const at = g.agent.position();
+    for (const c of this.vehicleRegistry.all) {
+      if (Math.abs(c.position.y - at.y) > 3 || Math.hypot(c.position.x - at.x, c.position.z - at.z) > 8) continue;
+      const { along, across } = c.local(at);
+      const out = shove(along, across, c.speed, c.model.half, 0.4, dt);
+      if (!out) continue;
+      g.agent.teleport(c.beside(out, at.y));
+      // that also makes them forget where they were going
+      g.replan = 0;
+      g.beat = null;
+      return;
+    }
+  }
+  /** Where to go first on the way to `goal`: the corner of a vehicle that stands in between, other than your own. */
+  private skirt(at: Spot, goal: Spot, own: Vehicle | null): Spot {
+    for (const c of this.vehicleRegistry.all) {
+      if (c === own || Math.abs(c.position.y - at.y) > 3 || c.position.distanceTo(new Vector3().copy(at)) > 12)
+        continue;
+      const corner = cornerRound(c.local(at), c.local(goal), c.model.half);
+      const via = corner && this.navigation.stand(c.beside(corner, at.y));
+      if (via) return via;
+    }
+    return goal;
   }
   /** Walks the pavements. */
   private patrol(g: Guard) {

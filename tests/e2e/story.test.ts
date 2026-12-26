@@ -110,7 +110,7 @@ test('a typhoon chase stays inside the drawing budget', async ({ page, play }) =
   await play.start();
   await play.skipScenes();
   await page.evaluate(() => {
-    for (let i = 0; i < 6; i++) window.game.crime('ram');
+    window.game['heat'](84);
   });
   await play.run(4);
   await play.draw('signal 9');

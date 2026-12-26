@@ -174,7 +174,13 @@ test('an officer cannot see you, or your money, through a van', async ({ page, p
     police.guards.length = 1;
     const look = () => {
       officer.agent.teleport({ x: p.x - 6, y: p.y, z: p.z });
-      const sees = police['stepGuard'](officer, 1 / 30, player, { foot: 1, cars: 0, armed: false, skill: 0 }, []);
+      const sees = police['stepGuard'](
+        officer,
+        1 / 30,
+        player,
+        { foot: 1, cars: 0, armed: false, skill: 0, grabs: true },
+        [],
+      );
       return [sees, police.bribe(p, 0.99) !== 'nobody'];
     };
     const van = vehicleRegistry.spawn('van', p.x - 3, p.y, p.z, 0, true);

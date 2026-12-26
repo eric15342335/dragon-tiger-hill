@@ -56,7 +56,7 @@ for (const locale of ['yue-HK', 'en-HK'] as const) {
     await fire.dispatchEvent('pointerup');
 
     await page.evaluate(() => {
-      for (let i = 0; i < 12; i++) window.game.crime('officer');
+      window.game['heat'](100);
     });
     await spend(page);
     await play.run(0.2);

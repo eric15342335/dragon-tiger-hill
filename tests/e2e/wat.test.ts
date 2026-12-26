@@ -28,7 +28,7 @@ test('AP Wat comes out at the No. 8 signal, talks, fights, and pays once beaten'
   });
   expect(await play.run(0.2)).toMatchObject({ gunmen: 0 });
   await page.evaluate(() => {
-    window.game.director['s'].heat(50);
+    window.game.director['s'].heat(56);
   });
   expect(await play.run(0.2)).toMatchObject({ gunmen: 6 });
   await expect(page.getByText('AP Wat 一個照開堂', { exact: false }).first()).toBeAttached();

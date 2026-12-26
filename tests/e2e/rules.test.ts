@@ -88,6 +88,8 @@ test('ramming a car raises the signal', async ({ page, play }) => {
     const { player, vehicleRegistry } = game;
     const car = vehicleRegistry.all.find((c) => c.simulated);
     if (!car) throw new Error('no parked vehicle');
+    const { x, y, z } = car.beside({ along: 0, across: 2.5 }, car.position.y);
+    vehicleRegistry.spawn('sedan', x, y, z, car.heading, true);
     player.board(car);
     const sync = vehicleRegistry.sync.bind(vehicleRegistry);
     vehicleRegistry.sync = (...args) => {

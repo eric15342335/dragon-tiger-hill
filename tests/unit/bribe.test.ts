@@ -9,7 +9,7 @@ const points = fc.integer({ min: 0, max: 100 });
 
 describe('bribes', () => {
   it('cost more as the signal climbs, and nobody takes them at No. 10', () => {
-    expect([0, 8, 26, 48, 70, 90].map((p) => asking({ ...rich, points: p }))).toEqual([
+    expect([0, 8, 26, 54, 74, 95].map((p) => asking({ ...rich, points: p }))).toEqual([
       'calm',
       100,
       300,

@@ -26,7 +26,7 @@ const throwAt = (play: Play, points: number, before: number) =>
       const { game } = window;
       const { police, player } = game;
       police.clear();
-      while (game.stats().heat < heat) game.crime('officer');
+      game['heat'](heat);
       for (let i = 0; i < 300 && police.guards.length < 3; i++) game.tick(1 / 30);
       const { x, y, z } = player.position;
       for (const [i, g] of police.guards.entries())
@@ -68,7 +68,7 @@ const throwAt = (play: Play, points: number, before: number) =>
 test('officers who are paid look away, and the signal drops a step', async ({ play }) => {
   await ready(play, 5000);
   expect(await saved(play)).toBe(5000);
-  const paid = await throwAt(play, 48, 4);
+  const paid = await throwAt(play, 54, 4);
   expect(paid.armed).toBeGreaterThan(0);
   expect(paid.was).toEqual({ level: 3, officers: 3 });
   expect(paid.busy).toEqual({ shots: 0, held: false });
@@ -90,7 +90,7 @@ test('officers who are paid look away, and the signal drops a step', async ({ pl
   expect(again.wait).toBeGreaterThan(0);
   expect(again.cash).toBe(4200);
   // at No. 10 nobody takes it
-  const storm = await throwAt(play, 90, 0);
+  const storm = await throwAt(play, 95, 0);
   expect(storm.level).toBe(5);
   expect(await saved(play)).toBe(4200);
 });

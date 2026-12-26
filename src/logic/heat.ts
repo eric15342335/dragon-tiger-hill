@@ -6,16 +6,16 @@ import { clamp, lerp } from './math';
 
 export const SIGNALS = [0, 1, 3, 8, 9, 10] as const;
 export type Signal = (typeof SIGNALS)[number];
-const THRESHOLDS = [0, 8, 26, 48, 70, 90] as const;
+const THRESHOLDS = [0, 8, 26, 54, 74, 95] as const;
 const STORM = [0, 0.14, 0.4, 0.68, 0.86, 1] as const;
-/** Officers dispatched on foot and by car at each level, and how well they shoot. Below signal 8 that is only at the gang. */
+/** Officers dispatched on foot and by car at each level, and how well they shoot. Below signal 8 that is only at the gang, and at signal 1 at nobody. */
 const FORCE = [
-  { foot: 0, cars: 0, skill: 0.42 },
-  { foot: 2, cars: 0, skill: 0.42 },
-  { foot: 2, cars: 1, skill: 0.42 },
-  { foot: 3, cars: 2, skill: 0.55 },
-  { foot: 3, cars: 3, skill: 0.65 },
-  { foot: 4, cars: 4, skill: 0.65 },
+  { foot: 0, cars: 0, skill: 0.39 },
+  { foot: 2, cars: 0, skill: 0 },
+  { foot: 2, cars: 1, skill: 0.39 },
+  { foot: 3, cars: 2, skill: 0.5 },
+  { foot: 3, cars: 3, skill: 0.6 },
+  { foot: 4, cars: 4, skill: 0.6 },
 ] as const;
 
 export const CRIMES = {
@@ -30,7 +30,7 @@ export const CRIMES = {
   murder: 30,
   till: 30,
   safe: 40,
-  vault: 50,
+  vault: 56,
   bribe: 14,
   claim: 9,
 } as const;
@@ -56,8 +56,14 @@ export const forceFor = (points: number) => {
   return { ...FORCE[level], armed: level >= ARMED_FROM };
 };
 
-export function offend(h: Heat, crime: Crime): Heat {
-  return { points: clamp(h.points + CRIMES[crime], 0, 100), unseen: 0 };
+/** Seconds for which a signal from 8 up has to stand before more trouble can raise it again. */
+const STANDS = 6;
+/** `risen` is how many seconds ago the signal last went up. From 8 it goes up one at a time, however bad the crime. */
+export function offend(h: Heat, crime: Crime, risen = Infinity): Heat {
+  const level = heatLevel(h.points);
+  const top = level < ARMED_FROM ? ARMED_FROM : risen < STANDS ? level : level + 1;
+  const most = top + 1 < THRESHOLDS.length ? THRESHOLDS[top + 1] - 1 : 100;
+  return { points: Math.max(h.points, Math.min(h.points + CRIMES[crime], most)), unseen: 0 };
 }
 export function cool(h: Heat, dt: number, seen: boolean): Heat {
   if (h.points <= 0) return COLD;
@@ -74,6 +80,14 @@ export function stormFor(points: number, forecast: number): number {
   const [lo, hi] = [THRESHOLDS[i], i === next ? 100 : THRESHOLDS[next]];
   return Math.max(forecast, lerp(STORM[i], STORM[next], clamp((points - lo) / (hi - lo)) * 0.5));
 }
+/** Killings after which the police no longer want you alive. */
+export const HATED = 4;
+/**
+ * Whether officers on foot try to take hold of you, and hold their fire for it. Once they draw their guns that is only
+ * when you are nearly down, have stopped shooting for a while and have not killed too many. `before` is what they did last.
+ */
+export const grabs = (how: { armed: boolean; health: number; killings: number; quiet: number; before: boolean }) =>
+  !how.armed || (how.killings < HATED && how.quiet > 3 && how.health < (how.before ? 50 : 35));
 /** Metres from which an officer can take hold of you. */
 export const GRAB = 1.9;
 /** Seconds of being held that make an arrest. Getting you out of a car takes longer. */

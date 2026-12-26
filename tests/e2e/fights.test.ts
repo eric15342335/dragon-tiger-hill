@@ -137,3 +137,149 @@ test('eight men wait at the pier, each on the deck and behind something solid', 
   });
   expect(crew).toEqual(Array.from({ length: 8 }, () => ({ deck: true, covered: true, reached: true })));
 });
+
+test('at signal 1 officers shoot at nobody, not even the gang', async ({ page, play }) => {
+  await ready(play);
+  const shots = await page.evaluate(() => {
+    const { game } = window;
+    const { gunmen, police, player } = game;
+    player.teleport(98, 55.3, -38, 0);
+    const { x, y, z } = player.position;
+    gunmen.post({ x: x + 12, y, z }, 2, 2, ['pistol'], false);
+    gunmen.onShot = () => undefined;
+    // they come for you too, and an arrest would end it
+    game['fall'] = () => undefined;
+    /** How often officers fire in twenty seconds. */
+    const count = (points: number) => {
+      let fired = 0;
+      police.onShot = () => {
+        fired += 1;
+      };
+      for (let i = 0; i < 600; i++) {
+        game['heat'](points);
+        if (i === 200) for (const g of police.guards) g.agent.teleport({ x: x + 4, y, z: z + 1 });
+        game.tick(1 / 30);
+      }
+      return fired;
+    };
+    return { one: count(12), eight: count(60) };
+  });
+  expect(shots.one).toBe(0);
+  expect(shots.eight).toBeGreaterThan(0);
+});
+
+test('armed officers shoot a healthy player up close and arrest a weak one, unless they hate you', async ({
+  page,
+  play,
+}) => {
+  await ready(play);
+  const got = await page.evaluate(() => {
+    const { game } = window;
+    const { police, player } = game;
+    player.teleport(98, 55.3, -38, 0);
+    const stand = player.position.clone();
+    /** Up to seven seconds beside one officer at signal 8. */
+    const beside = (hurt: number, killings: number) => {
+      game.respawn();
+      for (let i = 0; i < 60; i++) game.tick(1 / 30);
+      player.teleport(stand.x, stand.y, stand.z, 0);
+      let shots = 0;
+      police.onShot = () => {
+        shots += 1;
+      };
+      game['harm'](hurt);
+      game.killings = killings;
+      game.combat.quiet = 99;
+      for (let i = 0, near = 0; i < 900 && near < 210 && game.stats().phase === 'playing'; i++) {
+        game['heat'](60);
+        const g = police.guards.at(0);
+        police.guards.length = Math.min(1, police.guards.length);
+        if (g) {
+          near += 1;
+          g.agent.teleport({ x: stand.x + 1.2, y: stand.y, z: stand.z });
+        }
+        game.tick(1 / 30);
+      }
+      return { shot: shots > 0, held: game.stats().phase === 'down' };
+    };
+    return { healthy: beside(0, 0), weak: beside(75, 0), hated: beside(75, 9) };
+  });
+  expect(got).toEqual({
+    healthy: { shot: true, held: false },
+    weak: { shot: false, held: true },
+    hated: { shot: true, held: false },
+  });
+});
+
+test('an officer runs round a van to get at you, never through it', async ({ page, play }) => {
+  await ready(play);
+  const got = await page.evaluate(() => {
+    const { game } = window;
+    const { police, player, vehicleRegistry } = game;
+    player.teleport(98, 55.3, -38, 0);
+    for (let i = 0; i < 300 && police.guards.length === 0; i++) {
+      game['heat'](12);
+      game.tick(1 / 30);
+    }
+    const { x, y, z } = player.position;
+    const van = vehicleRegistry.spawn('van', x - 4, y, z, 0, true);
+    const [g] = police.guards;
+    g.agent.teleport({ x: x - 7, y, z });
+    // you have only just gone out of sight
+    police['lost'] = 0;
+    let [inside, nearest] = [0, Infinity];
+    for (let i = 0; i < 300 && nearest > 1.9; i++) {
+      game['heat'](12);
+      game.tick(1 / 30);
+      police.guards.length = 1;
+      const { along, across } = van.local(g.person.root.position);
+      const [w, , l] = van.model.half;
+      if (Math.abs(along) < l && Math.abs(across) < w) inside += 1;
+      nearest = Math.min(nearest, g.person.root.position.distanceTo(player.position));
+    }
+    return { inside, reached: nearest <= 1.9 };
+  });
+  expect(got).toEqual({ inside: 0, reached: true });
+});
+
+test('one bullet in the head kills with any gun, and a boss takes three', async ({ page, play }) => {
+  await ready(play);
+  const got = await page.evaluate(() => {
+    const { gunmen, combat } = window.game;
+    return (['pistol', 'smg', 'rifle', 'sniper'] as const).map((gun) => {
+      gunmen.clear();
+      gunmen.post({ x: 98, y: 55.05, z: -36 }, 2, 6, ['pistol'], true);
+      return gunmen.standing.map((who) => {
+        let shots = 0;
+        while (who.down < 0 && shots < 20) {
+          combat['land'](gun, { kind: 'gunman', who, distance: 60, head: true }, who.person.root.position.clone());
+          shots += 1;
+        }
+        return shots;
+      });
+    });
+  });
+  expect(got).toEqual([
+    [3, 1],
+    [3, 1],
+    [3, 1],
+    [3, 1],
+  ]);
+});
+
+test('scraping a wall is nothing to the police, unless it is a real crash', async ({ page, play }) => {
+  await ready(play);
+  const heat = await page.evaluate(() => {
+    const { game } = window;
+    game.player.teleport(98, 55.3, -40, 0);
+    const car = game.vehicleRegistry.spawn('taxi', 98, 55.6, -40, 0, true);
+    game.board(car);
+    for (let i = 0; i < 60; i++) game.tick(1 / 30);
+    return [6, 10, 16].map((hard) => {
+      car.bump(hard);
+      game.tick(1 / 30);
+      return game.stats().heat;
+    });
+  });
+  expect(heat).toEqual([0, 0, 12]);
+});

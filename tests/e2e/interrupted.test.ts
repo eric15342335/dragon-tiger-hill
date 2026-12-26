@@ -351,7 +351,7 @@ test('a reload in the middle of the fight with AP Wat leaves him and his men whe
   await play.open();
   await page.getByRole('button', { name: '繼續' }).click();
   await page.evaluate(() => {
-    window.game.director['s'].heat(50);
+    window.game.director['s'].heat(56);
   });
   await play.run(0.2);
   await page.evaluate(() => {
