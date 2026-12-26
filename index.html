@@ -23,17 +23,16 @@
     <!-- What the loading screen in src/ui/screens.tsx looks like, so it shows before the script has arrived. React replaces it. -->
     <div id="ui">
       <main class="absolute inset-0 flex flex-col bg-soot p-5 pb-8 md:p-12 short:py-4">
-        <div class="mt-auto w-[min(30rem,84vw)] short:w-[min(24rem,84vw)]">
-          <h1
-            class="plate w-fit px-5 pt-2 pb-3 md:px-8 md:pt-3 md:pb-5 short:px-4 short:pt-1 short:pb-2"
-            translate="no"
-          >
-            <span class="block text-center text-2xl font-bold md:text-4xl short:text-xl">Dragon Tiger Hill</span>
-            <span class="block font-title text-7xl leading-[1.05] md:text-9xl short:text-6xl">龍虎山</span>
+        <div class="mt-auto w-full max-w-[36rem] short:max-w-[25rem]">
+          <h1 translate="no">
+            <span class="nametag text-sm md:text-base short:text-xs">Dragon Tiger Hill</span>
+            <span class="over mt-2 block font-title text-7xl leading-none md:text-9xl short:mt-1 short:text-6xl"
+              >龍虎山</span
+            >
           </h1>
           <progress aria-label="載入中 Loading" max="1" value="0" class="sr-only"></progress>
-          <div aria-hidden="true" class="meter mt-8 w-full"></div>
-          <p class="mt-3 text-lg">載入中 Loading…</p>
+          <p class="mt-6 text-lg font-semibold short:mt-3 short:text-base">載入中 Loading…</p>
+          <div aria-hidden="true" class="meter mt-3 w-full short:mt-2"></div>
         </div>
       </main>
     </div>

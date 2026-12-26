@@ -1,105 +1,157 @@
 [
   {
-    "name": "roof",
-    "minutes": 1108,
-    "storm": 0.4,
-    "eye": [-20, 48, -150],
-    "look": [-24, 36, -230],
+    "name": "skyline",
+    "minutes": 1126,
+    "storm": 0.15,
     "fov": 55,
+    "eye": [20, 186, 72],
+    "look": [8, 74, -215],
+    "clear": 0,
     "hero": {
-      "at": [-18.1, 45.3, -155.6],
-      "heading": 3.6,
+      "at": [25.6, 181.2, 58],
+      "heading": 3.5,
       "glide": true
     },
-    "cars": [
-      {
-        "kind": "patrol",
-        "at": [-19, 4.4, -236],
-        "heading": 0.6
-      }
-    ],
+    "cars": [],
     "lamps": [
       {
-        "at": [-16, 47, -153.5],
+        "at": [28, 184, 63],
         "color": "#ffb060",
         "power": 40
-      },
-      {
-        "at": [-21, 49, -159],
-        "color": "#4aa0ff",
-        "power": 60
       }
     ]
   },
   {
-    "name": "street",
-    "minutes": 1112,
-    "storm": 0.4,
-    "clear": 60,
-    "fov": 42,
-    "eye": [66, 13.2, -190],
-    "look": [30, 15, -188],
+    "name": "main",
+    "minutes": 1108,
+    "storm": 0.25,
+    "fov": 54,
+    "eye": [-34, 65, -104],
+    "look": [11, 69, -61],
+    "clear": 0,
     "hero": {
-      "at": [58.3, 12.4, -191],
-      "heading": 4.0
+      "at": [-20, 56, -70],
+      "heading": 0,
+      "hidden": true
+    },
+    "cars": [],
+    "lamps": []
+  },
+  {
+    "name": "neon",
+    "minutes": 1270,
+    "storm": 0.6,
+    "fov": 50,
+    "eye": [-303, 13.4, -188.6],
+    "look": [-345, 16.8, -190.5],
+    "clear": 60,
+    "hero": {
+      "at": [-306, 12.1, -190],
+      "heading": 0,
+      "hidden": true
+    },
+    "cars": [
+      {
+        "kind": "taxi",
+        "at": [-316, 12.1, -191.6],
+        "heading": 1.57
+      },
+      {
+        "kind": "patrol",
+        "at": [-329, 12.1, -188],
+        "heading": -1.5
+      }
+    ],
+    "lamps": [
+      {
+        "at": [-324, 14.5, -190],
+        "color": "#ff2030",
+        "power": 14
+      },
+      {
+        "at": [-312, 15, -188],
+        "color": "#ffb060",
+        "power": 16
+      }
+    ]
+  },
+  {
+    "name": "tram",
+    "minutes": 1118,
+    "storm": 0.35,
+    "fov": 45,
+    "eye": [38, 5.6, -249.2],
+    "look": [90, 11, -256],
+    "clear": 70,
+    "hero": {
+      "at": [40, 4.2, -246],
+      "heading": 0,
+      "hidden": true
+    },
+    "cars": [
+      {
+        "kind": "tram",
+        "at": [56, 4.3, -251.2],
+        "heading": -1.52
+      },
+      {
+        "kind": "taxi",
+        "at": [68, 4.2, -256.8],
+        "heading": 1.6
+      },
+      {
+        "kind": "patrol",
+        "at": [100, 4.2, -259],
+        "heading": 1.6
+      }
+    ],
+    "lamps": [
+      {
+        "at": [49, 7, -249],
+        "color": "#ffb060",
+        "power": 30
+      }
+    ]
+  },
+  {
+    "name": "chase",
+    "minutes": 1112,
+    "storm": 0.5,
+    "fov": 42,
+    "eye": [-306, 12.9, -194],
+    "look": [-360, 14.6, -177],
+    "clear": 60,
+    "hero": {
+      "at": [-311.6, 12.1, -191.4],
+      "heading": 1.2
     },
     "cars": [
       {
         "kind": "coupe",
-        "at": [57.8, 12.1, -193.2],
-        "heading": 0.75
-      },
-      {
-        "kind": "minibus",
-        "at": [45, 12.1, -190],
-        "heading": 1.7
-      },
-      {
-        "kind": "patrol",
-        "at": [34, 12.1, -193],
-        "heading": 2.3
-      },
-      {
-        "kind": "patrol",
-        "at": [28, 12.1, -189],
+        "at": [-311, 12.1, -194.2],
         "heading": 0.9
+      },
+      {
+        "kind": "patrol",
+        "at": [-330, 12.1, -188],
+        "heading": 1.6
+      },
+      {
+        "kind": "patrol",
+        "at": [-340, 12.1, -192],
+        "heading": 1.4
       }
     ],
     "lamps": [
       {
-        "at": [60, 14.5, -189.5],
+        "at": [-309, 14.5, -192],
         "color": "#ffb060",
         "power": 22
       },
       {
-        "at": [35, 14.5, -191],
-        "color": "#ff2030",
-        "power": 80
-      }
-    ]
-  },
-  {
-    "name": "campus",
-    "minutes": 1100,
-    "storm": 0.3,
-    "fov": 55,
-    "eye": [112, 76, -58],
-    "look": [73, 67, 29],
-    "hero": {
-      "at": [105.91, 73.82, -52.02],
-      "heading": 0.6,
-      "glide": true
-    },
-    "lamps": [
-      {
-        "at": [107.91, 76.52, -53.02],
-        "color": "#ffb060",
-        "power": 14
-      },
-      {
-        "at": [102.91, 75.52, -49.02],
+        "at": [-332, 14, -190],
         "color": "#4aa0ff",
-        "power": 50
+        "power": 70
       }
     ]
   }

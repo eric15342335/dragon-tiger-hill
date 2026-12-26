@@ -7,7 +7,7 @@ import { type ReactNode, useId } from 'react';
 import { CAST, SCENES, TIGERS } from '../game/story';
 import { m, money, nameOf, TITLE } from '../i18n';
 import { loss } from '../logic/economy';
-import { heatLevel } from '../logic/heat';
+import { heatLevel, SIGNALS } from '../logic/heat';
 import { flow } from '../state/flow-machine';
 import { Boot, HeatState, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
@@ -26,12 +26,15 @@ const send = (type: 'NEXT' | 'SKIP' | 'RESUME') => () => {
   flow.send({ type });
 };
 
-/** The title as a pair of junction nameplates. */
+/** The title: a small street nameplate over the three big characters. */
 function Nameplate() {
   return (
-    <h1 className="plate w-fit px-5 pt-2 pb-3 md:px-8 md:pt-3 md:pb-5 short:px-4 short:pt-1 short:pb-2" translate="no">
-      <span className="block text-center text-2xl font-bold md:text-4xl short:text-xl">{TITLE.name}</span>
-      <span lang="zh-Hant-HK" className="block font-title text-7xl leading-[1.05] md:text-9xl short:text-6xl">
+    <h1 translate="no">
+      <span className="nametag text-sm md:text-base short:text-xs">{TITLE.name}</span>
+      <span
+        lang="zh-Hant-HK"
+        className="over mt-2 block font-title text-7xl leading-none md:text-9xl short:mt-1 short:text-6xl"
+      >
         {TITLE.zh}
       </span>
     </h1>
@@ -40,8 +43,8 @@ function Nameplate() {
 
 function Curtain({ children }: { readonly children: ReactNode }) {
   return (
-    <main className="clear pointer-events-auto absolute inset-0 flex flex-col overflow-y-auto p-5 pb-8 md:p-12 short:py-4">
-      <div className="mt-auto w-[min(30rem,84vw)] shrink-0 short:w-[min(24rem,84vw)]">
+    <main className="marquee clear pointer-events-auto absolute inset-0 flex flex-col overflow-y-auto p-5 pb-8 md:p-12 short:py-4">
+      <div className="mt-auto w-full max-w-[36rem] shrink-0 short:max-w-[25rem]">
         <Nameplate />
         {children}
       </div>
@@ -53,30 +56,45 @@ const ZH = { locale: 'yue-HK' } as const;
 const EN = { locale: 'en-HK' } as const;
 export function Loading() {
   const boot = useTrait(world, Boot);
+  const amount = boot?.amount ?? 0;
   return (
     <Curtain>
-      <progress
-        aria-label={`${m.loading({}, ZH)} ${m.loading({}, EN)}`}
-        max={1}
-        value={boot?.amount ?? 0}
-        className="sr-only"
-      />
+      <progress aria-label={`${m.loading({}, ZH)} ${m.loading({}, EN)}`} max={1} value={amount} className="sr-only" />
+      <div className="over mt-6 flex items-end justify-between gap-4 short:mt-3">
+        <p className="text-lg leading-snug font-semibold short:text-base">
+          <span lang="zh-Hant-HK" className="block short:inline">
+            {boot?.label({}, ZH)}…
+          </span>{' '}
+          <span lang="en" className="block text-base short:inline short:text-sm">
+            {boot?.label({}, EN)}…
+          </span>
+        </p>
+        <span aria-hidden="true" className="text-2xl font-bold text-sodium tabular-nums short:text-xl">
+          {Math.round(amount * 100)}%
+        </span>
+      </div>
       {/* each step says where it will end, and the slow glide there goes on while the step holds up the page */}
-      <div aria-hidden data-loading-bar className="meter mt-8 w-full">
+      <div aria-hidden data-loading-bar className="meter mt-3 w-full short:mt-2">
         <div
           className="h-full origin-left bg-sodium motion-safe:transition-transform motion-safe:duration-[8s] motion-safe:ease-out"
-          style={{ transform: `scaleX(${boot?.amount ?? 0})` }}
+          style={{ transform: `scaleX(${amount})` }}
         />
       </div>
-      <p className="mt-3 text-lg">
-        <span lang="zh-Hant-HK" className="block">
-          {boot?.label({}, ZH)}…
-        </span>
-        <span lang="en" className="block">
-          {boot?.label({}, EN)}…
-        </span>
-      </p>
-      <LanguageButton className="mt-4" />
+      {/* the typhoon coming in: each signal goes up as the bar passes under it */}
+      <div
+        aria-hidden="true"
+        className="over mt-1.5 flex justify-between text-base font-bold tabular-nums short:text-sm"
+      >
+        {SIGNALS.slice(1).map((signal, i, all) => (
+          <span
+            key={signal}
+            className={`motion-safe:transition-colors ${amount >= i / (all.length - 1) ? 'text-sodium' : 'text-enamel/70'}`}
+          >
+            {signal}
+          </span>
+        ))}
+      </div>
+      <LanguageButton className="corner" />
     </Curtain>
   );
 }
@@ -148,12 +166,12 @@ export function Title() {
     game.begin();
   };
   return (
-    <main className="clear pointer-events-auto absolute inset-0 flex flex-col overflow-y-auto p-5 pb-8 md:p-12 short:py-4 [&>:first-child]:mt-auto">
+    <main className="marquee clear pointer-events-auto absolute inset-0 flex flex-col overflow-y-auto p-5 pb-8 md:p-12 short:py-4 [&>:first-child]:mt-auto">
       <Nameplate />
-      <p className="over mt-4 max-w-lg text-xl font-semibold short:mt-2 short:max-w-lg short:text-base short:leading-snug">
+      <p className="arrive over mt-4 max-w-lg text-xl font-semibold short:mt-2 short:max-w-lg short:text-base short:leading-snug">
         {m.title_pitch()}
       </p>
-      <div className="mt-5 flex flex-wrap items-center gap-3 short:mt-3 short:gap-2">
+      <div className="arrive mt-5 flex flex-wrap items-center gap-3 short:mt-3 short:gap-2">
         <button ref={focus} type="button" data-cuelume-tap="success" className="arrow text-xl" onClick={play}>
           {started ? m.continue_game() : m.start()}
         </button>
@@ -172,10 +190,10 @@ export function Title() {
         )}
         <Sheet page="controls" />
         <Sheet page="options" />
-        <LanguageButton />
         <UpdateButton />
       </div>
       <HomeTip />
+      <LanguageButton className="corner" />
     </main>
   );
 }

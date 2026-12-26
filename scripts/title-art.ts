@@ -19,12 +19,13 @@ interface Shot {
   eye: Point;
   look: Point;
   fov: number;
-  hero: { at: Point; heading: number; glide?: boolean };
+  /** He is what the view is drawn around, even where the picture is better without him. */
+  hero: { at: Point; heading: number; glide?: boolean; hidden?: boolean };
   /** Up to two extra lamps, to pick the hero out of the dark. */
   lamps?: readonly { at: Point; color: string; power: number }[];
   /** Traffic nearer to the hero than this is taken away. */
   clear?: number;
-  cars?: readonly { kind: 'taxi' | 'coupe' | 'patrol' | 'minibus'; at: Point; heading: number }[];
+  cars?: readonly { kind: 'taxi' | 'coupe' | 'patrol' | 'minibus' | 'tram'; at: Point; heading: number }[];
 }
 const SHOTS: readonly Shot[] = JSON.parse(await Bun.file('scripts/title-art.json').text());
 
@@ -77,6 +78,7 @@ async function paint(shot: Shot) {
     g.world.focus(camera.position);
     g.world.sky.dome.position.copy(camera.position);
     g.world.sky.update(player.position, true);
+    player.person.root.visible = !s.hero.hidden;
     // the title draws its own moving rain over the picture; drops and leaves stopped in mid-air look like scratches
     const [drops, , leaves] = g.world.weather.group.children;
     drops.visible = leaves.visible = false;
@@ -98,7 +100,7 @@ async function paint(shot: Shot) {
   });
   // a poster's grade: deeper blacks and richer colour than a game could be played in
   const picture = sharp(Buffer.from(png.slice(png.indexOf(',') + 1), 'base64'))
-    .resize(1920, 1080)
+    .resize(2560, 1440)
     .modulate({ saturation: 1.35, brightness: 1.08 })
     .linear(1.14, -10);
   const file = `${out}/${shot.name}.${values.draft ? 'jpg' : 'webp'}`;

@@ -2,16 +2,18 @@
 import { useSelector } from '@xstate/react';
 
 import { flow } from '../state/flow-machine';
-import campus from './title/campus.webp';
-import roof from './title/roof.webp';
-import street from './title/street.webp';
+import chase from './title/chase.webp';
+import main from './title/main.webp';
+import neon from './title/neon.webp';
+import skyline from './title/skyline.webp';
+import tram from './title/tram.webp';
 
 export function Backdrop() {
   const shown = useSelector(flow, (s) => s.value === 'loading' || s.value === 'title');
   if (!shown) return null;
   return (
     <div aria-hidden="true" className="backdrop">
-      {[roof, street, campus].map((src) => (
+      {[skyline, main, tram, neon, chase].map((src) => (
         <img key={src} src={src} alt="" />
       ))}
       <div className="backdrop-rain" />
