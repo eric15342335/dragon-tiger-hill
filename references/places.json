@@ -603,9 +603,10 @@
           "licence": "CC BY-SA 3.0",
           "date": "2012-03-07",
           "side": "Entrance side, from Sun Yat-sen Place",
-          "use": "White horizontal bands, number of floors, entrance",
-          "used": false,
-          "checked": true
+          "use": "Ribbon windows, projecting sunshades and east stair tower before the entrance refurbishment. Current access follows HKU Libraries.",
+          "used": true,
+          "checked": true,
+          "evidence": "main-library.ts front and bands pair the G/F doors with six rows of horizontal shades and a narrow glazed tower on the east."
         },
         {
           "page": "https://commons.wikimedia.org/wiki/File:HK_SYP_%E8%A5%BF%E7%92%B0_Sai_Ying_Pun_%E8%88%88%E6%BC%A2%E9%81%93_9-12_Hing_Hon_Road_FV_ML_%E5%AD%B8%E6%9E%97%E9%9B%85%E8%BB%92_Hilary_Court_Bonham_Road_38B_view_HKU_Pokfulam_campus_DSC_01.jpg",
@@ -618,14 +619,74 @@
           "use": "Heights of the towers beside the library",
           "used": false,
           "checked": true
+        },
+        {
+          "page": "https://web.lib.hku.hk/general/location/",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Libraries",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "West side of the New Wing and ground-floor entry",
+          "use": "Use both entrances at their respective heights",
+          "used": true,
+          "evidence": "main-library.ts front opens onto the plaza at G/F and terrace leads to the principal entrance on 2/F. The exterior steps are an approximation for the game terrain.",
+          "checked": true
+        },
+        {
+          "page": "https://www.lib.hku.hk/mainlib/facilities.html",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Libraries",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Ground-floor facilities",
+          "use": "The social space and Think Tank sit behind the gates. A separate study hub faces the steps.",
+          "used": true,
+          "evidence": "main-library.ts social, studyHub and thinkTank open to the lobby and west side.",
+          "checked": true
+        },
+        {
+          "page": "https://www.estates.hku.hk/project-management/recently-completed-projects/improvement-works-gf-and-2f-main-library",
+          "download": null,
+          "kind": "photo",
+          "author": "HKU Estates Office",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Lobby, Think Tank and second floor, photographs 1, 4 and 8",
+          "use": "Timber screen, coloured modular benches, blue carpet, curved booths and the upper lounge lighting",
+          "used": true,
+          "evidence": "main-library.ts social, thinkTank and lounge reproduce these features in geometry.",
+          "checked": true
+        },
+        {
+          "page": "https://www.lib.hku.hk/nmle/design.html",
+          "download": null,
+          "kind": "plan",
+          "author": "HKU Libraries",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "New entrance design and exterior perspective",
+          "use": "Projecting white canopy and brick surrounds on the upper entrance",
+          "used": true,
+          "evidence": "main-library.ts terrace places a canopy above the west doors.",
+          "checked": true
+        },
+        {
+          "page": "https://lib-instruction-events.hku.hk/wp-content/uploads/2024/10/2F-PLAN.png",
+          "download": null,
+          "kind": "plan",
+          "author": "HKU Libraries",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Main Library 2/F",
+          "use": "Reception and the public approach on the west, collections farther east",
+          "used": true,
+          "evidence": "main-library.ts lounge opens on the west. Only the approach, desk, seating and a selection of bookcases are modelled.",
+          "checked": true
         }
       ],
       "game": {
         "x": 92,
         "z": 79,
-        "from": [76, 44]
+        "from": [79, 53]
       },
-      "source": "src/world/buildings/campus.ts#mainLibrary"
+      "source": "src/world/buildings/main-library.ts#mainLibrary"
     },
     {
       "id": "sun-yat-sen-steps",
