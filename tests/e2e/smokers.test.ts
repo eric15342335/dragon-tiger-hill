@@ -22,13 +22,16 @@ test('smokers stand by the kerb or a wall, only a few at once, and drop the ciga
       const places = smokers.map((w) => ({ x: w.person.root.position.x, z: w.person.root.position.z }));
       run(3);
       const moved = smokers.map((w, n) =>
-        Math.hypot(w.person.root.position.x - places[n].x, w.person.root.position.z - places[n].z),
+        // who has finished walks on
+        w.smoke === undefined
+          ? 0
+          : Math.hypot(w.person.root.position.x - places[n].x, w.person.root.position.z - places[n].z),
       );
-      const at = smokers[0]?.person.root.position;
+      const first = smokers.find((w) => w.smoke !== undefined);
+      const at = first?.person.root.position;
       const from = at ? { x: at.x, z: at.z } : { x: 0, z: 0 };
       if (at) game.crowd.scare(at.x + 1, at.y, at.z, 6);
       run(2);
-      const first = smokers[0];
       return {
         count: smokers.length,
         places,

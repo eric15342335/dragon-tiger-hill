@@ -109,6 +109,13 @@ test('only what you blow up or run over is yours', async ({ page, play }) => {
       // picked only now: someone far off and out of sight may have gone home during those ticks
       const w = crowd.walks.find((o) => o.dead < 0);
       if (!w) throw new Error('Nobody is about');
+      // and nobody else close enough to be caught in it
+      for (const o of crowd.walks) {
+        const at = o.person.root.position;
+        if (o === w || Math.hypot(at.x - car.position.x, at.z - car.position.z) > 15) continue;
+        o.agent.teleport({ x, y, z: z - 30 });
+        at.set(x, y, z - 30);
+      }
       const { root } = w.person;
       w.agent.teleport({ x: car.position.x + 2.5, y, z: car.position.z });
       root.position.set(car.position.x + 2.5, y, car.position.z);
