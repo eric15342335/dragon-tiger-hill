@@ -126,7 +126,8 @@ for (const base of ['/dragon-tiger-hill/', '/'])
     await page.reload();
     const spare = await page.evaluate(async () => {
       const src = document.getElementById('audio/more/walk-2.mp3')?.getAttribute('src') ?? '';
-      await fetch(src);
+      // to the end, as the game does, or Safari may not get round to keeping it
+      await (await fetch(src)).arrayBuffer();
       return new URL(src, location.href).href;
     });
     await expect.poll(async () => (await kept(page)).urls).toContain(spare);
