@@ -4,7 +4,9 @@ import type { Page } from '@playwright/test';
 import { expect, inOrder, type Play, test } from './play';
 
 const audit = async (page: Page) => {
-  const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag22aa']).analyze();
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.html).join(' ')}`);
 };
 

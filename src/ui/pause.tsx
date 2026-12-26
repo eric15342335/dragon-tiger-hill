@@ -582,7 +582,7 @@ export function PauseMenu() {
               <UpdateButton />
             </div>
           </header>
-          <Tabs.Root defaultValue="map" className="mt-5 short:mt-1">
+          <Tabs.Root defaultValue="map" className="mt-5 short:mt-2">
             <Tabs.List aria-label={m.menu()} className="flex overflow-x-auto border-b-[3px] border-soot">
               {PAGES.map(({ id, label }) => (
                 <Tabs.Trigger

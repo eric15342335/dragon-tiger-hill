@@ -76,15 +76,15 @@ export function Trouble() {
   const signal = signalFor(useTrait(world, HeatState)?.points ?? 0);
   if (signal === 0) return null;
   return (
-    <div className="flex flex-col items-end gap-1.5">
-      <output
+    <output className="flex flex-col items-end gap-1.5">
+      <span
         key={signal}
         className="hoist flex items-center gap-2 rounded-[3px] border-[3px] border-soot bg-taxi px-2.5 py-0.5 text-white max-[640px]:gap-1 max-[640px]:px-1"
       >
         <SignalMark signal={signal} size={32} />
         <span className="font-display text-3xl leading-none max-[640px]:text-xl">{signal}</span>
-      </output>
-    </div>
+      </span>
+    </output>
   );
 }
 

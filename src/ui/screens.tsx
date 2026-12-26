@@ -274,6 +274,7 @@ export function Down() {
   return (
     <div
       role="alertdialog"
+      aria-modal="true"
       aria-labelledby="fate"
       aria-describedby="cost"
       className="clear absolute inset-0 grid place-items-center bg-soot/65 p-6 text-center backdrop-grayscale"
