@@ -1,4 +1,4 @@
-import { init, World } from '@dimforge/rapier3d-compat';
+import { World } from '@dimforge/rapier3d-compat';
 import { MeshBasicNodeMaterial, PerspectiveCamera } from 'three/webgpu';
 import { beforeAll, expect, it, vi } from 'vitest';
 
@@ -6,14 +6,12 @@ import { laneOf, LOCK, overlap, wayOver } from '../../src/actors/vehicles/crossi
 import { NET, onRoad } from '../../src/actors/vehicles/road-network';
 import { type Driver, Traffic } from '../../src/actors/vehicles/traffic';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
-import { simplifierReady } from '../../src/core/geometry/lod';
 import { wrapPi } from '../../src/logic/math';
 import { road, STEP } from '../../src/world/layout';
+import { prepareFleet } from './traffic-fleet';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
-beforeAll(async () => {
-  await Promise.all([init(), simplifierReady]);
-});
+beforeAll(prepareFleet);
 
 it('stops a car at the western end of Third Street and only recycles it out of sight', () => {
   const world = new World({ x: 0, y: 0, z: 0 });

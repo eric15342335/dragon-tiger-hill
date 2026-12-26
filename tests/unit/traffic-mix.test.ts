@@ -1,12 +1,12 @@
-import { init, World } from '@dimforge/rapier3d-compat';
+import { World } from '@dimforge/rapier3d-compat';
 import { MeshBasicNodeMaterial, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { beforeAll, expect, it, vi } from 'vitest';
 
 import { Traffic } from '../../src/actors/vehicles/traffic';
 import type { Kind } from '../../src/actors/vehicles/vehicle-model-factory';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
-import { simplifierReady } from '../../src/core/geometry/lod';
 import type * as Random from '../../src/core/rng';
+import { prepareFleet } from './traffic-fleet';
 
 /** Every list that something was picked from. */
 const picked = vi.hoisted((): (readonly unknown[])[] => []);
@@ -24,9 +24,7 @@ vi.mock('../../src/core/rng', async (load) => {
   };
   return { ...real, rng };
 });
-beforeAll(async () => {
-  await Promise.all([init(), simplifierReady]);
-});
+beforeAll(prepareFleet);
 
 it('draws traffic from mostly private cars, then taxis, with few minibuses and buses', () => {
   const world = new World({ x: 0, y: 0, z: 0 });
