@@ -457,13 +457,14 @@ for (const tier of TIERS)
     await roam(page, play, tier);
     const violet = await page.evaluate(async () => {
       const { game } = window;
-      game.player.teleport(-409, 12.3, -198, 3.14);
+      // GAMEZONE, on the north pavement of Queen's Road West.
+      game.player.teleport(-414, 12.3, -198, 3.14);
       for (let i = 0; i < 9; i++) {
         game.world.sky.minutes = 22 * 60;
         game.tick(1 / 30);
       }
-      game.camera.position.set(-412.7, 13.9, -198.4);
-      game.camera.lookAt(-412.7, 13.9, -200.8);
+      game.camera.position.set(-417.35, 13.96, -198.62);
+      game.camera.lookAt(-417.27, 13.96, -201.02);
       game.camera.updateMatrixWorld();
       const data = await window.snap();
       // the hair, in the middle of the poster, is the only violet on the street

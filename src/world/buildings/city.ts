@@ -74,7 +74,7 @@ reserve(197, 245, 107, 153);
 reserve(234, 252, -14, 14);
 reserve(-359, -242, -296, -261);
 // Clear the full gliding corridor, including the outer edges of the rings.
-reserve(-219, -202, -169, -90);
+reserve(-219, -197, -299, -82);
 // The outside of the bend is a steep cutting, not a building site.
 reserve(-381, -300, 78, 143);
 
@@ -164,7 +164,7 @@ function shophouse(k: GeometryBuilder, r: Road, i: number, side: number) {
   if (roadsNear(x, z, 12, true).length || !claim(x, z, ry, w + 0.8, d + 0.8)) return false;
   k.at(x, y, z, ry, () => {
     k.box(con, 0, -3, 0, w, 7.5, d, 's');
-    k.box(con, 0, -3, d / 2 - 0.06, w, 3, 0.12);
+    k.box(con, 0, -3, d / 2 - 0.06, w, 3, 0.12, 't');
     k.box(metal('#496566'), 0, 4.3, 0, w + 0.1, 0.26, d + 0.25);
     solid(k, 0, -3, 0, w, 7.56, d);
   });
@@ -321,8 +321,10 @@ function tower(k: GeometryBuilder, r: Rng, w: number, d: number, floors: number,
   k.box(st(2.6, 1.3, 0.4), 0, pod, 0, W * 0.74, floors * fh - 0.6, D * 0.74, 'b');
   const acc: RGB = [c[0] * 0.55, c[1] * 0.52, c[2] * 0.5];
   for (const s of [-1, 1]) {
-    k.box({ mat: 'concrete', c: acc }, s * W * 0.25, pod, D / 2, 0.5, floors * fh + 1.4, 0.4);
-    k.box({ mat: 'concrete', c: acc }, s * W * 0.25, pod, -D / 2, 0.5, floors * fh + 1.4, 0.4);
+    for (const z of [D / 2, -D / 2]) {
+      k.box({ mat: 'concrete', c: acc }, s * W * 0.25, pod, z, 0.5, floors * fh + 1.4, 0.4);
+      solid(k, s * W * 0.25, pod, z, 0.5, floors * fh + 1.4, 0.4);
+    }
   }
   k.box({ mat: 'concrete', c: acc }, 0, H, 0, W * 0.5 + 0.5, 1.3, D * 0.5);
   k.box(con, 0, H + 1, 0, W * 0.3, 4.2, D * 0.32);
@@ -562,6 +564,8 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
           x = q.x[i] - q.tz[i] * o,
           z = q.z[i] + q.tx[i] * o;
         if (id === 'DVR' && s < 0 && inDepotMouth(x)) continue;
+        // Drop the rail across the mouth of the ramp onto Connaught Road.
+        if (id === 'CRW' && roadsNear(x, z, 8, true).some((n) => n.y - q.y[i] < 4 && n.d < n.road.hw + 1.5)) continue;
         // Leave an opening in the kerb rail in front of each tram platform, so boarding does not fence anyone in.
         if (
           id === 'DVR' &&

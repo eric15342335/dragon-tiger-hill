@@ -74,9 +74,9 @@ const room =
 /** A carriageway gives way to busier carriageways. */
 const street = room((n, r) => (outranks(n, r) ? n.hw : -9), false);
 /** A pavement gives way to every carriageway and to the pavements of busier roads. */
-// Let the raised kerb overhang the asphalt by 12 mm. At a bend its sampled chords
-// otherwise miss the edge by a few millimetres. Same-height surfaces still meet flush.
-const path = room((n, r) => (outranks(n, r) ? n.hw + n.walk : n.hw - 0.012));
+// Carry the kerb and the adjoining paving 28 mm past the sampled edge.
+// Tangents on a bend otherwise miss the chords of the through pavement.
+const path = room((n, r) => (outranks(n, r) ? n.hw + n.walk : n.hw) - 0.028);
 /**
  * The strip in front of buildings gives way to every road. Whatever it meets has been eased towards its own neighbours,
  * so it takes the height that is really there.
@@ -243,6 +243,7 @@ const needsAccess = ([x, , z]: V3) =>
   (x > -67 && x < -53 && z > -67 && z < -61) ||
   (x > 398 && x < 412 && z < -226 && z > -235) ||
   (x > -316 && x < -293 && z > -164 && z < -131) || // The Westwood
+  (x > 358 && x < 368 && z > -61 && z < -53) || // shop entrance above Eastern Street
   (x > 325 && x < 343 && z > -81 && z < -69) ||
   (x > 128 && x < 168 && z > -86 && z < -73); // King's College
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
@@ -466,7 +467,7 @@ export function buildRoads(k: GeometryBuilder) {
         off = s * (hw + (r.walk ? 0.55 : 0.15)),
         p = at(r, i, off);
       if (needsAccess(p) || (r.id === 'DVR' && s < 0 && p[0] > -344 && p[0] < -312)) continue;
-      if (!r.elevated && other(r, p[0], p[2], 0.8)) continue;
+      if (!r.elevated && (other(r, p[0], p[2], 0.8) || underFlyover(p))) continue;
       const h = r.lanes === 4 ? 9 : 7.2; // arm points at the road
       const l = at(r, i, s * (hw - 1.4));
       const douse = addLight(
@@ -511,8 +512,11 @@ export function buildRoads(k: GeometryBuilder) {
       // paint runs straight, so round a bend it would leave its lane
       const end = c + dir * 4;
       if (r0.chance(0.5) && r.tx[c] * r.tx[end] + r.tz[c] * r.tz[end] > 0.95) {
-        // in one lane, not on the line between two
-        const X = -dir * r.hw * (r.lanes === 4 ? 0.75 : 0.5);
+        // Centre the word in its lane where it is painted, 6.4 m before
+        // the crossing. A tangent taken at the zebra can miss a narrow bend.
+        const lane = -dir * r.hw * (r.lanes === 4 ? 0.75 : 0.5);
+        const j = c + dir * Math.round(Math.abs(z0) / STEP);
+        const X = lane + (r.x[j] - r.x[c]) * r.tz[c] - (r.z[j] - r.z[c]) * r.tx[c];
         const w = dir * 1.5;
         // read from the lane it is in, by whoever drives up to the crossing
         const near = z0 + dir * L;

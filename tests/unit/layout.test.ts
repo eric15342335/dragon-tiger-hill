@@ -1,6 +1,17 @@
 import { expect, it } from 'vitest';
 
-import { KERB, naturalHeight, road, ROADS, roadsNear, STEP, terrainY, verge } from '../../src/world/layout';
+import {
+  KERB,
+  naturalHeight,
+  pickupKerb,
+  road,
+  ROADS,
+  roadsNear,
+  safeStreet,
+  STEP,
+  terrainY,
+  verge,
+} from '../../src/world/layout';
 
 /** The lowest step that stopped a scooter was 0.43 metres. Junctions and sloping streets are left out. */
 it('leaves no ledge between a pavement and the open ground beside it', () => {
@@ -41,4 +52,26 @@ it('leaves the bumper line clear over short blocks between junctions', () => {
     }
   }
   expect(crests).toEqual([]);
+});
+
+it.each([
+  ['Shek Tong Tsui', -230, -220],
+  ['University Museum', 206, 17],
+  ['Western Cargo Pier', 40, -318],
+  ['Centennial Campus', -205, 20],
+  ['Main Building', 98, -40],
+  ['Sai Ying Pun station', 405, -230],
+] as const)('stops on the address side at %s and picks the passenger up from the pavement', (_, x, z) => {
+  const [address] = roadsNear(x, z, 100);
+  const stop = safeStreet(x, z, true);
+  const kerb = pickupKerb(stop.x, stop.z);
+  const [lane] = roadsNear(stop.x, stop.z, 15);
+  const [waiting] = roadsNear(kerb.x, kerb.z, 15);
+  for (const p of [lane, waiting]) {
+    expect(p.road.id).toBe(address.road.id);
+    expect(p.side).toBe(address.side);
+  }
+  expect(lane.d).toBeLessThan(address.road.hw);
+  expect(waiting.d).toBeGreaterThan(address.road.hw);
+  expect(waiting.d).toBeLessThan(verge(address.road));
 });

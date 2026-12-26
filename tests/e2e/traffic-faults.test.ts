@@ -208,12 +208,15 @@ test('somebody on a crossing gets past a bus that stands on it', async ({ page, 
     const { crowd, navigation, player, traffic, vehicleRegistry } = game;
     traffic.update = () => undefined;
     // the zebra over Des Voeux Road West at Water Street, with the nose of the bus just past its edge
-    const [from, to] = [-261, -239].map((z) => navigation.stand({ x: -10, y: 4.3, z }));
+    const zebra = 273;
+    const [from, to] = [-11, 11].map((side) => navigation.stand(streets.onRoad('DVR', zebra, side)));
     const walk = crowd.walks[0];
     if (!from || !to) throw new Error('no crossing');
-    vehicleRegistry.spawn('bus', -13, streets.groundY(-13, -255.7), -255.7, Math.PI / 2, false);
+    const bus = streets.onRoad('DVR', zebra - 1.5, -5.7);
+    vehicleRegistry.spawn('bus', bus.x, bus.y, bus.z, Math.atan2(bus.tx, bus.tz), false);
     const watch = () => {
-      player.teleport(8, 4.4, -262);
+      const at = streets.onRoad('DVR', zebra + 9, -12);
+      player.teleport(at.x, at.y, at.z);
       game.rig.snap(player.position, -1);
       game.tick(1 / 30);
     };

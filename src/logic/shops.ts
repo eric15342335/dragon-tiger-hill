@@ -137,8 +137,8 @@ const RING = 18;
 const STORY: readonly Zone[] = [
   // the cafe, the minibus and the road past them
   [60, -199, 35],
-  [-20, -205, 30],
-  [-14, -215, 30],
+  [74, -200, 30],
+  [78, -197, 30],
   // the East Gate, and where the van sets off
   [205, -80, 30],
   [0, -58, 30],
@@ -151,14 +151,14 @@ const STORY: readonly Zone[] = [
   [118, -322, 45],
   [-50, 370, 70],
   // the rings of the delivery round
-  [-20, -222, RING],
-  [-205, -250, RING],
+  [72, -225, RING],
+  [-144, -250, RING],
   [-318, -250, RING],
   [-430, -222, RING],
   [-414, -50, RING],
   [-300, 8, RING],
   [-100, -51, RING],
-  [160, -67, RING],
+  [160, -69, RING],
   [178, -143, RING],
   [273, -224, RING],
   [275, -284, RING],
@@ -176,14 +176,14 @@ export const clearOfStory = (x: number, z: number) =>
 
 /** Where the side streets cut each street into blocks, measured like `Front.at`. */
 const JUNCTIONS: Partial<Record<string, readonly number[]>> = {
-  DVR: [-205, -20, 184, 275, 362],
-  QRW: [-208, -20, 180, 273, 360],
-  THI: [-20, 178, 270],
+  DVR: [-144, 62, 184, 275, 362],
+  QRW: [-156, 82, 180, 273, 360],
+  THI: [73, 178, 270],
   BON: [174, 269, 352],
-  CRW: [-205, -20, 188, 276, 364],
+  CRW: [45, 188, 276, 364],
   HIL: [-250, -194],
   WES: [-282, -226, -201, -177, -143, -112],
-  WAT: [-250, -194, -145],
+  WAT: [-252, -192, -145],
   CEN: [-284, -224, -199, -173, -140, -109],
 };
 const block = ({ road, side, at }: Front) =>

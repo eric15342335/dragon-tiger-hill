@@ -57,7 +57,7 @@ interface Prop {
 }
 const PROPS: Record<string, Prop> = {
   scooter: { kind: 'scooter', x: 0, y: 12.4, z: 0, heading: Math.PI / 2 },
-  minibus: { kind: 'minibus', x: -14, y: 11.4, z: -215, heading: Math.PI },
+  minibus: { kind: 'minibus', x: 78, y: 11.9, z: -197, heading: -Math.PI + 0.2 },
   coupe: { kind: 'coupe', x: 62, y: 3.4, z: -331, heading: Math.PI / 2 },
 };
 
@@ -319,7 +319,7 @@ export class Director {
   /** Where each chapter puts you if you have to start it again. */
   doorstep(index: number) {
     if (index === 0) return TARGETS['cafe'];
-    if (index === 2) return { x: -12, y: 12.3, z: -201 };
+    if (index === 2) return TARGETS['minibus'];
     if (index === 3) return { x: SPOTS.liftBase.x, y: 58, z: 57.4 };
     return index === 4 ? { x: -10, y: 3.6, z: -322 } : SPOTS.forecourt;
   }

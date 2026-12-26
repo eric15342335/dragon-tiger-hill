@@ -135,7 +135,7 @@ test('a scooter gets back onto a pavement, and keeps both tyres on a hill', asyn
   const { across, worst } = await page.evaluate(() => {
     const { game } = window;
     const { vehicleRegistry, navigation, player } = game;
-    const scooter = vehicleRegistry.spawn('scooter', -36, 9.2, -222.5, Math.PI / 2, true);
+    const scooter = vehicleRegistry.spawn('scooter', 56, 9.2, -222.5, Math.PI / 2, true);
     player.board(scooter);
     const step = vehicleRegistry.step.bind(vehicleRegistry);
     const hands = { throttle: 0, steer: 0, handbrake: true };
@@ -151,7 +151,7 @@ test('a scooter gets back onto a pavement, and keeps both tyres on a hill', asyn
     run(180);
     const { x } = scooter.position;
     // and slowly up the steep part of the street itself
-    scooter.place(-22, 6, -232, 0);
+    scooter.place(67, 6, -232, 0.34);
     Object.assign(hands, { throttle: 0.4 });
     run(60);
     let most = 0;
@@ -165,7 +165,7 @@ test('a scooter gets back onto a pavement, and keeps both tyres on a hill', asyn
     }
     return { across: x, worst: most };
   });
-  expect(across).toBeGreaterThan(-24);
+  expect(across).toBeGreaterThan(68);
   expect(worst).toBeLessThan(0.05);
 });
 

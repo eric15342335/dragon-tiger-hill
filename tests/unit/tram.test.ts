@@ -269,7 +269,7 @@ it('restores a tram saved at a berth with its dwell and stop status intact', () 
   camera.position.set(0, 80, 0);
   const traffic = new Traffic(registry, camera, 0);
   const stop = TRAM_STOPS.find((s) => s.id === 'western-street');
-  if (!stop) throw new Error('Missing Centre Street stop');
+  if (!stop) throw new Error('Missing Western Street stop');
   const saved = onRoad('DVR', stop.s, -1.5);
   const restored = traffic.restoreTram(saved, Math.PI / 2);
   if (!restored) throw new Error('No tram to restore');
@@ -289,8 +289,9 @@ it('restores a tram saved at a berth with its dwell and stop status intact', () 
   const p = onRoad('DVR', stop.s, -1.5);
   expect(driver.x).toBeCloseTo(p.x, 5);
   expect(driver.z).toBeCloseTo(p.z, 5);
-  expect(driver.car.position.x).toBeCloseTo(p.x, 5);
-  expect(driver.car.position.z).toBeCloseTo(p.z, 5);
+  // Rapier stores translations in single precision. Compare the exact representable point.
+  expect(driver.car.position.x).toBe(Math.fround(p.x));
+  expect(driver.car.position.z).toBe(Math.fround(p.z));
   world.free();
 });
 

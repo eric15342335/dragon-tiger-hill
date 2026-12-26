@@ -67,8 +67,8 @@ it('joins Pokfield and Smithfield at grade and connects both ends of Water Stree
   crossings('PKF', ['SMI', 'PFL']);
   crossings('SMI', ['DVR', 'QRW', 'PKF']);
   const streets = road('WAT');
-  const from = { x: -20, y: 3.6, z: -312 },
-    to = { x: -20, y: 45.7, z: -57 };
+  const from = { x: 45, y: 3.6, z: -312 },
+    to = { x: 86, y: 43.6, z: -63 };
   // At the exact crossing the route can begin with a zero-metre leg on Connaught Road.
   const path = directions(from, to).filter((s) => s.length > 0);
   expect(path).toHaveLength(4);

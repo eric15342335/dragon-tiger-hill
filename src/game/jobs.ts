@@ -24,7 +24,7 @@ import { HeatState, notify, Objective, world } from '../state/observable-traits'
 import { earn } from '../state/purse';
 import { useStore } from '../state/settings';
 import type { Intent } from '../systems/input/input-adapter';
-import { safeStreet } from '../world/layout';
+import { pickupKerb, safeStreet } from '../world/layout';
 import type { Game } from './game';
 import { CAST, TARGETS } from './story';
 
@@ -45,18 +45,18 @@ const ADDRESSES: readonly Place[] = [
 ];
 /** Where the rings of the time trial hang: along the streets and up the hill. */
 const TRIAL: readonly (readonly [number, number, number])[] = [
-  [-205, 4.4, -250],
+  [-144, 4.4, -250],
   [-318, 4.4, -250],
   [-430, 8, -222],
   [-414, 40, -50],
   [-300, 50, 8],
   [-100, 47, -51],
-  [160, 41.6, -67],
+  [160, 41.6, -69],
 ];
 /** Where each job is found, for the maps. The taxi mark is the cab parked on the forecourt. */
 export const JOB_STARTS = {
   delivery: { x: TARGETS['cafe'].x - 4.5, y: TARGETS['cafe'].y, z: TARGETS['cafe'].z },
-  race: { x: -20, y: 8, z: -222 },
+  race: { x: 72, y: 6.9, z: -225 },
   taxi: { x: 128, y: 55, z: -40.5 },
 };
 type Kind = 'food' | 'race' | 'fare';
@@ -69,7 +69,7 @@ export interface Running {
 /** Metres from a counter or a start line at which a job is offered. */
 const REACH = 2.5;
 
-const street = (p: { x: number; z: number; place?: Place }) => ({ ...safeStreet(p.x, p.z), place: p.place });
+const street = (p: { x: number; z: number; place?: Place }) => ({ ...safeStreet(p.x, p.z, true), place: p.place });
 const by = (a: { x: number; y: number; z: number }, b: { x: number; y: number; z: number }) =>
   directions(a, b).reduce((sum, s) => sum + s.length, 0) || Math.hypot(a.x - b.x, a.z - b.z);
 const along = (points: Running['stops']) => points.slice(1).reduce((sum, p, i) => sum + by(points[i], p), 0);
@@ -165,9 +165,7 @@ export class Jobs {
     const looks = [...cast].filter(([name]) => !(name in CAST));
     const [, look] = looks[Math.floor(Math.random() * looks.length)];
     const person = new Person(look);
-    // the stop is in the near lane, so the kerb is a few steps further out from the middle of the road
-    const h = safeStreet(at.x, at.z).heading;
-    const out = { x: at.x + Math.cos(h) * 4, y: at.y, z: at.z - Math.sin(h) * 4 };
+    const out = pickupKerb(at.x, at.z);
     const kerb = navigation.stand(out) ?? out;
     person.root.position.set(kerb.x, navigation.floor(kerb), kerb.z);
     person.play('phone');

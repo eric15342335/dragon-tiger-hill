@@ -98,7 +98,8 @@ function fallenTree(k: GeometryBuilder, r: Rng, half: number) {
     tip: V3 = [half * 0.4, 1, -3.6];
   limb(k, BARK, root, tip, 0.5);
   // A fallen trunk on a dead end can be approached from behind.
-  barrier(k.world(...root), k.world(...tip), -0.25, 0.8, 0.5);
+  // The cylinder tapers from a 0.5 m radius to 0.3 m.
+  barrier(k.world(...root), k.world(...tip), -0.4, 0.9, 0.8);
   const n = Math.ceil(half * 3);
   for (let i = 0; i < n; i++) {
     const x = -half * 0.7 + ((i + r()) * half * 1.7) / n,

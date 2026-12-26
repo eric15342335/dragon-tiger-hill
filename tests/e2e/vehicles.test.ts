@@ -374,9 +374,9 @@ test('a minibus stops at the upper floors that hang over a steep street, without
     const { game, lab } = window;
     const { bus } = lab;
     // Water Street, where the bay windows of one block are level with the road further up
-    bus.place(-19, 34.4, -106.3, -Math.PI / 2);
+    bus.place(83, 36.9, -97.9, -Math.PI / 2);
     lab.run(20);
-    game.player.teleport(-17, 34.4, -106.3);
+    game.player.teleport(85, 36.9, -97.9);
     game.player.board(bus);
     bus.body.setLinvel({ x: -10, y: 0, z: 0 }, true);
     lab.keys.gas = 1;
@@ -387,7 +387,8 @@ test('a minibus stops at the upper floors that hang over a steep street, without
     }
     return { front: bus.position.x - bus.model.half[2], leap };
   });
-  expect(seen.front).toBeGreaterThan(-26.7);
+  // The bay projects from the masonry at x = 74.1.
+  expect(seen.front).toBeGreaterThan(74.1);
   expect(seen.leap).toBeLessThan(1.2);
 });
 
