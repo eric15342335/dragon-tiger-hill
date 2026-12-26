@@ -88,6 +88,7 @@ import {
 import { Gore } from '../systems/presentation/gore';
 import { ROOFS } from '../world/atmosphere/lightmap';
 import { SPOTS } from '../world/buildings/campus';
+import { SHAW } from '../world/buildings/campus-centennial';
 import { FOOTPRINTS } from '../world/buildings/city';
 import { beyond, closed, groundY, placeAt, roadName, roadsNear, safeStreet, terrainY } from '../world/layout';
 import { blastBins, kickBin, shootBins, stepBins } from '../world/streets/bins';
@@ -117,8 +118,8 @@ const beside = ({ position: { x, z }, heading: ry, model: { half } }: Vehicle, a
   clearance({ x, z, ry, w: half[0] * 2, d: half[2] * 2 }, at.x, at.z);
 const LIFTS = [
   // you step out on the roof facing the farm
-  { at: SPOTS.liftBase, to: { ...SPOTS.liftRoof, y: SPOTS.liftRoof.y + 0.2 }, heading: 0, text: m.lift_up },
-  { at: SPOTS.liftRoof, to: { x: SPOTS.liftBase.x, y: 58.1, z: 57.4 }, text: m.lift_down },
+  { at: SPOTS.liftBase, to: { ...SPOTS.liftRoof, y: SPOTS.liftRoof.y + 0.2 }, heading: SHAW.ry, text: m.lift_up },
+  { at: SPOTS.liftRoof, to: SPOTS.liftApproach, text: m.lift_down },
 ];
 const STOPS = [
   { at: SPOTS.mtr, name: 'HKU', zh: '香港大學' },
@@ -1728,8 +1729,8 @@ export class Game {
   }
   /** Every path that has to stay clear: the streets, and the flight through the rings with a few metres to spare. */
   lanes() {
-    const { farm } = SPOTS;
-    const line = [[farm.x, 109, 88] as const, ...COURSES['sky']];
+    const { liftRoof } = SPOTS;
+    const line = [[liftRoof.x, 109, liftRoof.z] as const, ...COURSES['sky']];
     const flight = [-4, 0, 4].map((off) => ({
       name: 'flight',
       heights: [1, 4.5, 8],

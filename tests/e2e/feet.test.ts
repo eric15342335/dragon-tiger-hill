@@ -4,13 +4,13 @@ import type { SkinnedMesh } from 'three/webgpu';
 import { expect, test } from './play';
 
 const PLACES = [
-  ['the lift on University Street', -204, 58, 59.2],
-  ['the grass roof the lift goes to', -222, 105.02, 90],
-  ['the launch deck', -213, 105.14, 84],
+  ['the lift on University Street', -204, 56.07, 9.2],
+  ['the grass roof the lift goes to', -216.639, 105.02, -1.16],
+  ['the launch deck', -221.372, 105.14, -10.886],
   ['a tiled corridor of the Main Building', -15.78, 60.67, -45.192],
   ['the stone stairs in its hall', 1.5, 57.87, -50.376],
   ['the stairs to the Lily Pond', -39, 58, 70.5],
-  ['the roof garden of the learning commons', -240, 63.65, 68],
+  ['the roof garden of the learning commons', -230, 62.65, 18],
   ['the sloping forecourt', 32.3, 54.9, -61],
   ['the paving below the Lily Pond', -16, 60.07, 82],
   ['the parquet inside Loke Yew Hall', 1.5, 60.67, -35.08],
@@ -79,9 +79,9 @@ test('the crates on the roof stand clear of the grass', async ({ play, page }) =
   const tops = await page.evaluate(() =>
     // a crate is solid from the roof to its lid, so a ray from above meets the lid
     [
-      [-213, 98],
-      [-211.4, 98.3],
-      [-213.4, 107],
+      [-207.5, -9],
+      [-206.987, -10.545],
+      [-198.636, -7.391],
     ].map(([x, z]) => window.game.navigation.floor({ x, y: 106.5, z }) - 105.02),
   );
   for (const top of tops) expect(top).toBeGreaterThan(0.5);

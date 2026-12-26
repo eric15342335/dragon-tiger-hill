@@ -98,24 +98,43 @@ it('joins the front stair landing to the hall, east side entrance and four court
   for (let x = 0; x <= 41; x += 0.4) walk(x, 27);
 });
 
+it('puts the three Centennial towers around the podium with Shaw spanning the C1 approach', () => {
+  for (const [x, z] of [
+    [-207.5, -9],
+    [-193.64, 22.61],
+    [-248.91, 17.49],
+  ]) {
+    expect(boxes.some((b) => Math.abs(b.x - x) < 0.2 && Math.abs(b.z - z) < 0.2 && b.hy > 15)).toBe(true);
+  }
+  const { liftRoof, farm } = SPOTS;
+  expect(solidAt(liftRoof.x, liftRoof.y - 0.04, liftRoof.z)).toBe(true);
+  expect(solidAt(farm.x, farm.y - 0.04, farm.z)).toBe(true);
+  // The centreline of the C1 bridge under Shaw, 2.8m left of the station origin.
+  for (let d = 39; d <= 66; d += 0.5) {
+    const x = -195 - 2.8 * Math.cos(0.23) - Math.sin(0.23) * d;
+    const z = -60 - 2.8 * Math.sin(0.23) + Math.cos(0.23) * d;
+    expect(solidAt(x, 57.3, z)).toBe(false);
+  }
+});
+
 it('keeps the Centennial glass wall solid all the way to both end columns', () => {
-  for (const x of [-276, -213, -150]) expect(solidAt(x, 59, 68)).toBe(true);
+  for (const x of [-276, -213, -156]) expect(solidAt(x, 59, 18)).toBe(true);
 });
 
 it('provides two covered street entrances per Centennial tower and an open approach to the lift', () => {
-  for (const x of [-262, -213, -164]) {
-    for (const floor of [58.07, 61.3]) {
-      expect(solidAt(x, floor - 0.04, 61.8)).toBe(true);
+  for (const x of [-249, -213, -193.64]) {
+    for (const floor of [56.07, 59.3]) {
+      expect(solidAt(x, floor - 0.04, 11.8)).toBe(true);
       for (const height of [0.2, 1.8]) {
-        expect(solidAt(x, floor + height, 61.8)).toBe(false);
-        expect(solidAt(x, floor + height, 62.31)).toBe(true);
+        expect(solidAt(x, floor + height, 11.8)).toBe(false);
+        expect(solidAt(x, floor + height, 12.31)).toBe(true);
       }
-      expect(solidAt(x, floor + 2.9, 61.8)).toBe(true);
+      expect(solidAt(x, floor + 2.9, 11.8)).toBe(true);
     }
   }
-  for (let z = 56.7; z < 60.3; z += 0.1) {
-    expect(solidAt(-204, 58.03, z)).toBe(true);
-    expect(solidAt(-204, 59.92, z)).toBe(false);
+  for (let z = 6.7; z < 10.3; z += 0.1) {
+    expect(solidAt(-204, 56.03, z)).toBe(true);
+    expect(solidAt(-204, 57.92, z)).toBe(false);
   }
 });
 

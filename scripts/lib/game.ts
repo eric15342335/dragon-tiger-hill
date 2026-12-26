@@ -25,7 +25,7 @@ export const SPOTS: Record<string, readonly [number, number, number, number]> = 
   pier: [20, 3.6, -326, 1.57],
   bonham: [120, 48, -48, 1.57],
   courtyard: [MAIN.x - 19.3 * MAIN_PLAN, GALLERY + 0.3, MAIN.z + 45.5 * MAIN_PLAN, 3.14],
-  centennial: [-170, 56.3, 46, 0.6],
+  centennial: [-219, 56.3, 5, 1.16],
   hill: [20, 144.5, 275, 2.2],
 };
 

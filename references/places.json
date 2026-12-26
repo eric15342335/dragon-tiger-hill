@@ -1179,7 +1179,8 @@
           "date": "2014-12-29",
           "side": "Two towers from the west",
           "use": "Curved glass and terracotta fins",
-          "used": false,
+          "used": true,
+          "evidence": "Vertical terracotta sunshades on the western tower contrast with horizontal bands on the long uphill block.",
           "checked": true
         },
         {
@@ -1191,7 +1192,8 @@
           "date": "2014-12-29",
           "side": "Podium garden",
           "use": "Garden level and the bridge between towers",
-          "used": false,
+          "used": true,
+          "evidence": "The lawn has long stone seats. A strip of glass between tiled fascias crosses above the garden.",
           "checked": true
         },
         {
@@ -1240,14 +1242,14 @@
           "side": "Location plan on 3/F",
           "use": "Bilingual tower names and the relative position of the three lift lobbies.",
           "used": true,
-          "evidence": "Cheng Yu Tung is furthest west. The game straightens the triangle onto one frontage.",
+          "evidence": "Cheng Yu Tung is furthest west, Shaw is on the C1 side and the Jockey Club tower stands uphill. The two public levels share a gallery. Each tower follows the Lands Department bearing and centre in campus-centennial.ts. Shaw has a wider short axis to keep the rooftop playable.",
           "checked": true
         }
       ],
       "game": {
-        "x": -213,
-        "z": 98,
-        "from": [-213, 45]
+        "x": -209,
+        "z": 8,
+        "from": [-211, -24]
       },
       "source": "src/world/buildings/campus.ts#centennial"
     },

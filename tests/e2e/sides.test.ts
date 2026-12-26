@@ -9,7 +9,7 @@ async function ready(page: Page, play: Play) {
   await play.start();
   await play.skipScenes();
   await page.evaluate(() => {
-    window.game.player.teleport(-213, 104.3, 100);
+    window.game.player.teleport(-205.518, 105.02, -8.731);
   });
   await play.run(0.5);
 }
@@ -60,7 +60,7 @@ test('a bystander in the way of a stray bullet dies of it, and that is no crime 
     const [g] = gunmen.standing;
     game.player.teleport(1.5, 59.3, -48.03);
     for (let i = 0; i < 300 && !crowd.walks.length; i++) game.tick(1 / 30);
-    game.player.teleport(-213, 104.3, 100);
+    game.player.teleport(-205.518, 105.02, -8.731);
     const [walk] = crowd.walks;
     const at = navigation.stand({ x: -2.5, y: 55.05, z: -61 });
     if (!at) throw new Error('nowhere to stand');

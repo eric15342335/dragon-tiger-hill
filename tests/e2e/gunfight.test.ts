@@ -75,7 +75,7 @@ test('nobody shoots through a van or a plant room', async ({ page, play }) => {
     van.pinned = true;
     const van1 = watch(you, them);
     vehicleRegistry.remove(van);
-    const roof = watch([-213, 104.3, 100], [-200.8, 104.3, 100]);
+    const roof = watch([-205.518, 105.02, -8.731], [-203.969, 105.02, -20.126]);
     return { open, van: van1, roof };
   });
   expect(shots.open).toBeGreaterThan(5);

@@ -5,6 +5,7 @@
 import { m } from '../i18n';
 import type { Mission, Text } from '../logic/mission-machine';
 import { SPOTS } from '../world/buildings/campus';
+import { shawPoint } from '../world/buildings/campus-centennial';
 import { CAFE } from '../world/buildings/city';
 import { COURT, GALLERY, HHY, MAIN, MAIN_PLAN, MUSEUM } from '../world/buildings/main-levels';
 
@@ -89,12 +90,12 @@ export const COURSES: Record<string, readonly (readonly [number, number, number]
   ],
   // follow the gap between the Belcher’s terrace and Phase I, then pass west of the estate
   sky: [
-    [-212, 98, 22],
-    [-212, 87, -34],
-    [-217, 75, -92],
-    [-241, 61, -160],
-    [-261, 46, -226],
-    [-261, 31, -292],
+    [-213, 98, -64],
+    [-217, 92, -92],
+    [-229, 85, -126],
+    [-241, 77, -160],
+    [-261, 62, -226],
+    [-261, 47, -292],
   ],
 };
 
@@ -298,9 +299,9 @@ export const LANDMARKS: readonly {
     id: 'centennial',
     name: 'Centennial Campus',
     zh: '百周年校園',
-    x: -213,
+    x: -209,
     y: 80,
-    z: 98,
+    z: 8,
     r: 110,
     fact: m.fact_centennial,
   },
@@ -336,10 +337,11 @@ export const LANDMARKS: readonly {
   },
 ];
 /** Hidden jade tigers. */
+const shawTiger = shawPoint(-11, 106, 2);
 export const TIGERS: readonly (readonly [number, number, number])[] = [
   [MAIN.x - 19.3 * MAIN_PLAN, GALLERY + 1, MAIN.z + 45.5 * MAIN_PLAN],
   [-22, 61, 100],
-  [-224, 106, 100],
+  [shawTiger.x, shawTiger.y, shawTiger.z],
   [-99, 163, 399],
   [150, 4.4, -331],
   [-150.12, 25.6, -191.26],

@@ -321,7 +321,7 @@ export class Director {
   doorstep(index: number) {
     if (index === 0) return TARGETS['cafe'];
     if (index === 2) return TARGETS['minibus'];
-    if (index === 3) return { x: SPOTS.liftBase.x, y: 58, z: 57.4 };
+    if (index === 3) return SPOTS.liftApproach;
     return index === 4 ? { x: -10, y: 3.6, z: -322 } : SPOTS.forecourt;
   }
   private fail(reason: Failure) {

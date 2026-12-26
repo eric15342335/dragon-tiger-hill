@@ -224,7 +224,7 @@ function plant(density: number) {
       !(x > 124 && x < 141 && z > -20 && z < 6) &&
       !(x > 98 && x < 142 && z > 47 && z < 92) &&
       !(x > 126 && x < 154 && z > 109 && z < 132) &&
-      !(x > -209 && x < -199 && z > 54 && z < 60),
+      !(x > -241 && x < -156 && z > -5 && z < 15),
   );
   // The retaining wall drops to pavement height at Water Street. Leave the junction
   // open so low branches don't cover the pedestrian crossing or the follow camera.
@@ -271,6 +271,12 @@ function plant(density: number) {
       put(r.chance(0.16) ? 'street' : 'forest', px, pz, r.range(0.95, 1.6), terrainY(px, pz));
       if (r.chance(0.35 * density)) put('shrub', px + 3, pz + 2, r.range(0.9, 1.5), terrainY(px + 3, pz + 2));
     }
+  // The western half of the Centennial podium extends beyond the edge of
+  // the Haking Wong terrace. Remove its trees after the random grove pass.
+  for (const kind of ['forest', 'street', 'shrub'] as const)
+    plants[kind] = plants[kind].filter(
+      ({ x, z }, i) => (kind === 'street' && i < planted) || !(x > -281 && x < -230 && z > -4 && z < 31),
+    );
   // The wooded edge follows Hatton Road. Keep the drop and railing visible,
   // and keep the trunks clear of vehicles on the inside of bends.
   const trail = road('HAT');

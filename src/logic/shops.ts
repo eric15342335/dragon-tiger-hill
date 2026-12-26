@@ -146,7 +146,7 @@ const STORY: readonly Zone[] = [
   // the campus: forecourt, courtyard, and the lift and the farm on the roof
   [1.5, -61, 42],
   [11.6, -40.8, 35],
-  [-213, 80, 55],
+  [-208, -3, 30],
   // the pier, the yard and the battery
   [62, -332, 55],
   [118, -322, 45],
@@ -165,9 +165,9 @@ const STORY: readonly Zone[] = [
   [275, -284, RING],
   [188, -312, RING],
   // the rings of the flight off the roof
-  [-212, 22, RING],
-  [-212, -34, RING],
+  [-213, -64, RING],
   [-217, -92, RING],
+  [-229, -126, RING],
   [-241, -160, RING],
   [-261, -226, RING],
   [-261, -292, RING],

@@ -891,6 +891,10 @@ export function naturalHeight(x: number, z: number) {
     const apron = p.name === 'battery' ? 40 : 9;
     if (d < apron) h = lerp(p.y, h, smooth(0, apron, d));
   }
+  // Through University Street out to Cheng Yu Tung: meet the existing
+  // Haking Wong terrace, clear of the C1 bridge and the bus stop below.
+  const westBank = Math.max(-278 - x, x + 232, 2 - z, z - 30);
+  if (westBank < 9) h = lerp(56, h, smooth(0, 9, westBank));
   // Eliot and May stand parallel on two shelves above the museum.
   // Align the bank between them to the long walls, so the ground rises
   // behind Eliot rather than cutting through its lower windows.
@@ -1014,7 +1018,7 @@ export const PLACES: Place[] = [
   { id: 'library', name: 'Main Library', zh: '圖書館', x: 0, z: 15, r: 22 },
   { id: 'street', name: 'University Street', zh: '大學街', x: -90, z: 40, r: 70 },
   { id: 'lily', name: 'Lily Pond', zh: '荷花池', x: 6, z: 100, r: 36 },
-  { id: 'centennial', name: 'Centennial Campus', zh: '百周年校園', x: -215, z: 95, r: 74 },
+  { id: 'centennial', name: 'Centennial Campus', zh: '百周年校園', x: -209, z: 8, r: 58 },
   { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: -95, z: 385, r: 52 },
   { id: 'lfs', name: 'Lung Fu Shan', zh: '龍虎山', x: 90, z: 270, r: 150 },
   { id: 'pier', name: 'Western Cargo Pier', zh: '西環貨運碼頭', x: 40, z: -334, r: 90 },

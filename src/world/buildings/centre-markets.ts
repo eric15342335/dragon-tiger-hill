@@ -20,6 +20,8 @@ const glass = paint('#395c5e', 0.27, 0.24),
   blue = paint('#1d698c', 0.55, 0.23);
 const red = paint('#b6312a'),
   lamp = paint('#ffe4ae', 0.6, 0, 2.2);
+const timber = paint('#b78354'),
+  canvas = paint('#216451', 0.8, 0, 0.09);
 
 function block(k: GeometryBuilder, style: Style, x: number, y: number, z: number, w: number, h: number, d: number) {
   k.box(style, x, y, z, w, h, d);
@@ -60,7 +62,6 @@ function oldMarket(k: GeometryBuilder) {
       for (const y of [6, 9.86]) windows(k, y, 6.82, 11.9);
       for (const x of [-5.12, 0, 5.12]) block(k, tile, x, -0.85, 6.93, 0.43, 13.81, 0.33);
       k.box(tile, 0, 8.6, 6.9, 13, 0.36, 0.44, 'n');
-      if (side === 1) sign(k, '正街街市', 0.4, 8.14, 7.15, 4.72);
     });
   k.at(6.81, 0, 0, Math.PI / 2, () => {
     for (const x of [1.62, 3.94]) {
@@ -78,6 +79,9 @@ function oldMarket(k: GeometryBuilder) {
     }
     block(k, tile, 0, 3.47, 0.29, 13.76, 0.48, 1.02);
     k.box(green, 0, 3.57, 0.8, 13.74, 0.25, 0.06, 'n');
+    // The shutters stay down, but the market can be identified from below the link.
+    k.box(green, 0, 4.04, 0.15, 6.7, 1.4, 0.16, 'n');
+    sign(k, '正街街市', 0, 4.1, 0.25, 6.4);
   });
 }
 
@@ -92,6 +96,9 @@ function stall(k: GeometryBuilder, base = -0.36) {
   for (const [i, offset] of tiers.entries()) {
     const x = (i - 1) * 1.78;
     block(k, dark, x, base, 0.48, 1.78, 0.61 + offset - base, 0.92);
+    // Expose each step of the counter against the dark shop interior.
+    k.box(timber, x, base, 0.947, 1.76, 0.47 + offset - base, 0.03, 'tbn');
+    k.box(green, x, 0.46 + offset, 0.96, 1.78, 0.16, 0.04, 'bn');
     k.box(tile, x, 1.46 + offset * 0.59, 0.16, 1.78, 0.09, 0.28, 'n');
   }
   // A second shelf is visible from below the steep approach.
@@ -112,9 +119,9 @@ function stall(k: GeometryBuilder, base = -0.36) {
           move(x + ((j % 3) - 1) * 0.263, 0.81 + (top ? 0.18 : 0), top ? 0.51 : 0.34 + Math.floor(j / 3) * 0.35),
         );
       }
-      k.box(cream, x + 0.13, 0.54, 0.942, 0.27, 0.14, 0.019, 'tbnew');
-      k.box(tile, x, 0.06, 0.94, 0.77, 0.38, 0.04, 'tbnew');
-      k.box(dark, x, 0.32, 0.97, 0.32, 0.05, 0.02, 'tbnew');
+      k.box(cream, x + 0.13, 0.51, 0.99, 0.27, 0.14, 0.019, 'tbnew');
+      k.box(tile, x, 0.06, 0.98, 0.77, 0.38, 0.04, 'tbnew');
+      k.box(dark, x, 0.32, 1.01, 0.32, 0.05, 0.02, 'tbnew');
     });
     k.box(lamp, x, 2.94, 0.43, 0.16, 0.13, 0.16, 't');
   }
@@ -143,13 +150,36 @@ function lowerFront(k: GeometryBuilder) {
   block(k, tile, 0, -2.41, 0, 8, 22.96, 3.8);
   k.box(dark, 0, -2, 1.915, 7.32, 5.89, 0.14, 'tbnew');
   k.at(0, 0, 2, 0, () => {
+    // One high shelf of cartons behind the stepped trays.
+    k.box(timber, 0, 2.35, 0.15, 5.56, 0.08, 0.3, 'n');
+    for (let i = 0; i < 9; i++) {
+      const x = (i - 4) * 0.61;
+      k.box(i % 2 ? tile : timber, x, 2.43, 0.13, 0.58, 0.33, 0.26, 'bn');
+      k.box(colours[i % 6], x, 2.51, 0.27, 0.26, 0.14, 0.04, 'tbnew');
+    }
     stall(k, -2.12);
-    awning(k, green);
-    for (const x of [-3.14, 3.14]) k.box(steel, x, -1, 0.09, 0.63, 4.95, 0.12, 'tbn');
+    awning(k, canvas);
+    for (const x of [-3.14, 3.14]) k.box(steel, x, -2.15, 0.09, 0.63, 6.1, 0.12, 'tbn');
   });
+  // At the uphill return the ground is 1.6 m above the shop datum.
+  for (const side of [-1, 1])
+    k.at(side * 4, 0, 0, (side * Math.PI) / 2, () => {
+      const sill = side > 0 ? 1.94 : 0.05;
+      const top = side > 0 ? 3.92 : 2.87;
+      k.box(glass, 0, sill, 0.035, 3.1, top - sill, 0.08, 'tbnew');
+      for (const x of [-1.55, 0, 1.55]) k.box(green, x, sill, 0.075, 0.08, top - sill, 0.12, 'tbn');
+      k.box(green, 0, sill - 0.11, 0.08, 3.3, 0.13, 0.19, 'n');
+      if (side < 0) {
+        k.sheet(canvas, [-1.88, 3.05, 0], [1.88, 3.05, 0], [1.88, 2.58, 1], [-1.88, 2.58, 1]);
+        k.box(canvas, 0, 2.34, 1, 3.76, 0.25, 0.05);
+      }
+    });
   for (let floor = 0; floor < 5; floor++) {
     const y = 4.5 + floor * 3.36;
     windows(k, y, 1.92, 7.36);
+    const x = floor % 2 === 0 ? 2.83 : -2.72;
+    k.box(cream, x, y - 0.72, 2.04, 0.92, 0.51, 0.31, 'n');
+    k.box(steel, x - 0.06, y - 0.65, 2.21, 0.64, 0.38, 0.04, 'tbnew');
     for (const side of [-1, 1])
       k.at(0, 0, 0, (side * Math.PI) / 2, () => {
         k.box(glass, 0, y, 4.024, 3.12, 1.96, 0.11, 'tbnew');
@@ -159,6 +189,7 @@ function lowerFront(k: GeometryBuilder) {
       });
   }
   k.box(cream, 0, 20.28, 0, 8.26, 0.29, 4.09, 'b');
+  for (const x of [-3.96, 3.96]) k.box(steel, x, 3.96, 1.94, 0.1, 16.32, 0.14, 'bn');
   k.box(tile, -0.82, 3.92, 2.015, 1.21, 16.4, 0.36, 'n');
   for (let i = 0; i < 5; i++) k.box(dark, -0.82, 4.72 + i * 3.36, 2.21, 0.86, 1.17, 0.08, 'tbnew');
 }

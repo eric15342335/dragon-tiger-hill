@@ -36,12 +36,20 @@ const { buildCampus } = await import('../src/world/buildings/campus');
 
 // Stable government identifiers of buildings modelled by hand. Bind the
 // catalogue pin only to a block that was actually built around that pin.
+const { centennialSites } = await import('../src/world/buildings/campus-centennial');
 const { hillsideSites } = await import('../src/world/buildings/campus-hillside');
 const { eastSites } = await import('../src/world/buildings/campus-east');
 const { mengWahSites } = await import('../src/world/buildings/campus-meng-wah');
 const { scienceSites } = await import('../src/world/buildings/campus-science');
 const { engineeringSites } = await import('../src/world/buildings/engineering');
-const surveyed = [...hillsideSites, ...scienceSites, ...engineeringSites, ...mengWahSites, ...eastSites];
+const surveyed = [
+  ...centennialSites,
+  ...hillsideSites,
+  ...scienceSites,
+  ...engineeringSites,
+  ...mengWahSites,
+  ...eastSites,
+];
 const campusIds = new Map([
   ['hku-station-c1', '3190416180T20141212'],
   ['main-building', '3224216127T20050430'],
