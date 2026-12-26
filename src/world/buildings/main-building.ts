@@ -281,7 +281,8 @@ function hallStairs(k: GeometryBuilder, back: number) {
     const post = side * (edge + 0.2);
     k.box({ mat: 'tile' }, x, 0.02, (threshold + end) / 2, HALL - edge, 0.05, threshold - end, 'b');
     solid(k, x, -0.5, (threshold + end) / 2, HALL - edge, TILE + 0.5, threshold - end);
-    k.box(PLASTER, x, G - 0.25, (lintel + end) / 2, HALL - edge, 0.3, lintel - end);
+    // it ends behind the spine, or its edge would flicker through the face of it
+    k.box(PLASTER, x + side * 0.1, G - 0.25, (lintel + end) / 2, HALL - edge - 0.2, 0.3, lintel - end);
     solid(k, x, G - 0.25, (lintel + end) / 2, HALL - edge, 0.3, lintel - end);
     k.box(
       { mat: 'tile' },

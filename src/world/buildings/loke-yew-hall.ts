@@ -23,7 +23,8 @@ function entrance(k: GeometryBuilder, depth: number) {
     for (const z of [-0.34, -1.08]) for (const h of [0.33, 1.7]) k.box(oak, s * 1.36, h, z, 0.04, 1.12, 0.55);
     k.box(brass, s * 1.31, 1.12, -1.34, 0.1, 0.35, 0.06);
     k.box(white, s * 2.12, 0, -0.17, 0.34, 4.46, 0.68);
-    k.box(white, s * 4.5, 0, -0.2, 5, depth, 0.5);
+    // it ends just inside the brickwork, or the two would flicker through each other
+    k.box(white, s * 4.49, 0, -0.2, 4.98, depth, 0.5);
     solid(k, s * 4.25, 0, -0.2, 5.5, depth, 0.5);
     // Inside face of the north wall. Continue the woodwork round the door.
     k.box(oak, s * 4.12, 0, -0.48, 5, 2.68, 0.12);
@@ -143,7 +144,7 @@ export function lokeYewHall(k: GeometryBuilder, length: number, height: number) 
     k.at(s * 6.5, 0, 0, (-s * Math.PI) / 2, () => wall(k, length, height, -s));
   }
   k.at(0, 0, -length, 0, () => dais(k));
-  k.box(white, 0, height - 0.32, -length / 2, 14, 0.32, length);
+  k.box(white, 0, height - 0.32, -length / 2, 13.96, 0.32, length);
   solid(k, 0, height - 0.32, -length / 2, 14, 0.32, length);
   for (let i = 0; i < 10; i++) {
     const z = (-(i + 0.5) * length) / 10;
