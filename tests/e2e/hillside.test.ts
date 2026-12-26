@@ -3,18 +3,19 @@ import { expect, test } from './play';
 // Start on the sloping lawn or lower terrace and walk towards the threshold.
 // At the Lodge the boundary is the closed gate, below the house itself.
 const approaches = [
-  ['Eliot west', 211.83, 69.96, 110.85, 214.57, 71.7, 118.84],
-  ['Eliot east', 216.03, 69.18, 109.41, 218.77, 71.7, 117.4],
-  ['May', 219.91, 73.17, 128.97, 221.67, 75.3, 134.12],
-  ['Lodge gate', 177.64, 74.01, 135.3, 178.49, 74.24, 136.59],
-  ['Tang Chi Ngong', 244.32, 52.27, -11.64, 243.48, 54.4, -2.28],
+  ['Eliot west', 111.33, 57.73, 53.15, 114.07, 60.25, 61.14],
+  ['Eliot east', 115.53, 57.73, 51.71, 118.27, 60.25, 59.7],
+  ['May', 119.01, 62.93, 71.47, 120.77, 65.25, 76.62],
+  ['Lodge gate', 142.04, 75.3, 130.57, 141.69, 74.77, 129.06],
+  ['Tang Chi Ngong street gate', 130.659, 42.71, -37.75, 129.17, 42.49, -34.25],
+  ['Tang Chi Ngong', 133.32, 55.3, -16.64, 132.48, 57.2, -7.28],
   // At Shaw the glass entrance is inset behind the edge of the podium.
-  ['Shaw Podium', 112.5, 57.3, 99.16, 112.5, 67.4, 114.12],
+  ['Shaw Podium', 32.5, 56.3, 45.3, 32.5, 67.4, 62.72],
   ['Starr', -303.26, 51.81, -11.96, -302.58, 52.2, -16.81],
   ['Lady Ho Tung', -273.26, 50.14, -25.96, -272.58, 50.5, -30.81],
-  ['Innovation Wing', -21.6, 60.37, 84, -21.6, 60.07, 75.64],
-  ['Geological Museum', -42, 60.37, 86, -48.2, 60.07, 86],
-  ['Innovation Wing Two', 95, 67.7, 104.5, 95, 67.4, 109.83],
+  ['Innovation Wing', 2.6, 60.37, 57.7, 2.6, 60.07, 56.24],
+  ['Geological Museum', -7, 60.37, 64.8, -12.9, 60.07, 64.8],
+  ['Innovation Wing Two', 15, 67.7, 55.6, 15, 67.4, 60.93],
   ['Chow Yei Ching loading bay', -142.55, 56.37, 19, -142.55, 56.07, 23.18],
   ['Chow Yei Ching upper walk', -142.55, 59.9, 19, -142.55, 59.6, 23.18],
   ['Hsu Long Sing', -115.4, 56.37, 19, -115.4, 56.07, 23.18],
@@ -112,6 +113,43 @@ test('Upper University Street joins both flights and the lower route stays open'
   }
 });
 
+test('the lower arcade reaches both lab doors and returns via the Lily Pond steps', async ({ play, page }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const blocked = await page.evaluate(() => {
+    const { game } = window;
+    game.director.start(99);
+    const { player, input } = game;
+    const read = input.read.bind(input);
+    input.read = (riding) => ({ ...read(riding), y: -1 });
+    player.teleport(-25.6, 56.37, 44, 0);
+    const p = player.position;
+    for (const [x, z, y] of [
+      [-25.6, 57.12, 60.07],
+      [2.6, 57.12, 60.07],
+      [-8, 57.12, 60.07],
+      [-8, 64.8, 60.07],
+      [-12, 64.8, 60.07],
+      [-8, 64.8, 60.07],
+      [-8, 84, 60.07],
+      [-39, 84, 60.07],
+      [-39, 62, 56],
+      [-39, 49, 56.07],
+    ]) {
+      const target = { x, y, z };
+      if (!game.navigation.reaches(p, target)) return { target, offMesh: p.toArray() };
+      for (let i = 0; i < 600 && Math.hypot(x - p.x, z - p.z) > 0.17; i++) {
+        game.rig.snap(p, Math.atan2(x - p.x, z - p.z));
+        game.tick(1 / 30);
+      }
+      if (Math.abs(p.y - y) > 0.15 || Math.hypot(x - p.x, z - p.z) > 0.2) return { target, stuck: p.toArray() };
+    }
+    return null;
+  });
+  expect(blocked).toBeNull();
+});
+
 test('the exhibition terrace links the pond to the Shaw staircase', async ({ play, page }) => {
   await play.open();
   await play.start();
@@ -126,22 +164,22 @@ test('the exhibition terrace links the pond to the Shaw staircase', async ({ pla
       intent.y = -1;
       return intent;
     };
-    player.teleport(44, 60.3, 104.8, Math.PI / 2);
+    player.teleport(-8, 60.3, 59.74, Math.PI / 2);
     const trip = [1, -1].map((direction) => {
       game.rig.snap(player.position, (direction * Math.PI) / 2);
-      const target = direction === 1 ? 94 : 44;
+      const target = direction === 1 ? 14 : -8;
       for (let i = 0; i < 700 && (target - player.position.x) * direction > 0; i++) game.tick(1 / 30);
       return { x: player.position.x, y: player.position.y, z: player.position.z };
     });
     // Climb from the library and turn around the western handrail onto
     // that same terrace. Each turn starts where the previous one ended.
-    player.teleport(112.5, 57.3, 99.16, 0);
+    player.teleport(32.5, 56.3, 45.3, 0);
     const p = player.position;
     for (const [x, z] of [
-      [112.5, 113.35],
-      [109.5, 113.35],
-      [109.5, 107.3],
-      [95, 107.3],
+      [32.5, 61.95],
+      [29.5, 61.95],
+      [29.5, 58.4],
+      [15, 58.4],
     ]) {
       for (let i = 0; i < 320 && Math.hypot(x - p.x, z - p.z) > 0.14; i++) {
         game.rig.snap(p, Math.atan2(x - p.x, z - p.z));
@@ -150,11 +188,11 @@ test('the exhibition terrace links the pond to the Shaw staircase', async ({ pla
     }
     return [...trip, { x: p.x, y: p.y, z: p.z }];
   });
-  expect(up.x).toBeGreaterThanOrEqual(94);
+  expect(up.x).toBeGreaterThanOrEqual(14);
   expect(up.y).toBeCloseTo(67.4, 1);
-  expect(down.x).toBeLessThanOrEqual(44);
-  expect(down.y).toBeCloseTo(60, 1);
+  expect(down.x).toBeLessThanOrEqual(-8);
+  expect(down.y).toBeCloseTo(60.07, 1);
   expect(Math.abs(up.z - down.z)).toBeLessThan(0.3);
-  expect(Math.hypot(crossing.x - 95, crossing.z - 107.3)).toBeLessThan(0.2);
+  expect(Math.hypot(crossing.x - 15, crossing.z - 58.4)).toBeLessThan(0.2);
   expect(crossing.y).toBeCloseTo(67.4, 1);
 });

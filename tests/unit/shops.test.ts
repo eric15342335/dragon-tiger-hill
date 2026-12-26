@@ -19,6 +19,7 @@ import { bays } from '../../src/world/buildings/shopfronts';
 import {
   HORIZONTAL,
   NEIGHBOURS,
+  PLATES,
   PRICES,
   VERTICAL,
   signUV,
@@ -95,7 +96,7 @@ it('keeps neon, fascia, transport and road lettering in separate atlas cells', (
   const cells = [
     ...HORIZONTAL.map((_, i) => signUV('h', i)),
     ...VERTICAL.map((_, i) => signUV('v', i)),
-    ...Array.from({ length: 12 }, (_, i) => signUV('p', i)),
+    ...PLATES.map((_, i) => signUV('p', i)),
     signUV('look'),
     signUV('clock'),
     signUV('slow'),

@@ -7,13 +7,16 @@ import type { Rng } from '../../core/rng';
 import { along, clearOfStory, displayFor, displayIndex, type Front, matchFronts, SHUTTER } from '../../logic/shops';
 import { addLight } from '../atmosphere/lightmap';
 import { solid } from '../colliders';
-import { groundY, roadName, roadsNear } from '../layout';
+import { groundY, type Road, roadsNear } from '../layout';
 import { driedGoods } from './dried-goods';
 import { con, fac, metal } from './facade';
 import { CAFE_SIGN, COPY_SHOP_SIGN, HORIZONTAL, signUV, NEIGHBOURS, TENANTS, VERTICAL, verticalIndex } from './signs';
 
 type Tenant = (typeof TENANTS)[number];
 type Neighbour = (typeof NEIGHBOURS)[number];
+/** The shop fitting districts split at Water Street. Keep the same pool of
+ * bays for the campus copy shop even where the public name is Bonham Road. */
+export const shopDistrict = (r: Road, i: number) => (r.id === 'PFL' && r.x[i] > 86 ? 'BON' : r.id);
 /** A sign that sticks out over the pavement. */
 interface Blade {
   h: number;
@@ -100,7 +103,7 @@ export function shopfront(k: GeometryBuilder, r: Rng, w: number, d: number, firs
       k.box(con, middle, 0, d / 2, width, STOREY, 0.2);
       continue;
     }
-    const { id } = roadName(street.road, street.i);
+    const id = shopDistrict(street.road, street.i);
     const invented = i === 0 ? first : undefined;
     bays.push({ road: id, side: street.side, at: along(id, x, z), x, y, z, ry, width, paint, awning, invented });
   }
@@ -174,6 +177,8 @@ function stock(k: GeometryBuilder, b: Bay, tenant: Tenant | Neighbour) {
   if (!near.some((p) => p.road.id === b.road && p.road.walk >= 2.5) || near.some((p) => p.d - p.road.hw < 2)) return;
   const floor = climb(k, x, 0.28);
   if (Math.abs(floor) > 0.14 || [-0.44, 0.44].some((dx) => Math.abs(climb(k, x + dx, 0.48) - floor) > 0.04)) return;
+  // The crates project from the jamb. Match the stack, leaving the clear lane in front.
+  solid(k, x, floor, 0.26, 0.78, 0.87, 0.4);
   if (produce || dried) {
     k.box(metal('#39352c'), x, floor, 0.26, 0.78, 0.53, 0.4, 'bn');
     k.box(metal(dried ? '#d34e1c' : '#226744'), x, floor + 0.53, 0.26, 0.88, 0.24, 0.44, 'bn');

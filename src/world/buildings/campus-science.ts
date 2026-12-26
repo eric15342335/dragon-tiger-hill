@@ -61,7 +61,7 @@ function lab(k: GeometryBuilder, museum: boolean) {
   const w = museum ? 17.6 : 28,
     d = museum ? 15.3 : 15.4;
   const height = museum ? 31.4 : 32.7;
-  const depth = museum ? 1 : 5;
+  const depth = 5;
   slab(k, STONE, 0, -depth, 0, w, depth, d);
   slab(k, tile, 0, 0, 0, w, height - 1.45, d);
   slab(k, PLASTER, 0, height - 1.45, 0, w + 0.16, 0.28, d + 0.16);
@@ -131,8 +131,8 @@ function lab(k: GeometryBuilder, museum: boolean) {
 /** The two Lands footprints are slightly oblique. Align the compressed
  * frontages to the existing level paving and leave the western path open. */
 export const scienceSites = [
-  { name: 'Hui Oi Chow Science Building', surveyId: '3223115988T20050430', x: -31, y: 60.07, z: 67.6 },
-  { name: 'James Hsioung Lee Science Building', surveyId: '3220415967T20050430', x: -57, y: 60.07, z: 87 },
+  { name: 'Hui Oi Chow Science Building', surveyId: '3223115988T20050430', x: -6.8, y: 60.07, z: 48.2 },
+  { name: 'James Hsioung Lee Science Building', surveyId: '3220415967T20050430', x: -21.7, y: 60.07, z: 65.8 },
 ] as const;
 
 export function buildScience(k: GeometryBuilder) {
@@ -140,12 +140,19 @@ export function buildScience(k: GeometryBuilder) {
   k.ground = groundY;
   for (const site of scienceSites)
     k.at(site.x, site.y, site.z, 0, () => lab(k, site.name === 'James Hsioung Lee Science Building'));
-  // A strip of the same paving joins each doorstep to Sun Yat-sen Place.
+  // The lab doors open onto a common court. Along the east face of James Lee
+  // the path continues south to Sun Yat-sen Place at the same level.
   const paving: Style = { mat: 'paver', c: [0.9, 0.95, 0.98] };
-  slab(k, paving, -31, 59.4, 75.65, 28, 0.67, 0.7);
-  slab(k, paving, -47.1, 59.4, 87, 2.2, 0.67, 15.3);
-  addLight(-22, 78, 10, '#fff7e9', 0.64);
-  addLight(-45, 87, 8, '#fff3d7', 0.42);
+  function pave(left: number, right: number, front: number, back: number) {
+    slab(k, paving, (left + right) / 2, 55.7, (front + back) / 2, right - left, 4.37, back - front);
+  }
+  pave(-30.5, -12.9, 56.1, 58.15);
+  pave(-12.9, 1.7, 55.9, 76);
+  pave(1.7, 8, 55.9, 61.6);
+  pave(-30.5, -12.9, 73.45, 76);
+  k.at(-25.6, 60.07, 56.1, Math.PI, () => approach(k, 0, 4.2, 5.1, false, { landing: 0, depth: 1.4, paving: 56.07 }));
+  addLight(2.6, 57, 10, '#fff7e9', 0.64);
+  addLight(-11, 65, 8, '#fff3d7', 0.42);
   secondWing(k);
   k.ground = ground;
 }
@@ -153,20 +160,22 @@ export function buildScience(k: GeometryBuilder) {
 function secondWing(k: GeometryBuilder) {
   // A continuous verandah above the cutting keeps the building accessible
   // from the Lily Pond to the west and the shared Shaw landing to the east.
-  slab(k, STONE, 94.8, 67, 106.8, 31.6, 0.4, 7.4);
-  slab(k, STONE, 109.45, 67, 112.2, 2.3, 0.4, 3.4);
-  for (const x of [79.65, 86.77, 94, 101.2, 108.85]) {
-    slab(k, tile, x, 55.5, 104.12, 1.06, 11.5, 1.1);
+  slab(k, STONE, 19.3, 67, 57.9, 22.6, 0.4, 7.4);
+  slab(k, STONE, 29.45, 67, 62.05, 2.3, 0.4, 0.9);
+  for (const x of [8.65, 14, 21.2, 28.85]) {
+    slab(k, tile, x, 55.5, 55.22, 1.06, 11.5, 1.1);
   }
-  slab(k, STONE, 79.085, 55.5, 104.8, 0.17, 11.5, 2.94);
-  k.at(79, 67.4, 104.8, -Math.PI / 2, () => approach(k, 0, 2.94, 32, false, { landing: 0, depth: 3.6 }));
+  slab(k, STONE, 8.085, 55.5, 59.74, 0.17, 11.5, 2.94);
+  k.at(8, 67.4, 59.74, -Math.PI / 2, () =>
+    approach(k, 0, 2.94, 12.5, false, { landing: 0, depth: 3.6, paving: 60.07 }),
+  );
   // Leave an opening at the head of each flight. Protect the exposed
   // return beside the library stairs as well as the long northern edge.
   for (const [x, z, length, turn] of [
-    [79.13, 103.23, 31.35, 0],
-    [79.13, 106.33, 4, -Math.PI / 2],
-    [79.13, 110.33, 2.57, 0],
-    [110.48, 103.23, 9.37, -Math.PI / 2],
+    [8.13, 54.33, 22.35, 0],
+    [8.13, 54.33, 3.84, -Math.PI / 2],
+    [8.13, 61.43, 0.69, 0],
+    [30.48, 54.33, 6.87, -Math.PI / 2],
   ])
     k.at(x, 67.4, z, turn, () => {
       const n = Math.ceil(length / 1.68);
@@ -174,7 +183,7 @@ function secondWing(k: GeometryBuilder) {
       for (const h of [0.37, 1.01]) k.box(IRON, length / 2, h, 0, length, 0.06, 0.08);
       railing(k.world(0, 0, 0), k.world(length, 0, 0));
     });
-  k.at(95, 67.4, 110.5, Math.PI, () => {
+  k.at(15, 67.4, 61.6, Math.PI, () => {
     // The exhibition decal covers the left panes under a long silver
     // soffit, with the glazed double doors on its right.
     slab(k, steel, 0, 0, 0.35, 12.2, 4.68, 0.64);
@@ -195,7 +204,7 @@ function secondWing(k: GeometryBuilder) {
     for (const h of [0.8, 1.12, 1.44, 1.76, 2.08]) k.box(frost, -5.19, h, 1.77, 0.93, 0.087, 0.01);
   });
   // A free-standing diagram of the coloured campus zones at the way in.
-  k.at(91.62, 67.4, 106.55, Math.PI * 0.67, () => {
+  k.at(11.62, 67.4, 57.65, Math.PI * 0.67, () => {
     for (const side of [-1, 1]) slab(k, PLASTER, side * 1.03, 0, 0, 0.08, 2.31, 0.09);
     slab(k, PLASTER, 0, 0.68, 0, 2, 1.59, 0.11);
     nameplate(k, '香港大學校園', 0, 1.85, 0.06, 1.84);
@@ -213,5 +222,5 @@ function secondWing(k: GeometryBuilder) {
         );
       }
   });
-  addLight(95, 107.5, 9, '#ffebcd', 0.48);
+  addLight(15, 58.6, 9, '#ffebcd', 0.48);
 }

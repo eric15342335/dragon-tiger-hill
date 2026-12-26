@@ -125,7 +125,7 @@ test('the pause menu holds back a failed mission, and a reload from it does not 
   const status = () => page.evaluate(() => window.game.director.run?.status);
   await page.evaluate(() => {
     const { game, flow } = window;
-    game.player.teleport(128, 56, -30);
+    game.player.teleport(17, 56, -59);
     game.director.signal({ type: 'fail', reason: 'taken' });
     flow.send({ type: 'PAUSE' });
   });

@@ -267,7 +267,9 @@ export function buildEngineering(k: GeometryBuilder) {
     [-58, -56],
   ])
     balustrade(k, a, 17.3, b - a);
-  for (const x of [-154.9, -56.1]) balustrade(k, x, 17.29, 6.14, -Math.PI / 2);
+  balustrade(k, -154.9, 17.29, 6.14, -Math.PI / 2);
+  // Leave the east turn open to the upper bridge to Main Library.
+  balustrade(k, -56.1, 17.29, 4.21, -Math.PI / 2);
   for (const [a, b] of [
     [-155, -153.2],
     [-131.9, -127.65],

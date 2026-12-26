@@ -363,8 +363,8 @@ export async function counters(page: Page, play: Play, locale: Locale, sizes: re
   // the longest news there is: what a photograph of a landmark tells you
   await page.evaluate(() => {
     const { game } = window;
-    game.camera.position.set(98, 66, -20);
-    game.camera.lookAt(98, 63, -48);
+    game.camera.position.set(1.5, 66, -47.88);
+    game.camera.lookAt(2.5, 63, -72);
     game['shoot']();
   });
   await look(page, play, 'news about a place', sizes);
@@ -447,7 +447,7 @@ export const starOff = (page: Page) =>
   page.evaluate(() =>
     [0, 2, 4].map((h) => {
       const { game } = window;
-      game.player.teleport(107, 60.9, -8.75, h);
+      game.player.teleport(7.26, 60.9, -40.68, h);
       game.rig.snap(game.player.position, h);
       for (let i = 0; i < 20; i++) game.tick(1 / 30);
       const el = document.querySelector<HTMLCanvasElement>('button canvas');
@@ -459,7 +459,7 @@ export const starOff = (page: Page) =>
         game.tick(0.2);
         return g.getImageData(0, 0, el.width, el.height).data;
       };
-      const [bare, starred] = [paint(null), paint({ x: 117.1, y: 60.67, z: -8.75 })];
+      const [bare, starred] = [paint(null), paint({ x: 17.36, y: 60.67, z: -40.68 })];
       const xs: number[] = [];
       const ys: number[] = [];
       for (let i = 0; i < starred.length; i += 4) {
@@ -471,7 +471,7 @@ export const starOff = (page: Page) =>
       }
       // where it belongs: the map shows 150 m across, you in the middle, turned with the camera
       const k = el.width / 150;
-      const [dx, dz] = [117.1 - game.player.position.x, -8.75 - game.player.position.z];
+      const [dx, dz] = [17.36 - game.player.position.x, -40.68 - game.player.position.z];
       const [cos, sin] = [Math.cos(game.rig.yaw), Math.sin(game.rig.yaw)];
       return Math.hypot(
         (Math.min(...xs) + Math.max(...xs) + 1) / 2 - el.width / 2 - (dx * cos - dz * sin) * k,

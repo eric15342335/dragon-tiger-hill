@@ -1,9 +1,9 @@
 /**
  * Old Halls sit above the museum, with May uphill of Eliot. The Shaw
  * Buildings share a podium above the library. Farther west the two student
- * residences face Pok Fu Lam Road below Westwood. Keep these neighbours in
- * that order on the game terraces: a direct survey overlay puts Eliot through
- * the library, and Tang Chi Ngong through the Main Building.
+ * residences face Pok Fu Lam Road below Westwood. The Lodge gate faces the
+ * uphill side of the curve of University Drive. With the compressed street
+ * still at z138 the survey centroid of the Lodge would sit in the road.
  *
  * Measurements: Lands Department outlines and heights below. Elevations:
  * references/files/{eliot-may-halls,tang-chi-ngong,run-run-shaw-building,
@@ -20,7 +20,8 @@ import { CylinderGeometry, Shape, ShapeGeometry, SphereGeometry, Vector2 } from 
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
 import { addLight } from '../atmosphere/lightmap';
 import { railing, ramp, roundPost, solid, triFan, triQuad } from '../colliders';
-import { groundY } from '../layout';
+import { bankEdge, groundY, road, roadsNear } from '../layout';
+import { beside } from '../streets/beside';
 import { BRICK, IRON, PLASTER, STONE, cornice, move, paint, sash } from './arch';
 import { fac } from './facade';
 import { HORIZONTAL, signUV } from './signs';
@@ -41,7 +42,7 @@ function light(k: GeometryBuilder, z: number) {
   const [x, , p] = k.world(0, 0, z);
   addLight(x, p, 6, '#ffe5bb', 0.36);
 }
-function plaque(k: GeometryBuilder, zh: string, y: number, z: number, w: number) {
+export function plaque(k: GeometryBuilder, zh: string, y: number, z: number, w: number) {
   const i = HORIZONTAL.findIndex((s) => s.zh === zh);
   if (i < 0) throw new Error('Missing sign for ' + zh);
   const h = w / 5;
@@ -55,7 +56,7 @@ function plaque(k: GeometryBuilder, zh: string, y: number, z: number, w: number)
     signUV('h', i),
   );
 }
-function entrance(k: GeometryBuilder, z: number, label: string) {
+export function entrance(k: GeometryBuilder, z: number, label: string) {
   k.box(umber, 0, 0, z + 0.06, 1.95, 2.74, 0.16, 'n');
   for (const side of [-1, 1]) {
     k.box(PLASTER, side * 1.05, 0, z + 0.12, 0.19, 2.88, 0.26, 'n');
@@ -74,11 +75,11 @@ export function approach(
   w: number,
   run: number,
   balustrade = false,
-  { landing = 1.2, depth = 1 } = {},
+  { landing = 1.2, depth = 1, paving }: { landing?: number; depth?: number; paving?: number } = {},
 ) {
   const start = z + landing + run;
   const [x, y, p] = k.world(0, 0, start);
-  const rise = y - groundY(x, p);
+  const rise = y - (paving ?? groundY(x, p));
   const n = Math.max(2, Math.round(rise / 0.17));
   const step = run / n;
   // The ramp starts half a tread early, including at its downhill corner.
@@ -159,8 +160,12 @@ function oldHall(k: GeometryBuilder, may: boolean) {
     d = 8.2,
     eave = may ? 11.82 : 12.65;
   const floor = eave / 3;
-  block(k, STONE, 0, -5, 0, w, 5, d);
-  block(k, BRICK, 0, 0, 0, w, eave, d);
+  // Leave out the hidden caps at floor level. Their horizontal seam used
+  // to flicker through the two bridge thresholds at the west gables.
+  k.box(STONE, 0, -5, 0, w, 5, d, 't');
+  k.box(BRICK, 0, 0, 0, w, eave, d, 'b');
+  solid(k, 0, -5, 0, w, 5, d);
+  solid(k, 0, 0, 0, w, eave, d);
   for (const side of [-1, 1]) {
     k.at(0, 0, 0, side === 1 ? 0 : Math.PI, () => {
       for (let n = 0; n < 3; n++) {
@@ -272,27 +277,57 @@ function school(k: GeometryBuilder) {
   entrance(k, 5.3, '鄧志昂樓');
   balcony(k, 0, 5.3);
   approach(k, 5.3, 3.26, 3.78);
-  // The tiled stone gateway stands downhill from the main door.
-  const z = 13.2;
-  for (const side of [-1, 1]) {
-    block(k, STONE, side * 1.82, -4, z, 0.65, 5.56, 0.74);
-    block(k, PLASTER, side * 1.82, 0.41, z, 0.81, 0.16, 0.9);
-  }
-  block(k, STONE, 0, 1.5, z, 4.46, 0.75, 0.86);
-  plaque(k, 'TANG CHI NGONG SCHOOL OF CHINESE', 1.59, z + 0.47, 2.88);
-  const jade = paint('#47776a');
-  for (const side of [-1, 1]) {
-    k.box(jade, 0, 2.26, z + 0.39 * side, 5.14, 0.22, 0.89);
-    k.box(jade, side * 2.3, 2.41, z, 0.44, 0.22, 1.62);
-    k.box(jade, side * 2.48, 2.61, z, 0.21, 0.24, 1.51);
-  }
-  k.box(jade, 0, 2.48, z, 4.82, 0.28, 0.3);
-  for (const side of [-1, 1]) {
-    k.box(jade, side * 2.13, 2.7, z, 0.32, 0.42, 0.48);
-    k.box(jade, side * 2.02, 3.08, z, 0.42, 0.15, 0.51);
-  }
-  solid(k, 0, 2.25, z, 5.14, 0.5, 1.68);
-  for (let n = -9; n <= 9; n++) k.box(umber, n * 0.24, 2.15, z + 0.56, 0.08, 0.12, 0.46);
+}
+
+// Jan 2021 Bonham Road photograph. The closed street gate is at the
+// foot of the hill, not a low arch across the school door upstairs.
+function schoolGate(k: GeometryBuilder) {
+  const pfl = road('PFL');
+  const near = roadsNear(130, -34, 16).find((n) => n.road === pfl);
+  if (!near) throw Error('Missing Bonham Road by the School of Chinese');
+  const i = near.i;
+  const [x, y, z] = beside(pfl, i, -bankEdge(pfl, i, -1), 0.16);
+  k.at(x, y, z, Math.atan2(-pfl.tz[i], pfl.tx[i]), () => {
+    const jade = paint('#37766d', 0.44, 0.12);
+    const glazed = paint('#5b9b89', 0.39, 0.17);
+    for (const side of [-1, 1]) {
+      const post = side * 1.68;
+      block(k, cream, post, -0.42, 0.21, 0.54, 3.77, 0.73);
+      block(k, STONE, post, -0.34, 0.28, 0.69, 0.88, 0.84);
+      k.box(PLASTER, post, 2.75, 0.21, 0.69, 0.14, 0.88);
+      k.box(STONE, post, 0.45, 0.26, 0.74, 0.14, 0.93);
+      k.box(PLASTER, post, 0.68, 0.58, 0.39, 1.92, 0.042, 'n');
+      k.box(umber, post, 3.53, 0.38, 0.37, 0.19, 0.83);
+    }
+    // A short flight is visible behind the ironwork, ending at the wall.
+    k.box(slate, 0, -0.18, 0.12, 2.86, 3.04, 0.19, 'tbnew');
+    for (let j = 0; j < 4; j++) k.box(STONE, 0, 0.17 * j, 0.45 - 0.065 * j, 2.79, 0.18, 0.14, 'nb');
+    for (const side of [-1, 1]) {
+      k.box(STONE, side * 0.89, 0.18, 0.48, 0.043, 1.36, 0.052, 'tb');
+      k.box(STONE, side * 0.89, 1.49, 0.39, 0.066, 0.067, 0.29, 'n');
+    }
+    for (let n = -9; n <= 9; n++)
+      k.box(IRON, n * 0.149, 0.06, 0.58, 0.04, 2.25 - 0.15 * Math.cos(n * 0.42), 0.055, 'tb');
+    for (const h of [0.17, 0.33, 1.9, 2.07]) k.box(IRON, 0, h, 0.58, 2.86, 0.051, 0.064, 'n');
+    solid(k, 0, -0.33, 0.31, 2.87, 2.62, 0.59);
+    block(k, cream, 0, 2.82, 0.28, 4.25, 0.71, 0.8);
+    plaque(k, 'TANG CHI NGONG SCHOOL OF CHINESE', 2.89, 0.75, 2.82);
+    block(k, umber, 0, 3.65, 0.33, 4.86, 0.17, 1.36);
+    for (let n = -9; n <= 9; n++) {
+      const dx = n * 0.246;
+      k.box(cream, dx, 3.52, 0.87, 0.12, 0.13, 0.28, 'n');
+      k.box(glazed, dx, 3.8, 0.98, 0.126, 0.135, 0.26, 'n');
+    }
+    k.box(jade, 0, 3.81, 0.33, 4.94, 0.22, 1.39);
+    k.box(jade, 0, 4.02, 0.23, 4.78, 0.19, 0.87);
+    k.box(glazed, 0, 4.21, 0.11, 4.33, 0.21, 0.37);
+    for (const side of [-1, 1]) {
+      k.box(glazed, side * 2.29, 4, 0.25, 0.34, 0.34, 1.44);
+      k.box(jade, side * 2.05, 4.18, 0.17, 0.29, 0.52, 0.52);
+      k.box(glazed, side * 2.15, 4.63, 0.14, 0.42, 0.17, 0.55);
+    }
+    solid(k, 0, 3.82, 0.32, 4.94, 0.56, 1.39);
+  });
 }
 
 function lodge(k: GeometryBuilder) {
@@ -339,7 +374,7 @@ function shaw(k: GeometryBuilder, runme: boolean) {
     floor = (h - 0.42) / 6;
   const w = 26.6,
     d = 15;
-  block(k, STONE, 0, -11, 0, w, 11, d);
+  block(k, STONE, 0, -13, 0, w, 13, d);
   block(k, tile, 0, 0, 0, w, h, d);
   for (const side of [-1, 1]) {
     k.at(0, 0, 0, side === 1 ? 0 : Math.PI, () => {
@@ -358,9 +393,9 @@ function shaw(k: GeometryBuilder, runme: boolean) {
   }
   if (runme) return;
   // Set the doors back to fit a flight below Recast's 40-degree limit
-  // between the library, with room to walk behind it, and the upper edge of the cutting.
-  k.at(-17.5, 0, -2.9, 0, () => {
-    block(k, STONE, 0, -10, 0, 8.4, 10, 14);
+  // between the library and the upper edge of the cutting.
+  k.at(-17.5, 0, -0.4, 0, () => {
+    block(k, STONE, 0, -13, 0, 8.4, 13, 14);
     block(k, tile, 0, 0, -0.11, 8.4, 16.4, 13.78);
     k.box(panel, 0, 0, 6.82, 7.64, 3.4, 0.12, 'tbnew');
     block(k, tile, 0, 3.4, 5.53, 8.4, 1.29, 3.02);
@@ -385,7 +420,7 @@ function shaw(k: GeometryBuilder, runme: boolean) {
     }
     light(k, 7.8);
     // Keep a turning space past the western rail onto the gallery.
-    k.at(-0.44, 0, 0, 0, () => approach(k, 7, 4.44, 13.01));
+    k.at(-0.44, 0, 0, 0, () => approach(k, 7, 4.44, 14.7));
   });
 }
 
@@ -448,18 +483,19 @@ function residence(k: GeometryBuilder, starr: boolean) {
 
 /** Y is the local entrance threshold, not the bottom of the substructure. */
 export const hillsideSites = [
-  { name: 'Eliot Hall', surveyId: '3244215961T20050430', x: 218, y: 71.7, z: 122, ry: Math.PI + 0.33 },
-  { name: 'May Hall', surveyId: '3245015935T20050430', x: 223, y: 75.3, z: 138, ry: Math.PI + 0.33 },
-  { name: 'University Lodge', surveyId: '3248415827T20050430', x: 184, y: 76.5, z: 145, ry: Math.PI + 0.58 },
-  { name: 'Tang Chi Ngong', surveyId: '3246416079T20050430', x: 243, y: 54.4, z: 3, ry: Math.PI - 0.09 },
-  { name: 'Run Run Shaw Building', surveyId: '3225915957T20050430', x: 95, y: 67.4, z: 118, ry: Math.PI },
-  { name: 'Runme Shaw Building', surveyId: '3232315953T20050430', x: 130, y: 67.4, z: 118, ry: Math.PI },
+  { name: 'Eliot Hall', surveyId: '3244215961T20050430', x: 117.5, y: 60.25, z: 64.3, ry: Math.PI + 0.33 },
+  { name: 'May Hall', surveyId: '3245015935T20050430', x: 122.1, y: 65.25, z: 80.5, ry: Math.PI + 0.33 },
+  { name: 'University Lodge', surveyId: '3248415827T20050430', x: 139.5, y: 77.1, z: 119.25, ry: 0.22 },
+  { name: 'Tang Chi Ngong', surveyId: '3246416079T20050430', x: 132, y: 57.2, z: -2, ry: Math.PI - 0.09 },
+  { name: 'Run Run Shaw Building', surveyId: '3225915957T20050430', x: 15, y: 67.4, z: 69.1, ry: Math.PI },
+  { name: 'Runme Shaw Building', surveyId: '3232315953T20050430', x: 52, y: 67.4, z: 67.8, ry: Math.PI },
   { name: 'Starr Hall', surveyId: '3172816109T20050430', x: -301, y: 52.2, z: -28, ry: -0.14 },
   { name: 'Lady Ho Tung Hall', surveyId: '3177216142T20050430', x: -271, y: 50.5, z: -42, ry: -0.14 },
 ] as const;
 export function buildHillside(k: GeometryBuilder) {
   const ground = k.ground;
   k.ground = groundY;
+  schoolGate(k);
   for (const { x, y, z, ry, name } of hillsideSites)
     k.at(x, y, z, ry, () => {
       switch (name) {

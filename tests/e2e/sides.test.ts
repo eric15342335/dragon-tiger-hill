@@ -9,7 +9,7 @@ async function ready(page: Page, play: Play) {
   await play.start();
   await play.skipScenes();
   await page.evaluate(() => {
-    window.game.player.teleport(-213, 104.3, 100);
+    window.game.player.teleport(-205.518, 105.02, -8.731);
   });
   await play.run(0.5);
 }
@@ -17,10 +17,10 @@ async function ready(page: Page, play: Play) {
 const officers = (page: Page, count: number) =>
   page.evaluate((n) => {
     const { police, player } = window.game;
-    const at = player.position.clone().set(84, 55.05, -36);
+    const at = player.position.clone().set(-12.5, 55.05, -61);
     for (let i = 0; i < 200 && police.guards.length < n; i++) police['addGuard'](at);
     police['cull'] = () => undefined;
-    for (const [i, g] of police.guards.entries()) g.agent.teleport({ x: 84, y: 55.05, z: -38 + i * 2 });
+    for (const [i, g] of police.guards.entries()) g.agent.teleport({ x: -12.5, y: 55.05, z: -63 + i * 2 });
     return police.guards.length;
   }, count);
 
@@ -30,7 +30,7 @@ test('officers and the men of AP Wat shoot at each other, and you are not wanted
   const seen = await page.evaluate(() => {
     const { game } = window;
     const { gunmen, police } = game;
-    gunmen.post({ x: 104, y: 55.05, z: -36 }, 3, 3, ['smg', 'pistol'], true, 'wat');
+    gunmen.post({ x: 7.5, y: 55.05, z: -61 }, 3, 3, ['smg', 'pistol'], true, 'wat');
     const [crew, guards] = [[...gunmen.list], [...police.guards]];
     let drawn = false;
     for (let i = 0; i < 30 * 40; i++) {
@@ -55,21 +55,22 @@ test('a bystander in the way of a stray bullet dies of it, and that is no crime 
   const seen = await page.evaluate(() => {
     const { game } = window;
     const { crowd, gunmen, navigation } = game;
-    gunmen.post({ x: 104, y: 55.05, z: -36 }, 1, 0.5, ['pistol'], false);
+    const post = { x: 7.5, y: 55.05, z: -61 };
+    gunmen.post(post, 1, 0.5, ['pistol'], false);
     const [g] = gunmen.standing;
-    game.player.teleport(98, 59.3, -20);
+    game.player.teleport(1.5, 59.3, -48.03);
     for (let i = 0; i < 300 && !crowd.walks.length; i++) game.tick(1 / 30);
-    game.player.teleport(-213, 104.3, 100);
+    game.player.teleport(-205.518, 105.02, -8.731);
     const [walk] = crowd.walks;
-    const at = navigation.stand({ x: 94, y: 55.05, z: -36 });
+    const at = navigation.stand({ x: -2.5, y: 55.05, z: -61 });
     if (!at) throw new Error('nowhere to stand');
     walk.person.root.position.set(at.x, at.y, at.z);
-    const from = walk.person.root.position.clone().set(104, at.y + 1.3, at.z);
-    const mark = { position: from.clone().setX(80), speed: 0, vehicle: null };
+    const from = walk.person.root.position.clone().set(post.x, at.y + 1.3, at.z);
+    const mark = { position: from.clone().setX(-16.5), speed: 0, vehicle: null };
     let shots = 0;
     while (walk.dead < 0 && shots < 9) {
       shots += 1;
-      const to = from.clone().setX(70);
+      const to = from.clone().setX(-26.5);
       gunmen.onShot({ from: from.clone(), to, hit: false, gun: 'pistol', by: g.person, mark });
     }
     return { shots, dead: walk.dead >= 0, purse: walk.purse ?? false, heat: game.stats().heat };
@@ -82,8 +83,8 @@ test('nobody shoots through the back of their own man', async ({ page, play }) =
   const clear = await page.evaluate(() => {
     const { game } = window;
     const { gunmen, player } = game;
-    player.teleport(84, 55.05, -36);
-    gunmen.post({ x: 104, y: 55.05, z: -36 }, 2, 0.5, ['pistol'], false);
+    player.teleport(-12.5, 55.05, -61);
+    gunmen.post({ x: 7.5, y: 55.05, z: -61 }, 2, 0.5, ['pistol'], false);
     const [back, front] = gunmen.standing;
     const fire = (z: number) => {
       const p = player.position;

@@ -94,7 +94,7 @@ test('whoever is outside or under the city is put back on a street once', async 
     for (const [x, y, z] of [
       [-600, 40, 300],
       [0, 150, 700],
-      [98, 20, 5],
+      [1.5, 20, -33],
     ]) {
       player.teleport(x, y, z);
       out.push(settle());
@@ -238,9 +238,10 @@ const BARS: Record<
   'pavement railing': { at: [-350, 4.6, -240.7], way: 0, back: 7, cars: true, vault: true, breaks: true },
   'flyover parapet': { at: [0, 0, 0], way: 0, back: 5, cars: true },
   'hillside railing': { at: [0, 0, 0], way: 0, back: 5, cars: true, vault: true },
-  'forecourt wall': { at: [98, 55.1, -43.2], way: Math.PI, back: 6, cars: true },
-  'stair railing': { at: [15.06, 58.1, 70.9], way: Math.PI / 2, back: 4, vault: true },
-  'roof balustrade': { at: [106, 60.1, -44.5], way: 0, back: 3, low: true },
+  'forecourt wall': { at: [-23, 55.1, -68.2], way: Math.PI, back: 6, cars: true },
+  // Halfway up the 14 m flight to Sun Yat-sen Place. The west rail faces open ground, the east rail faces James Lee.
+  'stair railing': { at: [-46.06, 58.1, 70.9], way: -Math.PI / 2, back: 4, vault: true },
+  'roof balustrade': { at: [8.9, 60.1, -68.5], way: 0, back: 3, low: true },
   'pavement beside a road closure': { at: [464, 3.8, -302.4], way: Math.PI / 2, back: 8, cars: true },
   'fence on the hill': { at: [464, 91, 250], way: Math.PI / 2, back: 8, cars: true },
 };
@@ -336,7 +337,7 @@ test('a tram waits at the end of the line and never turns round in front of anyo
       most = Math.max(most, Math.abs(streets.wrapPi(tram.car.heading - Math.PI / 2)));
     }
     const speed = tram.v;
-    player.teleport(98, 55.3, -36, 0);
+    player.teleport(1.5, 55.3, -61, 0);
     game.rig.snap(player.position, 0);
     for (let i = 0; i < 600; i++) game.tick(1 / 30);
     return { turned: most, waited: speed, back: { dir: tram.dir, heading: tram.car.heading } };
@@ -382,7 +383,7 @@ test('the umbrella opens in any jump, and keeps coming down against a road closu
       press = true;
       run(1);
     };
-    player.teleport(98, 55.4, -30, 0);
+    player.teleport(1.5, 55.4, -55, 0);
     run(20);
     jump();
     run(8);
@@ -475,7 +476,7 @@ test('an umbrella passes over the wall north of the Main Building, and a walker 
     input.read = (riding) => ({ ...read(riding), x: 0, y: -1 });
     return (['glide', 'foot'] as const).map((mode) => {
       // heading north, a little above the top of the wall or on the ground before it
-      player.teleport(86, mode === 'glide' ? 56.4 : 55.3, -40.2, Math.PI);
+      player.teleport(-14, mode === 'glide' ? 56.4 : 55.3, -65.2, Math.PI);
       game.rig.snap(player.position, Math.PI);
       player.mode = mode;
       if (mode === 'glide') player.velocity.set(0, 0, -9);
@@ -483,6 +484,6 @@ test('an umbrella passes over the wall north of the Main Building, and a walker 
       return player.position.z;
     });
   });
-  expect(reached[0]).toBeLessThan(-44);
-  expect(reached[1]).toBeGreaterThan(-43.2);
+  expect(reached[0]).toBeLessThan(-69);
+  expect(reached[1]).toBeGreaterThan(-68.2);
 });

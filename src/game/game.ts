@@ -100,6 +100,7 @@ import {
 import { Gore } from '../systems/presentation/gore';
 import { ROOFS } from '../world/atmosphere/lightmap';
 import { SPOTS } from '../world/buildings/campus';
+import { SHAW } from '../world/buildings/campus-centennial';
 import { FOOTPRINTS } from '../world/buildings/city';
 import { beyond, closed, groundY, placeAt, roadName, roadsNear, safeStreet, terrainY } from '../world/layout';
 import { blastBins, kickBin, shootBins, stepBins } from '../world/streets/bins';
@@ -110,7 +111,7 @@ import { lanes } from '../world/streets/roads';
 import { breathe, buildWorld, type World } from '../world/world';
 import { Accidents } from './accidents';
 import { Director } from './director';
-import { Jobs } from './jobs';
+import { Jobs, JOB_STARTS } from './jobs';
 import { Odometer } from './odometer';
 import { COURSES, LANDMARKS, SCENES, syncTargets, TARGETS, TIGERS } from './story';
 import { Wat } from './wat';
@@ -129,8 +130,8 @@ const beside = ({ position: { x, z }, heading: ry, model: { half } }: Vehicle, a
   clearance({ x, z, ry, w: half[0] * 2, d: half[2] * 2 }, at.x, at.z);
 const LIFTS = [
   // you step out on the roof facing the farm
-  { at: SPOTS.liftBase, to: { ...SPOTS.liftRoof, y: SPOTS.liftRoof.y + 0.2 }, heading: 0, text: m.lift_up },
-  { at: SPOTS.liftRoof, to: { x: SPOTS.liftBase.x, y: 58.1, z: 57.4 }, text: m.lift_down },
+  { at: SPOTS.liftBase, to: { ...SPOTS.liftRoof, y: SPOTS.liftRoof.y + 0.2 }, heading: SHAW.ry, text: m.lift_up },
+  { at: SPOTS.liftRoof, to: SPOTS.liftApproach, text: m.lift_down },
 ];
 const STOPS = [
   { at: SPOTS.mtr, name: 'HKU', zh: '香港大學' },
@@ -526,10 +527,10 @@ export class Game {
       this.extras.push(p);
     }
     for (const [x, z, a, kind] of [
-      [128, -40.5, Math.PI / 2, 'taxi'],
-      [70, -40.6, Math.PI / 2, 'sedan'],
-      [160, 26, 0, 'sedan'],
-      [157, 18, 0, 'sedan'],
+      [JOB_STARTS.taxi.x, JOB_STARTS.taxi.z, Math.PI / 2, 'taxi'],
+      [-15, -65.6, Math.PI / 2, 'sedan'],
+      [43, -20, 0, 'sedan'],
+      [43, -27, 0, 'sedan'],
       [30, -330, 0.3, 'van'],
       [-107, 367, 1.4, 'sedan'],
     ] as const) {
@@ -1658,7 +1659,11 @@ export class Game {
     harbour.update(this.time, sky.storm);
     sky.dome.position.copy(this.camera.position);
     this.world.focus(this.camera.position);
-    sky.update(phase() === 'title' || phase() === 'loading' ? new Vector3(98, 55, -20) : this.player.position);
+    sky.update(
+      phase() === 'title' || phase() === 'loading'
+        ? new Vector3(SPOTS.forecourt.x, SPOTS.forecourt.y, SPOTS.forecourt.z)
+        : this.player.position,
+    );
     U.player.value.copy(this.player.position);
     this.appear();
     const farm = SPOTS.farm;
@@ -1795,8 +1800,8 @@ export class Game {
   }
   /** Every path that has to stay clear: the streets, and the flight through the rings with a few metres to spare. */
   lanes() {
-    const { farm } = SPOTS;
-    const line = [[farm.x, 109, 88] as const, ...COURSES['sky']];
+    const { liftRoof } = SPOTS;
+    const line = [[liftRoof.x, 109, liftRoof.z] as const, ...COURSES['sky']];
     const flight = [-4, 0, 4].map((off) => ({
       name: 'flight',
       heights: [1, 4.5, 8],

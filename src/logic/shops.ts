@@ -140,12 +140,13 @@ const STORY: readonly Zone[] = [
   [74, -200, 30],
   [78, -197, 30],
   // the East Gate, and where the van sets off
+  [68, -62, 30],
   [205, -80, 30],
-  [0, -58, 30],
+  [0, -87, 30],
   // the campus: forecourt, courtyard, and the lift and the farm on the roof
-  [98, -36, 42],
-  [117, -9, 35],
-  [-213, 80, 55],
+  [1.5, -61, 42],
+  [11.6, -40.8, 35],
+  [-208, -3, 30],
   // the pier, the yard and the battery
   [62, -332, 55],
   [118, -322, 45],
@@ -158,18 +159,18 @@ const STORY: readonly Zone[] = [
   [-414, -50, RING],
   [-300, 8, RING],
   [-100, -51, RING],
-  [160, -69, RING],
+  [160, -41, RING],
   [178, -143, RING],
   [273, -224, RING],
   [275, -284, RING],
   [188, -312, RING],
   // the rings of the flight off the roof
-  [-212, 22, RING],
-  [-212, -34, RING],
-  [-211, -92, RING],
-  [-208, -160, RING],
-  [-204, -226, RING],
-  [-204, -292, RING],
+  [-213, -64, RING],
+  [-217, -92, RING],
+  [-229, -126, RING],
+  [-241, -160, RING],
+  [-261, -226, RING],
+  [-261, -292, RING],
 ];
 export const clearOfStory = (x: number, z: number) =>
   STORY.every(([sx, sz, radius]) => Math.hypot(sx - x, sz - z) > radius);
@@ -182,8 +183,8 @@ const JUNCTIONS: Partial<Record<string, readonly number[]>> = {
   BON: [174, 269, 352],
   CRW: [45, 188, 276, 364],
   HIL: [-216, -168],
-  WES: [-282, -226, -201, -177, -143, -112],
-  WAT: [-252, -192, -145],
+  WES: [-282, -226, -201, -177, -143, -112, -45],
+  WAT: [-252, -192, -145, -96],
   CEN: [-284, -224, -199, -173, -140, -109],
 };
 const block = ({ road, side, at }: Front) =>

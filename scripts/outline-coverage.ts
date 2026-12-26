@@ -10,7 +10,7 @@ import { parseArgs } from 'node:util';
 import places from '../references/places.json';
 import { GeometryBuilder } from '../src/core/geometry/geometry-builder';
 import { boxes } from '../src/world/colliders';
-import { EDGE } from '../src/world/layout';
+import { EDGE, ROADS, roadName } from '../src/world/layout';
 import { coverage, type Model } from './lib/outline-match';
 import { readOutlines } from './lib/outlines';
 
@@ -36,7 +36,22 @@ const { buildCampus } = await import('../src/world/buildings/campus');
 
 // Stable government identifiers of buildings modelled by hand. Bind the
 // catalogue pin only to a block that was actually built around that pin.
+const { centennialSites } = await import('../src/world/buildings/campus-centennial');
+const { hillsideSites } = await import('../src/world/buildings/campus-hillside');
+const { eastSites } = await import('../src/world/buildings/campus-east');
+const { mengWahSites } = await import('../src/world/buildings/campus-meng-wah');
+const { scienceSites } = await import('../src/world/buildings/campus-science');
+const { engineeringSites } = await import('../src/world/buildings/engineering');
+const surveyed = [
+  ...centennialSites,
+  ...hillsideSites,
+  ...scienceSites,
+  ...engineeringSites,
+  ...mengWahSites,
+  ...eastSites,
+];
 const campusIds = new Map([
+  ['hku-station-c1', '3190416180T20141212'],
   ['main-building', '3224216127T20050430'],
   ['hung-hing-ying', '3223916197T20050430'],
   ['main-library', '3223416063T20050430'],
@@ -82,7 +97,9 @@ class CampusInventory extends GeometryBuilder {
     );
     this.models.push({
       source: 'campus',
-      surveyId: pin && campusIds.get(pin.id),
+      surveyId:
+        surveyed.find((site) => Math.abs(site.x - args[0]) < 0.1 && Math.abs(site.z - args[2]) < 0.1)?.surveyId ??
+        (pin && campusIds.get(pin.id)),
       x: (x0 + x1) / 2,
       z: (z0 + z1) / 2,
       w: x1 - x0,
@@ -99,10 +116,21 @@ buildCampus(campus);
 const models: Model[] = [...FOOTPRINTS.map((f) => Object.assign({ source: 'city' as const }, f)), ...campus.models];
 const excluded = Bun.file('reports/block-exclusions.json');
 const reasons: Record<string, string> = (await excluded.exists()) ? await excluded.json() : {};
-const rows = coverage(outlines, models);
-for (const row of rows) {
-  if (row.status === 'missing' && reasons[row.id]) row.reason = reasons[row.id];
-}
+// Keep the last failed setback from the bake separate from the observed
+// shape mismatch. One continuous road in the renderer
+// can carry several names, e.g. Bonham Road and Pok Fu Lam Road.
+const roadNames = new Map(
+  ROADS.map((r) => [r.name, [...new Set(Array.from({ length: r.n }, (_, i) => roadName(r, i).name))].join(' / ')]),
+);
+const rows = coverage(outlines, models).map((row) => {
+  const why = reasons[row.id];
+  if (row.status === 'identified' || !why) return row;
+  const lastFitExclusion = why.replace(
+    /^(Pavement or carriageway on |Elevated road and supports on )(.+)$/,
+    (_whole, prefix: string, name: string) => prefix + (roadNames.get(name) ?? name),
+  );
+  return Object.assign(row, { lastFitExclusion });
+});
 const stats = ['identified', 'proxy', 'missing'].map((status) => {
   const group = rows.filter((row) => row.status === status);
   const rms =

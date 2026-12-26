@@ -1,7 +1,7 @@
 import { beforeEach, expect, it } from 'vitest';
 
 import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
-import { signUV } from '../../src/world/buildings/signs';
+import { HORIZONTAL, signUV } from '../../src/world/buildings/signs';
 import { boxes, posts } from '../../src/world/colliders';
 import { road, roadsNear } from '../../src/world/layout';
 import { buildStations } from '../../src/world/streets/stations';
@@ -35,6 +35,31 @@ it('connects the terrace to the HKU lift lobby above Pok Fu Lam Road', () => {
   expect(bridge.z + bridge.hz).toBeGreaterThan(-33);
   const pfl = roadsNear(bridge.x, -54, 4)[0];
   expect(bridge.y - bridge.hy - pfl.y).toBeGreaterThan(6);
+});
+
+it('names each cross street at its own landing, visible in both directions above head height', () => {
+  const k = new GeometryBuilder(0);
+  escalators(k);
+  const signs = k.geo('sign', 0, 0);
+  for (const id of ['FIR', 'SEC', 'THI', 'HIG']) {
+    const r = road(id);
+    const atlas = signUV(
+      'h',
+      HORIZONTAL.findIndex((s) => s.zh === r.zh),
+    );
+    const sides = [];
+    for (let i = 0; i < signs.count; i += 4) {
+      const [x, y, z] = signs.p.slice(i * 3, i * 3 + 3);
+      if (!roadsNear(x, z, 12).some((n) => n.road === r)) continue;
+      const [u, v] = signs.t.slice(2 * i, 2 * i + 2);
+      expect([u, v]).toEqual(atlas.slice(0, 2));
+      const ladder = roadsNear(x, z, 7).find((n) => n.road.id === 'CEN');
+      if (!ladder) throw Error('Plate away from Centre Street');
+      expect(y - ladder.y).toBeGreaterThan(2.3);
+      sides.push(Math.sign(signs.p[i * 3 + 3] - x));
+    }
+    expect(sides.toSorted((a, b) => a - b)).toEqual([-1, 1]);
+  }
 });
 
 it('keeps the covered flights clear of every cross street', () => {

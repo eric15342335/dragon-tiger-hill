@@ -205,7 +205,8 @@ export class Director {
     if (step.kind === 'chase') {
       const q = road('PFL');
       let i = 0;
-      while (q.x[i] > 205) i++;
+      // Start on the downhill side of Bonham’s bend, in sight of Western Street.
+      while (q.x[i] > 194) i++;
       const v = this.s.vehicleRegistry.spawn('van', q.x[i], q.y[i], q.z[i], Math.atan2(q.tx[i], q.tz[i]), true);
       Object.assign(v, { pinned: true, occupied: true });
       this.quarry = new Runner(v, 'PFL', i);
@@ -320,7 +321,7 @@ export class Director {
   doorstep(index: number) {
     if (index === 0) return TARGETS['cafe'];
     if (index === 2) return TARGETS['minibus'];
-    if (index === 3) return { x: SPOTS.liftBase.x, y: 58, z: 57.4 };
+    if (index === 3) return SPOTS.liftApproach;
     return index === 4 ? { x: -10, y: 3.6, z: -322 } : SPOTS.forecourt;
   }
   private fail(reason: Failure) {

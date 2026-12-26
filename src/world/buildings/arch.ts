@@ -230,8 +230,9 @@ export function steps(k: GeometryBuilder, w: number, rise: number, run: number, 
   }
   // half a tread ahead of the noses, so that no foot is more than half a riser off the tread it stands on
   const half = run / n / 2;
-  ramp(...k.world(0, 0, half), ...k.world(0, rise, half - run), w / 2);
-  ramp(...k.world(0, rise, half - run), ...k.world(0, rise, -run), w / 2);
+  const across = (w / 2) * Math.hypot(k.m.elements[0], k.m.elements[2]);
+  ramp(...k.world(0, 0, half), ...k.world(0, rise, half - run), across);
+  ramp(...k.world(0, rise, half - run), ...k.world(0, rise, -run), across);
   for (const q of [-1, 1]) {
     const x = q * (w / 2 + 0.06);
     for (let i = 0; i <= 3; i++) k.box(IRON, x, (rise * i) / 3, (-run * i) / 3, 0.06, 1, 0.06);
@@ -251,6 +252,7 @@ export interface ModernSpec {
   fins?: 'v' | 'h';
   fin?: RGB;
   pilotis?: number;
+  plant?: { x: number; z: number; w: number; d: number };
   lit?: number;
 }
 /** Post-war and contemporary campus blocks: ribbon glazing, sun-breakers, planted roofs. */
@@ -279,9 +281,10 @@ export function modern(k: GeometryBuilder, o: ModernSpec) {
   k.box({ mat: 'concrete', c: [0.95, 0.95, 0.93] }, 0, o.h, 0, o.w + 0.5, 1, o.d + 0.5);
   // 2 cm over the solid roof below: any more and feet sink into the grass
   k.box({ mat: 'terrain' }, 0, o.h + 0.6, 0, o.w - 1.4, 0.42, o.d - 1.4);
-  k.box(CONCRETE, o.w * 0.2, o.h + 1, 0, o.w * 0.24, 3.4, o.d * 0.4);
+  const plant = o.plant ?? { x: o.w * 0.2, z: 0, w: o.w * 0.24, d: o.d * 0.4 };
+  k.box(CONCRETE, plant.x, o.h + 1, plant.z, plant.w, 3.4, plant.d);
   solid(k, 0, base, 0, o.w, o.h + 1 - base, o.d);
-  solid(k, o.w * 0.2, o.h + 1, 0, o.w * 0.24, 3.4, o.d * 0.4);
+  solid(k, plant.x, o.h + 1, plant.z, plant.w, 3.4, plant.d);
   const s: Style = { mat: 'prop', c: o.fin ?? hex('#d9d6cd'), a: [0.75, 0, 0, 0] };
   const [cw, ch] = o.cell;
   if (o.fins === 'h') for (let y = base + ch; y < o.h; y += ch) k.box(s, 0, y - 0.1, 0, o.w + 1.5, 0.14, o.d + 1.5);

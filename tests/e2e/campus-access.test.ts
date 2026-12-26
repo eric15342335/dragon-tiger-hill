@@ -29,10 +29,10 @@ test('walk from the C1 bus stop over Pok Fu Lam Road and up to the Centennial po
         c1(-2.8, 66, 56),
       ],
       [
-        { x: 219.7, y: 55, z: 20 },
-        { x: 219.7, y: 63.25, z: 3.5 },
-        { x: 215.7, y: 63.25, z: 3.5 },
-        { x: 215.7, y: 63.25, z: 6.8 },
+        { x: 89.7, y: 55, z: -11 },
+        { x: 89.7, y: 63.25, z: -27.5 },
+        { x: 85.7, y: 63.25, z: -27.5 },
+        { x: 85.7, y: 63.25, z: -24.2 },
       ],
     ]) {
       game.player.teleport(start.x, start.y + 0.24, start.z);

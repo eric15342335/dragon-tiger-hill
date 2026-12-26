@@ -120,7 +120,10 @@ test('the lift puts you on the roof facing the farm', async ({ page, play }) => 
     game.tick(1 / 30);
     game.input.read = read;
     for (let i = 0; i < 90; i++) game.tick(1 / 30);
-    return { up: game.player.position.y > 100, ahead: Math.cos(game.player.heading) };
+    const { x, y, z } = game.player.position;
+    // The deck and farm now follow Shaw's east-west axis, not the map's z-axis.
+    const towardsPlanters = Math.atan2(-200.56 - x, -8.057 - z);
+    return { up: y > 100, ahead: Math.cos(game.player.heading - towardsPlanters) };
   });
   expect(facing.up).toBe(true);
   expect(facing.ahead).toBeGreaterThan(0.9);

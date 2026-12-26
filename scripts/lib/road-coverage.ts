@@ -66,6 +66,58 @@ function segmentsOf(trace: Trace) {
   return segments;
 }
 const tenth = (x: number) => Math.round(x * 10) / 10;
+const parallel = Math.cos(Math.PI / 6);
+type Segment = ReturnType<typeof segmentsOf>[number];
+function project(p: Point, dx: number, dz: number, len: number, line: Segment) {
+  const x = p.x - line.a.x,
+    z = p.z - line.a.z;
+  const forward = x * line.x + z * line.z;
+  const along = Math.min(line.length, Math.max(0, forward));
+  const d = (x - line.x * along) ** 2 + (z - line.z * along) ** 2;
+  return {
+    d,
+    past: Math.abs(forward - along) >= 0.01,
+    outside: d > line.tolerance ** 2,
+    turns: Math.abs(dx * line.x + dz * line.z) < parallel * len,
+  };
+}
+/** Show one failed sample beside the nearest real segment of this type.
+ * Include traces rejected by name or level, without giving them credit.
+ * The nearest geometry may belong to a different road altogether. */
+function explainGap(
+  p: Point,
+  dx: number,
+  dz: number,
+  traces: Trace[],
+  named: Trace[],
+  level: 'raised' | 'ground' | 'underground',
+) {
+  let nearest = Infinity;
+  let example;
+  const len = Math.hypot(dx, dz);
+  for (const trace of traces)
+    for (const line of segmentsOf(trace)) {
+      const { d, past, outside, turns } = project(p, dx, dz, len, line);
+      if (d >= nearest) continue;
+      nearest = d;
+      const rejectedBy: string[] = [];
+      if (!named.includes(trace)) rejectedBy.push('name');
+      if (level !== (trace.raised ? 'raised' : 'ground')) rejectedBy.push('level');
+      if (past) rejectedBy.push('beyond end');
+      if (outside) rejectedBy.push('distance');
+      if (turns) rejectedBy.push('heading');
+      example = {
+        at: { x: tenth(p.x), z: tenth(p.z) },
+        nearest: trace.name ?? trace.zh ?? null,
+        level,
+        nearestLevel: trace.raised ? 'raised' : 'ground',
+        distance: tenth(Math.sqrt(d)),
+        tolerance: trace.tolerance,
+        rejectedBy,
+      };
+    }
+  return example;
+}
 /** Sample at most 2 m apart, including all vertices. Compare to finite segments, not just control points.
  * Directions are undirected (OSM often maps opposite one-way carriageways separately). A 30° turn
  * is a different heading, even at a crossing where the distance alone might be zero.
@@ -79,13 +131,14 @@ export function compareWay(geometry: Point[], tags: Tags, traces: Trace[], bound
   }
   if (!pieces.length) return null;
   const labels = names(tags);
-  const named = traces.filter((t) => {
-    if (t.kind !== kind) return false;
+  const sameKind = traces.filter((t) => t.kind === kind);
+  const named = sameKind.filter((t) => {
     if (!labels.size) return kind !== 'road' || !t.name;
     return labels.has(clean(t.name ?? '')) || labels.has(clean(t.zh ?? ''));
   });
   const raised = !!(tags.bridge && tags.bridge !== 'no') || Number(tags.layer) > 0;
   const underground = !!(tags.tunnel && tags.tunnel !== 'no') || Number(tags.layer) < 0;
+  const level = underground ? 'underground' : raised ? 'raised' : 'ground';
   const matching = named.filter((t) => !underground && Boolean(t.raised) === raised);
   const lines = matching.flatMap(segmentsOf);
   let length = 0,
@@ -95,6 +148,7 @@ export function compareWay(geometry: Point[], tags: Tags, traces: Trace[], bound
     first: boolean | undefined,
     last = false;
   let worst: Point | undefined;
+  let gap: ReturnType<typeof explainGap>;
   for (const { from, to } of pieces) {
     const dx = to.x - from.x,
       dz = to.z - from.z;
@@ -106,19 +160,10 @@ export function compareWay(geometry: Point[], tags: Tags, traces: Trace[], bound
       let closest = Infinity,
         covered = false;
       for (const line of lines) {
-        const x = p.x - line.a.x,
-          z = p.z - line.a.z;
-        const forward = x * line.x + z * line.z;
-        const along = Math.min(line.length, Math.max(0, forward));
-        const d = (x - line.x * along) ** 2 + (z - line.z * along) ** 2;
+        const { d, past, outside, turns } = project(p, dx, dz, len, line);
         closest = Math.min(d, closest);
         // A wide apron does not stretch the street beyond its end.
-        if (
-          Math.abs(forward - along) < 0.01 &&
-          d <= line.tolerance ** 2 &&
-          Math.abs(dx * line.x + dz * line.z) >= Math.cos(Math.PI / 6) * len
-        )
-          covered = true;
+        if (!past && !outside && !turns) covered = true;
       }
       const distance = Math.sqrt(closest);
       if (!worst || distance > max) {
@@ -128,6 +173,7 @@ export function compareWay(geometry: Point[], tags: Tags, traces: Trace[], bound
       const weight = (len / steps) * (j === 0 || j === steps ? 0.5 : 1);
       length += weight;
       if (covered) matched += weight;
+      else if (!gap && sameKind.length) gap = explainGap(p, dx, dz, sameKind, named, level);
       first ??= covered;
       last = covered;
       offset += weight * distance;
@@ -139,7 +185,9 @@ export function compareWay(geometry: Point[], tags: Tags, traces: Trace[], bound
   if (status !== 'covered') {
     if (tags.area === 'yes') reason = 'area perimeter only';
     else if (underground) reason = 'below ground';
-    else if (!named.length) reason = labels.size ? 'no matching name and route type' : 'no alignment of this type';
+    else if (!sameKind.length) reason = 'no alignment of this type';
+    else if (!named.length)
+      reason = labels.size ? 'no matching name for this route type' : 'unnamed road has no unnamed game alignment';
     else if (!lines.length) reason = 'different level';
     else if (!matched) reason = 'alignment displaced';
     else if (first && last) reason = 'interior deviation';
@@ -149,6 +197,7 @@ export function compareWay(geometry: Point[], tags: Tags, traces: Trace[], bound
     kind,
     status,
     reason,
+    gap,
     length: tenth(length),
     matched: tenth(matched),
     meanOffset: lines.length ? tenth(offset / length) : null,

@@ -76,17 +76,19 @@ test('every vehicle climbs a kerb', async ({ page, play }) => {
   await play.skipScenes();
   const reached = await page.evaluate(() => {
     const { vehicleRegistry, physics } = window.game;
-    // Des Voeux Road West runs along z = -252 here and its kerb is 9 metres to the south
+    // Cross the south kerb of Des Voeux Road West at right angles.
+    const p = window.streets.onRoad('DVR', 95, 0);
+    const kerb = window.streets.groundY(p.x - 11 * p.tz, p.z + 11 * p.tx) - p.y;
     return (['taxi', 'coupe', 'scooter', 'minibus', 'van'] as const).map((kind) => {
-      const car = vehicleRegistry.spawn(kind, 65, 5, -252, 0, true);
+      const car = vehicleRegistry.spawn(kind, p.x, p.y + 0.6, p.z, Math.atan2(-p.tz, p.tx), true);
       for (let i = 0; i < 210; i++) {
         vehicleRegistry.step(1 / 60, 0, new Map([[car, { throttle: 1, steer: 0, handbrake: false }]]));
         physics.step();
         vehicleRegistry.sync(1 / 60, window.game.camera.position);
       }
-      const { z } = car.position;
+      const { x, z } = car.position;
       vehicleRegistry.remove(car);
-      return { kind, past: z > -240.5 };
+      return { kind, past: kerb > 0.15 && (z - p.z) * p.tx - (x - p.x) * p.tz > 9 + 2.5 };
     });
   });
   expect(reached.filter((r) => !r.past)).toEqual([]);
@@ -134,12 +136,12 @@ test('the forecourt is solid where it is paved, and cars can drive onto it', asy
   const { feet, end } = await page.evaluate(() => {
     const { game } = window;
     const stand = (x: number) => {
-      game.player.teleport(x, 55.6, -38, 0);
+      game.player.teleport(x, 55.6, -63, 0);
       for (let i = 0; i < 30; i++) game.tick(1 / 30);
       return game.player.position.y;
     };
-    const heights = [60, 98, 120, 130].map(stand);
-    const car = game.vehicleRegistry.spawn('taxi', 146, 55.4, -36, -Math.PI / 2, true);
+    const heights = [-23, 1.5, 14, 23].map(stand);
+    const car = game.vehicleRegistry.spawn('taxi', 38, 55.4, -61, -Math.PI / 2, true);
     for (let i = 0; i < 240; i++) {
       game.vehicleRegistry.step(1 / 60, 0, new Map([[car, { throttle: 0.7, steer: 0, handbrake: false }]]));
       game.physics.step();
@@ -148,7 +150,7 @@ test('the forecourt is solid where it is paved, and cars can drive onto it', asy
     return { feet: heights, end: car.position.toArray() };
   });
   for (const y of feet) expect(Math.abs(y - 55.05)).toBeLessThan(0.08);
-  expect(end[0]).toBeLessThan(128);
+  expect(end[0]).toBeLessThan(20);
   expect(end[1]).toBeGreaterThan(54.9);
 });
 
@@ -158,7 +160,7 @@ test('a gun hits what it is aimed at, runs dry and reloads', async ({ page, play
   await play.skipScenes();
   const result = await page.evaluate(() => {
     const { game } = window;
-    const { x, y, z } = { x: 98, y: 55.1, z: -38 };
+    const { x, y, z } = { x: 1.5, y: 55.1, z: -63 };
     game.player.teleport(x, y, z, 0);
     game.combat.give('smg', 90);
     game.gunmen.post({ x: x - 14, y, z }, 1, 1, ['pistol'], false);
@@ -290,15 +292,15 @@ test('on foot, the minimap shows the way up the hall stairs to the courtyard', a
   await play.chapter(0);
   await page.evaluate(() => {
     const { director, player, vehicleRegistry } = window.game;
-    player.board(vehicleRegistry.spawn('scooter', 98, 55.6, -36, 0, true));
+    player.board(vehicleRegistry.spawn('scooter', 1.5, 55.6, -61, 0, true));
     director.signal({ type: 'entered', vehicle: 'scooter' });
   });
   await play.run(0.5);
   await play.skipScenes();
   await page.evaluate(() => {
     window.game.player.leave(() => false);
-    // Start just inside the centre arch, below the stair.
-    window.game.player.teleport(98, 55.3, -27, 0);
+    // Start at the centre arch, below the stair.
+    window.game.player.teleport(1.5, 55.3, -55.36, 0);
   });
   await play.run(2);
   const way = await page.evaluate(() => window.game.walk.map((p) => [p.x, p.z]));
@@ -306,12 +308,18 @@ test('on foot, the minimap shows the way up the hall stairs to the courtyard', a
     const { game } = window;
     const dot = game.extras.find((p) => p.root.name === 'dot');
     if (!dot || !game.director.target) throw new Error('Missing courtyard conversation');
-    const landing = game.navigation.floor({ x: 98, y: 61, z: -17 });
-    const hall = game.navigation.floor({ x: 98, y: landing, z: 0 });
-    const east = game.navigation.floor({ x: 130, y: landing, z: -1 });
+    const landing = game.navigation.floor({ x: 1.5, y: 61, z: -45.96 });
+    const hall = game.navigation.floor({ x: 1.5, y: landing, z: -35.08 });
+    const east = game.navigation.floor({ x: 21.98, y: landing, z: -35.72 });
     return [hall, east, dot.root.position.y, game.director.target.y].map((y) => Math.abs(y - landing));
   });
   expect(Math.max(...levels), 'the hall, east entrance and conversation are all on 1/F').toBeLessThan(0.1);
+  const above = await page.evaluate(() => {
+    const { walk, director } = window.game;
+    if (!director.target) throw new Error('Missing courtyard target');
+    return Math.max(...walk.map((p) => p.y)) - director.target.y;
+  });
+  expect(above, 'the way to Dot does not climb the planters').toBeLessThan(0.35);
   expect(way.length, 'the way bends round the walls').toBeGreaterThan(2);
   // and it can be walked: follow it corner by corner
   await page.keyboard.down('KeyW');
@@ -334,22 +342,22 @@ test('a reader can walk in at G/F, upstairs to 2/F, then out over the west terra
   await play.open();
   await play.start();
   await play.skipScenes();
-  await page.evaluate(() => window.game.player.teleport(92, 57.26, 59, 0));
+  await page.evaluate(() => window.game.player.teleport(0, 57.26, -1, 0));
   await play.run(0.5);
   await page.keyboard.down('KeyW');
   const visited = await page.evaluate(() => {
     const { game } = window;
     const at = game.player.position;
     const route = [
-      [92, 82, 57.07], // Think Tank, past the gates
-      [92, 66.65, 57.07],
-      [106, 66.65, 57.07], // G/F lobby and the foot of the stair
-      [106, 87, 65.07],
-      [102, 87, 65.07],
-      [102, 81, 65.07],
-      [75, 81, 65.07],
-      [62, 81, 65.07], // reception, then through the west entrance
-      [62, 59, 57.07], // back to the plaza
+      [0, 17.4, 57.07], // Think Tank, past the gates
+      [0, 5.12, 57.07],
+      [11.2, 5.12, 57.07], // G/F lobby and the foot of the stair
+      [11.2, 21.4, 65.07],
+      [8, 21.4, 65.07],
+      [8, 16.6, 65.07],
+      [-13.6, 16.6, 65.07],
+      [-24, 16.6, 65.07], // reception, then through the west entrance
+      [-24, -1, 57.07], // back to the plaza
     ];
     for (const [x, z, y] of route) {
       for (let i = 0; i < 390 && Math.hypot(x - at.x, z - at.z) > 0.48; i++) {

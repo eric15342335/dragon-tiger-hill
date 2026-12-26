@@ -36,7 +36,7 @@ const SHOTS: readonly Shot[] = [
   { name: 'harbour', eye: [62, 4, -334], at: [-60, 6, -346], minutes: 1090 },
   { name: 'main-building-dusk', eye: [150, 16, -55], at: [90, 8, 0], minutes: 1120 },
   { name: 'neon-rain', eye: [230, 2.2, -195], at: [180, 6, -195], minutes: 1270, storm: 0.6 },
-  { name: 'hillside', eye: [-195, 108, 80], at: [-216, 102, 105], minutes: 1080 },
+  { name: 'hillside', eye: [-222.912, 108, -29.26], at: [-200.968, 102, -5.085], minutes: 1080 },
   // campus and stations
   { name: 'hung-hing-ying', eye: [98, 3.5, -34], at: [98, 6, -48], fov: 75, minutes: NOON },
   { name: 'loke-yew-hall', eye: [98, 1.7, -30], at: [98, 5, -14], minutes: NOON },

@@ -12,10 +12,10 @@ async function bystander(page: Page, play: Play) {
   await play.chapter(5);
   await page.evaluate(() => {
     const { game } = window;
-    game.player.teleport(86, 55.4, -30);
+    game.player.teleport(-10.5, 55.4, -60);
     for (let i = 0; i < 1200 && !game.crowd.walks.length; i++) game.tick(1 / 60);
     const walk = game.crowd.walks[0];
-    walk.agent.teleport({ x: 98, y: 55.4, z: -30 });
+    walk.agent.teleport({ x: 1.5, y: 55.4, z: -60 });
     walk.agent.resetMoveTarget();
     walk.still = 30;
     walk.scared = 0;
@@ -113,7 +113,7 @@ test('being put somewhere else folds the umbrella', async ({ page, play }) => {
     const { player } = window.game;
     player.mode = 'glide';
     player['canopy'].visible = true;
-    player.teleport(86, 55.4, -30);
+    player.teleport(-10.5, 55.4, -60);
     return player['canopy'].visible;
   });
   expect(open).toBe(false);
@@ -123,7 +123,7 @@ test('a kick cut short by getting into a car does not hold you when you get out'
   await bystander(page, play);
   const busy = await page.evaluate(() => {
     const { game } = window;
-    const car = game.vehicleRegistry.spawn('taxi', 86, 55.4, -26, 0, true);
+    const car = game.vehicleRegistry.spawn('taxi', -10.5, 55.4, -56, 0, true);
     game.player.act('kick', 0.6);
     game.player.board(car);
     for (let i = 0; i < 120; i++) game.tick(1 / 60);
@@ -137,7 +137,7 @@ test('the lettering on a scooter rides with its body', async ({ page, play }) =>
   await bystander(page, play);
   const rose = await page.evaluate(() => {
     const { vehicleRegistry } = window.game;
-    const scooter = vehicleRegistry.spawn('scooter', 86, 55.4, -26, 0, true);
+    const scooter = vehicleRegistry.spawn('scooter', -10.5, 55.4, -56, 0, true);
     const lettering = vehicleRegistry['lettering'];
     if (!lettering) throw new Error('nothing is lettered');
     const height = () => {

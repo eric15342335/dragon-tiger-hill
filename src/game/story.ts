@@ -5,8 +5,9 @@
 import { m } from '../i18n';
 import type { Mission, Text } from '../logic/mission-machine';
 import { SPOTS } from '../world/buildings/campus';
+import { shawPoint } from '../world/buildings/campus-centennial';
 import { CAFE } from '../world/buildings/city';
-import { GALLERY, MAIN } from '../world/buildings/main-levels';
+import { COURT, GALLERY, HHY, MAIN, MAIN_PLAN, MUSEUM } from '../world/buildings/main-levels';
 
 export interface Line {
   who: keyof typeof CAST;
@@ -81,20 +82,20 @@ export const COURSES: Record<string, readonly (readonly [number, number, number]
     [-414, 40, -50],
     [-300, 50, 8],
     [-100, 47, -51],
-    [160, 41.6, -69],
+    [160, 41.6, -41],
     [178, 24, -143],
     [273, 7.4, -224],
     [275, 4.4, -284],
     [188, 3.6, -312],
   ],
-  // straight down the gap beside the Hill Road Flyover, the one line off the roof that clears every building
+  // follow the gap between the Belcher’s terrace and Phase I, then pass west of the estate
   sky: [
-    [-212, 98, 22],
-    [-212, 87, -34],
-    [-211, 75, -92],
-    [-208, 61, -160],
-    [-204, 46, -226],
-    [-204, 31, -292],
+    [-213, 98, -64],
+    [-217, 92, -92],
+    [-229, 85, -126],
+    [-241, 77, -160],
+    [-261, 62, -226],
+    [-261, 47, -292],
   ],
 };
 
@@ -258,9 +259,9 @@ export const LANDMARKS: readonly {
     id: 'main',
     name: 'Main Building',
     zh: '本部大樓',
-    x: 98,
-    y: 72,
-    z: -28,
+    x: MAIN.x,
+    y: MAIN.y + 17,
+    z: MAIN.z,
     r: 95,
     fact: m.fact_main,
   },
@@ -268,9 +269,9 @@ export const LANDMARKS: readonly {
     id: 'hhy',
     name: 'Hung Hing Ying Building',
     zh: '孔慶熒樓',
-    x: 98,
-    y: 63,
-    z: -48,
+    x: HHY.x,
+    y: HHY.y + 8,
+    z: HHY.z,
     r: 60,
     fact: m.fact_hhy,
   },
@@ -278,9 +279,9 @@ export const LANDMARKS: readonly {
     id: 'museum',
     name: 'Fung Ping Shan Building',
     zh: '馮平山樓',
-    x: 206,
-    y: 62,
-    z: 17,
+    x: MUSEUM.x,
+    y: MUSEUM.y + 7,
+    z: MUSEUM.z,
     r: 55,
     fact: m.fact_museum,
   },
@@ -298,9 +299,9 @@ export const LANDMARKS: readonly {
     id: 'centennial',
     name: 'Centennial Campus',
     zh: '百周年校園',
-    x: -213,
+    x: -209,
     y: 80,
-    z: 98,
+    z: 8,
     r: 110,
     fact: m.fact_centennial,
   },
@@ -336,17 +337,18 @@ export const LANDMARKS: readonly {
   },
 ];
 /** Hidden jade tigers. */
+const shawTiger = shawPoint(-11, 106, 2);
 export const TIGERS: readonly (readonly [number, number, number])[] = [
-  [MAIN.x - 19.3, GALLERY + 1, MAIN.z + 43],
+  [MAIN.x - 19.3 * MAIN_PLAN, GALLERY + 1, MAIN.z + 45.5 * MAIN_PLAN],
   [-22, 61, 100],
-  [-224, 106, 100],
+  [shawTiger.x, shawTiger.y, shawTiger.z],
   [-99, 163, 399],
   [150, 4.4, -331],
   [-150.12, 25.6, -191.26],
-  [204, 27, -130],
+  [204, 25, -142],
   [-414, 41, -42],
   [271, 18, -173],
   [-52, 146.5, 286],
   [-90, 57, 57],
-  [112, 56, -39],
+  [COURT.x + 9, COURT.y + 1, COURT.z - 3],
 ];

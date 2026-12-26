@@ -324,9 +324,9 @@
         }
       ],
       "game": {
-        "x": 98,
-        "z": 3,
-        "from": [60, -40]
+        "x": 1.5,
+        "z": -33.16,
+        "from": [-21, -64]
       },
       "source": "src/world/buildings/main-building.ts#mainBuilding"
     },
@@ -426,9 +426,9 @@
         }
       ],
       "game": {
-        "x": 98,
-        "z": -14.8,
-        "from": [98, -29]
+        "x": 1.5,
+        "z": -44.55,
+        "from": [1.5, -53.64]
       },
       "source": "src/world/buildings/main-building.ts#mainBuilding"
     },
@@ -480,9 +480,9 @@
         }
       ],
       "game": {
-        "x": 78.7,
-        "z": 6,
-        "from": [78.7, 14]
+        "x": -10.85,
+        "z": -31.24,
+        "from": [-10.85, -24.84]
       },
       "source": "src/world/buildings/main-building.ts#courtyard"
     },
@@ -531,9 +531,9 @@
         }
       ],
       "game": {
-        "x": 98,
-        "z": -48,
-        "from": [109, -33]
+        "x": 2.5,
+        "z": -72,
+        "from": [10, -57]
       },
       "source": "src/world/buildings/campus.ts#hungHingYing"
     },
@@ -583,9 +583,9 @@
         }
       ],
       "game": {
-        "x": 206,
-        "z": 17,
-        "from": [205, -4]
+        "x": 76,
+        "z": -14,
+        "from": [75, -35]
       },
       "source": "src/world/buildings/campus.ts#museum"
     },
@@ -683,9 +683,9 @@
         }
       ],
       "game": {
-        "x": 92,
-        "z": 79,
-        "from": [79, 53]
+        "x": 0,
+        "z": 15,
+        "from": [-11, -9]
       },
       "source": "src/world/buildings/main-library.ts#mainLibrary"
     },
@@ -1000,7 +1000,7 @@
           "use": "University Street levels",
           "used": true,
           "checked": true,
-          "evidence": "The upper and lower levels meet Haking Wong 5/F and 4/F respectively."
+          "evidence": "The upper and lower levels meet Haking Wong 5/F and 4/F respectively. Route 6 connects the upper level to the Library 2/F entrance. The covered bridge follows the turns in OSM 182670420 and 182670423, with a gentle incline to absorb the compressed height difference."
         }
       ],
       "game": {
@@ -1009,6 +1009,159 @@
         "from": [-66, 4]
       },
       "source": "src/world/buildings/engineering.ts#buildEngineering"
+    },
+    {
+      "id": "swire-building",
+      "name": "Swire Building",
+      "zh": "太古樓",
+      "lat": 22.2837362,
+      "lon": 114.1396751,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_Fong_Shu_Chuen_Amenities_Centre_Swire_Building.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/HKU_Fong_Shu_Chuen_Amenities_Centre_Swire_Building.JPG/960px-HKU_Fong_Shu_Chuen_Amenities_Centre_Swire_Building.JPG",
+          "kind": "photo",
+          "author": "Kongnamhong",
+          "licence": "CC BY-SA 4.0",
+          "side": "West entrance",
+          "use": "Stair and lift core",
+          "used": true,
+          "checked": true,
+          "evidence": "The sign faces the forecourt and the red-railed stairs run along one side of the white tower."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_Mid-levels_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_campus_%E5%A4%AA%E5%8F%A4%E6%A8%93_Swire_Hall_Building_n_%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93_Tang_Chi_Ngong_Building_January_2023_Px3.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/HK_Mid-levels_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_campus_%E5%A4%AA%E5%8F%A4%E6%A8%93_Swire_Hall_Building_n_%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93_Tang_Chi_Ngong_Building_January_2023_Px3.jpg/960px-HK_Mid-levels_Pokfulam_Road_%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_campus_%E5%A4%AA%E5%8F%A4%E6%A8%93_Swire_Hall_Building_n_%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93_Tang_Chi_Ngong_Building_January_2023_Px3.jpg",
+          "kind": "photo",
+          "author": "Hoanseum ShekymrE",
+          "licence": "CC BY-SA 4.0",
+          "side": "Next to Tang Chi Ngong Building",
+          "use": "Upper storeys",
+          "used": true,
+          "checked": true,
+          "evidence": "Narrow white end walls flank rows of rooms and projecting air conditioners."
+        },
+        {
+          "page": "https://www.swire.hku.hk/about-swire-home",
+          "download": null,
+          "kind": "text",
+          "author": "Swire Hall",
+          "licence": "Reference only",
+          "use": "Location and occupants",
+          "used": true,
+          "checked": true,
+          "evidence": "The residence rises over Fong Shu Chuen Amenities Centre by the museum."
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/accessible-entrances-major-buildings-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "Reference only",
+          "use": "Access floor",
+          "used": true,
+          "checked": true,
+          "evidence": "The GA/F entrance is off the car park."
+        }
+      ],
+      "game": {
+        "x": 115.7,
+        "z": -14.2,
+        "from": [94, -3]
+      },
+      "source": "src/world/buildings/campus-east.ts#swire",
+      "note": "The tower is 1.3 game metres east of the Lands centroid to leave a way past T.T. Tsui. The external stair climbs to a stand-in for the hall lobby. The ground-level route joins the amenities entrance. The car park and lower podium are omitted."
+    },
+    {
+      "id": "cym-physics",
+      "name": "Chong Yuet Ming Physics Building",
+      "zh": "莊月明物理樓",
+      "lat": 22.2831921,
+      "lon": 114.1398192,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_Chong_Yuet_Ming_Chemistry_Physics_tree_Building_facade_Jan-2016_DSC.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/HKU_Chong_Yuet_Ming_Chemistry_Physics_tree_Building_facade_Jan-2016_DSC.JPG/960px-HKU_Chong_Yuet_Ming_Chemistry_Physics_tree_Building_facade_Jan-2016_DSC.JPG",
+          "kind": "photo",
+          "author": "Zidanle Rookia Madrido",
+          "licence": "CC BY-SA 4.0",
+          "side": "Looking across the court",
+          "use": "Window divisions, planters and covered walkway",
+          "used": true,
+          "checked": true,
+          "evidence": "Blue mullions divide pairs of window strips above the low white canopy."
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/accessible-entrances-major-buildings-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "Reference only",
+          "use": "Levels of the science buildings",
+          "used": true,
+          "checked": true,
+          "evidence": "G/F and LG1/F connect with the amenities centre and the lower LG3/F lift serves the taxi route."
+        }
+      ],
+      "game": {
+        "x": 122.8,
+        "z": 21.25,
+        "from": [114, 40]
+      },
+      "source": "src/world/buildings/campus-east.ts#lab",
+      "note": "Physics faces south onto the tiled court. The two labs share a raised G/F approach and a covered LG1 passage. The exact height difference is estimated. LG2, LG3, car access and lifts are omitted."
+    },
+    {
+      "id": "cym-chemistry",
+      "name": "Chong Yuet Ming Chemistry Building",
+      "zh": "莊月明化學樓",
+      "lat": 22.2829505,
+      "lon": 114.1400377,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_Chong_Yuet_Ming_Chemistry_Physics_Building_facade_Jan-2016_DSC.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/HKU_Chong_Yuet_Ming_Chemistry_Physics_Building_facade_Jan-2016_DSC.JPG/960px-HKU_Chong_Yuet_Ming_Chemistry_Physics_Building_facade_Jan-2016_DSC.JPG",
+          "kind": "photo",
+          "author": "Zidanle Rookia Madrido",
+          "licence": "CC BY-SA 4.0",
+          "side": "At the corner of the two blocks",
+          "use": "Layout and materials",
+          "used": true,
+          "checked": true,
+          "evidence": "The red Chemistry window trim contrasts with the pale blue Physics details on the other side of the court."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_Chong_Yuet_Ming_Chemistry_Building_facade_Jan-2016_DSC.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/HKU_Chong_Yuet_Ming_Chemistry_Building_facade_Jan-2016_DSC.JPG/500px-HKU_Chong_Yuet_Ming_Chemistry_Building_facade_Jan-2016_DSC.JPG",
+          "kind": "photo",
+          "author": "Zidanle Rookia Madrido",
+          "licence": "CC BY-SA 4.0",
+          "side": "Tall end elevation",
+          "use": "Doors, lintels and sunshades",
+          "used": true,
+          "checked": true,
+          "evidence": "A red-framed door sits below the two groups of dark brise-soleil."
+        },
+        {
+          "page": "https://chemistry.hku.hk/about/contact/",
+          "download": "https://chemistry.hku.hk/img/?hash=81fece0f95c3703f6e7aa5136a3b4047.jpg",
+          "file": "cymentrance.jpg",
+          "kind": "photo",
+          "author": "HKU Department of Chemistry",
+          "licence": "Reference only",
+          "use": "Exterior of the department",
+          "used": true,
+          "checked": true,
+          "evidence": "Deep dark windows stand between broad pale bands above the red entrance."
+        }
+      ],
+      "game": {
+        "x": 136.55,
+        "z": 37.15,
+        "from": [111, 35]
+      },
+      "source": "src/world/buildings/campus-east.ts#lab",
+      "note": "Chemistry faces west. A gap from Physics allows travel at the lower level. Both lab blocks keep the surveyed total height but compress the three lowest floors into a single playable level."
     },
     {
       "id": "centennial-campus",
@@ -1026,7 +1179,8 @@
           "date": "2014-12-29",
           "side": "Two towers from the west",
           "use": "Curved glass and terracotta fins",
-          "used": false,
+          "used": true,
+          "evidence": "Vertical terracotta sunshades on the western tower contrast with horizontal bands on the long uphill block.",
           "checked": true
         },
         {
@@ -1038,7 +1192,8 @@
           "date": "2014-12-29",
           "side": "Podium garden",
           "use": "Garden level and the bridge between towers",
-          "used": false,
+          "used": true,
+          "evidence": "The lawn has long stone seats. A strip of glass between tiled fascias crosses above the garden.",
           "checked": true
         },
         {
@@ -1050,14 +1205,51 @@
           "date": "2014-12-29",
           "side": "Distant, from the east",
           "use": "Height of the towers against the older campus",
-          "used": false,
+          "used": true,
+          "evidence": "Warm ceramic fascias and glass rails separate two levels above the slope.",
+          "checked": true
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/accessible-entrances-major-buildings-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Main entrances",
+          "use": "The three towers have LG and G pedestrian entrances.",
+          "used": true,
+          "evidence": "LG1 is the car park, distinct from the LG entrance.",
+          "checked": true
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/wheelchair-friendly-routes-hku-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Routes 2 and 3",
+          "use": "Upper University Street serves G, Lower University Street serves LG.",
+          "used": true,
+          "evidence": "The game adapts the two levels to the terrace in front of the existing lift and keeps the garden above.",
+          "checked": true
+        },
+        {
+          "page": "https://www.hku.hk/content/dam/hkucms/f/upload/19536/cpd3.28.pdf",
+          "download": null,
+          "kind": "plan",
+          "author": "The University of Hong Kong",
+          "licence": "For comparison only. No content included in the game.",
+          "side": "Location plan on 3/F",
+          "use": "Bilingual tower names and the relative position of the three lift lobbies.",
+          "used": true,
+          "evidence": "Cheng Yu Tung is furthest west, Shaw is on the C1 side and the Jockey Club tower stands uphill. The two public levels share a gallery. Each tower follows the Lands Department bearing and centre in campus-centennial.ts. Shaw has a wider short axis to keep the rooftop playable.",
           "checked": true
         }
       ],
       "game": {
-        "x": -213,
-        "z": 98,
-        "from": [-213, 45]
+        "x": -209,
+        "z": 8,
+        "from": [-211, -24]
       },
       "source": "src/world/buildings/campus.ts#centennial"
     },
@@ -1184,9 +1376,9 @@
         }
       ],
       "game": {
-        "x": 200,
-        "z": -80.5,
-        "from": [216, -87]
+        "x": 68,
+        "z": -62,
+        "from": [81, -61]
       },
       "source": "src/world/layout.ts#DEFS"
     },
@@ -1245,6 +1437,7 @@
       "id": "bonham-road",
       "name": "Bonham Road",
       "zh": "般咸道",
+      "note": "HKU's campus maps put Bonham Road outside Hung Hing Ying and Pok Fu Lam Road beside Kadoorie. On the surface route OSM ways 23394198 and 84809531 meet at node 499019105. Water Street meets a separate Pok Fu Lam Road approach farther east. The game joins Water Street directly to the campus road and omits Bonham's elevated branch.",
       "lat": 22.28457,
       "lon": 114.1422,
       "references": [
@@ -1537,8 +1730,9 @@
           "licence": "CC BY-SA 4.0",
           "date": "2015-01-22",
           "side": "Down from the top",
-          "use": "Steps and covered escalators, where the game has a road",
-          "used": false,
+          "use": "View down the steps beside the covered escalators",
+          "used": true,
+          "evidence": "transit.ts follows the segmented roof, green sides, metal rails and support posts.",
           "checked": true
         },
         {
@@ -1550,7 +1744,8 @@
           "date": "2014-08-27",
           "side": "Upper end at High Street",
           "use": "Escalator roof and steps",
-          "used": false,
+          "used": true,
+          "evidence": "The High Street view shows red steel end ribs and a bilingual street plate. Game street names share the inner canopy post to leave the pavement clear.",
           "checked": true
         },
         {
@@ -1573,9 +1768,32 @@
           "licence": "CC BY-SA 4.0",
           "date": "2023-11-01",
           "side": "From Queen's Road West",
-          "use": "Corner buildings, recent",
-          "used": false,
+          "use": "Blue diagonal market bridge, fabric awnings and produce crates",
+          "used": true,
+          "evidence": "centre-markets.ts follows the blue bridge on OSM way 155738281. The unnamed produce displays use the stall colours on the climb. They sit beside First and Second streets to leave the lower junction clear for the story.",
           "checked": true
+        },
+        {
+          "page": "https://www.fehd.gov.hk/english/events/images/list_e.pdf#page=1",
+          "download": null,
+          "kind": "text",
+          "author": "Food and Environmental Hygiene Department",
+          "licence": "Reference only",
+          "use": "Market names and addresses",
+          "used": true,
+          "checked": true,
+          "evidence": "Centre Street Market at 44 and Sai Ying Pun Market at 45 occupy different corners. centre-markets.ts uses Lands 3269316384T20050430 and the Second Street face of 3270816338T20050430."
+        },
+        {
+          "page": "https://www.eeb.gov.hk/food/download/legco/replies/260415_sfc/eeb-f-c_2026.pdf#page=322",
+          "download": null,
+          "kind": "text",
+          "author": "Environment and Ecology Bureau",
+          "licence": "Reference only",
+          "use": "Market consolidation",
+          "used": true,
+          "checked": true,
+          "evidence": "The 2026 plan to consolidate the two markets supersedes earlier photographs. The game leaves the First Street shutters down at number 44."
         }
       ],
       "game": {
@@ -2371,9 +2589,9 @@
         }
       ],
       "game": {
-        "x": 228,
-        "z": 11,
-        "from": [222.8, -3]
+        "x": 98,
+        "z": -20,
+        "from": [92.8, -34]
       },
       "source": "src/world/buildings/campus-access.ts#tsuiEntrance"
     },
@@ -2461,9 +2679,9 @@
         }
       ],
       "game": {
-        "x": 144,
-        "z": 79,
-        "from": [141, 55]
+        "x": 39,
+        "z": 18,
+        "from": [36, -8]
       },
       "source": "src/world/buildings/campus.ts#modernBlocks"
     },
@@ -2500,9 +2718,9 @@
         }
       ],
       "game": {
-        "x": 178,
-        "z": 74,
-        "from": [171, 54]
+        "x": 75,
+        "z": 20,
+        "from": [68, -1]
       },
       "source": "src/world/buildings/campus.ts#modernBlocks"
     },
@@ -2527,9 +2745,9 @@
         }
       ],
       "game": {
-        "x": 12,
-        "z": 0,
-        "from": [17, 27]
+        "x": -44,
+        "z": 2,
+        "from": [-60, 8]
       },
       "source": "src/world/buildings/campus.ts#modernBlocks"
     },
@@ -2630,8 +2848,8 @@
       ],
       "game": {
         "x": 148,
-        "z": -97,
-        "from": [175, -71]
+        "z": -73,
+        "from": [175, -47]
       },
       "source": "src/world/buildings/kings-college.ts#kingsCollege"
     },
@@ -2657,9 +2875,9 @@
         }
       ],
       "game": {
-        "x": 154,
-        "z": -237,
-        "from": [133, -258]
+        "x": 162.5,
+        "z": -238.3,
+        "from": [141.5, -259.3]
       },
       "source": "src/world/buildings/western-police-station.ts#westernPoliceStation"
     },
@@ -2725,9 +2943,9 @@
         }
       ],
       "game": {
-        "x": -264,
-        "z": -223,
-        "from": [-288, -266]
+        "x": -207,
+        "z": -209.5,
+        "from": [-223, -250]
       },
       "source": "src/world/buildings/kwan-yick-west.ts#kwanYickOne"
     },
@@ -2791,8 +3009,8 @@
         }
       ],
       "game": {
-        "x": 145.5,
-        "z": -285.4,
+        "x": 145,
+        "z": -286.65,
         "from": [174, -252]
       },
       "source": "src/world/buildings/kwan-yick.ts#kwanYick"
@@ -2853,6 +3071,70 @@
       "source": "src/world/buildings/ki-ling-lane.ts#kiLingLane"
     },
     {
+      "id": "syp-first-second",
+      "name": "Sai Ying Pun Station Exits B1 and B2",
+      "zh": "西營盤站 B1、B2 出口",
+      "lat": 22.286325,
+      "lon": 114.141802,
+      "note": "Two sides of one station building. The existing travel point remains at A1.",
+      "references": [
+        {
+          "page": "https://www.mtr.com.hk/archive/ch/services/maps/syp.pdf",
+          "download": null,
+          "kind": "map",
+          "author": "MTR Corporation",
+          "licence": "All rights reserved",
+          "use": "First Street B1 and Second Street B2",
+          "used": true,
+          "checked": true,
+          "evidence": "The two entrances in sai-ying-pun.ts are on opposite sides and six game metres apart in height."
+        },
+        {
+          "page": "https://www.openstreetmap.org/way/819440232",
+          "download": null,
+          "kind": "map",
+          "author": "OpenStreetMap contributors",
+          "licence": "ODbL 1.0",
+          "use": "Station footprint and entrance positions",
+          "used": true,
+          "checked": true,
+          "evidence": "OSM nodes 2555265437 and 2555265438 face the two streets at building 3265216387T20150331."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Sai_Ying_Pun_Station_Exit_B1_2023_11_part1.jpg",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/Sai_Ying_Pun_Station_Exit_B1_2023_11_part1.jpg/960px-Sai_Ying_Pun_Station_Exit_B1_2023_11_part1.jpg",
+          "kind": "photo",
+          "author": "Qwer132477",
+          "licence": "CC BY 4.0",
+          "date": "2023-11-11",
+          "side": "First Street",
+          "use": "Street-level entrance and canopy",
+          "used": true,
+          "checked": true,
+          "evidence": "The lower entrance faces First Street with a bilingual nameplate."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Entrance_and_exit_B2_of_Sai_Ying_Pun_Station.JPG",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/1/10/Entrance_and_exit_B2_of_Sai_Ying_Pun_Station.JPG",
+          "kind": "photo",
+          "author": "Exploringlife",
+          "licence": "CC BY-SA 4.0",
+          "date": "2015-03-29",
+          "side": "Second Street",
+          "use": "Street-level entrance and canopy",
+          "used": true,
+          "checked": true,
+          "evidence": "The uphill entrance on Second Street places B2 above the lift bank."
+        }
+      ],
+      "game": {
+        "x": 241.87,
+        "z": -186.79,
+        "from": [241.95, -203.8]
+      },
+      "source": "src/world/buildings/sai-ying-pun.ts#marketStation"
+    },
+    {
       "id": "syp-bonham",
       "name": "Sai Ying Pun Station Exit C",
       "zh": "西營盤站 C 出口",
@@ -2889,6 +3171,41 @@
         "from": [334, -59]
       },
       "source": "src/world/streets/stations.ts#bonhamExit"
+    }
+  ],
+  "missing": [
+    {
+      "id": "belcher-bay",
+      "name": "Belcher Bay and its park",
+      "zh": "卑路乍灣公園",
+      "lat": 22.28461,
+      "lon": 114.1298,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Belcher_Bay_Park_Central_Lawn_201412.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Belcher_Bay_Park_Central_Lawn_201412.jpg/1920px-Belcher_Bay_Park_Central_Lawn_201412.jpg",
+          "kind": "photo",
+          "author": "Wing1990hk",
+          "licence": "CC BY 3.0",
+          "date": "2014-12-29",
+          "side": "Central lawn",
+          "use": "Palms, lawn and pavilion",
+          "used": false,
+          "checked": true
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Belcher_Bay_1.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Belcher_Bay_1.jpg/1920px-Belcher_Bay_1.jpg",
+          "kind": "photo",
+          "author": "Minghong",
+          "licence": "CC BY-SA 4.0",
+          "date": "2008-01-20",
+          "side": "Panorama from the shore",
+          "use": "View over the water",
+          "used": false,
+          "checked": true
+        }
+      ]
     },
     {
       "id": "tang-chi-ngong",
@@ -2948,9 +3265,9 @@
         }
       ],
       "game": {
-        "x": 243,
-        "z": 3,
-        "from": [245.3, -20]
+        "x": 132,
+        "z": -2,
+        "from": [134.3, -25]
       },
       "source": "src/world/buildings/campus-hillside.ts#school",
       "note": "East of the old museum. The tiled road gate stands below the three-storey school on the approach to University Drive."
@@ -3012,12 +3329,73 @@
         }
       ],
       "game": {
-        "x": 95,
-        "z": 118,
-        "from": [112.5, 98.3]
+        "x": 15,
+        "z": 69.1,
+        "from": [32.5, 45.3]
       },
       "source": "src/world/buildings/campus-hillside.ts#shaw",
       "note": "Run Run Shaw on the west and Runme Shaw on the east share a raised entrance podium above the library. The second Innovation Wing opens onto the balcony reached from the pond."
+    },
+    {
+      "id": "meng-wah",
+      "name": "Meng Wah Complex",
+      "zh": "明華綜合大樓",
+      "lat": 22.2823362,
+      "lon": 114.1391483,
+      "references": [
+        {
+          "page": "https://www.estates.hku.hk/campus-information/hku-buildings-and-developments/1980-1999/Meng-Wah-Complex",
+          "download": "https://www.estates.hku.hk/application/files/9114/4231/2406/094_Meng_Wah_Complex.jpg",
+          "kind": "photo",
+          "author": "HKU Estates Office",
+          "licence": "Reference only",
+          "side": "Two end elevations above the trees",
+          "use": "Colours, horizontal sills, orange ribs and open arches on the roof",
+          "used": true,
+          "checked": true,
+          "evidence": "A tall pair of ribs frames the short side of each grey wing and forms a broad arch above the roof."
+        },
+        {
+          "page": "https://giving.hku.hk/named-building/meng-wah-complex",
+          "download": null,
+          "kind": "photo",
+          "author": "HKU Giving",
+          "licence": "Reference only",
+          "use": "Twin towers and central core",
+          "used": true,
+          "checked": true,
+          "evidence": "Wong Chuang Lai Wah and Wong Chue Meng stand side by side. The lift tower is taller."
+        },
+        {
+          "page": "https://mech.hku.hk/wp-content/uploads/2025/12/Floor-plan-HWB-COB-YPB.pdf#page=12",
+          "download": "https://mech.hku.hk/wp-content/uploads/2025/12/Floor-plan-HWB-COB-YPB.pdf",
+          "kind": "plan",
+          "author": "The University of Hong Kong",
+          "licence": "Reference only",
+          "use": "First-floor lift lobby and open area",
+          "used": true,
+          "checked": true,
+          "evidence": "Page 12 puts the exit to Eliot on the T4 and T5 side of the lifts."
+        },
+        {
+          "page": "https://www.estates.hku.hk/campus-information/campus-accessibility/accessible-entrances-major-buildings-main-estate",
+          "download": null,
+          "kind": "text",
+          "author": "HKU Estates Office",
+          "licence": "Reference only",
+          "use": "Exit levels for the Old Halls",
+          "used": true,
+          "checked": true,
+          "evidence": "The 1/F route leads to Eliot Hall. The 3/F route reaches May Hall at its rear entrance."
+        }
+      ],
+      "game": {
+        "x": 82.77,
+        "z": 77.8,
+        "from": [117, 48]
+      },
+      "source": "src/world/buildings/campus-meng-wah.ts#buildMengWah",
+      "note": "The staggered Lands wings and core have separate survey IDs. The two galleries reach the Old Halls at their respective thresholds. The west stair substitutes for the lifts. The exact bridge bends and gable doors are approximate. The M/F car park and the connection to Yuet Ming Fountain are not modelled."
     },
     {
       "id": "eliot-may-halls",
@@ -3037,7 +3415,7 @@
           "use": "Terraced brick halls and the court in front",
           "used": true,
           "checked": true,
-          "evidence": "Three-storey brick facades with pale surrounds, curved pediments and pitched roofs."
+          "evidence": "Three-storey brick facades with pale surrounds, curved pediments and pitched roofs. To the right of the halls, tinted horizontal sills run the length of Meng Wah."
         },
         {
           "page": "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_120/index.html",
@@ -3052,12 +3430,12 @@
         }
       ],
       "game": {
-        "x": 218,
-        "z": 122,
-        "from": [206, 94]
+        "x": 117.5,
+        "z": 64.3,
+        "from": [105.5, 36.3]
       },
       "source": "src/world/buildings/campus-hillside.ts#oldHall",
-      "note": "Eliot below May on two separate terraces. Their survey footprints conflict with the existing library and Knowles, so they follow the hillside across University Drive."
+      "note": "Eliot below May on two separately graded terraces east of the Main Library. The centres use the Lands outlines. Five game metres of rise separate their entrance floors."
     },
     {
       "id": "university-lodge",
@@ -3094,12 +3472,12 @@
         }
       ],
       "game": {
-        "x": 184,
-        "z": 145,
-        "from": [174, 130]
+        "x": 139.5,
+        "z": 119.25,
+        "from": [143, 135]
       },
       "source": "src/world/buildings/campus-hillside.ts#lodge",
-      "note": "Up the drive from the paired halls. The main entrance gate is shut."
+      "note": "The gate faces University Drive on the bend above the two halls. Its survey centre lies in the compressed roadway, so the Lodge is set back 16.5 game metres to keep its boundary clear."
     },
     {
       "id": "starr-hall",
@@ -3210,9 +3588,9 @@
       "lat": 22.2828038,
       "lon": 114.137718,
       "game": {
-        "x": -31,
-        "z": 67.6,
-        "from": [-15, 88]
+        "x": -6.8,
+        "z": 48.2,
+        "from": [-5.2, 59]
       },
       "source": "src/world/buildings/campus-science.ts#lab",
       "note": "Six levels facing the existing courtyard. The restricted entrance wraps the corner towards the Lily Pond. The ground floor of the adjacent Shaw building contains the second wing.",
@@ -3270,9 +3648,9 @@
       "lat": 22.2825358,
       "lon": 114.1374488,
       "game": {
-        "x": -57,
-        "z": 87,
-        "from": [-33, 83]
+        "x": -21.7,
+        "z": 65.8,
+        "from": [-5.6, 64.8]
       },
       "source": "src/world/buildings/campus-science.ts#lab",
       "note": "Six levels to the southwest of Hui Oi Chow. The east entrance looks onto the edge of Sun Yat-sen Place. The western footpath remains clear.",

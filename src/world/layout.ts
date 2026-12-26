@@ -76,7 +76,7 @@ const DEFS: RoadDef[] = [
       [88, -251, 4.4],
       [128, -256, 4.4],
       [150, -259, 4.4],
-      [165, -261, 4.4],
+      [166.8, -262, 4.4],
       [184, -282, 4.4],
       [238, -281, 4.4],
       [275, -284, 4.4],
@@ -126,12 +126,31 @@ const DEFS: RoadDef[] = [
       [303, -63, 38],
       [269, -69, 39],
       [238, -81, 39.5],
-      [200, -80.5, 40.2],
-      [174, -69, 41],
-      [150, -66, 42],
+      // Bonham Road rounds the southwest corner of Western Street at the
+      // school. Keep the bend clear of the university's retaining terrace.
+      [216, -77, 39.91],
+      [206, -73, 40.12],
+      [197, -63, 40.38],
+      [190, -54, 40.68],
+      [174, -45, 41],
+      [158, -39, 41.7],
+      [147, -39, 42],
+      [126, -47, 42.5],
+      [110, -56, 43],
+      [99, -62, 43.31],
       [86, -63, 43.6],
-      [60, -62, 44],
-      [-60, -54, 46.5],
+      // Bonham follows the north side of Hung Hing Ying, then rounds the west end of Main.
+      [68, -62, 44],
+      [54, -66, 44.3],
+      [34, -81, 44.6],
+      [15, -87, 45],
+      [-15, -87, 45.5],
+      [-26, -84, 45.7],
+      [-35, -76, 45.9],
+      [-40, -65, 46.1],
+      [-46, -58, 46.25],
+      [-55, -54.3, 46.4],
+      [-61, -54, 46.5],
       [-160, -46, 48],
       [-240, -26, 49],
       [-300, 8, 50],
@@ -238,6 +257,7 @@ const DEFS: RoadDef[] = [
       [74, -154, 23.5],
       [73, -145, 24],
       [74, -136, 24.35],
+      [82, -96, 37],
       [85, -78, 42.9],
       [86, -63, 43.6],
     ],
@@ -257,7 +277,7 @@ const DEFS: RoadDef[] = [
       [179, -177, 17],
       [178, -143, 24],
       [176, -112, 32],
-      [174, -69, 41],
+      [174, -45, 41],
     ],
   },
   {
@@ -352,6 +372,12 @@ const DEFS: RoadDef[] = [
     walk: 2,
     lanes: 2,
     pts: [
+      // Upper Water Street meets the bend west of the former stub (OSM 23396788).
+      [82, -96, 37],
+      [94, -103, 35],
+      [100, -108, 33.8],
+      [110, -112, 32.4],
+      [117, -112, 32.3],
       [176, -112, 32],
       [268, -109, 32],
       [354, -105, 32],
@@ -425,11 +451,12 @@ const DEFS: RoadDef[] = [
     walk: 1.6,
     lanes: 2,
     pts: [
-      [200, -80.5, 40.2],
-      [190, -62, 43.1], // ease the uphill pavement into Bonham Road before the bend
-      [166, -45, 50.5],
-      [144, -37, 54.9],
-      [136, -36.4, 55.05],
+      [68, -62, 44],
+      [66, -49, 44.25],
+      [56, -43, 47.25],
+      [47, -47, 50.1],
+      [36, -60, 54.7],
+      [28, -61, 54.9],
     ],
   },
   {
@@ -467,9 +494,11 @@ export interface Road extends RoadDef {
 /** Queen's Road West is the last junction cars can use on Centre Street. */
 export const CENTRE_MARKET = -224;
 export const STEP = 2;
-/** One continuous alignment for the chase. The street name changes at Water Street. */
+/** The chase stays on one road. On the surface route Bonham ends by
+ * Kadoorie at OSM node 499019105, west of the Main Building. */
 export function roadName(r: Road, i: number) {
-  return r.id === 'PFL' && r.x[i] > 86
+  const midX = (r.x[i] + (r.x[i + 1] ?? r.x[i])) / 2;
+  return r.id === 'PFL' && midX > -30.3
     ? { id: 'BON', name: 'Bonham Road', zh: '般咸道' }
     : { id: r.id, name: r.name, zh: r.zh };
 }
@@ -731,18 +760,24 @@ export interface Pad {
   name: string;
 }
 export const PADS: Pad[] = [
-  { name: 'kings', x0: 128, x1: 167, z0: -88, z1: -78, y: 41.25 },
+  { name: 'kings', x0: 128, x1: 167, z0: -64, z1: -54, y: 41.25 },
   { name: 'ki-ling', x0: 220, x1: 234, z0: -267, z1: -242, y: 5.64 },
   { name: 'westwood', x0: -314, x1: -295, z0: -162, z1: -134, y: 15 },
-  { name: 'main', x0: 46, x1: 194, z0: -44, z1: 50, y: 55 },
   { name: 'street', x0: -130, x1: 47, z0: -33, z1: 66, y: 56 },
+  { name: 'east', x0: 50, x1: 194, z0: -32, z1: 50, y: 55 },
+  { name: 'main', x0: -29, x1: 55, z0: -67, z1: -5, y: 55 },
   { name: 'haking', x0: -232, x1: -129, z0: -4, z1: 53, y: 56 },
   { name: 'lily', x0: -84, x1: 48, z0: 74, z1: 132, y: 60 },
   { name: 'centennial', x0: -298, x1: -129, z0: 56, z1: 133, y: 58 },
-  { name: 'museum', x0: 194, x1: 236, z0: -8, z1: 45, y: 55 },
-  { name: 'library', x0: 54, x1: 124, z0: 58, z1: 104, y: 57 },
-  { name: 'shaw-steps', x0: 104, x1: 121, z0: 97, z1: 108, y: 57 },
-  { name: 'knowles', x0: 126, x1: 194, z0: 58, z1: 100, y: 59 },
+  { name: 'tang', x0: 125, x1: 140, z0: -18, z1: 5, y: 55 },
+  { name: 'shaw', x0: 54, x1: 124, z0: 58, z1: 104, y: 57 },
+  { name: 'shaw-east', x0: 126, x1: 194, z0: 58, z1: 100, y: 59 },
+  { name: 'library', x0: -28, x1: 21, z0: 0, z1: 28, y: 56.75 },
+  { name: 'knowles', x0: 26, x1: 52, z0: 3, z1: 33, y: 59 },
+  { name: 'kk', x0: 61, x1: 89, z0: 10, z1: 33, y: 59 },
+  { name: 'museum', x0: 54, x1: 111, z0: -37, z1: -2, y: 55 },
+  { name: 'science', x0: -29, x1: 4, z0: 56, z1: 76, y: 60 },
+  { name: 'arcade', x0: -37, x1: 24, z0: 30, z1: 51, y: 56 },
   { name: 'battery', x0: -135, x1: -53, z0: 359, z1: 413, y: 162 },
 ];
 
@@ -821,6 +856,16 @@ function baseHeight(x: number, z: number) {
     const weight = smooth(-285, -313, x) * smooth(-428, -380, x) * smooth(-40, -65, z) * smooth(-180, -150, z);
     h = lerp(h, bank, weight);
   }
+  // Behind the downhill kerb below Hung Hing Ying, spread Bonham's drop
+  // over the whole bank rather than a single steep triangle beside the houses.
+  if (x > -79 && x < 75 && z > -145 && z < -66) {
+    const bend = roadsNear(x, z, 37).find(({ road: r, side }) => r.id === 'PFL' && side > 0);
+    if (bend) {
+      const weight = smooth(-79, -46, x) * smooth(75, 42, x) * smooth(37, 16, bend.d);
+      const bank = bend.y - 0.48 * Math.max(0, bend.d - verge(bend.road) - 1);
+      h = lerp(h, bank, weight);
+    }
+  }
   // the western flank runs down to Pok Fu Lam Road, which would otherwise lie in a trench fifty metres deep
   const flank = 57 + (z - 140) * 0.04 + Math.max(0, x + 345) * 0.6;
   if (h > flank) h = lerp(h, flank, smooth(60, 150, z));
@@ -846,12 +891,35 @@ export function naturalHeight(x: number, z: number) {
     const apron = p.name === 'battery' ? 40 : 9;
     if (d < apron) h = lerp(p.y, h, smooth(0, apron, d));
   }
+  // Through University Street out to Cheng Yu Tung: meet the existing
+  // Haking Wong terrace, clear of the C1 bridge and the bus stop below.
+  const westBank = Math.max(-278 - x, x + 232, 2 - z, z - 30);
+  if (westBank < 9) h = lerp(56, h, smooth(0, 9, westBank));
+  // Eliot and May stand parallel on two shelves above the museum.
+  // Align the bank between them to the long walls, so the ground rises
+  // behind Eliot rather than cutting through its lower windows.
+  if (x > 80 && x < 160 && z > 30 && z < 108) {
+    const c = Math.cos(0.33),
+      s = Math.sin(0.33);
+    const across = (x - 117.5) * c - (z - 64.3) * s;
+    const uphill = (x - 117.5) * s + (z - 64.3) * c;
+    const edge = Math.max(Math.abs(across) - 18, -12 - uphill, uphill - 23);
+    const level = lerp(57.5, 63.2, smooth(-1, 9, uphill));
+    h = lerp(level, h, smooth(0, 10, edge));
+  }
+  // Seat the Lodge on the bend, leaving the camber to the road below.
+  const lodge = Math.max(Math.abs(x - 139.5) - 11, Math.abs(z - 119.25) - 7);
+  if (lodge < 7) h = lerp(73.7, h, smooth(0, 7, lodge));
   // Seat the granite landing below the curved portico. Its outer step
   // meets the footway before the grade falls away to Western Street.
-  if (x >= 156 && x <= 168 && z >= -86 && z <= -77) h = Math.min(h, 40.95);
+  if (x >= 156 && x <= 168 && z >= -62 && z <= -53) h = Math.min(h, 40.95);
   return h;
 }
 export const verge = (r: Road) => r.hw + (r.walk || 0.8);
+
+// The gate and projecting eaves sit inside a recess in the uphill wall.
+export const bankEdge = (r: Road, i: number, side: number) =>
+  verge(r) + (r.id === 'PFL' && side < 0 && r.x[i] > 122 && r.x[i] < 139 ? 1.42 : 0.3);
 
 function carvedHeight(x: number, z: number) {
   let h = naturalHeight(x, z);
@@ -863,8 +931,12 @@ function carvedHeight(x: number, z: number) {
     // Leave a level threshold outside the shops and spread the climb at the
     // west end of Third Street, where it turns uphill above Queen's Road.
     const e = verge(n.road);
-    const apron = n.road.id === 'QRW' && x > -230 && x < 0 ? 1.9 : 1.6;
-    const turn = n.road.id === 'THI' && x < 4 ? smooth(4, -22, x) : 0;
+    const returnBend = n.road.id === 'PFL' && x > 15 && x < 65;
+    // The four-metre terrain diagonal must stay below the whole
+    // gate recess. The rise belongs behind the retaining wall.
+    const gate = n.road.id === 'PFL' && n.side < 0 && x > 111 && x < 149;
+    const apron = gate ? 5.1 : returnBend ? 3.2 : n.road.id === 'QRW' && x > -230 && x < 0 ? 1.9 : 1.6;
+    const turn = n.road.id === 'THI' && x < 77 ? smooth(77, 42, x) * smooth(-91, -114, z) : 0;
     const w = 1 - smooth(e + apron, e + (n.road.hill ? 9 : 7 + turn * 10), n.d);
     if (w <= 0) continue;
     const p = w ** 6;
@@ -924,33 +996,34 @@ export interface Place {
 }
 export const PLACES: Place[] = [
   // The small labels follow the entrance terraces rather than the roofs.
-  { id: 'eliot', name: 'Eliot Hall', zh: '儀禮堂', x: 216, z: 115, r: 12 },
-  { id: 'may', name: 'May Hall', zh: '梅堂', x: 221, z: 132, r: 12 },
-  { id: 'lodge', name: 'University Lodge', zh: '大學道一號', x: 179, z: 137, r: 13 },
-  { id: 'tang', name: 'Tang Chi Ngong Building', zh: '鄧志昂樓', x: 244, z: -6, r: 13 },
-  { id: 'run-run', name: 'Run Run Shaw Building', zh: '邵逸夫樓', x: 95, z: 113, r: 14 },
-  { id: 'runme', name: 'Runme Shaw Building', zh: '邵仁枚樓', x: 130, z: 113, r: 14 },
-  { id: 'shaw', name: 'Shaw Podium', zh: '邵逸夫平台', x: 112.5, z: 107, r: 13 },
+  { id: 'eliot', name: 'Eliot Hall', zh: '儀禮堂', x: 115, z: 57, r: 12 },
+  { id: 'may', name: 'May Hall', zh: '梅堂', x: 120, z: 74, r: 12 },
+  { id: 'meng-wah', name: 'Meng Wah Complex', zh: '明華綜合大樓', x: 82.77, z: 77.8, r: 18 },
+  { id: 'lodge', name: 'University Lodge', zh: '大學道一號', x: 141.6, z: 129, r: 13 },
+  { id: 'tang', name: 'Tang Chi Ngong Building', zh: '鄧志昂樓', x: 133, z: -11, r: 13 },
+  { id: 'run-run', name: 'Run Run Shaw Building', zh: '邵逸夫樓', x: 15, z: 64.1, r: 14 },
+  { id: 'runme', name: 'Runme Shaw Building', zh: '邵仁枚樓', x: 52, z: 62.8, r: 14 },
+  { id: 'shaw', name: 'Shaw Podium', zh: '邵逸夫平台', x: 32.5, z: 58.1, r: 13 },
   { id: 'starr', name: 'Starr Hall', zh: '施德堂', x: -303, z: -16, r: 13 },
   { id: 'lady-ho-tung', name: 'Lady Ho Tung Hall', zh: '何東夫人紀念堂', x: -273, z: -30, r: 13 },
-  { id: 'inno', name: 'Tam Wing Fan Innovation Wing', zh: '譚榮芬創科翼', x: -22, z: 76, r: 12 },
+  { id: 'inno', name: 'Tam Wing Fan Innovation Wing', zh: '譚榮芬創科翼', x: 2.6, z: 56.3, r: 10 },
   { id: 'chow-yei-ching', name: 'Chow Yei Ching Building', zh: '周亦卿樓', x: -142.55, z: 23, r: 12 },
   { id: 'simon-lee', name: 'Simon K.Y. Lee Hall', zh: '李國賢堂', x: -115.4, z: 23, r: 12 },
   { id: 'haking-wong', name: 'Haking Wong Building', zh: '黃克競樓', x: -82.7, z: 23, r: 16 },
-  { id: 'inno-two', name: 'Innovation Wing Two', zh: '譚榮芬創科翼二期', x: 95, z: 108, r: 6 },
-  { id: 'james-lee', name: 'Stephen Hui Geological Museum', zh: '許士芬地質博物館', x: -48, z: 86, r: 12 },
-  { id: 'main', name: 'Main Building', zh: '本部大樓', x: 98, z: 5, r: 48 },
-  { id: 'hhy', name: 'Hung Hing Ying Building', zh: '孔慶熒樓', x: 98, z: -48, r: 22 },
-  { id: 'museum', name: 'University Museum', zh: '美術博物館', x: 206, z: 17, r: 24 },
-  { id: 'library', name: 'Main Library', zh: '圖書館', x: 92, z: 79, r: 32 },
+  { id: 'inno-two', name: 'Innovation Wing Two', zh: '譚榮芬創科翼二期', x: 15, z: 59.1, r: 6 },
+  { id: 'james-lee', name: 'Stephen Hui Geological Museum', zh: '許士芬地質博物館', x: -12.9, z: 64.8, r: 10 },
+  { id: 'main', name: 'Main Building', zh: '本部大樓', x: 1.5, z: -33, r: 30 },
+  { id: 'hhy', name: 'Hung Hing Ying Building', zh: '孔慶熒樓', x: 2.5, z: -72, r: 13 },
+  { id: 'museum', name: 'University Museum', zh: '美術博物館', x: 76, z: -14, r: 20 },
+  { id: 'library', name: 'Main Library', zh: '圖書館', x: 0, z: 15, r: 22 },
   { id: 'street', name: 'University Street', zh: '大學街', x: -90, z: 40, r: 70 },
   { id: 'lily', name: 'Lily Pond', zh: '荷花池', x: 6, z: 100, r: 36 },
-  { id: 'centennial', name: 'Centennial Campus', zh: '百周年校園', x: -215, z: 95, r: 74 },
+  { id: 'centennial', name: 'Centennial Campus', zh: '百周年校園', x: -209, z: 8, r: 58 },
   { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: -95, z: 385, r: 52 },
   { id: 'lfs', name: 'Lung Fu Shan', zh: '龍虎山', x: 90, z: 270, r: 150 },
   { id: 'pier', name: 'Western Cargo Pier', zh: '西環貨運碼頭', x: 40, z: -334, r: 90 },
-  { id: 'kings', name: "King's College", zh: '英皇書院', x: 148, z: -97, r: 34 },
-  { id: 'kwan-yick-iii', name: 'Kwan Yick Building Phase III', zh: '均益大廈第三期', x: 145.5, z: -285.4, r: 34 },
+  { id: 'kings', name: "King's College", zh: '英皇書院', x: 148, z: -73, r: 34 },
+  { id: 'kwan-yick-iii', name: 'Kwan Yick Building Phase III', zh: '均益大廈第三期', x: 145, z: -286.65, r: 34 },
   { id: 'westwood', name: 'The Westwood', zh: '西寶城', x: -307, z: -148, r: 32 },
   { id: 'ki-ling', name: "Ki Ling Lane Children's Playground", zh: '奇靈里兒童遊樂場', x: 227, z: -256, r: 13 },
   { id: 'syp', name: 'Sai Ying Pun', zh: '西營盤', x: 240, z: -200, r: 130 },

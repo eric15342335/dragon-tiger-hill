@@ -64,10 +64,14 @@ it('supports each landmark down to the hillside without blocking streets or chec
 
 it('starts each access ramp on the existing terrain and ends on a solid landing', () => {
   let ramps = 0;
+  const roofs = [named('Eliot Hall'), named('May Hall')].map((site) => ({
+    site,
+    faces: [] as { width: number; eave: number; rise: number }[],
+  }));
   for (let i = 0; i < tri.i.length; i += 3) {
     const [a, b, c] = tri.i.slice(i, i + 3).map((v) => v * 3);
     const y = tri.v[a + 1];
-    if (tri.v[b + 1] !== y || tri.v[c + 1] <= y + 0.25 || y > 80) continue;
+    if (tri.v[b + 1] !== y || tri.v[c + 1] <= y + 0.25) continue;
     // A side of the solid staircase has no horizontal area.
     const width = Math.hypot(tri.v[b] - tri.v[a], tri.v[b + 2] - tri.v[a + 2]);
     const run =
@@ -77,6 +81,14 @@ it('starts each access ramp on the existing terrain and ends on a solid landing'
     if (run < 1e-6) continue;
     const x = (tri.v[a] + tri.v[b]) / 2,
       z = (tri.v[a + 2] + tri.v[b + 2]) / 2;
+    // The gabled roofs moved down with the two halls. Check both sloping
+    // faces of each roof separately from the much narrower stair flights.
+    if (width > 20) {
+      const roof = roofs.find(({ site }) => Math.hypot(site.x - x, site.z - z) < 5);
+      if (!roof) throw new Error('Unexpected roof away from the Old Halls');
+      roof.faces.push({ width, eave: y, rise: tri.v[c + 1] - y });
+      continue;
+    }
     expect(Math.abs(groundY(x, z) - y)).toBeLessThan(0.15);
     const top = tri.v[c + 1];
     expect((top - y) / run).toBeLessThan(0.8);
@@ -91,4 +103,12 @@ it('starts each access ramp on the existing terrain and ends on a solid landing'
   }
   // The Shaws share an approach, while Eliot has two separate flights.
   expect(ramps).toBe(hillsideSites.length);
+  for (const { site, faces } of roofs) {
+    expect(faces, site.name).toHaveLength(2);
+    for (const { width, eave, rise } of faces) {
+      expect(width).toBeGreaterThan(33);
+      expect(eave).toBeGreaterThan(site.y + 11);
+      expect(rise).toBeGreaterThan(1.8);
+    }
+  }
 });

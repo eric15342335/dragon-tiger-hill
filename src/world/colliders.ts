@@ -41,8 +41,10 @@ export function roundPost(
   soft = false,
 ) {
   const [wx, wy, wz] = k.world(x, y + height / 2, z);
-  const scale = k.m.getMaxScaleOnAxis();
-  posts.push({ x: wx, y: wy, z: wz, radius: radius * scale, hy: (height * scale) / 2, soft });
+  // The campus plans are compressed horizontally. Keep the full headroom below their arches.
+  const matrix = k.m.elements;
+  const across = Math.hypot(matrix[0], matrix[2]);
+  posts.push({ x: wx, y: wy, z: wz, radius: radius * across, hy: (height * matrix[5]) / 2, soft });
 }
 
 export const boxes: BoxC[] = [];

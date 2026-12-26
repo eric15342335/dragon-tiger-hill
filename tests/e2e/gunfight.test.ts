@@ -9,7 +9,7 @@ const ready = async (play: Play) => {
   await play.start();
   await play.skipScenes();
   await play.page.evaluate(() => {
-    window.game.player.teleport(98, 55.3, -36, 0);
+    window.game.player.teleport(1.5, 55.3, -61, 0);
     window.game.rig.snap(window.game.player.position, 0);
   });
   await play.run(0.5);
@@ -67,15 +67,15 @@ test('nobody shoots through a van or a plant room', async ({ page, play }) => {
       return fired;
     };
     const [you, them] = [
-      [98, 55.05, -36],
-      [84, 55.05, -36],
+      [1.5, 55.05, -61],
+      [-12.5, 55.05, -61],
     ] as const;
     const open = watch(you, them);
-    const van = vehicleRegistry.spawn('van', 95.5, 55.3, -36, 0, true);
+    const van = vehicleRegistry.spawn('van', -1, 55.3, -61, 0, true);
     van.pinned = true;
     const van1 = watch(you, them);
     vehicleRegistry.remove(van);
-    const roof = watch([-213, 104.3, 100], [-200.8, 104.3, 100]);
+    const roof = watch([-205.518, 105.02, -8.731], [-203.969, 105.02, -20.126]);
     return { open, van: van1, roof };
   });
   expect(shots.open).toBeGreaterThan(5);
@@ -88,7 +88,7 @@ test('sights just beside someone still find them', async ({ page, play }) => {
     const { game } = window;
     const { gunmen, player, combat, camera } = game;
     game.input.precise = true;
-    const spot = { x: 82, y: 55.05, z: -36 };
+    const spot = { x: -14.5, y: 55.05, z: -61 };
     gunmen.post(spot, 1, 0.5, ['pistol'], false);
     const g = gunmen.standing.at(0);
     if (!g) throw new Error('no gunman');
@@ -140,7 +140,7 @@ test('an empty gun says what to do, and a kick gets you more bullets', async ({ 
       player.teleport(x, y + 0.3, z, 0);
       rig.snap(player.position, 0);
     },
-    { x: MAIN.x - 22, y: GALLERY, z: MAIN.z + 20.5 },
+    { x: MAIN.x - 14, y: GALLERY, z: MAIN.z + 13.1 },
   );
   await play.run(0.5);
   await page.evaluate(() => {
@@ -380,10 +380,10 @@ test('nobody shoots through a thick wall, on the campus, in the street or under 
       throw new Error('no house');
     };
     return {
-      campus: stand([79, 60.7, 0], [79, 60.7, 8]),
+      campus: stand([-10.66, 60.7, -35.08], [-10.66, 60.7, -29.96]),
       street: street(),
-      stairs: stand([94.2, 55.05, -19], [102.2, 55.05, -19]),
-      open: stand([98, 55.05, -36], [90, 55.05, -36]),
+      stairs: stand([-0.932, 55.05, -47.24], [4.188, 55.05, -47.24]),
+      open: stand([1.5, 55.05, -61], [-6.5, 55.05, -61]),
     };
   });
   const safe = { hurt: 0, clear: false };

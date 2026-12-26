@@ -33,7 +33,7 @@ test('people stay on the pavement unless they are crossing', async ({ page, play
       }
       return found;
     },
-    [...PLACES, [98, 55.3, -40]],
+    [...PLACES, [1.5, 55.3, -65]],
   );
   expect(calm.length).toBeGreaterThan(2000);
   // 3.4% walked the carriageway before it was made costly; what is left is kerbs cut and shoulders brushed

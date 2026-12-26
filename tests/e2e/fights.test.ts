@@ -34,16 +34,16 @@ test('unarmed officers catch someone jogging, and sprinting gets away', async ({
     /** Runs up and down the forecourt for 25 seconds at signal 1. @returns whether they made an arrest */
     const caught = (sprint: boolean) => {
       game.police.clear();
-      game.player.teleport(98, 55.3, -40, 0);
+      game.player.teleport(1.5, 55.3, -62, 0);
       // a calm moment, so that nobody is still searching from the last time
       game['heat'](0);
       game.tick(1 / 30);
-      let to = 122;
+      let to = 25.5;
       game.input.read = (riding) => {
         const i = read(riding);
         const { x, z } = game.player.position;
-        if (Math.abs(to - x) < 2) to = to === 122 ? 74 : 122;
-        const way = Math.atan2(to - x, -40 - z) - game.rig.yaw;
+        if (Math.abs(to - x) < 2) to = to === 25.5 ? -22.5 : 25.5;
+        const way = Math.atan2(to - x, -62 - z) - game.rig.yaw;
         i.x = Math.sin(way);
         i.y = Math.cos(way);
         i.held.sprint = sprint;
@@ -64,8 +64,8 @@ test('from signal 8 officers come on foot for a driver too, and shoot at the car
   await ready(play);
   const got = await page.evaluate(() => {
     const { game } = window;
-    game.player.teleport(98, 55.3, -40, 0);
-    const car = game.vehicleRegistry.spawn('taxi', 98, 55.6, -40, 0, true);
+    game.player.teleport(1.5, 55.3, -65, 0);
+    const car = game.vehicleRegistry.spawn('taxi', 1.5, 55.6, -65, 0, true);
     game.board(car);
     // patrol cars would knock the taxi about
     game.police['addUnit'] = () => undefined;
@@ -97,7 +97,7 @@ test('an umbrella does not spoil the aim of a boss, who answers at once', async 
   await ready(play);
   const got = await page.evaluate(() => {
     const { gunmen, combat } = window.game;
-    gunmen.post({ x: 98, y: 55.05, z: -36 }, 2, 6, ['pistol'], true);
+    gunmen.post({ x: 1.5, y: 55.05, z: -61 }, 2, 6, ['pistol'], true);
     return gunmen.standing.flatMap((who) =>
       (['umbrella', 'kick'] as const).map((blow) => {
         Object.assign(who, { seen: 3, wait: 2 });
@@ -290,7 +290,7 @@ test('officers reach the narrow forecourt from outside the camera view', async (
     const { player, police, rig, navigation } = window.game;
     return [-Math.PI / 2, Math.PI / 2].map((yaw) => {
       police.clear();
-      player.teleport(98, 55.3, -40, yaw);
+      player.teleport(1.5, 55.3, -65, yaw);
       rig.snap(player.position, yaw);
       // Ten dispatches fit in the four seconds before the search goes cold.
       for (let i = 0; i < 10 && police.guards.length < 3; i++) police['addGuard'](player.position);

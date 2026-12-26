@@ -10,9 +10,9 @@ const face = (page: Page, who: 'sung' | 'wat') =>
     const { game } = window;
     const { gunmen, player, rig } = game;
     gunmen.clear();
-    player.teleport(98, 55.2, -36, Math.PI / 2);
+    player.teleport(1.5, 55.2, -61, Math.PI / 2);
     rig.snap(player.position, Math.PI / 2);
-    gunmen.post({ x: 103, y: 55.05, z: -36 }, 1, 0.5, ['pistol'], true, name);
+    gunmen.post({ x: 6.5, y: 55.05, z: -61 }, 1, 0.5, ['pistol'], true, name);
     gunmen['reposition'] = () => undefined;
     gunmen['fire'] = () => undefined;
     for (let i = 0; i < 20; i++) game.tick(1 / 30);
@@ -180,11 +180,11 @@ test('a boss has his name over his head, until he falls or a wall stands between
   const stand = (x: number) =>
     page.evaluate((at) => {
       const { game } = window;
-      game.player.teleport(at, 55.2, -36, Math.PI / 2);
+      game.player.teleport(at, 55.2, -61, Math.PI / 2);
       game.rig.snap(game.player.position, Math.PI / 2);
       for (let i = 0; i < 20; i++) game.tick(1 / 30);
     }, x);
-  await stand(73);
+  await stand(-23.5);
   await expect(tag).toHaveCSS('opacity', '0');
   await page.evaluate(() => {
     window.game.combat.give('pistol', 12);
@@ -193,11 +193,11 @@ test('a boss has his name over his head, until he falls or a wall stands between
     for (let i = 0; i < 10; i++) window.game.tick(1 / 30);
   });
   await expect(tag).not.toHaveCSS('opacity', '0');
-  await stand(98);
+  await stand(1.5);
 
   await page.evaluate(() => {
     const { game } = window;
-    const van = game.vehicleRegistry.spawn('bus', 101, 55.3, -36, 0, true);
+    const van = game.vehicleRegistry.spawn('bus', 4.5, 55.3, -61, 0, true);
     van.pinned = true;
     for (let i = 0; i < 10; i++) game.tick(1 / 30);
   });

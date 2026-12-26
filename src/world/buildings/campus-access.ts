@@ -6,7 +6,7 @@ import { CylinderGeometry, Matrix4 } from 'three/webgpu';
 
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
 import { addLight } from '../atmosphere/lightmap';
-import { railing, solid } from '../colliders';
+import { railing, roundPost, solid, triQuad } from '../colliders';
 import { BRICK, CONCRETE, IRON, modern, PLASTER, paint, steps, STONE } from './arch';
 import { HORIZONTAL, signUV } from './signs';
 
@@ -178,6 +178,8 @@ function station(k: GeometryBuilder) {
     for (const x of [-1.93, 1.93]) {
       k.sheet(glazing, [x, 0.07, 0], [x, 1, 0], [x, 6.85, -11], [x, 5.92, -11]);
       k.sheet(silver, [x, 0, 0], [x, 0.4, 0], [x, 6.25, -11], [x, 5.85, -11]);
+      // Back the entire glazed panel, including the cap at the foot of the stairs.
+      triQuad(k.world(x, 0, 0), k.world(x, 1, 0), k.world(x, 6.85, -11), k.world(x, 5.85, -11));
       k.add(
         IRON,
         new CylinderGeometry(0.08, 0.08, Math.hypot(5.85, 11), 8),
@@ -198,6 +200,7 @@ function station(k: GeometryBuilder) {
   for (const z of [3.05, 5.65, 8.32]) k.box(turquoise, 1, -1.9, z, 6, 0.2, 0.17);
   for (const x of [-1.85, 3.89]) {
     k.add(silver, new CylinderGeometry(0.18, 0.18, 4.1, 10), new Matrix4().setPosition(x, -3.8, 8.32));
+    roundPost(k, x, -5.85, 8.32, 0.18, 4.1);
     k.box(light, x, -2.14, 2.16, 0.12, 0.13, 2.5);
   }
 }
@@ -219,9 +222,9 @@ function campusLanding(k: GeometryBuilder) {
  * The approach stair fits between the tower and the museum's angled east wall.
  */
 function museumBridge(k: GeometryBuilder) {
-  k.at(219.7, 55, 18.6, 0, () => stair(k, 2.06, 8.25, 13.6));
+  k.at(89.7, 55, -12.4, 0, () => stair(k, 2.06, 8.25, 13.6));
   // Covered gallery and the east lift. The doors are for the gallery, not a public shortcut.
-  k.at(214, 63.25, 2, 0, () => {
+  k.at(84, 63.25, -29, 0, () => {
     block(k, STONE, 3.5, -0.42, 1.5, 7, 0.42, 3);
     block(k, STONE, 1.7, -0.42, 4.72, 3.4, 0.42, 3.44);
     block(k, glazing, 1.7, -8.35, 7.64, 3.4, 11.65, 2.4);
@@ -241,17 +244,17 @@ function museumBridge(k: GeometryBuilder) {
     screen(k, 3.32, 0, 4.7, 3.4);
     k.at(3.5, 2.39, -0.04, Math.PI, () => board(k, 7));
     k.box(light, 3.5, 2.98, 1.5, 3.8, 0.07, 0.16);
-    addLight(217, 4, 6, '#fff1d8', 0.55);
+    addLight(87, -27, 6, '#fff1d8', 0.55);
   });
 }
 
 /** The tower has a recessed stone lobby above the broad entrance steps. */
 export function tsuiEntrance(k: GeometryBuilder) {
   const blue = paint('#2c5668', 0.48, 0.28);
-  k.at(228, 55, 11, Math.PI, () => {
+  k.at(98, 55, -20, Math.PI, () => {
     // Close the bays beside the upper gallery and its top flight.
     const ground = k.ground;
-    k.ground = (x, z) => (x < 221 && z < 10 ? 63.25 : 55);
+    k.ground = (x, z) => (x < 91 && z < -21 ? 63.25 : 55);
     k.at(0, 5.8, 0, 0, () =>
       modern(k, { w: 14, d: 18, h: 40.2, wall: hex('#b77462'), cell: [3.5, 3.7, 1.8, 2.3], seed: 0.84 }),
     );

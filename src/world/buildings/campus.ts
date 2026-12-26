@@ -7,6 +7,7 @@ import {
   SphereGeometry,
   TorusGeometry,
   Vector2,
+  Vector3,
 } from 'three/webgpu';
 
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
@@ -31,30 +32,34 @@ import {
   STONE,
 } from './arch';
 import { buildCampusAccess, tsuiEntrance } from './campus-access';
+import { centennialEntrances, centennialSites, SHAW, shawPoint } from './campus-centennial';
+import { buildEastCampus } from './campus-east';
 import { buildHillside } from './campus-hillside';
+import { buildMengWah } from './campus-meng-wah';
 import { buildScience } from './campus-science';
 import { buildEngineering } from './engineering';
 import { fac } from './facade';
 import { mainBuilding } from './main-building';
-import { GALLERY, MAIN } from './main-levels';
+import { COURT, GALLERY, HHY, MAIN, MAIN_PLAN, MUSEUM } from './main-levels';
 import { mainLibrary } from './main-library';
 import { signUV } from './signs';
 
 /** World positions other systems need: spawn points, objectives, lifts. */
 export const SPOTS = {
-  forecourt: { x: 98, y: 55, z: -36 },
+  forecourt: COURT,
   // Leave room for two people to stand beside the pool rather than in it.
-  courtyard: { x: MAIN.x + 20.1, y: GALLERY, z: MAIN.z + 21.95 },
+  courtyard: { x: MAIN.x + MAIN_PLAN * 15.8, y: GALLERY, z: MAIN.z + MAIN_PLAN * 19.1 },
   lilyPond: { x: 14, y: 60, z: 88 },
-  liftBase: { x: -204, y: 58, z: 59.2 },
-  liftRoof: { x: -213, y: 105.14, z: 84 },
-  farm: { x: -213, y: 105.02, z: 105 },
+  liftBase: { x: -204, y: 56.07, z: 9.2 },
+  liftApproach: { x: -204, y: 56.07, z: 7.4 },
+  liftRoof: shawPoint(0, 105.14, -14),
+  farm: shawPoint(0, 105.02, 7),
   mtr: { x: -58, y: 56, z: -22 },
   mtrSaiYingPun: { x: 405, y: 7.6, z: -230 },
   mtrPier: { x: 12, y: 3.8, z: -324 },
   stone: { x: -79, y: 162, z: 399 },
   pier: { x: 62, y: 3.2, z: -332 },
-  museum: { x: 206, y: 55, z: 4 },
+  museum: { ...MUSEUM, z: MUSEUM.z - 13 },
 } as const;
 
 const glassPane = (c: string, alpha: number, glow = 0): Style => ({ mat: 'glass', c: hex(c), a: [alpha, 0, glow, 0] });
@@ -80,7 +85,8 @@ function globeLamp(k: GeometryBuilder, x: number, y: number, z: number, warm = '
 function hungHingYing(k: GeometryBuilder) {
   // One storey on the forecourt side. The retaining wall faces Bonham Road,
   // a full storey below the entrance. Keep the roof parapets solid.
-  k.at(98, 55, -48, 0, () => {
+  k.at(HHY.x, HHY.y, HHY.z, 0, () => {
+    k.m.scale(new Vector3(0.8, 1, 1));
     k.box({ mat: 'rubble' }, 0, -13, 0, 27, 13.25, 7, 'b');
     k.box(BRICK, 0, 0.25, 0, 27, 4.85, 7, 'b');
     solid(k, 0, -13, 0, 27, 18.1, 7);
@@ -131,7 +137,7 @@ function hungHingYing(k: GeometryBuilder) {
 
 /** Two storeys of red brick over the pale basement, three bays per face. */
 function museum(k: GeometryBuilder) {
-  k.at(206, 55, 17, Math.PI, () => {
+  k.at(MUSEUM.x, MUSEUM.y, MUSEUM.z, Math.PI, () => {
     k.box(BRICK, 0, 0, 0, 24, 12.4, 8, 'b');
     solid(k, 0, 0, 0, 24, 12.4, 8);
     for (const side of [-1, 0, 1]) {
@@ -184,18 +190,18 @@ function museum(k: GeometryBuilder) {
 
 function modernBlocks(k: GeometryBuilder) {
   // Kadoorie Biological Sciences Building: a glass block with a round stair core.
-  k.at(12, 56, 0, 0, () => {
-    modern(k, { w: 38, d: 26, h: 51, wall: hex('#799794'), cell: [2.5, 3.9, 2.4, 3.7], seed: 0.37, fins: 'v' });
-    k.add(CONCRETE, new CylinderGeometry(4.2, 4.2, 52, 16), move(0, 26, 13));
-    roundPost(k, 0, 0, 13, 4.2, 52);
+  k.at(-44, 56, 2, -Math.PI / 2, () => {
+    modern(k, { w: 38, d: 19, h: 51, wall: hex('#799794'), cell: [2.5, 3.9, 2.4, 3.7], seed: 0.37, fins: 'v' });
+    k.add(CONCRETE, new CylinderGeometry(4.2, 4.2, 52, 16), move(0, 26, 9.5));
+    roundPost(k, 0, 0, 9.5, 4.2, 52);
     for (let i = 0; i < 13; i++)
-      k.add(paint('#557677', 0.4, 0.22), new CylinderGeometry(4.24, 4.24, 2.4, 16), move(0, 2 + 4 * i, 13));
+      k.add(paint('#557677', 0.4, 0.22), new CylinderGeometry(4.24, 4.24, 2.4, 16), move(0, 2 + 4 * i, 9.5));
   });
 
   // The deep white grid of Knowles and the taller horizontal bands of K.K. Leung.
-  k.at(144, 59, 79, 0, () => {
+  k.at(39, 59, 18, 0, () => {
     modern(k, {
-      w: 32,
+      w: 26,
       d: 30,
       h: 49,
       wall: hex('#f3f2ec'),
@@ -204,9 +210,9 @@ function modernBlocks(k: GeometryBuilder) {
       fins: 'v',
       pilotis: 4,
     });
-    for (let y = 4; y < 49; y += 4.5) k.box(PLASTER, 0, y, 0, 33.2, 0.34, 31.2);
+    for (let y = 4; y < 49; y += 4.5) k.box(PLASTER, 0, y, 0, 27.2, 0.34, 31.2);
   });
-  k.at(178, 59, 74, 0, () => {
+  k.at(75, 59, 20, 0, () => {
     modern(k, { w: 22, d: 20, h: 68, wall: hex('#778b99'), cell: [2, 4, 1.95, 3.92], seed: 0.21, fins: 'h' });
     for (const side of [-1, 1]) {
       k.box(PLASTER, side * 10.4, 0, 0, 1.2, 70, 22);
@@ -214,34 +220,6 @@ function modernBlocks(k: GeometryBuilder) {
     }
     for (let y = 0; y < 68; y += 4) k.box(PLASTER, 0, y, 0, 22.1, 1.16, 20.34);
   });
-  k.at(-44, 56, -10, 0, () =>
-    modern(k, { w: 24, d: 22, h: 18, wall: hex('#a9b8b2'), cell: [2.4, 3.6, 2, 2], seed: 0.31, fins: 'h', pilotis: 4 }),
-  );
-  k.at(-172, 56, 14, 0, () =>
-    modern(k, {
-      w: 34,
-      d: 24,
-      h: 44,
-      wall: hex('#d8d2c5'),
-      cell: [2.6, 3.3, 2.2, 1.6],
-      seed: 0.43,
-      fins: 'v',
-      fin: hex('#b9c3bd'),
-      pilotis: 4,
-    }),
-  );
-  k.at(-212, 56, 22, 0, () =>
-    modern(k, {
-      w: 26,
-      d: 30,
-      h: 21,
-      wall: hex('#bfae98'),
-      cell: [3, 3.5, 2.4, 1.8],
-      seed: 0.52,
-      fins: 'h',
-      pilotis: 4,
-    }),
-  );
   k.at(-22, 60, 118, 0, () =>
     modern(k, {
       w: 56,
@@ -268,19 +246,22 @@ function rooftopFarm(k: GeometryBuilder) {
   const tray = paint('#22282a', 0.7);
   const duct = paint('#b9c0c2', 0.35, 0.8);
   const lamp: Style = { mat: 'neon', c: hex('#ff5fd2'), a: [0, 0, 5, 0] };
-  for (const x of [-223, -217.5, -208.5, -203])
-    for (const z of [96, 102.5, 109, 115.5]) {
+  for (const x of [-10, -4.5, 4.5, 10])
+    for (const z of [-2, 4.5, 11, 17.5]) {
       // the tower's plant room stands here
-      if (x > -210 && z < 108) continue;
+      if (x > 3 && z < 10) continue;
       k.box(tray, x, y, z, 1.5, 0.75, 4.4);
       solid(k, x, y, z, 1.5, 0.95, 4.4);
       for (let q = 0; q < 6; q++) {
         const [px, pz] = [x + (q % 2 ? 0.36 : -0.36), z - 1.75 + q * 0.7];
-        const h = 0.95 + ((q * 7 + Math.round(x * z)) % 5) * 0.07;
+        const h = 0.95 + ((q * 7 + Math.round((x - 213) * (z + 98))) % 5) * 0.07;
         for (let turn = 0; turn < 3; turn++)
           k.at(px, y + 0.7, pz, (turn * Math.PI) / 3 + q, () => {
             k.quad(
-              green(0.8 + turn * 0.12),
+              // A trace of pink on the two leaves directly under the first lamp.
+              x === -4.5 && z === -2 && q === 2 && turn !== 0
+                ? { ...green(1), c: [0.84, 0.76, 0.63] }
+                : green(0.8 + turn * 0.12),
               [-0.42, 0, 0],
               [0.42, 0, 0],
               [0.36, h, 0.06],
@@ -292,18 +273,19 @@ function rooftopFarm(k: GeometryBuilder) {
       k.box(lamp, x, y + 2.5, z, 0.16, 0.07, 3.9);
       for (const s of [-1, 1]) k.box(IRON, x, y, z + s * 2.15, 0.07, 2.6, 0.07);
       k.box(IRON, x, y + 2.57, z, 0.07, 0.07, 4.4);
-      addLight(x, z, 6, '#ff5fd2', 0.8);
+      const p = shawPoint(x, y, z);
+      addLight(p.x, p.z, 6, '#ff5fd2', 0.8);
     }
-  for (const x of [-220.2, -205.8]) {
-    k.add(duct, new CylinderGeometry(0.32, 0.32, 24, 14).rotateX(Math.PI / 2), move(x, y + 3.1, 106));
-    for (const z of [96, 105, 114]) k.box(IRON, x, y, z, 0.1, 3, 0.1);
+  for (const x of [-7.2, 7.2]) {
+    k.add(duct, new CylinderGeometry(0.32, 0.32, 24, 14).rotateX(Math.PI / 2), move(x, y + 3.1, 8));
+    for (const z of [-2, 7, 16]) k.box(IRON, x, y, z, 0.1, 3, 0.1);
   }
   for (const [x, z, h] of [
-    [-213, 98, 1.5],
-    [-211.4, 98.3, 1.05],
-    [-213.4, 107, 1.2],
-    [-212, 113, 1.7],
-    [-214.2, 113.4, 1.1],
+    [0, 0, 1.5],
+    [1.6, 0.3, 1.05],
+    [-0.4, 9, 1.2],
+    [1, 15, 1.7],
+    [-1.2, 15.4, 1.1],
   ]) {
     k.box(paint('#8a6a42', 0.85), x, y, z, 1.4, h, 1.4);
     solid(k, x, y, z, 1.4, h, 1.4);
@@ -312,48 +294,72 @@ function rooftopFarm(k: GeometryBuilder) {
 
 function centennial(k: GeometryBuilder) {
   const terracotta = hex('#a9583a');
-  const towers: [number, number, number, number, number][] = [
-    [-164, 96, 30, 44, 38],
-    [-213, 98, 30, 44, 46],
-    [-262, 100, 32, 44, 40],
-  ];
-  for (const [i, [x, z, w, d, h]] of towers.entries())
-    k.at(x, 58, z, 0, () =>
+  // Keep the two lift levels open beneath the three towers. The split
+  // support cores carry Shaw across the oblique C1 bridge and its stairs.
+  for (const [i, t] of centennialSites.entries()) {
+    k.at(t.x, 62.5, t.z, t.ry, () => {
       modern(k, {
-        w,
-        d,
-        h,
-        wall: i === 1 ? hex('#8f9a94') : hex('#a48f7d'),
-        cell: [1.5, 3.8, 1.42, 3.1],
+        w: t.w,
+        d: t.d,
+        h: t.h,
+        wall: i === 0 ? hex('#8f9a94') : hex('#a48f7d'),
+        cell: [1.5, t.h / 9, 1.42, t.h / 9 - 0.72],
         seed: 0.8 + i * 0.05,
-        fins: 'v',
-        fin: terracotta,
-        pilotis: 6,
+        fins: t.name === 'Jockey Club' ? 'h' : 'v',
+        fin: t.name === 'Jockey Club' ? hex('#d9d9d4') : terracotta,
         lit: 0.62,
-      }),
-    );
-  // glazed learning commons linking the towers, with a roof garden
-  k.box(fac([0.5, 0.52, 0.5], 0.95, 0.95, 1, 2, 5, 1.94, 4.6), -213, 58, 68, 128, 5, 8, 'tb');
-  solid(k, -213, 58, 68, 128, 5, 8);
-  k.box(CONCRETE, -213, 63, 68, 130, 0.5, 11);
-  solid(k, -213, 63, 68, 130, 0.5, 11);
-  k.box({ mat: 'terrain' }, -213, 63.4, 68, 126, 0.25, 8);
-  solid(k, -213, 63.4, 68, 126, 0.25, 8);
-  for (let x = -270; x <= -156; x += 9.5) {
-    if (Math.abs(x + 213) > 30) {
-      k.add(CONCRETE, new CylinderGeometry(0.35, 0.35, 5, 10), move(x, 60.5, 72));
-      roundPost(k, x, 58, 72, 0.35, 5);
-    }
-    addLight(x, 61, 9, '#fff0d2', 0.55);
+        ...(i === 0 ? { plant: { x: 6, z: 2.2, w: 7.2, d: 13 } } : {}),
+      });
+      k.box(CONCRETE, 0, -0.15, 0, t.w, 0.15, t.d, 't');
+      const core = (x: number, z: number, w: number, d: number, depth: number) => {
+        k.box(fac([0.5, 0.52, 0.5], 0.95, 0.76, 1, 2, 3.18, 1.94, 2.78), x, -depth, z, w, depth, d, 'tb');
+        solid(k, x, -depth, z, w, depth, d);
+      };
+      switch (t.name) {
+        case 'Shaw':
+          for (const side of [-1, 1]) core(0, side * 19, 19.5, 12.5, 16);
+          for (const z of [-10.8, 10.8])
+            for (const x of [-10.5, 10.5]) {
+              k.box(CONCRETE, x, -15, z, 0.82, 15, 0.82, 'tb');
+              solid(k, x, -15, z, 0.82, 15, 0.82);
+            }
+          break;
+        case 'Jockey Club':
+          core(0, 1.43, 46.5, 8.52, 7.5);
+          break;
+        case 'Cheng Yu Tung':
+          core(0, 3, 13.5, 9.1, 7.5);
+          break;
+        case 'Chi Wah':
+          core(0, -3.5, 7.8, 9.3, 9);
+          break;
+      }
+    });
   }
-  // launch deck on the middle tower
-  k.box(paint('#2f3a38', 0.8), -213, 105, 84, 14, 0.14, 12);
-  for (const x of [-219.5, -206.5])
-    k.box({ mat: 'neon', c: hex('#54ffd0'), a: [0, 0, 5, 0] }, x, 105.17, 84, 0.14, 0.06, 11.6);
-  solid(k, -213, 104.72, 84, 14, 0.42, 12);
-  rooftopFarm(k);
+  // Learning commons podium. Its roof garden is between CYT and JC.
+  k.box(fac([0.5, 0.52, 0.5], 0.95, 0.95, 1, 2, 3.1, 1.94, 2.96), -216.15, 56, 18, 121.7, 6.1, 8, 'tb');
+  solid(k, -216.15, 56, 18, 121.7, 6.1, 8);
+  k.box(CONCRETE, -216.6, 62.1, 18, 122.5, 0.4, 11);
+  solid(k, -216.6, 62.1, 18, 122.5, 0.4, 11);
+  k.box({ mat: 'terrain' }, -230, 62.4, 18, 16, 0.25, 8);
+  solid(k, -230, 62.4, 18, 16, 0.25, 8);
+  for (let x = -270; x <= -156; x += 9.5) addLight(x, 11, 9, '#fff0d2', 0.55);
+  // Granite seats face the lawn between the podium paths.
+  for (const x of [-235, -228]) {
+    k.box(STONE, x, 62.65, 19, 3.6, 0.46, 1);
+    solid(k, x, 62.65, 19, 3.6, 0.46, 1);
+  }
+  k.at(SHAW.x, 0, SHAW.z, SHAW.ry, () => {
+    k.box(paint('#2f3a38', 0.8), 0, 105, -14, 14, 0.14, 12);
+    for (const x of [-6.5, 6.5])
+      k.box({ mat: 'neon', c: hex('#54ffd0'), a: [0, 0, 5, 0] }, x, 105.17, -14, 0.14, 0.06, 11.6);
+    solid(k, 0, 104.72, -14, 14, 0.42, 12);
+    rooftopFarm(k);
+  });
+  centennialEntrances(k);
   // lift lobby
-  k.at(-204, 58, 62, Math.PI, () => {
+  k.at(-204, 56, 12, Math.PI, () => {
+    solid(k, 0, 0, 0, 4, 4.9, 3.38);
     k.box(glassPane('#9fe8d8', 0.18, 0.12), 0, 0, 0, 4, 4.6, 3.4);
     k.box(paint('#d7ded9', 0.3, 0.8), 0, 4.6, 0, 4.4, 0.3, 3.8);
     k.box({ mat: 'neon', c: hex('#54ffd0'), a: [0, 0, 6, 0] }, 0, 4.1, 1.76, 1.6, 0.3, 0.06);
@@ -367,24 +373,43 @@ function forecourts(k: GeometryBuilder) {
     const x = (left + right) / 2,
       z = (front + back) / 2;
     k.box(paving, x, y - 0.85, z, right - left, 0.85, back - front, 'b');
-    solid(k, x, y - 0.67, z, right - left, 0.67, back - front);
+    solid(k, x, y - 0.85, z, right - left, 0.85, back - front);
+    // Retain the downhill edge where the East Gate driveway cuts into the museum terrace.
+    if (front < -20) {
+      k.box({ mat: 'rubble' }, x, y - 9, z, right - left, 8.15, back - front, 'tb');
+      solid(k, x, y - 9, z, right - left, 8.15, back - front);
+    }
   }
   // The front of the old museum and the steps of the adjacent T.T. Tsui tower.
-  pave(194, 220, -5, 7, 55.07);
-  pave(220, 234, -5, 0, 55.07);
-  pave(68, 184, 37, 48, 55.07);
-  pave(69, 115, 56, 62, 57.07);
-  pave(128, 189, 59, 64, 59.07);
+  pave(64, 90, -36, -24, 55.07);
+  pave(90, 104, -36, -31, 55.07);
+  // Rear court from Main's south wall to Library and Knowles, then round the museum to K.K. Leung.
+  pave(-28, 55, -13, -10, 55.07);
+  pave(55, 64, -36, -2, 55.07);
+  pave(64, 88, -4, -2, 55.07);
+  pave(-18.4, 18.4, -3.4, 1.4, 57.07);
+  pave(26, 52, 0, 3, 59.07);
+  pave(64, 86, 8, 9, 59.07);
   // Keep a lower return walk behind the engineering frontage.
   pave(-231, -155, 31, 51, 56.07);
   pave(-155, -62, 42, 51, 56.07);
-  pave(-62, 47, 31, 51, 56.07);
-  for (const [x, rise, run] of [
-    [92, 2, 8],
-    [144, 4, 11],
-    [178, 4, 11],
+  // The pavement stops half a metre short of the first riser.
+  pave(-151, -141, 51, 51.5, 56.07);
+  pave(-62, 23, 31, 51, 56.07);
+  for (const [x, z, rise, run] of [
+    [0, -10, 2, 6.6],
+    [39, -10, 4, 10],
+    [75, -2, 4, 10],
   ]) {
-    k.at(x, 55.07, 48, Math.PI, () => steps(k, 10, rise, run - 0.01, paving));
+    k.at(x, 55.07, z, Math.PI, () => {
+      const flight = run - 0.01;
+      steps(k, 10, rise, flight, paving);
+      // Support the side face below each tread, leaving its ramp clear to walk on.
+      const count = Math.round(rise / 0.17);
+      for (let i = 0; i < count; i++) {
+        solid(k, 0, (rise * i) / count - 1.6, (-flight * (i + 0.5)) / count, 10, 1.6, flight / count);
+      }
+    });
   }
 }
 
@@ -392,29 +417,44 @@ function streetAndPond(k: GeometryBuilder) {
   forecourts(k);
   buildEngineering(k);
   // the driveway cuts into the ground here, so the forecourt carries its own collision and a ramp for cars
-  k.box({ mat: 'paver' }, 94, 54.22, -36, 88, 0.85, 15, 'b');
-  solid(k, 94, 54.35, -36, 88, 0.7, 15);
+  k.box({ mat: 'paver' }, 0.75, 54.22, -61, 56.5, 0.85, 15, 'b');
+  solid(k, 0.75, 54.35, -61, 56.5, 0.7, 15);
+  k.box({ mat: 'rubble' }, 0.75, 44, -61, 56.5, 10.22, 15, 'tb');
+  solid(k, 0.75, 44, -61, 56.5, 10.35, 15);
   // Keep both edges of the forecourt fenced up to the Hung Hing Ying entrance.
   for (const [left, right] of [
-    [50, 93.2],
-    [102.8, 134],
+    [-27.5, -1.5],
+    [6.5, 27],
   ]) {
     const x = (left + right) / 2;
     const w = right - left;
-    k.box({ mat: 'rubble', c: [1.05, 1.02, 0.96] }, x, 54.9, -43.2, w, 0.85, 0.42);
-    k.box({ mat: 'stone' }, x, 55.75, -43.2, w, 0.12, 0.56);
-    solid(k, x, 54.9, -43.2, w, 1, 0.5);
-    railing([left, 55, -43.2], [right, 55, -43.2], 0.7);
+    k.box({ mat: 'rubble', c: [1.05, 1.02, 0.96] }, x, 54.9, -68.2, w, 0.85, 0.42);
+    k.box({ mat: 'stone' }, x, 55.75, -68.2, w, 0.12, 0.56);
+    solid(k, x, 54.9, -68.2, w, 1, 0.5);
+    railing([left, 55, -68.2], [right, 55, -68.2], 0.7);
   }
-  ramp(144, 54.7, -36, 137.6, 55.05, -36, 7.5);
+  // Start the transition on the straight, after the steep uphill bend and its camber.
+  ramp(33, 54.45, -61, 28.6, 55.05, -61, 7.5);
   // drawn as well, or a walker on it stands on air
-  k.quad({ mat: 'paver' }, [144, 54.7, -28.5], [144, 54.7, -43.5], [137.6, 55.05, -43.5], [137.6, 55.05, -28.5]);
-  k.box({ mat: 'paver' }, 154, 54.22, 4, 18, 0.85, 66, 'b');
-  solid(k, 154, 54.4, 4, 18, 0.67, 66);
+  k.quad({ mat: 'paver' }, [33, 54.45, -53.5], [33, 54.45, -68.5], [28.6, 55.05, -68.5], [28.6, 55.05, -53.5]);
+  // The gallery narrows at the uphill bend in Lee Chung Yin Road.
+  for (const [left, right, front, back] of [
+    [31, 35, -53.5, -42],
+    [32, 44, -42, -13],
+  ]) {
+    const width = right - left,
+      depth = back - front;
+    const x = (left + right) / 2,
+      z = (front + back) / 2;
+    k.box({ mat: 'paver' }, x, 54.22, z, width, 0.85, depth, 'b');
+    solid(k, x, 54.4, z, width, 0.67, depth);
+    k.box({ mat: 'rubble' }, x, 49, z, width, 5.22, depth, 'tb');
+    solid(k, x, 49, z, width, 5.4, depth);
+  }
   k.box({ mat: 'paver', c: [0.9, 0.95, 0.98] }, -16, 59.22, 88, 60, 0.85, 24, 'b');
   solid(k, -16, 59.4, 88, 60, 0.67, 24);
-  k.box({ mat: 'paver', c: [0.95, 0.95, 1] }, -213, 57.22, 62, 160, 0.85, 11, 'b');
-  solid(k, -213, 57.4, 62, 160, 0.67, 11);
+  k.box({ mat: 'paver', c: [0.95, 0.95, 1] }, -213, 55.22, 12, 128, 0.85, 11, 'b');
+  solid(k, -213, 55.4, 12, 128, 0.67, 11);
   // covered walkway down University Street
   for (let x = -200; x <= 20; x += 11) {
     if (x >= -155 && x < -62) continue;
@@ -432,7 +472,7 @@ function streetAndPond(k: GeometryBuilder) {
   ])
     k.box(paint('#cfd6d2', 0.35, 0.5), (a + b) / 2, 59.46, 37.2, b - a, 0.14, 6);
   // grand stair up to Sun Yat-sen Place and the Lily Pond
-  k.at(8, 56, 66.4, Math.PI, () => steps(k, 14, 4.05, 9, { mat: 'walk', c: [1.06, 1, 0.9] }));
+  k.at(-39, 56, 66.4, Math.PI, () => steps(k, 14, 4.05, 9, { mat: 'walk', c: [1.06, 1, 0.9] }));
   k.at(-146, 56, 51.5, Math.PI, () => steps(k, 10, 2.05, 5.2, { mat: 'walk', c: [1.06, 1, 0.9] }));
   // pond
   const stone: Style = { mat: 'rubble', c: [1.1, 1.08, 1.02] };
@@ -471,12 +511,12 @@ function streetAndPond(k: GeometryBuilder) {
       );
   }
   for (const [x, y, z] of [
-    [60, 55, -42],
-    [80, 55, -42],
-    [118, 55, -42],
-    [140, 55, -30],
-    [148, 55, 20],
-    [148, 55, 40],
+    [-26.5, 55, -67],
+    [-10, 55, -67],
+    [14, 55, -67],
+    [27, 55, -54],
+    [34, 55, -27],
+    [34, 55, -16],
     [-6, 60, 80],
     [-30, 60, 80],
     [-17.6, 60, 78.1],
@@ -486,17 +526,17 @@ function streetAndPond(k: GeometryBuilder) {
     [2, 60, 106],
     [-120, 56, 48],
     [-60, 56, 48],
-    [0, 56, 48],
-    [-180, 58, 60],
-    [-246, 58, 60],
-    [166, 55, -18],
-    [166, 55, 26],
+    [0, 56, 32],
+    [-176, 56.07, 7.2],
+    [-246, 56.07, 7.2],
+    [64, 55, -34],
+    [64, 55, -17],
   ])
     globeLamp(k, x, y, z);
   for (const [x, z, ry] of [
-    [70, -42, 0],
-    [90, -42, 0],
-    [128, -42, 0],
+    [-20, -67, 0],
+    [-5, -67, 0],
+    [20, -67, 0],
     [-20, 80, Math.PI],
     [36, 92, 2],
     [-90, 49, Math.PI],
@@ -703,7 +743,10 @@ function pier(k: GeometryBuilder) {
 }
 
 export function buildCampus(k: GeometryBuilder) {
-  k.at(MAIN.x, MAIN.y, MAIN.z, Math.PI, () => mainBuilding(k));
+  k.at(MAIN.x, MAIN.y, MAIN.z, Math.PI, () => {
+    k.m.scale(new Vector3(MAIN_PLAN, 1, MAIN_PLAN));
+    mainBuilding(k);
+  });
   hungHingYing(k);
   museum(k);
   buildCampusAccess(k);
@@ -711,7 +754,9 @@ export function buildCampus(k: GeometryBuilder) {
   modernBlocks(k);
   centennial(k);
   buildHillside(k);
+  buildMengWah(k);
   buildScience(k);
+  buildEastCampus(k);
   streetAndPond(k);
   battery(k);
   pier(k);

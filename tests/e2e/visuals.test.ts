@@ -125,14 +125,14 @@ for (const tier of TIERS) {
     const street = await rain([60, 12.4, -187, 1.57]);
     expect(street.pixels).toBeGreaterThan(50);
     expect(street.heard).toBeGreaterThan(0.5);
-    expect(await rain([98, 60, -19, 0])).toEqual({ pixels: 0, heard: 0 });
+    expect(await rain([1.5, 60, -47.24, 0])).toEqual({ pixels: 0, heard: 0 });
   });
 
   test(`drops burst on the paving, not in the air above it, ${tier}`, async ({ page, play }) => {
     await roam(page, play, tier);
     const burst = await page.evaluate(async () => {
       const { game } = window;
-      game.player.teleport(98, 55.3, -40, 0);
+      game.player.teleport(1.5, 55.3, -65, 0);
       game.rig.snap(game.player.position, 0);
       game.director.forecast = 0.9;
       for (let i = 0; i < 90; i++) {
@@ -140,7 +140,7 @@ for (const tier of TIERS) {
         game.tick(1 / 30);
       }
       // a level look from just above the tallest splash: anything over the horizon is floating
-      const [x, z] = [98, -36];
+      const [x, z] = [1.5, -61];
       const y = game.navigation.floor({ x, y: 55.5, z }) + 0.16;
       game.camera.position.set(x, y, z);
       game.camera.lookAt(x + 1, y, z);
@@ -372,7 +372,7 @@ test('lamps on a wet night do not burn the walls out, high', async ({ page, play
       return white / data.length;
     };
     // the Main Building entrance, and the white wall beside Bonham Road
-    return [await bright(98, 55.3, -40, 0), await bright(120, 48, -48, 1.57)];
+    return [await bright(1.5, 55.3, -65, 0), await bright(120, 48, -48, 1.57)];
   });
   expect(shares[0]).toBeLessThan(0.04);
   expect(shares[1]).toBeLessThan(0.025);
@@ -412,8 +412,8 @@ test('the Main Building plate does not read backwards from inside its arcade', a
   await roam(page, play, 'medium');
   const black = await page.evaluate(async () => {
     const { game } = window;
-    game.camera.position.set(98, 56.7, -28.4);
-    game.camera.lookAt(98, 59.9, -31.5);
+    game.camera.position.set(1.5, 56.7, -53.4);
+    game.camera.lookAt(1.5, 59.9, -55.24);
     game.camera.updateMatrixWorld();
     const data = await window.snap();
     // the middle of the arch top, where the black board and its mirrored name showed against the sky

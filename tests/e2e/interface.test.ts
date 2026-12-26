@@ -406,8 +406,8 @@ test('a new graphics setting reloads the page and puts you back where you were',
   await play.skipScenes();
   await page.evaluate(() => {
     const { game, flow } = window;
-    const car = game.vehicleRegistry.spawn('taxi', 128, 56, -30, 1, true);
-    game.player.teleport(128, 56, -30);
+    const car = game.vehicleRegistry.spawn('taxi', 17, 56, -59, 1, true);
+    game.player.teleport(17, 56, -59);
     game.board(car);
     window.game.world.sky.minutes = 1300;
     game.combat.give('pistol', 30);

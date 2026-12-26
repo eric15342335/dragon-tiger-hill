@@ -48,7 +48,8 @@ export function coverage(outlines: Outline[], models: Model[], omissions: Readon
   }
   const candidates: { id: string; model: Model; iou: number }[] = [];
   const reasons = new Map(omissions);
-  const proxies = new Set<Model>();
+  const proxies = new Map<Model, string>();
+  const alternatives = new Map<string, { model: Model; iou: number }>();
   // A quarter of the joint area is a deliberately generous lower bound on
   // shape agreement. Do not count these guesses in the identified share.
   const minOverlap = 0.25;
@@ -60,31 +61,34 @@ export function coverage(outlines: Outline[], models: Model[], omissions: Readon
       continue;
     }
     const radius = Math.max(...outline.rings[0].map((p) => distance(p, outline)));
-    let best = 0;
     for (const model of anonymous) {
       if (distance(outline, model) > radius + Math.hypot(model.w, model.d) / 2) continue;
       const iou = overlap(outline, model);
-      best = Math.max(best, iou);
+      if (iou > (alternatives.get(id)?.iou ?? 0)) alternatives.set(id, { model, iou });
       if (iou >= minOverlap) candidates.push({ id, model, iou });
     }
-    reasons.set(
-      id,
-      best >= minOverlap
-        ? 'Overlapping block assigned to a closer shape match'
-        : best > 0
-          ? 'Partial overlap below the proxy threshold'
-          : 'No unassigned building overlaps this plot',
-    );
+    if (!alternatives.has(id)) reasons.set(id, 'No anonymous building overlaps this plot');
   }
   for (const { id, model } of candidates.toSorted((a, b) => b.iou - a.iou)) {
     if (chosen.has(id) || proxies.has(model)) continue;
     chosen.set(id, model);
-    proxies.add(model);
+    proxies.set(model, id);
   }
   return outlines.map((outline) => {
     const { id, name, kind, base, top, storeys, x, z, area } = outline;
     const model = chosen.get(id);
     const status = model ? (model.surveyId ? 'identified' : 'proxy') : 'missing';
+    const alternative = !model && alternatives.get(id);
+    let reason = reasons.get(id) ?? null;
+    if (status === 'proxy') reason = 'Anonymous block overlaps this plot but has no survey identifier';
+    if (alternative) {
+      const { model: block, iou } = alternative;
+      const where = 'Anonymous ' + block.source + ' block at (' + round(block.x) + ', ' + round(block.z) + ')';
+      reason =
+        iou < minOverlap
+          ? where + ' has footprint IoU below ' + minOverlap
+          : where + ' already assigned to outline ' + proxies.get(block);
+    }
     return {
       id,
       name,
@@ -101,7 +105,7 @@ export function coverage(outlines: Outline[], models: Model[], omissions: Readon
       gameZ: model ? round(model.z) : null,
       distance: model ? round(distance(outline, model)) : null,
       iou: model ? round(overlap(outline, model)) : null,
-      reason: model ? null : reasons.get(id),
+      reason,
     };
   });
 }

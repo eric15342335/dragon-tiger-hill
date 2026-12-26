@@ -1,7 +1,7 @@
 /** Opens a build of the game in a headless browser, ready to be stepped by hand. Shared by every script that looks at it. */
 import { chromium, firefox } from '@playwright/test';
 
-import { GALLERY } from '../../src/world/buildings/main-levels';
+import { COURT, GALLERY, MAIN, MAIN_PLAN } from '../../src/world/buildings/main-levels';
 import { PROCESSOR } from './site';
 
 export interface Opening {
@@ -20,12 +20,12 @@ export type BrowserName = 'chromium' | 'firefox';
 /** Places worth looking at: x, y, z and heading. */
 export const SPOTS: Record<string, readonly [number, number, number, number]> = {
   street: [60, 12.4, -187, 1.57],
-  campus: [98, 55.3, -40, 0],
+  campus: [COURT.x, COURT.y + 0.3, COURT.z - 4, 0],
   battery: [-85, 162.3, 407, 3.14],
   pier: [20, 3.6, -326, 1.57],
   bonham: [120, 48, -48, 1.57],
-  courtyard: [78.7, GALLERY + 0.3, 14, 3.14],
-  centennial: [-170, 56.3, 46, 0.6],
+  courtyard: [MAIN.x - 19.3 * MAIN_PLAN, GALLERY + 0.3, MAIN.z + 45.5 * MAIN_PLAN, 3.14],
+  centennial: [-219, 56.3, 5, 1.16],
   hill: [20, 144.5, 275, 2.2],
 };
 

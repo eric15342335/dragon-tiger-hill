@@ -25,7 +25,7 @@ import {
   turret,
 } from './arch';
 import { lokeYewHall } from './loke-yew-hall';
-import { GRAND_STAIR, STOREY as G, TILE } from './main-levels';
+import { GRAND_STAIR, MAIN_PLAN, STOREY as G, TILE } from './main-levels';
 import { signUV } from './signs';
 
 const F1 = 11.1;
@@ -103,10 +103,11 @@ function courtyard(k: GeometryBuilder, [x0, x1, z0, z1]: Rect, seed: number) {
     [-1, 1],
     [1, 1],
   ]) {
-    k.box(PLASTER, cx + dx * 4.6, 0, cz + dz * 3.7, 4.2, 0.66, 3);
-    k.box({ mat: 'terrain' }, cx + dx * 4.6, 0.5, cz + dz * 3.7, 3.7, 0.24, 2.5);
-    solid(k, cx + dx * 4.6, 0, cz + dz * 3.7, 4.2, 0.66, 3);
-    solid(k, cx + dx * 4.6, 0.5, cz + dz * 3.7, 3.7, 0.24, 2.5);
+    // The stone rim leaves room around the palm and keeps the walking map off its bed.
+    k.box(PLASTER, cx + dx * 4.6, 0, cz + dz * 3.7, 3.55, 0.96, 2.5);
+    k.box({ mat: 'terrain' }, cx + dx * 4.6, 0.8, cz + dz * 3.7, 3.05, 0.24, 2);
+    solid(k, cx + dx * 4.6, 0, cz + dz * 3.7, 3.55, 0.96, 2.5);
+    solid(k, cx + dx * 4.6, 0.8, cz + dz * 3.7, 3.05, 0.24, 2);
   }
   if (seed === 0) {
     // Low round pool, flush with the surrounding terrace inside the stone lip.
@@ -256,16 +257,19 @@ function hallStairs(k: GeometryBuilder, back: number) {
   const rise = G + TILE;
   const edge = width / 2;
   const well = F1 - 0.28;
-  const [run, z] = [start - end, (start + end) / 2];
+  const run = start - end;
   const front = -9.4;
   const limestone = paint('#eadac1', 0.86, 0, 0.055);
-  k.box({ mat: 'tile' }, 0, 0.02, (start + 0.4) / 2, HALL * 2, 0.05, 0.4 - start, 'b');
-  solid(k, 0, -0.5, (start + 0.4) / 2, HALL * 2, TILE + 0.5, 0.4 - start);
-  k.box(BRICK, 0, G, start / 2, 9, TOP - G, -start, 'b');
-  solid(k, 0, G, start / 2, 9, TOP - G, -start);
-  k.box(PLASTER, 0, G - 0.25, start / 2, HALL * 2, 0.3, -start);
-  k.box(PLASTER, 0, well, (start + back) / 2, 9, TOP - well, start - back);
-  solid(k, 0, well, (start + back) / 2, 9, TOP - well, start - back);
+  // The stair begins in the portico. The side passages start at the paving,
+  // but the stairwell walls begin inside the lobby, clear of all three arches.
+  const lintel = -1.2;
+  const threshold = 0.5;
+  k.box(BRICK, 0, G, lintel / 2, 9, TOP - G, -lintel, 'b');
+  solid(k, 0, G, lintel / 2, 9, TOP - G, -lintel);
+  k.box(PLASTER, 0, G - 0.25, lintel / 2, HALL * 2, 0.3, -lintel);
+  solid(k, 0, G - 0.25, lintel / 2, HALL * 2, 0.3, -lintel);
+  k.box(PLASTER, 0, well, (lintel + back) / 2, 9, TOP - well, lintel - back);
+  solid(k, 0, well, (lintel + back) / 2, 9, TOP - well, lintel - back);
   for (const x of [-3.1, 0, 3.1])
     for (const along of [-4, -7.3, -10.7]) {
       k.box(PLASTER, x, well - 0.14, along, 2.96, 0.15, 3.18);
@@ -275,10 +279,10 @@ function hallStairs(k: GeometryBuilder, back: number) {
   for (const side of [-1, 1]) {
     const x = ((HALL + edge) / 2) * side;
     const post = side * (edge + 0.2);
-    k.box({ mat: 'tile' }, x, 0.02, z, HALL - edge, 0.05, run, 'b');
-    solid(k, x, -0.5, z, HALL - edge, TILE + 0.5, run);
-    k.box(PLASTER, x, G - 0.25, z, HALL - edge, 0.3, run);
-    solid(k, x, G - 0.25, z, HALL - edge, 0.3, run);
+    k.box({ mat: 'tile' }, x, 0.02, (threshold + end) / 2, HALL - edge, 0.05, threshold - end, 'b');
+    solid(k, x, -0.5, (threshold + end) / 2, HALL - edge, TILE + 0.5, threshold - end);
+    k.box(PLASTER, x, G - 0.25, (lintel + end) / 2, HALL - edge, 0.3, lintel - end);
+    solid(k, x, G - 0.25, (lintel + end) / 2, HALL - edge, 0.3, lintel - end);
     k.box(
       { mat: 'tile' },
       (side * (7 + edge)) / 2,
@@ -293,8 +297,8 @@ function hallStairs(k: GeometryBuilder, back: number) {
     k.box(PLASTER, (side * (7 + HALL)) / 2, 0, (end + front) / 2, 7 - HALL, G, front - end);
     solid(k, (side * (7 + HALL)) / 2, 0, (end + front) / 2, 7 - HALL, G, front - end);
     // A stone spine either side of the flight. No hidden route into the floor under the courts.
-    k.box(limestone, post, 0, (start + front) / 2, 0.4, well, start - front);
-    solid(k, post, 0, (start + front) / 2, 0.4, well, start - front);
+    k.box(limestone, post, 0, (lintel + front) / 2, 0.4, well, lintel - front);
+    solid(k, post, 0, (lintel + front) / 2, 0.4, well, lintel - front);
     k.box(limestone, post, 0, (end + front) / 2, 0.4, G, front - end);
     solid(k, post, 0, (end + front) / 2, 0.4, rise, front - end);
     k.box(PLASTER, post, 0, start, 0.68, 1.45, 0.72);
@@ -315,11 +319,11 @@ function hallStairs(k: GeometryBuilder, back: number) {
       [rail - 0.062, G + 1.1, end],
     );
     k.sheet(oak, [rail, 1.12, start], [rail, 1.02, start], [rail, G + 1.02, end], [rail, G + 1.12, end]);
-    k.at(side * (HALL - 0.08), 3.62, start - 0.7, (-side * Math.PI) / 2, () => oculus(k, 0, 0, 0));
+    k.at(side * (HALL - 0.08), 3.62, lintel - 0.7, (-side * Math.PI) / 2, () => oculus(k, 0, 0, 0));
     // Bulletin boards flanking the foot of the stairs, and closed G/F office doors.
-    k.box(paint('#884222'), side * 4.85, 0.05, start, 2.15, 2.15, 0.17);
-    k.box(paint('#104a42'), side * 4.85, 0.3, start + 0.09, 1.95, 1.8, 0.05);
-    solid(k, side * 4.85, 0.05, start, 2.15, 2.15, 0.17);
+    k.box(paint('#884222'), side * 4.85, 0.05, lintel, 2.15, 2.15, 0.17);
+    k.box(paint('#104a42'), side * 4.85, 0.3, lintel + 0.09, 1.95, 1.8, 0.05);
+    solid(k, side * 4.85, 0.05, lintel, 2.15, 2.15, 0.17);
     k.box(paint('#6c3218'), x, TILE, end + 0.04, 1.8, 3.1, 0.13);
     k.box(PLASTER, x, 3.16, end + 0.06, 2.24, 0.24, 0.28);
   }
@@ -357,13 +361,15 @@ function eastEntrance(k: GeometryBuilder) {
   }
   k.box(PLASTER, -39.14, G + 4.5, z, 0.58, 0.35, 4.9);
   solid(k, -39.14, G + 4.5, z, 0.58, 0.35, 4.9);
-  k.at(-50.45, TILE, z, -Math.PI / 2, () => steps(k, w, G, 9.25, STONE));
+  const run = 9.25 / MAIN_PLAN;
+  const foot = -41.2 - run;
+  k.at(foot, TILE, z, -Math.PI / 2, () => steps(k, w, G, run, STONE));
   const n = Math.round(G / 0.17);
   for (let i = 0; i < n; i++) {
-    const cx = -50.45 + (9.25 * (i + 0.5)) / n;
+    const cx = foot + (run * (i + 0.5)) / n;
     const h = TILE + (G * i) / n;
-    k.box(STONE, cx, -0.1, z, 9.25 / n, h + 0.1, w - 0.04, 'tb');
-    solid(k, cx, -0.1, z, 9.25 / n, h + 0.1, w - 0.04);
+    k.box(STONE, cx, -0.1, z, run / n, h + 0.1, w - 0.04, 'tb');
+    solid(k, cx, -0.1, z, run / n, h + 0.1, w - 0.04);
   }
 }
 

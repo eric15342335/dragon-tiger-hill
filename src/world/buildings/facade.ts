@@ -15,4 +15,5 @@ export const fac = (
   wh: number,
 ): Style => ({ mat: 'facade', c, a: [steady(seed), lit, kind, 0], d: [cw, ch, ww, wh] });
 export const con: Style = { mat: 'concrete' };
+export const roofHut: Style = { ...con, c: [0.8, 0.78, 0.75] };
 export const metal = (h: string, r = 0.5, m = 0.6): Style => ({ mat: 'prop', c: hex(h), a: [r, m, 0, 0] });

@@ -50,6 +50,7 @@ it('reaches the junctions in order across town and uphill', () => {
   for (const id of ['DVR', 'QRW']) crossings(id, ['HIL', 'WHI', 'WAT', 'WES', 'CEN']);
   for (const id of ['WAT', 'WES', 'CEN']) crossings(id, ['CRW', 'DVR', 'QRW', 'THI', 'PFL']);
   crossings('THI', ['WAT', 'WES', 'CEN']);
+  crossings('HIG', ['WAT', 'WES', 'CEN', 'EAS']);
   expect.soft(road('PKF').z[0], 'Pokfield ends inland').toBeGreaterThan(-190);
 });
 
@@ -72,7 +73,7 @@ it('routes uphill along Whitty Street and keeps through traffic out of its north
     expect(roadsNear(x, z, r.hw).some((n) => n.road === r)).toBe(true);
 });
 
-it('keeps the chase alignment continuous as the name changes at Water Street', () => {
+it('keeps the chase alignment continuous from Bonham Road to Pok Fu Lam Road', () => {
   const r = road('PFL');
   expect(
     roadName(
@@ -87,6 +88,19 @@ it('keeps the chase alignment continuous as the name changes at Water Street', (
     ),
   ).toMatchObject({ id: 'PFL', zh: '薄扶林道' });
   expect(directions({ x: 205, y: 40, z: -80 }, { x: -60, y: 46, z: -54 }).every((e) => e.road === 'PFL')).toBe(true);
+});
+it('changes the surface street name once at the surveyed bend west of Hung Hing Ying', () => {
+  // OSM node 499019105 joins ways 23394198 and 84809531 at ground level.
+  const corner = toGame({ lat: 22.2847712, lon: 114.1372971 }, places.map);
+  const r = road('PFL');
+  const splits = Array.from(r.x.keys()).filter((i) => i > 0 && roadName(r, i - 1).id !== roadName(r, i).id);
+  expect(splits).toHaveLength(1);
+  const [i] = splits;
+  expect(Math.hypot(r.x[i] - corner.x, r.z[i] - corner.z)).toBeLessThan(2);
+  expect(roadName(r, i - 1)).toMatchObject({ name: 'Bonham Road', zh: '般咸道' });
+  expect(roadName(r, i)).toMatchObject({ name: 'Pok Fu Lam Road', zh: '薄扶林道' });
+  expect(r.tx[i]).toBeLessThan(0);
+  expect(r.tz[i]).toBeGreaterThan(0);
 });
 it('leaves Centre Street open below Queen’s Road and routes through traffic around the escalators', () => {
   const r = road('CEN');
@@ -104,16 +118,16 @@ it('joins Pokfield and Smithfield at grade and connects both ends of Water Stree
   const streets = road('WAT');
   // The surveyed x=45 is halfway between samples on Connaught Road.
   // Follow the same snapped junctions used by the driving graph.
-  const points = ['CRW', 'DVR', 'QRW', 'THI', 'PFL'].map((street) => {
+  const points = ['CRW', 'DVR', 'QRW', 'THI', 'HIG', 'PFL'].map((street) => {
     const joint = JUNCTIONS.find((j) => ['WAT', street].every((id) => j.links.some((l) => l.road.id === id)));
     const at = joint?.links.find((l) => l.road === streets);
     if (!joint || !at) throw new Error('Missing Water Street junction at ' + street);
     return { joint, i: at.i };
   });
   expect(points[0].i).toBe(0);
-  expect(points[4].i).toBe(streets.n - 1);
-  const path = directions(points[0].joint, points[4].joint).filter((s) => s.length > 0);
-  expect(path).toHaveLength(4);
+  expect(points[5].i).toBe(streets.n - 1);
+  const path = directions(points[0].joint, points[5].joint).filter((s) => s.length > 0);
+  expect(path).toHaveLength(5);
   expect(path.every((s) => s.road === streets.id)).toBe(true);
   expect(path.map((s) => [s.from, s.to])).toEqual(points.slice(1).map((p, i) => [points[i].i, p.i]));
 });
