@@ -62,9 +62,9 @@ test('M opens a large map over the running game, and M or Escape puts it away', 
   await press('KeyM');
   await expect(map).toBeHidden();
   await expect.poll(() => page.evaluate(() => document.pointerLockElement !== null)).toBe(true);
-  // nothing is left held down
+  // nothing is left held down, which would be metres; on a slope the feet settle by millimetres
   await play.run(1);
   const stopped = await at();
   await play.run(1);
-  for (const [i, value] of (await at()).entries()) expect(value).toBeCloseTo(stopped[i] ?? 0, 2);
+  for (const [i, value] of (await at()).entries()) expect(value).toBeCloseTo(stopped[i] ?? 0, 1);
 });

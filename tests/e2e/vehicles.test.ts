@@ -310,12 +310,12 @@ test('nobody can push a car, a minibus or a tram along the road', async ({ page,
     };
     return (['taxi', 'coupe', 'minibus', 'tram'] as const).map((kind) => {
       running = false;
-      player.teleport(60, 55.3, -38, 0);
-      const car = vehicleRegistry.spawn(kind, 98, 55.6, -40, 0, true);
+      player.teleport(-25, 55.3, -61, 0);
+      const car = vehicleRegistry.spawn(kind, 0, 55.6, -61, Math.PI / 2, true);
       run(1.5);
       const { x, z } = car.position;
-      player.teleport(x, 55.3, z - car.model.half[2] - 0.8, 0);
-      rig.snap(player.position, 0);
+      player.teleport(x - car.model.half[2] - 0.8, 55.3, z, Math.PI / 2);
+      rig.snap(player.position, Math.PI / 2);
       running = true;
       run(4);
       const far = Math.hypot(car.position.x - x, car.position.z - z);
