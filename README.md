@@ -10,7 +10,7 @@ An open-world crime story on and around the University of Hong Kong. Kit Mak is 
 
 <table>
   <tr>
-    <td width="50%" valign="top"><img src="docs/media/campus.webp" alt="The Main Building from the air in evening light"><br>Main Building before sunset</td>
+    <td width="50%" valign="top"><img src="docs/media/campus.webp" alt="The Main Building and the Hung Hing Ying Building from the air in evening light"><br>Main Building before sunset</td>
     <td width="50%" valign="top"><img src="docs/media/main-building-dusk.webp" alt="The Main Building under a pink evening sky"><br>Main Building at dusk</td>
   </tr>
   <tr>

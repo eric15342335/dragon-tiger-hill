@@ -31,28 +31,28 @@ interface Shot {
 const NOON = 13 * 60;
 const SHOTS: readonly Shot[] = [
   // scenery
-  { name: 'campus', eye: [52, 30, -68], at: [104, 6, 4], minutes: 1085 },
-  { name: 'night', eye: [-40, 2.4, -190], at: [-75, 3, -196], minutes: 1260, ride: ['minibus', -52, -193, -1.57] },
+  { name: 'campus', eye: [34, 22, -96], at: [1, 6, -58], minutes: 1085 },
+  { name: 'night', eye: [58, 2.4, -195], at: [30, 3, -191], minutes: 1260, ride: ['minibus', 40, -191, -1.6] },
   { name: 'harbour', eye: [62, 4, -334], at: [-60, 6, -346], minutes: 1090 },
-  { name: 'main-building-dusk', eye: [150, 16, -55], at: [90, 8, 0], minutes: 1120 },
-  { name: 'neon-rain', eye: [230, 2.2, -195], at: [180, 6, -195], minutes: 1270, storm: 0.6 },
+  { name: 'main-building-dusk', eye: [-32, 26, -100], at: [6, 4, -55], minutes: 1112 },
+  { name: 'neon-rain', eye: [-300, 2.2, -188], at: [-360, 5, -190], minutes: 1270, storm: 0.6 },
   { name: 'hillside', eye: [-222.912, 108, -29.26], at: [-200.968, 102, -5.085], minutes: 1080 },
   // campus and stations
-  { name: 'hung-hing-ying', eye: [98, 3.5, -34], at: [98, 6, -48], fov: 75, minutes: NOON },
-  { name: 'loke-yew-hall', eye: [98, 1.7, -30], at: [98, 5, -14], minutes: NOON },
-  { name: 'fung-ping-shan', eye: [205, 6, -14], at: [206, 6, 17], minutes: NOON },
+  { name: 'hung-hing-ying', eye: [20, 3, -57], at: [2, 3, -71], fov: 70, minutes: NOON },
+  { name: 'loke-yew-hall', eye: [1.5, 7.6, -28], at: [1.5, 10, -44], minutes: NOON },
+  { name: 'fung-ping-shan', eye: [66, 16, -48], at: [77, 7, -20], minutes: NOON },
   { name: 'hku-station', eye: [-88, 3, -50], at: [-52, 6, -72], minutes: NOON },
   { name: 'sai-ying-pun-station', eye: [405, 3, -215], at: [405, 3, -238], minutes: NOON },
   // streets
   { name: 'centre-street', eye: [270, 3, -220], at: [270, 6, -140], minutes: NOON },
-  { name: 'water-street', eye: [82, 3, -196], at: [73, 4, -140], minutes: NOON },
-  { name: 'third-street', eye: [-48, 3, -147], at: [10, 3, -145], minutes: NOON },
+  { name: 'water-street', eye: [78, 3, -225], at: [80, 8, -170], minutes: NOON },
+  { name: 'third-street', eye: [225, 2.5, -142], at: [150, 6, -143], minutes: NOON },
   { name: 'connaught-road-west', eye: [-120, 3, -312], at: [-60, 3, -312], minutes: NOON },
   { name: 'tram-depot', eye: [-297, 3, -245], at: [-340, 3, -251], minutes: NOON, ride: ['tram', -316, -249, -1.57] },
   // shopfronts
-  { name: 'des-voeux-road-west', eye: [-120, 2, -245], at: [-90, 4, -262], minutes: NOON },
-  { name: 'queens-road-west', eye: [-90, 2.5, -195], at: [-40, 5, -195], minutes: 1260, storm: 0.4 },
-  { name: 'western-district', eye: [190, 2.5, -250], at: [240, 5, -250], minutes: 1260, storm: 0.4 },
+  { name: 'des-voeux-road-west', eye: [30, 2.5, -250], at: [90, 6, -254], minutes: NOON },
+  { name: 'queens-road-west', eye: [66, 2.2, -197], at: [20, 5, -191], minutes: 1260, storm: 0.4 },
+  { name: 'western-district', eye: [320, 2.2, -221], at: [260, 5, -219], minutes: 1270, storm: 0.6 },
 ];
 
 const { values, positionals } = parseArgs({
