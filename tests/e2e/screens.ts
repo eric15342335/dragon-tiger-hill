@@ -245,7 +245,9 @@ export const look = (
       });
     await inOrder(sizes, async ([width, height]) => {
       await page.setViewportSize({ width, height });
-      await expect.poll(() => page.evaluate(() => innerWidth)).toBe(width);
+      // Poll inside the renderer. A round-trip through the test runner for
+      // every sample can miss a completed resize under software rendering.
+      await page.waitForFunction((w) => innerWidth === w, width, { polling: 50, timeout: 5000 });
       // once for the game to see the new size, and once more for what React makes of it
       await page.evaluate(() => window.game.tick(1 / 60));
       const { wrong, names } = await faults(page, insets);
