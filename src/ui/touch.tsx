@@ -30,7 +30,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { create } from 'nipplejs';
-import type { PointerEvent } from 'react';
+import type { MouseEvent, PointerEvent } from 'react';
 
 import { m } from '../i18n';
 import { GUNS, ORDER } from '../logic/arms';
@@ -69,6 +69,10 @@ const press = (name: Button) => () => {
   touch.tapped.add(name);
   navigator.vibrate?.(8);
 };
+/** A screen reader, a switch or a keyboard clicks without ever touching the screen. */
+const activate = (name: Button) => (e: MouseEvent) => {
+  if (e.detail === 0) touch.tapped.add(name);
+};
 const lift = (name: Button) => () => {
   touch.held.delete(name);
 };
@@ -86,6 +90,7 @@ function PadKey({ name, label, icon: Icon, tag = label }: KeyProps) {
       className={`${keyFace} size-(--key)`}
       ref={gone(name)}
       onPointerDown={press(name)}
+      onClick={activate(name)}
       onPointerUp={lift(name)}
       onPointerCancel={lift(name)}
       onPointerLeave={lift(name)}
@@ -104,6 +109,7 @@ function ThumbKey({ name, label, icon: Icon, tag = label }: KeyProps) {
       className={`${keyFace} size-(--thumb)`}
       ref={gone(name)}
       onPointerDown={press(name)}
+      onClick={activate(name)}
       onPointerUp={lift(name)}
       onPointerCancel={lift(name)}
       onPointerLeave={lift(name)}
@@ -128,6 +134,7 @@ function Trigger() {
       className={`${keyFace} size-(--thumb) bg-taxi text-white active:text-soot`}
       ref={gone('fire')}
       onPointerDown={press('fire')}
+      onClick={activate('fire')}
       onPointerMove={slide}
       onPointerUp={lift('fire')}
       onPointerCancel={lift('fire')}
@@ -148,6 +155,7 @@ function WeaponKey() {
       className="plate flex h-12 touch-none items-center gap-1.5 px-2 text-left leading-none font-bold select-none active:bg-sodium"
       ref={gone('swap')}
       onPointerDown={press('swap')}
+      onClick={activate('swap')}
       onPointerUp={lift('swap')}
       onPointerCancel={lift('swap')}
     >
@@ -175,11 +183,13 @@ function WeaponKey() {
 
 /** Puts the sniper rifle to the eye until tapped again, so that one thumb can still look and shoot. */
 function ScopeKey() {
+  const scoped = useTrait(world, Weapon)?.scoped ?? false;
   return (
     <button
       type="button"
       aria-label={m.pad_scope()}
-      className={`${keyFace} size-(--key)`}
+      aria-pressed={scoped}
+      className={`${keyFace} size-(--key) ${scoped ? 'bg-sodium' : ''}`}
       ref={gone('aim')}
       onPointerDown={() => {
         if (!touch.held.delete('aim')) touch.held.add('aim');
@@ -300,6 +310,7 @@ function StuckPlate() {
       className="arrow flex items-center gap-2 text-lg leading-tight before:bg-sodium"
       ref={gone('recover')}
       onPointerDown={press('recover')}
+      onClick={activate('recover')}
       onPointerUp={lift('recover')}
       onPointerCancel={lift('recover')}
     >
@@ -323,6 +334,7 @@ function Plate({
       className={`arrow text-lg leading-tight ${tone}`}
       ref={gone(button)}
       onPointerDown={press(button)}
+      onClick={activate(button)}
       onPointerUp={lift(button)}
       onPointerCancel={lift(button)}
     >
