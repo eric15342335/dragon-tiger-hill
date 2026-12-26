@@ -109,6 +109,8 @@
   "enter_vehicle": "揸架{vehicle}",
   "picked_up": "執到支{gun}",
   "picked_rounds": "執到 {count} 發子彈",
+  "no_room": "{gun}：袋滿晒，裝唔落",
+  "pockets_full": "袋滿晒",
   "picked_cash": "執到 {sum}",
   "ammo_out": "冇晒子彈！",
   "ammo_loot": "行過去打低咗嘅人度，執佢啲子彈。",

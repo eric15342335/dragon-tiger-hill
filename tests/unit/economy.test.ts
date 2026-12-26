@@ -40,7 +40,10 @@ describe('counters', () => {
   it('refuse what you cannot pay for or cannot carry', () => {
     expect(offers('dealer', { arms, health: 100, armour: 0, cash: 0 }).every((o) => !o.ok)).toBe(true);
     const full = take(arms, 'pistol', 999);
-    expect(offers('dealer', { arms: full, health: 100, armour: 0, cash: 10_000 })[0].ok).toBe(false);
+    expect(offers('dealer', { arms: full, health: 100, armour: 0, cash: 10_000 })[0]).toMatchObject({
+      ok: false,
+      full: true,
+    });
   });
   it('never sell a lot that the pockets can only take part of', () => {
     const nearly = take(arms, 'pistol', 95);

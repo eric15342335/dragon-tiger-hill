@@ -44,7 +44,7 @@ export function CounterMenu() {
               className="flex min-h-12 w-full items-center justify-between gap-4 rounded-[3px] px-2 text-left font-bold aria-[current=true]:bg-sodium aria-disabled:opacity-50 short:pointer-fine:min-h-9"
             >
               <span>{label(o)}</span>
-              <span>{money(o.price)}</span>
+              <span>{'full' in o && o.full ? m.pockets_full() : money(o.price)}</span>
             </button>
           </li>
         ))}

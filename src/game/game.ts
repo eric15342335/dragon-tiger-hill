@@ -27,7 +27,7 @@ import { detectTier, type Quality, type Tier, TIERS } from '../core/rendering/qu
 import { Graphics } from '../core/rendering/renderer';
 import { U } from '../core/rendering/shared-uniforms';
 import { blank, gunName, m, money, nameOf } from '../i18n';
-import { dry, GRAZE, type Gun, GUNS, KICK, ORDER, rounds, steady, UNARMED } from '../logic/arms';
+import { dry, GRAZE, type Gun, GUNS, KICK, ORDER, room, rounds, steady, UNARMED } from '../logic/arms';
 import { asking } from '../logic/bribe';
 import { DEADLY, meet } from '../logic/collision';
 import { nerve, RECENT } from '../logic/difficulty';
@@ -1073,12 +1073,10 @@ export class Game {
     for (const g of this.gunmen.list) {
       if (g.down < 0.6 || g.looted || this.player.vehicle || g.person.root.position.distanceTo(p) > 1.9) continue;
       g.looted = true;
-      const had = this.combat.arms.loaded[g.gun] !== undefined;
-      this.combat.give(g.gun, Math.round(GUNS[g.gun].magazine * 1.5));
+      const what = this.gather(g.gun, Math.round(GUNS[g.gun].magazine * 1.5));
       this.audio.cue('rack', 0.7);
       earn(80, 'loot');
-      if (!had) notify(() => m.picked_up({ gun: gunName(g.gun) }), blank, 'good');
-      else notify(() => m.picked_rounds({ count: Math.round(GUNS[g.gun].magazine * 1.5) }), blank, 'good');
+      notify(what, blank, 'good');
       this.keepGuns();
     }
     const out = dry(this.combat.arms);
@@ -1091,6 +1089,15 @@ export class Game {
     if (this.director.step?.kind !== 'clear') return;
     if (out && left) this.effects.hover(left.person.root.position, 0.9);
     else this.effects.mark(null, 0);
+  }
+  /** Takes a gun or its rounds, as far as there is room for them, and says what that came to. */
+  private gather(gun: Gun, count: number) {
+    const { arms } = this.combat;
+    const fits = Math.min(count, room(arms, gun));
+    this.combat.give(gun, count);
+    if (gun === 'grenade' ? fits > 0 : arms.loaded[gun] === undefined)
+      return () => (gun === 'grenade' ? `${gunName(gun)} ×${fits}` : m.picked_up({ gun: gunName(gun) }));
+    return () => (fits > 0 ? m.picked_rounds({ count: fits }) : m.no_room({ gun: gunName(gun) }));
   }
   /** Puts what a boss had on him on the ground. */
   leave(who: Boss, at: Spot) {
@@ -1114,19 +1121,13 @@ export class Game {
       mesh.visible = false;
       const had = this.combat.arms.loaded.sniper !== undefined;
       const { cash, arms } = spoils(who, had, Math.random());
-      for (const [gun, count] of arms) this.combat.give(gun, count);
+      const named = arms.map(([gun, count]) => this.gather(gun, count));
       this.keepGuns();
       this.audio.cue('rack', 0.7);
       earn(cash, 'loot');
-      const named = ([gun, count]: (typeof arms)[number]) =>
-        gun === 'grenade'
-          ? `${gunName(gun)} ×${count}`
-          : had
-            ? m.picked_rounds({ count })
-            : m.picked_up({ gun: gunName(gun) });
       notify(
         () => m.picked_cash({ sum: money(cash) }),
-        () => arms.map(named).join(' + '),
+        () => named.map((what) => what()).join(' + '),
         'good',
       );
     }
@@ -1148,9 +1149,9 @@ export class Game {
       if (g.dead < 0.6 || this.frisked.has(g) || this.player.vehicle) continue;
       if (g.person.root.position.distanceTo(this.player.position) > 1.9) continue;
       this.frisked.add(g);
-      this.combat.give('pistol', GUNS.pistol.magazine);
+      const what = this.gather('pistol', GUNS.pistol.magazine);
       this.audio.cue('rack', 0.7);
-      notify(() => m.picked_rounds({ count: GUNS.pistol.magazine }), blank, 'good');
+      notify(what, blank, 'good');
       this.keepGuns();
     }
   }

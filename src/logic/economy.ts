@@ -13,7 +13,7 @@ export const VEST = 800;
 export const FARE = 5;
 
 export type Offer = { price: number; ok: boolean } & (
-  | { kind: 'rounds' | 'gun'; gun: Gun; count: number }
+  | { kind: 'rounds' | 'gun'; gun: Gun; count: number; full: boolean }
   | { kind: 'heal' }
   | { kind: 'armour' }
 );
@@ -27,7 +27,8 @@ export function offers(trade: Trade, how: { arms: Arms; health: number; armour: 
     const owned = gun === 'grenade' || arms.loaded[gun] !== undefined;
     const price = owned ? ROUNDS[gun] : PIECE[gun];
     const count = GUNS[gun].magazine * (owned ? 1 : 2);
-    return { kind: owned ? 'rounds' : 'gun', gun, count, price, ok: cash >= price && room(arms, gun) >= count };
+    const full = room(arms, gun) < count;
+    return { kind: owned ? 'rounds' : 'gun', gun, count, price, full, ok: cash >= price && !full };
   });
   return [...guns, { kind: 'armour', price: VEST, ok: cash >= VEST && armour < ARMOUR }];
 }
