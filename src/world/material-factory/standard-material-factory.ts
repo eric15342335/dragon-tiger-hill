@@ -205,16 +205,11 @@ export async function createStandardMaterials(o: MatOptions) {
     const wear = smoothstep(0.25, 0.65, nse(wp.xz.mul(0.4)).b)
       .mul(0.45)
       .add(0.5);
-    const tyre = exp(
-      abs(abs(abs(x).sub(hw.mul(select(lanes.greaterThan(3), 0.25, 0.5)))).sub(0.8))
-        .negate()
-        .mul(3),
-    ).mul(0.12);
     const patch = smoothstep(0.7, 0.72, nse(floor(wp.xz.div(vec2(3.4, 5.1))).mul(0.137)).a);
-    const base = texture(S.asphalt.map, wp.xz.div(S.asphalt.metres))
+    const roadUV = wp.xz.div(S.asphalt.metres);
+    const base = texture(S.asphalt.map, roadUV)
       .rgb.mul(mix(0.75, 1.25, b.r))
       .mul(mix(0.92, 1.08, grain))
-      .mul(oneMinus(tyre))
       .add(a.b.mul(0.012))
       .mul(mix(1, 0.8, patch));
     const { col: body, rails } = roadMarkings(base, x, s, hw, step(3.5, lanes), tram, clear, b, wear);
@@ -227,9 +222,10 @@ export async function createStandardMaterials(o: MatOptions) {
         .rg.sub(0.5)
         .mul(U.storm.mul(0.06).add(0.012))
         .add(drops);
-    const micro = nse(wp.xz.mul(1.7))
+    // The embedded asphalt normal follows each stone in the colour map. A standing pool hides it.
+    const micro = texture(S.asphalt.normal, roadUV)
         .rg.sub(0.5)
-        .mul(mix(0.07, 0.0, pud)),
+        .mul(mix(0.32, 0.0, pud)),
       nW = normalize(normalWorld.add(vec3(rip.x.add(micro.x), 0, rip.y.add(micro.y))));
     slots.colorNode = body.mul(mix(1, 0.5, wet)).mul(relief(drops));
     slots.metalnessNode = rails.mul(0.9);
