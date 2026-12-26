@@ -187,3 +187,15 @@ it('takes half the damage from a shot when it is a double-decker', () => {
     [90, 0],
   ]);
 });
+
+it('finds the same place beside it again on a steep street', () => {
+  const { world, v } = track('sedan');
+  // Western Street climbs 41% in places
+  v.body.setRotation({ x: Math.sin(-0.2), y: 0, z: 0, w: Math.cos(0.2) }, true);
+  v.remember();
+  v.sync();
+  const place = { x: 1.1, z: 2.9 };
+  expect(v.local(place).along).toBeCloseTo(2.9);
+  expect(v.beside(v.local(place), 0)).toMatchObject({ x: expect.closeTo(1.1), z: expect.closeTo(2.9) });
+  world.free();
+});

@@ -249,11 +249,13 @@ export class Vehicle {
   /** Where a place is as seen from the vehicle: metres ahead of its middle, and to its side. */
   local(q: { x: number; z: number }) {
     const [x, z] = [q.x - this.position.x, q.z - this.position.z];
-    return { along: x * this.forward.x + z * this.forward.z, across: x * this.forward.z - z * this.forward.x };
+    // in plan: `forward` points up or down a steep street, where it is shorter than a metre from above
+    const [fx, fz] = [Math.sin(this.heading), Math.cos(this.heading)];
+    return { along: x * fx + z * fz, across: x * fz - z * fx };
   }
   /** The other way round, at height `y`. */
   beside({ along, across }: { along: number; across: number }, y: number) {
-    const { x: fx, z: fz } = this.forward;
+    const [fx, fz] = [Math.sin(this.heading), Math.cos(this.heading)];
     return { x: this.position.x + fx * along + fz * across, y, z: this.position.z + fz * along - fx * across };
   }
 
