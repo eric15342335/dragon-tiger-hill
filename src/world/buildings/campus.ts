@@ -215,7 +215,7 @@ function modernBlocks(k: GeometryBuilder) {
   k.at(75, 59, 20, 0, () => {
     modern(k, { w: 22, d: 20, h: 68, wall: hex('#778b99'), cell: [2, 4, 1.95, 3.92], seed: 0.21, fins: 'h' });
     for (const side of [-1, 1]) {
-      k.box(PLASTER, side * 10.4, 0, 0, 1.2, 70, 22);
+      k.box(PLASTER, side * 10.45, 0, 0, 1.3, 70, 22);
       solid(k, side * 10.4, 0, 0, 1.2, 70, 22);
     }
     for (let y = 0; y < 68; y += 4) k.box(PLASTER, 0, y, 0, 22.1, 1.16, 20.34);
