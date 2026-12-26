@@ -1,0 +1,29 @@
+/** Everybody with a recent browser gets WebGPU, and every other test draws with WebGL. Here SwiftShader stands in for the card. */
+import { expect, test } from './play';
+
+// the headless shell that the other tests use has no WebGPU
+test.use({
+  channel: 'chromium',
+  launchOptions: {
+    args: [
+      '--enable-unsafe-webgpu',
+      '--enable-features=Vulkan',
+      '--use-angle=swiftshader',
+      '--use-webgpu-adapter=swiftshader',
+      '--ignore-gpu-blocklist',
+      '--autoplay-policy=no-user-gesture-required',
+    ],
+  },
+});
+
+for (const tier of ['low', 'high'] as const)
+  test(`WebGPU accepts every shader on screen, ${tier}`, async ({ page, play }) => {
+    await play.speak('yue-HK', 120, 0, tier);
+    await play.open('?e2e');
+    expect(await page.evaluate(() => window.game.gfx.backend)).toBe('WebGPU');
+    await play.start();
+    await play.skipScenes();
+    await play.run(1);
+    // what the console has to complain about fails the test
+    await play.draw(tier);
+  });

@@ -58,7 +58,7 @@ export class Play {
     });
   }
   /** Chooses the language, and what is in your pocket, before the page opens. */
-  speak(locale: 'yue-HK' | 'en-HK', cash = 120, chapter = 0, tier: 'auto' | 'low' = 'auto') {
+  speak(locale: 'yue-HK' | 'en-HK', cash = 120, chapter = 0, tier: 'auto' | 'low' | 'high' = 'auto') {
     return this.page.addInitScript(
       ([l, c, n, t]) => {
         const state = { settings: { locale: l, tier: t }, save: { version: 2, cash: c, chapter: n } };
