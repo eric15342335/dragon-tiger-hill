@@ -189,6 +189,7 @@ function plant(density: number) {
     put('banyan', x, z, s);
   for (let x = -222; x < 40; x += 13)
     for (const z of [31.4, 50]) if (r.chance(0.8) && Math.abs(x + 118) > 9) put('street', x + r.range(-2, 2), z, 0.82);
+  plants.street = plants.street.filter(({ x, z }) => !(x > -157 && x < -55 && z > 27 && z < 38));
   for (const p of PADS)
     for (let i = 0; i < 34; i++) {
       const edge = r.chance(0.5);
@@ -199,6 +200,7 @@ function plant(density: number) {
   // Clear the paved approaches after planting, preserving the random sequence for the rest of the grove.
   plants.shrub = plants.shrub.filter(
     ({ x, z }) =>
+      !(x > -157 && x < -55 && z > 7 && z < 43) &&
       !(x > -67 && x < -15 && z > 57 && z < 79) &&
       !(x > 43 && x < 111 && z > 102 && z < 112) &&
       !(x > 66 && x < 191 && z > 35 && z < 65) &&

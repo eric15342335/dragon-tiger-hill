@@ -32,6 +32,7 @@ import {
 } from './arch';
 import { buildHillside } from './campus-hillside';
 import { buildScience } from './campus-science';
+import { buildEngineering } from './engineering';
 import { fac } from './facade';
 import { mainBuilding } from './main-building';
 import { signUV } from './signs';
@@ -223,18 +224,6 @@ function modernBlocks(k: GeometryBuilder) {
     }
     for (let y = 0; y < 68; y += 4) k.box(PLASTER, 0, y, 0, 22.1, 1.16, 20.34);
   });
-  k.at(-94, 56, 2, 0, () =>
-    modern(k, {
-      w: 58,
-      d: 26,
-      h: 27,
-      wall: hex('#cfcabd'),
-      cell: [2.9, 3.4, 2.5, 1.7],
-      seed: 0.27,
-      fins: 'v',
-      pilotis: 4,
-    }),
-  );
   k.at(-44, 56, -10, 0, () =>
     modern(k, { w: 24, d: 22, h: 18, wall: hex('#a9b8b2'), cell: [2.4, 3.6, 2, 2], seed: 0.31, fins: 'h', pilotis: 4 }),
   );
@@ -396,6 +385,10 @@ function forecourts(k: GeometryBuilder) {
   pave(68, 184, 37, 48, 55.07);
   pave(69, 115, 56, 62, 57.07);
   pave(128, 189, 59, 64, 59.07);
+  // Keep a lower return walk behind the engineering frontage.
+  pave(-231, -155, 31, 51, 56.07);
+  pave(-155, -62, 42, 51, 56.07);
+  pave(-62, 47, 31, 51, 56.07);
   for (const [x, rise, run] of [
     [92, 2, 8],
     [144, 4, 11],
@@ -407,8 +400,7 @@ function forecourts(k: GeometryBuilder) {
 
 function streetAndPond(k: GeometryBuilder) {
   forecourts(k);
-  k.box({ mat: 'paver', c: [0.94, 0.97, 1] }, -92, 55.22, 41, 278, 0.85, 20, 'b');
-  solid(k, -92, 55.4, 41, 278, 0.67, 20);
+  buildEngineering(k);
   // the driveway cuts into the ground here, so the forecourt carries its own collision and a ramp for cars
   k.box({ mat: 'paver' }, 94, 54.22, -36, 88, 0.85, 15, 'b');
   solid(k, 94, 54.35, -36, 88, 0.7, 15);
@@ -435,6 +427,7 @@ function streetAndPond(k: GeometryBuilder) {
   solid(k, -213, 57.4, 62, 160, 0.67, 11);
   // covered walkway down University Street
   for (let x = -200; x <= 20; x += 11) {
+    if (x >= -155 && x < -62) continue;
     for (const z of [35, 39.4]) {
       k.add(paint('#e8e6de', 0.5, 0.2), new CylinderGeometry(0.11, 0.11, 3.4, 8), move(x, 57.7, z));
       roundPost(k, x, 56, z, 0.11, 3.4, true);
@@ -443,7 +436,11 @@ function streetAndPond(k: GeometryBuilder) {
     addLight(x + 5, 37, 10, '#fff1d8', 0.62);
     k.box({ mat: 'neon', c: hex('#fff1d8'), a: [0, 0, 5, 0] }, x + 5, 59.36, 37.2, 1.6, 0.06, 0.14);
   }
-  k.box(paint('#cfd6d2', 0.35, 0.5), -90, 59.46, 37.2, 226, 0.14, 6);
+  for (const [a, b] of [
+    [-203, -155],
+    [-62, 23],
+  ])
+    k.box(paint('#cfd6d2', 0.35, 0.5), (a + b) / 2, 59.46, 37.2, b - a, 0.14, 6);
   // grand stair up to Sun Yat-sen Place and the Lily Pond
   k.at(8, 56, 66.4, Math.PI, () => steps(k, 14, 4.05, 9, { mat: 'walk', c: [1.06, 1, 0.9] }));
   k.at(-146, 56, 51.5, Math.PI, () => steps(k, 10, 2.05, 5.2, { mat: 'walk', c: [1.06, 1, 0.9] }));
