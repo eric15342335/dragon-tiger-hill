@@ -97,6 +97,24 @@ test('music plays under the rules of an iPhone, and comes back after a call', as
   await expect.poll(() => loudest(page, 'speakers')).toBeGreaterThan(0.01);
 });
 
+test('nothing sounds while you are in another app', async ({ page, play }) => {
+  await iphone(page, play);
+  await expect.poll(() => loudest(page, 'speakers')).toBeGreaterThan(0.01);
+  const leave = (hidden: boolean) =>
+    page.evaluate((away) => {
+      Object.defineProperty(document, 'hidden', { value: away, configurable: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, hidden);
+  await leave(true);
+  await expect.poll(() => loudest(page, 'speakers')).toBeLessThan(0.001);
+  // also the one that was still fading out
+  await expect.poll(() => page.evaluate('heard()')).toBe(false);
+  await leave(false);
+  await page.touchscreen.tap(420, 150);
+  await expect.poll(() => page.evaluate('heard()')).toBe(true);
+  await expect.poll(() => loudest(page, 'speakers')).toBeGreaterThan(0.01);
+});
+
 test('a song the phone refused is tried again on the next tap', async ({ page, play }) => {
   await iphone(page, play, true);
   expect(await page.evaluate('heard()')).toBe(false);

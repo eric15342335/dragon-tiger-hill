@@ -86,9 +86,9 @@ class Player {
   }
 
   private link(file: string) {
-    const known = this.links.get(file);
-    if (known) return known;
-    const made = attachment(`audio/${file}.mp3`).then((b) => URL.createObjectURL(b));
+    // asked for again it counts as new, or the song on air could be the one let go below
+    const made = this.links.get(file) ?? attachment(`audio/${file}.mp3`).then((b) => URL.createObjectURL(b));
+    this.links.delete(file);
     this.links.set(file, made);
     // a few stay at hand; a phone should not hold every song it has played
     for (const [oldest, link] of [...this.links].slice(0, -4)) {
@@ -248,6 +248,11 @@ export class AudioFacade {
     };
     window.addEventListener('pointerup', wake);
     window.addEventListener('keydown', wake);
+    // no frame is drawn behind another tab or app, so nothing else would turn the engine and the rain down
+    document.addEventListener('visibilitychange', () => {
+      Tone.getDestination().mute = document.hidden;
+      this.deck.hold(document.hidden || this.hushed);
+    });
     await Tone.start().catch(mute);
     this.ready = true;
     this.engine.connect(this.engineTone);
@@ -266,7 +271,7 @@ export class AudioFacade {
         );
         this.cues.set(name, new Tone.ToneAudioBuffer(sample));
       }),
-    );
+    ).catch(mute);
     this.choose();
   }
 
