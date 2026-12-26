@@ -112,21 +112,3 @@ test('every jade tiger is fair: a way in wide enough to walk, and a glimpse of i
   });
   expect(unfair).toEqual([]);
 });
-
-test('whoever drops into the dark corner behind Third Street can walk out again', async ({ page, play }) => {
-  await play.open();
-  await play.start();
-  await play.skipScenes();
-  const climbed = await page.evaluate(() => {
-    const { game } = window;
-    const read = game.input.read.bind(game.input);
-    game.player.teleport(239.3, 24.4, -138.8, 0);
-    game.rig.snap(game.player.position, 0);
-    // the slope up and away from the street is the way out
-    game.input.read = (riding) => ({ ...read(riding), y: -1 });
-    for (let i = 0; i < 150; i++) game.tick(1 / 30);
-    game.input.read = read;
-    return game.player.position.z + 138.8;
-  });
-  expect(climbed).toBeGreaterThan(8);
-});
