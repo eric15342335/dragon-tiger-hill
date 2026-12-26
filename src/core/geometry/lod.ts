@@ -8,7 +8,12 @@ export const simplifierReady = MeshoptSimplifier.ready;
 const LOOKS: Record<string, number> = { normal: 0.1, color: 1, uv: 1 };
 
 /** Collapses edges until `ratio` of the triangles remain, or until the shape would drift by more than `error` of its size. */
-export function simplify(g: BufferGeometry, ratio: number, error = 0.02): BufferGeometry {
+export function simplify(
+  g: BufferGeometry,
+  ratio: number,
+  error = 0.02,
+  lock: Uint8Array | null = null,
+): BufferGeometry {
   const { index } = g;
   const position = g.getAttribute('position');
   if (!index || !(position.array instanceof Float32Array)) return g;
@@ -30,7 +35,7 @@ export function simplify(g: BufferGeometry, ratio: number, error = 0.02): Buffer
     beside,
     looks.length,
     looks.map((l) => l.weight),
-    null,
+    lock,
     goal,
     error,
     ['Permissive'],

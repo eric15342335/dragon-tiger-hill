@@ -41,8 +41,14 @@ const game = await openGame({ size: '480x360' });
 await game.stand(SPOTS['campus'], 720);
 const faults: string[] = [];
 /** Measures one armed pose and notes what is wrong with it. */
-function judge(caption: string, { hands, head, gun, aim }: ReturnType<Person['survey']>) {
-  if (!gun) return;
+function judge(caption: string, expected: string | null, { hands, head, gun, aim }: ReturnType<Person['survey']>) {
+  const umbrella = expected === 'umbrella';
+  if (!gun) {
+    if (expected) faults.push(`${caption}: no prop was drawn`);
+    return;
+  }
+  if (!head.length || !hands.R.length || (!hands.L.length && !umbrella))
+    faults.push(`${caption}: the drawn body has no head or hand samples`);
   const shape = new BufferGeometry().setAttribute('position', new BufferAttribute(new Float32Array(gun.position), 3));
   const bvh = new MeshBVH(shape.setIndex(gun.index));
   const nearest = (points: number[]) => {
@@ -56,11 +62,10 @@ function judge(caption: string, { hands, head, gun, aim }: ReturnType<Person['su
   process.stdout.write(
     `${caption.padEnd(16)} left ${(left * 100).toFixed(1)} cm, right ${(right * 100).toFixed(1)} cm, head ${(face * 100).toFixed(1)} cm, barrel ${((off * 180) / Math.PI).toFixed(1)}° off\n`,
   );
-  if (left > TOUCH && !caption.includes('umbrella'))
-    faults.push(`${caption}: the left hand is ${(left * 100).toFixed(1)} cm from the gun`);
+  if (left > TOUCH && !umbrella) faults.push(`${caption}: the left hand is ${(left * 100).toFixed(1)} cm from the gun`);
   if (right > TOUCH) faults.push(`${caption}: the right hand is ${(right * 100).toFixed(1)} cm from the gun`);
   if (face < CLEAR) faults.push(`${caption}: the gun is ${(face * 100).toFixed(1)} cm from the head`);
-  if (off > 0.05 && !caption.includes('umbrella')) faults.push(`${caption}: the barrel points the wrong way`);
+  if (off > 0.05 && !umbrella) faults.push(`${caption}: the barrel points the wrong way`);
 }
 const shots = await Array.fromAsync(POSES, async (pose) => {
   const swung = 'swung' in pose ? pose.swung : 0;
@@ -78,15 +83,41 @@ const shots = await Array.fromAsync(POSES, async (pose) => {
       person.root.updateMatrixWorld(true);
       const { x, y, z } = person.root.position;
       const turn = person.root.rotation.y + 1.2;
-      g.camera.position.set(x + Math.sin(turn) * 1.6, y + 1.5, z + Math.cos(turn) * 1.6);
-      g.camera.lookAt(x, y + (name ? 1.25 : 0.7), z);
-      g.camera.updateMatrixWorld();
+      const { camera } = g;
+      if (name) {
+        // Keep the close view of hands and weapon.
+        camera.position.set(x + Math.sin(turn) * 1.6, y + 1.5, z + Math.cos(turn) * 1.6);
+        camera.lookAt(x, y + 1.25, z);
+      } else {
+        // The root stays at the feet even when the body falls or hangs.
+        // Measure this pose, then fit it inside the frame below the caption.
+        const { mesh } = person;
+        mesh.computeBoundingBox();
+        if (!mesh.boundingBox) throw new Error(`No bounds for ${clip}`);
+        const centre = mesh.boundingBox.getCenter(camera.position.clone()).applyMatrix4(mesh.matrixWorld);
+        const radius =
+          (mesh.boundingBox.getSize(camera.position.clone()).length() * mesh.matrixWorld.getMaxScaleOnAxis()) / 2;
+        const distance = (radius / Math.sin((camera.getEffectiveFOV() * Math.PI) / 360)) * 1.2;
+        camera.position.set(Math.sin(turn), 0.46, Math.cos(turn)).setLength(distance).add(centre);
+        camera.lookAt(centre);
+      }
+      camera.updateMatrixWorld();
+      if (!name) {
+        const { mesh } = person;
+        const p = camera.position.clone();
+        const captionBottom = 1 - (2 * 22) / 360; // 22 px label in a 360 px frame
+        for (let i = 0; i < mesh.geometry.getAttribute('position').count; i++) {
+          mesh.getVertexPosition(i, p).applyMatrix4(mesh.matrixWorld).project(camera);
+          if (Math.abs(p.x) > 1 || p.y > captionBottom || p.y < -1 || Math.abs(p.z) > 1)
+            throw new Error(`Player cropped in ${clip}`);
+        }
+      }
       return person.survey();
     },
     { ...pose, swung },
   );
   const caption = `${pose.clip} ${pose.gun ?? ''}${swung ? ` ${swung} s` : ''}`;
-  judge(caption, survey);
+  judge(caption, pose.gun, survey);
   return { image: await game.picture(), caption };
 });
 // the other bodies are taller, wider or narrower than the player
@@ -102,7 +133,7 @@ const crew = await game.page.evaluate(() => {
   });
 });
 if (crew.length < 6) faults.push(`only ${crew.length} of 6 gunmen found a place to stand`);
-for (const [i, { gun, survey }] of crew.entries()) judge(`gunman ${i + 1} ${gun}`, survey);
+for (const [i, { gun, survey }] of crew.entries()) judge(`gunman ${i + 1} ${gun}`, gun, survey);
 await contactSheet('reports/poses.jpg', shots, [480, 360], 4);
 await game.close();
 if (faults.length) {
