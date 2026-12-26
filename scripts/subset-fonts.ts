@@ -30,7 +30,7 @@ const files = (await Promise.all(globs.map((g) => Array.fromAsync(g)))).flat().f
 const text = (await Promise.all(files.map((f) => Bun.file(f).text()))).join('');
 const han = [...new Set(text.match(/[\u25A0-\u25FF\u2E80-\u9FFF\uFF00-\uFFEF\u{20000}-\u{2FFFF}]/gu))].join('');
 if (!han.includes('嘅')) throw new Error('No Cantonese found in messages/. Refusing to ship empty fonts.');
-const latin = Array.from({ length: 95 }, (_, i) => String.fromCodePoint(32 + i)).join('') + '“”‘’–—…·×→←↑↓°$éÉ•✓';
+const latin = Array.from({ length: 95 }, (_, i) => String.fromCodePoint(32 + i)).join('') + '“”‘’–—…·×→←↑↓°$éÉí©•✓';
 
 const jobs: { out: string; path: string; text: string; weight?: number }[] = [
   { out: 'hei-black', path: 'chironheihk/ChironHeiHK%5Bwght%5D.ttf', text: han, weight: 900 },

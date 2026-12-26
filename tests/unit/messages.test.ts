@@ -6,7 +6,7 @@ import yue from '../../messages/yue-HK.json';
 const entries = Object.entries(yue).filter(([k]) => !k.startsWith('$'));
 const spoken = entries.filter(([k]) => /^(?:m\d[a-d]|court|harbour|wat)_\d$/u.test(k));
 // the landmark facts are read out by the game too, in the same voice
-const facts = entries.filter(([k]) => k.startsWith('fact_') || k === 'credits_car');
+const facts = entries.filter(([k]) => /^(?:fact|credits)_/u.test(k));
 const holes = (s: string) => (s.match(/\{\w+\}/gu) ?? []).toSorted();
 
 describe('messages', () => {
@@ -24,7 +24,7 @@ describe('messages', () => {
     // common function words that written Chinese uses and spoken Cantonese does not
     // 是但 is Cantonese for "whatever", so only a 是 on its own counts
     for (const [k, v] of [...spoken, ...facts])
-      expect(v, k).not.toMatch(/[這那們沒吃喝]|他|她|什麼|怎麼|現在|的(?!士)|是(?!但)/u);
+      expect(v, k).not.toMatch(/[這那們沒吃喝]|(?<!其)他|她|什麼|怎麼|現在|的(?!士)|是(?!但)/u);
   });
   it('uses Hong Kong characters, not simplified ones', () => {
     for (const [k, v] of entries) expect(v, k).not.toMatch(/[这们没车门边还过时间开关东龙岛产点务乐实处级样声觉员]/u);
