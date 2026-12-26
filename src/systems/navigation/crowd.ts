@@ -9,7 +9,7 @@ import { CROWD, type CharacterFlyweight, Person, PERSON_REACH } from '../../acto
 import type { Vehicle } from '../../actors/vehicles/vehicle';
 import { noticed } from '../../core/rendering/detail';
 import { rng } from '../../core/rng';
-import { cornerRound, DEADLY, dreads, meet, pushOut } from '../../logic/collision';
+import { cornerRound, DEADLY, dreads, meet, shove } from '../../logic/collision';
 import { heard } from '../../logic/horn';
 import { wrapPi } from '../../logic/math';
 import { BEAT, type Oddity, oddity, ROUTINES } from '../../logic/oddity';
@@ -349,37 +349,27 @@ export class Crowd {
   }
 
   /** Keeps a person out of every vehicle, and leads one whose way goes through one round its corners. */
-  private clear(w: Walk, p: Spot, cars: readonly Vehicle[]) {
+  private clear(w: Walk, p: Spot, cars: readonly Vehicle[], dt: number) {
     let near = false;
     for (const c of cars) {
       const [dx, dz] = [p.x - c.position.x, p.z - c.position.z];
       if (Math.abs(c.position.y - p.y) > 3 || Math.abs(dx) > 8 || Math.abs(dz) > 8) continue;
       near = true;
-      const { x: fx, z: fz } = c.forward;
-      const local = (q: { x: number; z: number }) => {
-        const [x, z] = [q.x - c.position.x, q.z - c.position.z];
-        return { along: x * fx + z * fz, across: x * fz - z * fx };
-      };
-      const here = local(p);
-      const out = pushOut(here.along, here.across, c.model.half, 0.4);
+      const here = c.local(p);
+      const out = shove(here.along, here.across, c.speed, c.model.half, 0.4, dt);
       const there = w.agent.target();
       // at the corner it was making for, so on to the next one
       const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.9;
       if (!out && !rounded) continue;
-      const at = ({ along, across }: { along: number; across: number }) => ({
-        x: c.position.x + fx * along + fz * across,
-        y: p.y,
-        z: c.position.z + fz * along - fx * across,
-      });
       const goal = w.resume ?? { ...there };
       if (out) {
-        const to = at(out);
+        const to = c.beside(out, p.y);
         w.agent.teleport(to);
         w.person.root.position.set(to.x, w.person.root.position.y, to.z);
         p = w.agent.position();
       }
-      const corner = cornerRound(out ?? here, local(goal), c.model.half);
-      const via = corner ? this.navigation.stand(at(corner)) : null;
+      const corner = cornerRound(out ?? here, c.local(goal), c.model.half);
+      const via = corner ? this.navigation.stand(c.beside(corner, p.y)) : null;
       w.resume = via ? goal : null;
       this.stray(w);
       w.agent.requestMoveTarget(via ?? goal);
@@ -436,7 +426,7 @@ export class Crowd {
       }
       this.step(w, dt, p, threats, driven, storm, i);
       // somebody step() has just killed has left the walking crowd
-      if (w.dead < 0) this.clear(w, p, near);
+      if (w.dead < 0) this.clear(w, p, near, dt);
     }
   }
 

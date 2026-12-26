@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { cornerRound, meet, pushOut } from '../../src/logic/collision';
+import { cornerRound, meet, pushOut, shove } from '../../src/logic/collision';
 
 const CAR = [0.9, 0.5, 2.3] as const;
 
@@ -35,6 +35,18 @@ it('puts anybody inside a vehicle out by its nearest side', () => {
   expect(pushOut(0, 0, half, 0.4)).toEqual({ along: 0, across: 1.4 });
   expect(pushOut(0, 1.5, half, 0.4)).toBeNull();
   expect(pushOut(3.5, 0, half, 0.4)).toBeNull();
+});
+
+it('pushes nobody along in front of a moving vehicle for long', () => {
+  let [at, along, across] = [0, 2.8, 0.1];
+  for (let i = 0; i < 60; i++) {
+    at += 2 / 30;
+    const out = shove(along - at, across, 2, CAR, 0.4, 1 / 30);
+    if (out) [along, across] = [out.along + at, out.across];
+  }
+  // beside it, with its nose past them
+  expect(across).toBeCloseTo(CAR[0] + 0.4);
+  expect(at + CAR[2]).toBeGreaterThan(along);
 });
 
 it('leads round the corners of a vehicle that stands in the way', () => {

@@ -49,6 +49,23 @@ interface Local {
   across: number;
 }
 /**
+ * The same for whoever a vehicle is up against now. One that is moving would push them along in front of it for ever, so
+ * they also get out of its way sideways, at a run.
+ */
+export function shove(
+  along: number,
+  across: number,
+  speed: number,
+  half: readonly [number, number, number],
+  margin: number,
+  dt: number,
+) {
+  const out = pushOut(along, across, half, margin);
+  if (!out || out.across !== across || Math.abs(speed) < 0.3) return out;
+  return { along: out.along, across: across + (Math.sign(across) || 1) * 4 * dt };
+}
+
+/**
  * The corner of a vehicle to make for first, when the straight way from `from` to `goal` goes through it. Null when the
  * way is clear, or when there is none. All in the vehicle's own space.
  */
