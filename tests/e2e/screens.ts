@@ -236,6 +236,7 @@ export const look = (
   insets?: Insets,
 ) =>
   test.step(state, async () => {
+    const initial = page.viewportSize();
     // only the interface is measured, and drawing the world at these sizes on the processor takes minutes
     if (!process.env['SHOTS'])
       await page.evaluate(() => {
@@ -261,6 +262,9 @@ export const look = (
         expect.soft(names, `${state} at ${width}x${height}`).toContainEqual(expect.stringMatching(name));
       await play.page.evaluate(() => window.game.tick(1 / 60));
     });
+    // The next load warms up the whole 3D scene before its UI checks.
+    // Restore the test viewport after measuring even the ultrawide window.
+    if (initial) await page.setViewportSize(initial);
   });
 
 export const LOCALES = ['yue-HK', 'en-HK'] as const;
