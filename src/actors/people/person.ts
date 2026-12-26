@@ -189,19 +189,33 @@ export interface CharacterFlyweight {
   rest: number[];
   female: boolean;
 }
-/** Atlases are 8 by 5. This makes one as large in memory as a square of the size asked for, and equally sharp both ways. */
-const WIDE = 1.25;
-/** Everybody's picture, one to a layer, in the order of the cast. */
-async function pictures(kind: 'color' | 'normal', srgb: boolean, most: number) {
-  const [wide, high] = [WIDE * most, (WIDE * most) / 1.6];
+/** Keep the eyelids and lips of the near body intact. On the phone these small folds collapsed first.
+ * Rocketbox uses the same head layout for the whole cast, in the top right cell of the atlas. */
+function portrait(body: BufferGeometry) {
+  const uv = body.getAttribute('uv');
+  const lock = Uint8Array.from({ length: uv.count }, (_, i) => {
+    const x = (uv.getX(i) - 0.625) / 0.375;
+    const y = uv.getY(i) / 0.6;
+    const eyes = x > 0.39 && x < 0.61 && y > 0.265 && y < 0.32;
+    const mouth = x > 0.44 && x < 0.56 && y > 0.38 && y < 0.43;
+    // A collapsed neck seam pulls a triangle of chest skin up into the throat.
+    const collar = x > 0.16 && x < 0.84 && y > 0.77 && y < 0.86;
+    return eyes || mouth || collar ? 1 : 0;
+  });
+  return simplify(body, 0.45, 0.01, lock);
+}
+
+/** One 8 by 5 atlas to each layer, in the order the batch draws them. */
+async function pictures(names: readonly string[], kind: 'color' | 'normal', wide: number) {
+  const high = (wide * 5) / 8;
   const page = wide * high * 4;
-  const data = new Uint8Array(page * CAST_NAMES.length);
+  const data = new Uint8Array(page * names.length);
   const g = new OffscreenCanvas(wide, high).getContext('2d', { willReadFrequently: true });
   if (!g) throw new Error('No 2D canvas');
   // every picture is drawn here in turn, and the gaps in one must not show the one before
   g.globalCompositeOperation = 'copy';
   await Promise.all(
-    CAST_NAMES.map(async (name, i) => {
+    names.map(async (name, i) => {
       const image = await createImageBitmap(await attachment(`people/${name}-${kind}.webp`), {
         resizeWidth: wide,
         resizeHeight: high,
@@ -212,8 +226,8 @@ async function pictures(kind: 'color' | 'normal', srgb: boolean, most: number) {
       image.close();
     }),
   );
-  return Object.assign(new DataArrayTexture(data, wide, high, CAST_NAMES.length), {
-    colorSpace: srgb ? SRGBColorSpace : NoColorSpace,
+  return Object.assign(new DataArrayTexture(data, wide, high, names.length), {
+    colorSpace: kind === 'color' ? SRGBColorSpace : NoColorSpace,
     generateMipmaps: true,
     anisotropy: 8,
     minFilter: LinearMipmapLinearFilter,
@@ -226,22 +240,28 @@ export async function loadCharacterFlyweights(
   material: (map: Texture, normal: Texture, suit: Suit, layer: Nd) => Material,
   lite: boolean,
 ): Promise<{ cast: Map<string, CharacterFlyweight>; clothe: (layer: Nd) => Material }> {
-  const most = lite ? 512 : 1024;
-  const [map, normal] = await Promise.all([
-    pictures('color', true, most),
-    // the short shader has no use for bumps
-    lite ? new Texture() : pictures('normal', false, most),
+  // Kit and Dot fill the screen in conversations. Keep their original colour on High, paid for
+  // with slightly smaller bumps on the rest. The entire street crowd still shares one draw.
+  const leads = ['kit', 'dot'];
+  const street = CAST_NAMES.filter((name) => !leads.includes(name));
+  const [map, normal, colour, bumps] = await Promise.all([
+    pictures(street, 'color', lite ? 640 : 1280),
+    lite ? new Texture() : pictures(street, 'normal', 1088),
+    pictures(leads, 'color', lite ? 1024 : 2048),
+    lite ? new Texture() : pictures(leads, 'normal', 1280),
     simplifierReady,
   ]);
-  const flyweights = CAST_NAMES.map((name, layer): [string, CharacterFlyweight][] => {
+  const flyweights = CAST_NAMES.map((name): [string, CharacterFlyweight][] => {
+    const lead = leads.includes(name);
+    const layer = (lead ? leads : street).indexOf(name);
     const body = files[`${PATH}${name}.json`];
     const whole = decode(body);
-    const geometry = lite ? simplify(whole, 0.45, 0.01) : whole;
+    const geometry = lite ? portrait(whole) : whole;
     const flyweight = {
       geometry,
       far: simplify(whole, 0.14, 0.04),
       layer,
-      material: fading(material(map, normal, null, uniform(layer))),
+      material: fading(material(lead ? colour : map, lead ? bumps : normal, null, uniform(layer))),
       rest: body.rest,
       female: WOMEN.has(name),
     };
@@ -536,9 +556,11 @@ export class Person {
     const { geometry } = this.mesh;
     const [index, weight] = [geometry.getAttribute('skinIndex'), geometry.getAttribute('skinWeight')];
     const v = new Vector3();
+    // Levels share their vertex buffers. A fingertip left out of the current index cannot touch a prop.
+    const drawn = new Set(geometry.index?.array);
     const points = (bone: BoneName) => {
       const out: number[] = [];
-      for (let i = 0; i < index.count; i++)
+      for (const i of drawn)
         if (BONES[index.getX(i)] === bone && weight.getX(i) > 0.8)
           out.push(...this.mesh.getVertexPosition(i, v).applyMatrix4(this.mesh.matrixWorld).toArray());
       return out;
