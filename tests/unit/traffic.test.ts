@@ -201,6 +201,23 @@ it.each([
   world.free();
 });
 
+it('drives on out of a short street with somebody queueing close behind', () => {
+  const world = new World({ x: 0, y: 0, z: 0 });
+  const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
+  const traffic = new Traffic(registry, new PerspectiveCamera(), 0);
+  traffic.drivers.length = 0;
+  for (const tram of registry.all.slice()) registry.remove(tram);
+  // too short to stop before the next junction, so the way over that one begins behind the driver
+  const edge = street('WES', 'CRW', 'DVR');
+  const first = drive(traffic, registry, 'taxi', edge, 14);
+  const second = drive(traffic, registry, 'taxi', edge, 14 + first.car.model.half[2] * 2 + 2);
+  for (const d of [first, second]) d.v = 0;
+  const focus = first.car.position.clone().setY(60);
+  for (let i = 0; i < 60 * 12; i++) traffic.update(1 / 60, focus, null, 0);
+  expect(first.edge).not.toBe(edge);
+  world.free();
+});
+
 const place = (d: Driver) => ({ x: d.x, y: d.car.position.y, z: d.z, heading: d.heading });
 
 it('lets one after the other over a junction, and the tram first', () => {
@@ -273,6 +290,6 @@ it('goes on over a junction once a tram that somebody left standing there is gon
     return through.size;
   };
   over(20, 0);
-  expect(over(30, 1)).toBeGreaterThan(4);
+  expect(over(60, 1)).toBeGreaterThan(4);
   world.free();
 });

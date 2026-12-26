@@ -299,7 +299,9 @@ export class Traffic {
     const a = NET.getEdgeAttributes(edge);
     const dir = a.to > a.from ? 1 : -1;
     // with room to stop before the junction, and never in the middle of one
-    const s = this.r.range(a.from + (dir * LINES[edge].clear) / STEP, a.to - (dir * (LINES[edge].stop + 10)) / STEP);
+    const [first, last] = [a.from + (dir * LINES[edge].clear) / STEP, a.to - (dir * (LINES[edge].stop + 10)) / STEP];
+    if ((last - first) * dir < 0) return;
+    const s = this.r.range(first, last);
     const q = road(a.road);
     const lane = q.lanes === 4 && !q.tram ? -dir * this.r.pick([0.27, 0.74]) * q.hw : laneOf(edge);
     const p = onRoad(a.road, s, q.elevated ? -Math.abs(lane) : lane);
@@ -628,12 +630,14 @@ export class Traffic {
   }
   /** Whether everyone with a way over the same junction is out of this one, and nobody stands in it. */
   private clear(d: Driver, way: Way) {
+    // on a short street a driver starts part of the way along, and whoever queues behind is not in the way
+    const ahead = way.poses.slice(Math.max(0, Math.ceil(((d.gone ?? 0) / way.length) * (way.poses.length - 1))));
     return this.drivers.every((o) => {
       if (o === d) return true;
       if (o.claimed && o.way?.node === way.node) return o.way.id === way.id || (o.gone ?? 0) > met(o.way, way);
       if (o.v > 3 || Math.hypot(o.x - way.poses[0].x, o.z - way.poses[0].z) > way.length + 10) return true;
       const at = { x: o.x, y: o.car.position.y, z: o.z, heading: o.heading };
-      return !way.poses.some((p) => overlap(p, way.half, at, o.car.model.half));
+      return !ahead.some((p) => overlap(p, way.half, at, o.car.model.half));
     });
   }
   /** Goes on along the way over a junction, into the next street. */
