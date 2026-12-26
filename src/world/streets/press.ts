@@ -5,7 +5,7 @@
  * few triangles poking out. This looks at the finished paving instead and lowers exactly the grid points at fault.
  */
 import type { Geo } from '../../core/geometry/geometry-builder';
-import { corners, HEIGHTS, terrainY } from '../layout';
+import { corners, HEIGHTS, heightAt } from '../layout';
 
 /** How far below each kind of paving the soil has to stay, in metres. */
 const CLEAR: Record<string, number> = { road: 0.12, walk: 0.1, paver: 0.066, tile: 0.066 };
@@ -30,11 +30,14 @@ export function pressTerrain(paving: Iterable<[material: string, geometry: Geo]>
           const [u, v] = [i / across, j / along];
           const [x, y, z] = [g.p[a] + ux * u + vx * v, g.p[a + 1] + uy * u + vy * v, g.p[a + 2] + uz * u + vz * v];
           const under = corners(x, z);
-          const over = terrainY(x, z) - (y - clear);
+          const over = heightAt(under) - (y - clear);
           if (over <= 0 || over >= BURIED) continue;
           // each point moves by its share, which brings this spot down by exactly `over`
-          const share = over / under.reduce((sum, [, w]) => sum + w * w, 0);
-          for (const [o, w] of under) HEIGHTS[o] -= share * w;
+          const { wa, wb, wc } = under;
+          const share = over / (wa * wa + wb * wb + wc * wc);
+          HEIGHTS[under.a] -= share * wa;
+          HEIGHTS[under.b] -= share * wb;
+          HEIGHTS[under.c] -= share * wc;
         }
     }
   }

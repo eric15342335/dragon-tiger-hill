@@ -558,11 +558,12 @@ function createLitePackingStrategy(S: Record<Surface, { metres: number }>): Geom
   const describe = (p: Part, i: number): Vertex => {
     const { t, a, d } = p.g;
     const [u, v] = [t[i * 2], t[i * 2 + 1]];
-    const aux = a.slice(i * 4, i * 4 + 4);
     if (isSurface(p.mat)) {
       const { metres } = S[p.mat];
       return { layer: PANES[p.mat].layer, u: u / metres, v: v / metres, tag: [0, 0, 0], alpha: 0 };
     }
+    if (p.mat === 'prop') return { layer: 0, u, v, tag: [0, a[i * 4 + 2] / 12, 0], alpha: 0.35 };
+    const aux = a.slice(i * 4, i * 4 + 4);
     if (p.mat === 'facade') {
       const kind = KINDS[Math.round(aux[2])] ?? PANES.home;
       if (kind === PANES.shop) {
@@ -585,7 +586,6 @@ function createLitePackingStrategy(S: Record<Surface, { metres: number }>): Geom
       };
     }
     if (p.mat === 'neon') return { layer: 0, u, v, tag: [0, aux[2] / 12, aux[0] % 1], alpha: 0.15 };
-    if (p.mat === 'prop') return { layer: 0, u, v, tag: [0, aux[2] / 12, 0], alpha: 0.35 };
     if (p.mat === 'road')
       return { layer: (aux[0] / 24) * 255, u, v, tag: [aux[1] > 3.5 ? 1 : 0, aux[2], aux[3]], alpha: d[i * 4] };
     if (p.mat === 'sign') return { layer: (aux[0] % 1) * 255, u, v, tag: [aux[1], aux[2] / 12, aux[3]], alpha: 1 };
@@ -604,14 +604,23 @@ function createLitePackingStrategy(S: Record<Surface, { metres: number }>): Geom
           if (to === undefined) {
             to = pos.length / 3;
             seen.set(i, to);
-            const [x, y, z] = [p.g.p[i * 3], p.g.p[i * 3 + 1], p.g.p[i * 3 + 2]];
+            const offset = i * 3;
+            const { p: points, n, c } = p.g;
+            const x = points[offset],
+              y = points[offset + 1],
+              z = points[offset + 2];
             const w = describe(p, i);
             pos.push(x, y, z);
             uvs.push(w.u, w.v);
             const high = Math.max(0, Math.min(127, y - terrainY(x, z)));
-            nor.push(...[0, 1, 2].map((k) => Math.round(p.g.n[i * 3 + k] * 127)), Math.round(high));
-            col.push(...[0, 1, 2].map((k) => byte(p.g.c[i * 3 + k])), byte(w.alpha));
-            tags.push(Math.round(w.layer), ...w.tag.map(byte));
+            nor.push(
+              Math.round(n[offset] * 127),
+              Math.round(n[offset + 1] * 127),
+              Math.round(n[offset + 2] * 127),
+              Math.round(high),
+            );
+            col.push(byte(c[offset]), byte(c[offset + 1]), byte(c[offset + 2]), byte(w.alpha));
+            tags.push(Math.round(w.layer), byte(w.tag[0]), byte(w.tag[1]), byte(w.tag[2]));
           }
           idx.push(to);
         }

@@ -885,26 +885,25 @@ for (let j = 0; j < HNZ; j++)
   for (let i = 0; i < HNX; i++)
     HEIGHTS[j * HNX + i] = carvedHeight(BOUNDS.minX + (i / (HNX - 1)) * SIZE.x, BOUNDS.minZ + (j / (HNZ - 1)) * SIZE.z);
 
-/** The three grid points of the terrain triangle under a spot, and how much each one weighs there. */
-export function corners(x: number, z: number): [number, number][] {
+/** The three indices and weights for the terrain triangle under a spot.
+ * Each pavement sample and each packed vertex needs one, so keep it flat. */
+export function corners(x: number, z: number) {
   const fx = Math.min(HNX - 1.001, Math.max(0, ((x - BOUNDS.minX) / SIZE.x) * (HNX - 1)));
   const fz = Math.min(HNZ - 1.001, Math.max(0, ((z - BOUNDS.minZ) / SIZE.z) * (HNZ - 1)));
-  const [i, j] = [Math.floor(fx), Math.floor(fz)];
-  const [u, v, o] = [fx - i, fz - j, j * HNX + i];
+  const i = Math.floor(fx),
+    j = Math.floor(fz);
+  const u = fx - i,
+    v = fz - j,
+    o = j * HNX + i;
   return u + v <= 1
-    ? [
-        [o, 1 - u - v],
-        [o + 1, u],
-        [o + HNX, v],
-      ]
-    : [
-        [o + HNX + 1, u + v - 1],
-        [o + HNX, 1 - u],
-        [o + 1, 1 - v],
-      ];
+    ? { a: o, b: o + 1, c: o + HNX, wa: 1 - u - v, wb: u, wc: v }
+    : { a: o + HNX + 1, b: o + HNX, c: o + 1, wa: u + v - 1, wb: 1 - u, wc: 1 - v };
+}
+export function heightAt({ a, b, c, wa, wb, wc }: ReturnType<typeof corners>) {
+  return HEIGHTS[a] * wa + HEIGHTS[b] * wb + HEIGHTS[c] * wc;
 }
 /** Height of the ground as it is drawn and walked on: flat across each triangle. */
-export const terrainY = (x: number, z: number) => corners(x, z).reduce((sum, [o, w]) => sum + HEIGHTS[o] * w, 0);
+export const terrainY = (x: number, z: number) => heightAt(corners(x, z));
 export const KERB = 0.16;
 /** Walkable surface height (kerbs and carriageways included, flyover excluded). */
 export function groundY(x: number, z: number) {

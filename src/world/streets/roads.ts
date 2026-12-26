@@ -127,18 +127,20 @@ function surface(
   edge?: Edge,
 ): void {
   const strips = Math.ceil(to - from);
+  function corner(ii: number, off: number): Corner {
+    const p = at(r, ii, off, high);
+    const limits = allowed(r, p[0], p[2], p[1] - high);
+    return { p: ease(p, limits, high), off, along: r.s[ii], clear: clear[ii], cuts: [], limits };
+  }
+  // Adjacent strips share the same eased edge. Clipping creates new
+  // corners, so both strips can use the original pair and its road queries.
+  let start = corner(i, from),
+    end = corner(i + 1, from);
   for (let q = 0; q < strips; q++) {
-    const [o0, o1] = [from + ((to - from) * q) / strips, from + ((to - from) * (q + 1)) / strips];
-    const corners = [
-      [i, o0],
-      [i, o1],
-      [i + 1, o1],
-      [i + 1, o0],
-    ].map(([ii, off]): Corner => {
-      const p = at(r, ii, off, high);
-      const limits = allowed(r, p[0], p[2], p[1] - high);
-      return { p: ease(p, limits, high), off, along: r.s[ii], clear: clear[ii], cuts: [], limits };
-    });
+    const off = from + ((to - from) * (q + 1)) / strips;
+    const corners = [start, corner(i, off), corner(i + 1, off), end];
+    start = corners[1];
+    end = corners[2];
     // Sutherland and Hodgman's clip, one edge at a time, so that two edges meet in a true corner
     let kept = corners;
     for (const of of new Set(corners.flatMap((c) => c.limits.map((l) => l.of)))) {
@@ -344,6 +346,7 @@ function skirt(k: GeometryBuilder, a: V3, b: V3, deep: number, kerb: boolean) {
 /** Paves what is left between a street and its buildings. Runs after the city, so it can stop at their walls. */
 export function buildVerges(k: GeometryBuilder) {
   buildFurniture(k);
+  const radii = FOOTPRINTS.map((h) => Math.hypot(h.w, h.d) / 2 + 5);
   for (const r of ROADS.filter((q) => q.walk > 2.3))
     for (const s of [-1, 1]) {
       const [a, b] = [s * verge(r), s * (verge(r) + VERGE)];
@@ -355,7 +358,9 @@ export function buildVerges(k: GeometryBuilder) {
       for (const [i, open] of level.entries()) {
         if (!open) continue;
         const mid = at(r, i, b);
-        const houses = FOOTPRINTS.filter((h) => Math.hypot(h.x - mid[0], h.z - mid[2]) < Math.hypot(h.w, h.d) / 2 + 5);
+        const houses = FOOTPRINTS.filter(
+          (h, j) => Math.abs(h.x - mid[0]) < radii[j] && Math.hypot(h.x - mid[0], h.z - mid[2]) < radii[j],
+        );
         const allowed = verges(houses);
         surface(k, r, i, 'walk', Math.min(a, b), Math.max(a, b), KERB - 0.045, allowed, [], (p, q, side) => {
           const goesOn = (side === 'start' && level[i - 1]) || (side === 'end' && level[i + 1]);
