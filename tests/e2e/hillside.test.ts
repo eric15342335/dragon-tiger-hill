@@ -9,7 +9,7 @@ const approaches = [
   ['Lodge gate', 177.64, 74.01, 135.3, 178.49, 74.08, 136.59],
   ['Tang Chi Ngong', 244.32, 52.27, -11.64, 243.48, 54.4, -2.28],
   // At Shaw the glass entrance is inset behind the edge of the podium.
-  ['Shaw Podium', 112.5, 57.3, 96.66, 112.5, 67.4, 111.62],
+  ['Shaw Podium', 112.5, 57.3, 99.16, 112.5, 67.4, 114.12],
   ['Starr', -303.26, 51.81, -11.96, -302.58, 52.2, -16.81],
   ['Lady Ho Tung', -273.26, 50.14, -25.96, -272.58, 50.5, -30.81],
 ] as const;

@@ -336,8 +336,8 @@ function shaw(k: GeometryBuilder, runme: boolean) {
   }
   if (runme) return;
   // Set the doors back to fit a flight below Recast's 40-degree limit
-  // between the library and the upper edge of the cutting.
-  k.at(-17.5, 0, -0.4, 0, () => {
+  // between the library, with room to walk behind it, and the upper edge of the cutting.
+  k.at(-17.5, 0, -2.9, 0, () => {
     block(k, STONE, 0, -10, 0, 8.4, 10, 14);
     block(k, tile, 0, 0, -0.11, 8.4, 16.4, 13.78);
     k.box(panel, 0, 0, 6.82, 7.64, 3.4, 0.12, 'tbnew');

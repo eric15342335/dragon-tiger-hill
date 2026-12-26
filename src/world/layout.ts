@@ -680,6 +680,7 @@ export const PADS: Pad[] = [
   { name: 'centennial', x0: -298, x1: -129, z0: 56, z1: 133, y: 58 },
   { name: 'museum', x0: 194, x1: 236, z0: -8, z1: 45, y: 55 },
   { name: 'library', x0: 54, x1: 124, z0: 58, z1: 104, y: 57 },
+  { name: 'shaw-steps', x0: 104, x1: 121, z0: 97, z1: 108, y: 57 },
   { name: 'knowles', x0: 126, x1: 194, z0: 58, z1: 100, y: 59 },
   { name: 'battery', x0: -90, x1: -8, z0: 344, z1: 398, y: 162 },
 ];
