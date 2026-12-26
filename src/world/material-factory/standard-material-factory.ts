@@ -15,6 +15,7 @@ import {
   fract,
   fwidth,
   hash,
+  interleavedGradientNoise,
   max,
   min,
   mix,
@@ -92,7 +93,7 @@ const neonStreaks = (samples: number) =>
     const slope = R.xz.div(max(R.y, 0.05));
     // interleaved gradient noise: even, low-amplitude jitter that reads as wet texture rather than static
     const g = wp.xz.mul(38);
-    const jitter = fract(fract(dot(floor(g), vec2(0.067_110_56, 0.005_837_15))).mul(52.982_918_9));
+    const jitter = interleavedGradientNoise(floor(g));
     Loop(samples, ({ i }) => {
       const h = float(i)
         .add(jitter.mul(0.8))

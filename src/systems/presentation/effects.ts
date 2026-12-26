@@ -154,6 +154,7 @@ export class Effects {
   readonly hue = PLAIN.clone();
   private readonly subject = new Vector3();
   private readonly smoke: InstancedMesh;
+  private readonly size = new Vector3();
   private readonly puffPool: Puff[] = Array.from({ length: PUFFS }, () => ({
     p: new Vector3(),
     v: new Vector3(),
@@ -329,7 +330,7 @@ export class Effects {
       p.age += dt;
       p.p.addScaledVector(p.v, dt);
       const k = p.age < p.life ? p.size * (0.5 + p.age * 1.7) * Math.min(1, (p.life - p.age) * 3) : 0;
-      this.smoke.setMatrixAt(i, this.m.compose(p.p, facing, new Vector3(k, k, k)));
+      this.smoke.setMatrixAt(i, this.m.compose(p.p, facing, this.size.setScalar(k)));
     }
     this.smoke.instanceMatrix.needsUpdate = true;
     this.burst.intensity = Math.max(0, this.burst.intensity - dt * 420);

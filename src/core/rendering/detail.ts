@@ -2,16 +2,14 @@
 import {
   cameraPosition,
   Discard,
-  dot,
   float,
   Fn,
-  fract,
+  interleavedGradientNoise,
   type Nd,
   positionWorld,
   saturate,
   screenCoordinate,
   uniform,
-  vec2,
 } from 'three/tsl';
 import { type Material, Mesh, type Object3D, type PerspectiveCamera, Vector3 } from 'three/webgpu';
 
@@ -34,7 +32,7 @@ export const presence = (reach: Nd, away: Nd) => {
   return saturate(end.sub(away).div(end.mul(0.25)));
 };
 /** An even pattern of thresholds from 0 to 1. Drawing only the pixels below a share fades things without blending. */
-export const speckle = () => fract(fract(dot(screenCoordinate.xy, vec2(0.067_110_56, 0.005_837_15))).mul(52.982_918_9));
+export const speckle = () => interleavedGradientNoise(screenCoordinate.xy);
 
 const FOREVER = 1e6;
 const reachOf = uniform(FOREVER).onObjectUpdate(({ object }) => Number(object.userData['reach'] ?? FOREVER));

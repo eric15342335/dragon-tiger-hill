@@ -1,5 +1,6 @@
 /** The ways over the junctions: an arc from lane to lane that each kind of vehicle can drive, and which of them meet. */
 import { clamp, lerp, smooth, wrapPi } from '../../logic/math';
+import { gap } from '../../logic/ram';
 import { road, STEP } from '../../world/layout';
 import { NET, onRoad } from './road-network';
 import type { Vehicle } from './vehicle';
@@ -67,18 +68,10 @@ export function laneOf(edge: string) {
 }
 
 /** Whether two vehicles would touch, one at each place. */
-export function overlap(p: Pose, [aw, , al]: Way['half'], q: Pose, [bw, , bl]: Way['half']) {
-  const [dx, dz, turn] = [q.x - p.x, q.z - p.z, q.heading - p.heading];
-  if (Math.abs(p.y - q.y) > 3 || Math.hypot(dx, dz) > al + bl + aw + bw) return false;
-  const [c, s, room] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn)), 0.25];
-  const ahead = (h: number) => Math.abs(dx * Math.sin(h) + dz * Math.cos(h));
-  const aside = (h: number) => Math.abs(dx * Math.cos(h) - dz * Math.sin(h));
-  return (
-    ahead(p.heading) < al + bl * c + bw * s + room &&
-    aside(p.heading) < aw + bl * s + bw * c + room &&
-    ahead(q.heading) < bl + al * c + aw * s + room &&
-    aside(q.heading) < bw + al * s + aw * c + room
-  );
+export function overlap(p: Pose, a: Way['half'], q: Pose, b: Way['half']) {
+  if (Math.abs(p.y - q.y) > 3 || Math.hypot(q.x - p.x, q.z - p.z) > a[2] + b[2] + a[0] + b[0]) return false;
+  const outline = (at: Pose, half: Way['half']) => ({ position: at, heading: at.heading, model: { half } });
+  return gap(outline(p, a), outline(q, b)) < 0.25;
 }
 
 /** How far along `a` a vehicle has to be before one on the way `b` can come. */
