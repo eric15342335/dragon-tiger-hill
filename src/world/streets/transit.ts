@@ -4,7 +4,7 @@ import { CatmullRomCurve3, CylinderGeometry, Matrix4, Vector3 } from 'three/webg
 import { hex, type GeometryBuilder, type Style, type V3 } from '../../core/geometry/geometry-builder';
 import { clamp } from '../../core/rng';
 import { railing, roundPost, solid, triQuad } from '../colliders';
-import { KERB, road, roadsNear, type Road } from '../layout';
+import { CENTRE_MARKET, KERB, road, roadsNear, type Road } from '../layout';
 import { beside, inDepotMouth } from './beside';
 
 const concrete: Style = { mat: 'concrete', c: hex('#bdbaae') };
@@ -126,10 +126,15 @@ function depot(k: GeometryBuilder) {
 
 /** Two metres of Centre Street climb by more than this where it is steep enough for an escalator. */
 const STEEP = 0.18;
-/** The escalators of Centre Street, in two flights. The landing at Third Street stays open from end to end. */
+/** The escalators of Centre Street, in flights separated by level cross streets. */
 export function escalators(k: GeometryBuilder) {
   const r = road('CEN');
-  const climbs = (i: number) => i >= 0 && i + 1 < r.n && r.z[i] > -189 && r.y[i + 1] - r.y[i] > STEEP;
+  const climbs = (i: number) =>
+    i >= 0 &&
+    i + 1 < r.n &&
+    r.z[i] > CENTRE_MARKET &&
+    r.y[i + 1] - r.y[i] > STEEP &&
+    !roadsNear(r.x[i], r.z[i] + 1, 13).some((n) => n.road !== r && n.d < n.road.hw + n.road.walk + 1.5);
   for (let i = 0; i < r.n - 1; i++) if (climbs(i)) flight(k, r, i, climbs(i - 1), climbs(i + 1));
 }
 

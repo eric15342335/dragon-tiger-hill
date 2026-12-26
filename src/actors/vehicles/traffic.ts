@@ -73,7 +73,20 @@ const MIX: readonly Kind[] = [
 ];
 /** How often a car in traffic is the fast red coupé, which is a find. */
 const COUPE = 0.01;
-const LIMIT: Record<string, number> = { CRW: 15, DVR: 10, QRW: 10, PFL: 12, UD: 9, FLY: 13, WES: 8, CEN: 8 };
+const LIMIT: Record<string, number> = {
+  CRW: 15,
+  DVR: 10,
+  QRW: 10,
+  PFL: 12,
+  UD: 9,
+  FLY: 13,
+  WES: 8,
+  CEN: 8,
+  EAS: 8,
+  FIR: 6,
+  SEC: 6,
+  HIG: 7,
+};
 /** Comfortable deceleration for a tram running up to its stop, in m/s². */
 const TRAM_BRAKE = 2;
 /** Seconds a tram rests at the end of the line in plain view. */
@@ -98,7 +111,9 @@ const TRAMWAY = NET.edges().filter((e) => NET.getEdgeAttribute(e, 'road') === 'D
 const exits = Object.fromEntries(
   NET.edges().map((edge) => {
     const onward = turns(NET, edge, open).filter((e) => !back(edge, e));
-    const buses = onward.filter((e) => !['WES', 'CEN', 'THI'].includes(NET.getEdgeAttribute(e, 'road')));
+    const buses = onward.filter(
+      (e) => !['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG'].includes(NET.getEdgeAttribute(e, 'road')),
+    );
     return [edge, { car: options(onward), bus: options(buses) }] as const;
   }),
 );
@@ -291,7 +306,8 @@ export class Traffic {
     if (d < near || d > CAR_REACH || this.seen(p) || this.drivers.some((o) => Math.hypot(o.x - p.x, o.z - p.z) < 14))
       return;
     const kind = this.r.chance(COUPE) ? 'coupe' : this.r.pick(MIX);
-    if (kind === 'bus' && ['WES', 'CEN', 'THI', 'HIL', 'WAT', 'UD'].includes(a.road)) return;
+    if (kind === 'bus' && ['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG', 'HIL', 'WAT', 'UD'].includes(a.road))
+      return;
     const heading = Math.atan2(p.tx * dir, p.tz * dir);
     const car = this.vehicleRegistry.spawn(kind, p.x, p.y, p.z, heading, false);
     car.occupied = true;

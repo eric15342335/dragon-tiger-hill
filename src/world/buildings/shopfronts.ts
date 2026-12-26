@@ -8,6 +8,7 @@ import { along, clearOfStory, displayFor, displayIndex, type Front, matchFronts,
 import { addLight } from '../atmosphere/lightmap';
 import { solid } from '../colliders';
 import { groundY, roadName, roadsNear } from '../layout';
+import { driedGoods } from './dried-goods';
 import { con, fac, metal } from './facade';
 import { CAFE_SIGN, COPY_SHOP_SIGN, HORIZONTAL, signUV, NEIGHBOURS, TENANTS, VERTICAL, verticalIndex } from './signs';
 
@@ -160,6 +161,10 @@ const INVENTED = new Map([
 /** Shallow stacks against the jamb, leaving two metres between the display and the kerb. */
 function stock(k: GeometryBuilder, b: Bay, tenant: Tenant | Neighbour) {
   const { category, en, id } = tenant;
+  if (!('osm' in tenant) && (category === 'seafood' || category === 'chinese-medicine')) {
+    driedGoods(k, b.width, category, id);
+    return;
+  }
   const produce = category === 'fruit' || en === 'Wellcome' || en === 'PARKnSHOP';
   const dried = category === 'seafood';
   if (!produce && !dried && !['7-Eleven', 'Circle K', '759 Store'].includes(en)) return;
@@ -296,9 +301,14 @@ export function dressShopfronts(k: GeometryBuilder) {
       if (shops.has(b)) continue;
       const next = shops.get(row[i + 1]),
         prev = shops.get(row[i - 1]);
-      const at = available.findIndex((s) =>
-        [prev, next].every((n) => !n || displayFor(n.category) !== displayFor(s.category)),
-      );
+      const distinct = (s: Neighbour) =>
+        [prev, next].every((n) => !n || displayFor(n.category) !== displayFor(s.category));
+      const trade = i % 2 === 0 ? 'seafood' : 'chinese-medicine';
+      const market =
+        b.road === 'DVR' && b.x > 0 && i % 3 === 0
+          ? available.findIndex((s) => s.category === trade && distinct(s))
+          : -1;
+      const at = market < 0 ? available.findIndex(distinct) : market;
       if (at < 0) throw new Error('No shopfront left');
       const [neighbour] = available.splice(at, 1);
       shops.set(b, neighbour);

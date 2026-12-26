@@ -46,7 +46,7 @@ export const SPOTS = {
   liftRoof: { x: -213, y: 105.14, z: 84 },
   farm: { x: -213, y: 105.02, z: 105 },
   mtr: { x: -58, y: 56, z: -22 },
-  mtrSaiYingPun: { x: 316, y: 12.2, z: -181 },
+  mtrSaiYingPun: { x: 405, y: 7.6, z: -230 },
   mtrPier: { x: 12, y: 3.8, z: -324 },
   stone: { x: -34, y: 162, z: 384 },
   pier: { x: 62, y: 3.2, z: -332 },

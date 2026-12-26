@@ -159,10 +159,10 @@ const STORY: readonly Zone[] = [
   [-300, 8, RING],
   [-100, -51, RING],
   [160, -74, RING],
-  [154, -145, RING],
-  [330, -194, RING],
-  [330, -280, RING],
-  [150, -312, RING],
+  [178, -143, RING],
+  [273, -224, RING],
+  [275, -284, RING],
+  [188, -312, RING],
   // the rings of the flight off the roof
   [-212, 22, RING],
   [-212, -34, RING],
@@ -176,15 +176,15 @@ export const clearOfStory = (x: number, z: number) =>
 
 /** Where the side streets cut each street into blocks, measured like `Front.at`. */
 const JUNCTIONS: Partial<Record<string, readonly number[]>> = {
-  DVR: [-205, -20, 150, 330],
-  QRW: [-208, -20, 151, 330],
-  THI: [-20, 154],
-  BON: [159, 330],
-  CRW: [-205, -20, 150, 330],
+  DVR: [-205, -20, 184, 275, 362],
+  QRW: [-208, -20, 180, 273, 360],
+  THI: [-20, 178, 270],
+  BON: [174, 269, 352],
+  CRW: [-205, -20, 188, 276, 364],
   HIL: [-250, -194],
-  WES: [-250, -192, -145],
+  WES: [-282, -226, -201, -177, -143, -112],
   WAT: [-250, -194, -145],
-  CEN: [-250, -194, -145],
+  CEN: [-284, -224, -199, -173, -140, -109],
 };
 const block = ({ road, side, at }: Front) =>
   [road, side, (JUNCTIONS[road] ?? []).filter((junction) => at > junction).length].join('/');

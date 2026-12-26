@@ -114,9 +114,9 @@ const bot = await game.page.evaluateHandle(() => {
     i.y = state.back > 0 ? 1 : -clamp((want - v.speed) * 0.6, -1, 1);
   };
   const hideouts: Spot[] = [
-    { x: 330, y: 38, z: -92 },
+    { x: 269, y: 39, z: -69 },
     { x: 160, y: 41, z: -74 },
-    { x: 154, y: 24, z: -145 },
+    { x: 178, y: 24, z: -143 },
     { x: -20, y: 24, z: -145 },
     { x: -205, y: 4.4, z: -250 },
   ];

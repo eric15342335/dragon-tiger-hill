@@ -43,11 +43,11 @@ const TRADES = [
   ['茶檔', 'cha-chaan-teng'],
   ['五金', 'hardware'],
   ['餅家', 'bakery'],
-  ['海味', 'seafood'],
+  ['海味行', 'seafood'],
   ['髮廊', 'hair'],
   ['燒味', 'roast-meat'],
   ['辦館', 'general'],
-  ['藥行', 'chinese-medicine'],
+  ['參茸藥材', 'chinese-medicine'],
   ['時裝', 'clothes'],
   ['冰室', 'cha-chaan-teng'],
   ['電器', 'electronics'],
@@ -76,6 +76,12 @@ export const HORIZONTAL: SignDef[] = [
     const [bg, c, accent] = PAINT[zh || en] ?? INDEPENDENTS[id % INDEPENDENTS.length];
     return { zh: zh || en, en: zh && zh !== en ? en : '', bg, c, accent };
   }),
+  { zh: '西區警署', en: 'WESTERN POLICE STATION', c: '#ffffff', bg: '#244681' },
+  { zh: '均益大廈第一期', c: '#f7ece8', bg: '#95655e' },
+  { zh: '均益大廈第二期', c: '#f7ece8', bg: '#95655e' },
+  { zh: '均益大廈第三期', en: 'KWAN YICK BUILDING PHASE III', c: '#ffeab3', bg: '#374e60' },
+  { zh: "KING'S COLLEGE", c: '#252427', bg: '#efe8d7' },
+  { zh: '西寶城', en: 'THE WESTWOOD', c: '#fff9df', bg: '#cc906b' },
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */
@@ -100,6 +106,8 @@ export const verticalIndex = (id: number) => HANGING.indexOf(id);
 const ROOM = { fascias: 640, hanging: 144 };
 if (HORIZONTAL.length > ROOM.fascias || VERTICAL.length > ROOM.hanging) throw new Error('Sign atlas full');
 
+export const PRICES = ['魷魚 $180', '瑤柱 $220', '杞子 $60', '花旗參 $280'];
+
 const PLATES: SignDef[] = [
   { zh: '香港大學站', en: 'HKU Station', c: '#ffffff', bg: '#141c26' },
   { zh: '本部大樓', en: 'Main Building', c: '#f4ecd8', bg: '#3b1f18' },
@@ -121,14 +129,22 @@ const HEIGHT = 4096;
  * clock and 48 blades, then smaller fascias, the remaining blades and a poster.
  */
 export function signUV(
-  kind: 'v' | 'h' | 'p' | 'look' | 'clock' | 'slow' | 'poster',
+  kind: 'v' | 'h' | 'p' | 'look' | 'clock' | 'slow' | 'poster' | 'price',
   i = 0,
 ): [number, number, number, number] {
   let x = 0,
     y = 0,
     w = 0,
     h = 0;
-  if (kind === 'h') {
+  // Eight larger boards fit beside the poster below the price cards. The
+  // Westwood's two scripts share one board almost eight metres across.
+  const landmark = i - (2 + TENANTS.length + NEIGHBOURS.length);
+  if (kind === 'h' && landmark >= 0 && landmark < 8) {
+    w = 384;
+    h = 96;
+    x = 384 + (landmark % 4) * w;
+    y = 3904 + Math.floor(landmark / 4) * h;
+  } else if (kind === 'h') {
     w = i < 128 ? 256 : 128;
     h = w / 4;
     x = i < 128 ? (i % 8) * w : ((i - 128) % 16) * w;
@@ -157,6 +173,12 @@ export function signUV(
     h = 256;
     x = 1024;
     y = 1280;
+  }
+  if (kind === 'price') {
+    w = 192;
+    h = 64;
+    x = 384 + i * w;
+    y = 3840;
   }
   if (kind === 'poster') {
     w = 384;
@@ -229,6 +251,16 @@ export async function signAtlas() {
         g.drawImage(sheet, 0, s.mark * 80, 384, 80, x, y, w, h);
         return;
       }
+      if (s.zh === '西寶城') {
+        g.fillStyle = '#643d2c';
+        for (let i = 0; i < w; i += w / 35) g.fillRect(x + i, y, w / 110, h);
+        g.fillStyle = s.c;
+        g.font = `600 ${h * 0.46}px Georgia, serif`;
+        g.fillText(s.en ?? '', x + w / 2, y + h * 0.27, w * 0.96);
+        g.font = `700 ${h * 0.44}px "Chiron Hei HK", sans-serif`;
+        g.fillText('西　寶　城', x + w / 2, y + h * 0.74, w * 0.88);
+        return;
+      }
       if (s.accent && variant === 1) {
         g.strokeStyle = s.accent;
         g.lineWidth = 1.4;
@@ -253,6 +285,7 @@ export async function signAtlas() {
         g.fillText(s.en, x + w / 2, y + h * 0.83, room);
       }
     };
+    PRICES.forEach((zh, i) => board({ zh, c: '#8b1d18', bg: '#ffd269' }, rect(signUV('price', i))));
     HORIZONTAL.forEach((s, i) => board(s, rect(signUV('h', i)), false, i % 4));
     PLATES.forEach((s, i) => {
       const r = rect(signUV('p', i));

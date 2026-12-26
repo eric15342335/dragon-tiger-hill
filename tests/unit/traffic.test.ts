@@ -15,24 +15,19 @@ beforeAll(async () => {
   await Promise.all([init(), simplifierReady]);
 });
 
-it('stops a car at the Centre Street steps and only recycles it out of sight', () => {
+it('stops a car at the western end of Third Street and only recycles it out of sight', () => {
   const world = new World({ x: 0, y: 0, z: 0 });
   const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
   const camera = new PerspectiveCamera();
   const traffic = new Traffic(registry, camera, 0);
-  const last = road('THI').n - 1;
+  const last = 0;
   const edge = NET.edges().find((e) => {
     const a = NET.getEdgeAttributes(e);
     return a.road === 'THI' && a.to === last;
   });
-  if (!edge) throw new Error('Missing eastbound Third Street');
-  const s = last - 6,
-    lane = -2;
-  const { x, y, z, tx, tz } = onRoad('THI', s, lane);
-  const heading = Math.atan2(tx, tz);
-  const car = registry.spawn('taxi', x, y, z, heading, false);
-  traffic.drivers.push({ car, edge, s, dir: 1, lane, x, z, heading, v: 8, want: 9, tram: false, bell: 0 });
-  camera.position.set(x - 115, y + 3, z - 44);
+  if (!edge) throw new Error('Missing westbound Third Street');
+  const { car, x, z } = drive(traffic, registry, 'taxi', edge, 6 * STEP);
+  camera.position.set(x + 115, car.position.y + 3, z - 44);
   camera.lookAt(car.position);
   for (let i = 0; i < 300; i++) {
     traffic.update(1 / 60, camera.position, null, 0);
@@ -40,10 +35,10 @@ it('stops a car at the Centre Street steps and only recycles it out of sight', (
     registry.sync(1 / 60, camera.position);
   }
   expect(registry.has(car)).toBe(true);
-  expect(car.position.x).toBeGreaterThan(x + 5);
-  expect(car.position.x).toBeLessThanOrEqual(road('THI').x[last]);
+  expect(car.position.x).toBeLessThan(x - 5);
+  expect(car.position.x).toBeGreaterThanOrEqual(road('THI').x[last]);
   expect(car.speed).toBeLessThan(0.1);
-  camera.lookAt(x - 200, y, z - 44);
+  camera.lookAt(x + 200, car.position.y, z - 44);
   traffic.update(1 / 60, camera.position, null, 0);
   expect(registry.has(car)).toBe(false);
   world.free();

@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test';
 export const range = (page: Page) =>
   page.evaluate(() => {
     const { game } = window;
-    game.player.teleport(60, 12.4, -187, Math.PI / 2);
+    game.player.teleport(190, 7.8, -224, Math.PI / 2);
     game.rig.snap(game.player.position, Math.PI / 2);
     // an empty street, or whatever is passing may take the bullet
     game.traffic.update = () => undefined;
@@ -14,7 +14,7 @@ export const range = (page: Page) =>
     for (const w of game.crowd.walks) w.person.root.position.y -= 100;
     game.combat.give('sniper', 10);
     game.combat.draw('sniper');
-    game.gunmen.post({ x: 210, y: 12.2, z: -187 }, 1, 0.5, ['pistol'], false);
+    game.gunmen.post({ x: 340, y: 7.6, z: -224 }, 1, 0.5, ['pistol'], false);
     // standing still and upright, so that what is tried is the shot and not the chase
     Object.assign(game.gunmen.list[0], { plan: 'hold', think: Infinity });
     for (let i = 0; i < 30; i++) game.tick(1 / 30);

@@ -15,7 +15,7 @@ import places from '../references/places.json';
 import { GeometryBuilder } from '../src/core/geometry/geometry-builder';
 import { EDGE, PLACES, ROADS, roadName } from '../src/world/layout';
 import { beside } from '../src/world/streets/beside';
-import { CROSSINGS } from '../src/world/streets/junctions';
+import { CROSSINGS, JUNCTIONS } from '../src/world/streets/junctions';
 import { Manifest, toGame } from './lib/references';
 import { compareWay, type Trace } from './lib/road-coverage';
 
@@ -170,7 +170,25 @@ const totals = {
   ),
 };
 const attribution = '© OpenStreetMap contributors · ODbL 1.0 · https://www.openstreetmap.org/copyright';
+// Keep the calibration fixed. Re-fitting it after each moved junction would
+// change the coordinate system of every building and conceal local errors.
+const ids = new Map(ROADS.map((r) => [r.name, r.id]));
+ids.set('Bonham Road', 'PFL');
+const controls = map.points.map((p) => {
+  const labels = p.name.split(' and ');
+  const target = toGame(p, map);
+  const junction =
+    labels.length === 2
+      ? JUNCTIONS.find((j) => labels.every((label) => j.links.some((l) => l.road.id === ids.get(label))))
+      : undefined;
+  if (labels.length === 2 && !junction) throw new Error('No junction for ' + p.name);
+  // The two non-street anchors mark the historic entrance and battery.
+  const { x, z } = junction ?? p;
+  return { name: p.name, x, z, original: p.error, offset: Math.hypot(x - target.x, z - target.z) };
+});
 const report = {
+  controls,
+  controlRms: Math.sqrt(controls.reduce((s, c) => s + c.offset ** 2, 0) / controls.length),
   attribution,
   asOf: osm.osm3s.timestamp_osm_base,
   sha256: createHash('sha256')

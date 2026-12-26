@@ -1,4 +1,4 @@
-/** The two lift entrances and the open-sided shelter at the waterfront. */
+/** The station lift entrances and the open-sided shelter at the waterfront. */
 import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
 import { signUV } from '../buildings/signs';
 import { railing, solid } from '../colliders';
@@ -87,7 +87,7 @@ function footbridge(k: GeometryBuilder) {
 }
 
 function saiYingPun(k: GeometryBuilder) {
-  k.at(316, 14.04, -174, Math.PI, () => {
+  k.at(405, 8.46, -238, 0, () => {
     k.box(grey, 0, -2.5, 0, 13, 6.5, 9);
     k.box(terracotta, 0, 4, 0, 13, 2.4, 9);
     k.box(trim, 0, 6.4, 0, 13.15, 0.22, 9.15);
@@ -99,6 +99,21 @@ function saiYingPun(k: GeometryBuilder) {
       k.box(grey, 0, -1.5, z, 10, h, 0.4);
       solid(k, 0, -1.5, z, 10, h, 0.4);
     }
+  });
+}
+/** Bonham Road exit C, on the downhill pavement. Based on MTR's
+ * street map and OSM node 7617293457. The lift bank faces the hill. */
+function bonhamExit(k: GeometryBuilder) {
+  k.at(334, 38.16, -80, 0.095, () => {
+    k.box(grey, 0, -3.2, 0, 11.4, 9.4, 8);
+    solid(k, 0, -3.2, 0, 11.4, 9.4, 8);
+    k.box(glazing, 0, 4.08, 0, 11.65, 2.04, 8.12);
+    k.box(trim, 0, 6.2, 0, 11.8, 0.25, 8.35);
+    solid(k, 0, 6.2, 0, 11.8, 0.25, 8.35);
+    k.at(0, 0, 4, 0, () => doors(k));
+    k.at(0, 4, 4, 0, () => canopy(k, SAI_YING_PUN, 10.8, 2.5));
+    k.box(grey, 0, -1.6, 4.8, 10.8, 1.6, 1.65);
+    solid(k, 0, -1.6, 4.8, 10.8, 1.6, 1.65);
   });
 }
 /** There is no railway at the pier, but you can travel from there too. */
@@ -116,5 +131,6 @@ export function buildStations(k: GeometryBuilder) {
   liftTower(k);
   footbridge(k);
   saiYingPun(k);
+  bonhamExit(k);
   harbourfront(k);
 }

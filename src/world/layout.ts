@@ -64,7 +64,15 @@ const DEFS: RoadDef[] = [
       [-355, -250, 4.4],
       [-205, -250, 4.4],
       [0, -250, 4.4],
-      [472, -250, 4.4],
+      [88, -251, 4.4],
+      [128, -256, 4.4],
+      [150, -259, 4.4],
+      [165, -261, 4.4],
+      [184, -282, 4.4],
+      [238, -281, 4.4],
+      [275, -284, 4.4],
+      [362, -284, 4.4],
+      [472, -282, 4.4],
     ],
   },
   {
@@ -78,9 +86,15 @@ const DEFS: RoadDef[] = [
       [-472, -194, 12],
       [-300, -190, 12],
       [-100, -196, 12],
-      [100, -191, 12],
-      [300, -194, 12],
-      [472, -190, 12],
+      [20, -192, 12],
+      [60, -192, 12],
+      [85, -192, 12],
+      [125, -210, 9.5],
+      [180, -226, 7.4],
+      [273, -224, 7.4],
+      [360, -222, 7.4],
+      [405, -222, 7.4],
+      [472, -219, 7.4],
     ],
   },
   {
@@ -91,10 +105,15 @@ const DEFS: RoadDef[] = [
     walk: 3,
     lanes: 2,
     pts: [
-      [472, -100, 36],
-      [330, -92, 38],
-      [250, -88, 39.5],
-      [160, -74, 41],
+      [472, -84, 36],
+      [402, -72, 37],
+      [352, -66, 38],
+      [303, -63, 38],
+      [269, -69, 39],
+      [238, -81, 39.5],
+      [200, -80.5, 40.2],
+      [174, -69, 41],
+      [150, -66, 42],
       [60, -62, 44],
       [-60, -54, 46.5],
       [-160, -46, 48],
@@ -114,8 +133,8 @@ const DEFS: RoadDef[] = [
     walk: 2,
     lanes: 2,
     pts: [
-      [250, -88, 39.5],
-      [258, -60, 44],
+      [238, -81, 39.5],
+      [247, -60, 44],
       [262, -20, 51.5],
       [250, 40, 61],
       [215, 96, 69],
@@ -213,14 +232,14 @@ const DEFS: RoadDef[] = [
     walk: 2.6,
     lanes: 2,
     pts: [
-      [150, -312, 3.6],
-      [150, -250, 4.4],
-      [151, -192, 12],
-      [152, -183, 12.2],
-      [154, -153, 23.5],
-      [154, -137, 24.6],
-      [158, -87, 40.5],
-      [159, -75, 41],
+      [188, -312, 3.6],
+      [184, -282, 4.4],
+      [180, -226, 7.4],
+      [180, -201, 11],
+      [179, -177, 17],
+      [178, -143, 24],
+      [176, -112, 32],
+      [174, -69, 41],
     ],
   },
   {
@@ -231,14 +250,14 @@ const DEFS: RoadDef[] = [
     walk: 2.6,
     lanes: 2,
     pts: [
-      [330, -312, 3.6],
-      [330, -250, 4.4],
-      [330, -194, 12],
-      [330, -185, 12.2],
-      [331, -153, 23.5],
-      [331, -137, 24.5],
-      [331, -101, 37.4],
-      [330, -92, 38],
+      [276, -312, 3.6],
+      [275, -284, 4.4],
+      [273, -224, 7.4],
+      [272, -199, 11],
+      [271, -173, 17],
+      [270, -140, 24],
+      [268, -109, 32],
+      [269, -69, 39],
     ],
   },
   {
@@ -252,9 +271,68 @@ const DEFS: RoadDef[] = [
       [-100, -146, 24],
       [-20, -145, 24],
       [65, -145, 24],
-      [154, -145, 24],
-      [240, -147, 24],
-      [331, -145, 24],
+      [178, -143, 24],
+      [270, -140, 24],
+      [356, -138, 24],
+    ],
+  },
+  {
+    id: 'EAS',
+    name: 'Eastern Street',
+    zh: '東邊街',
+    hw: 4,
+    walk: 2.4,
+    lanes: 2,
+    pts: [
+      [364, -312, 3.6],
+      [362, -284, 4.4],
+      [360, -222, 7.4],
+      [359, -195, 11],
+      [358, -171, 17],
+      [356, -138, 24],
+      [354, -105, 32],
+      [352, -66, 38],
+    ],
+  },
+  {
+    id: 'FIR',
+    name: 'First Street',
+    zh: '第一街',
+    hw: 3.2,
+    walk: 1.8,
+    lanes: 2,
+    pts: [
+      [180, -201, 11],
+      [272, -199, 11],
+      [359, -195, 11],
+    ],
+  },
+  {
+    id: 'SEC',
+    name: 'Second Street',
+    zh: '第二街',
+    hw: 3.2,
+    walk: 1.8,
+    lanes: 2,
+    pts: [
+      [179, -177, 17],
+      [271, -173, 17],
+      [358, -171, 17],
+    ],
+  },
+  {
+    id: 'HIG',
+    name: 'High Street',
+    zh: '高街',
+    hw: 3.5,
+    walk: 2,
+    lanes: 2,
+    pts: [
+      [176, -112, 32],
+      [268, -109, 32],
+      [354, -105, 32],
+      [420, -102, 32],
+      [472, -102, 32],
     ],
   },
   {
@@ -274,6 +352,24 @@ const DEFS: RoadDef[] = [
       [-443, -110, 27],
       [-448, -63, 36],
       [-472, -20, 43],
+    ],
+  },
+  {
+    id: 'BEL',
+    name: "Belcher's Street",
+    zh: '卑路乍街',
+    hw: 4,
+    walk: 2.6,
+    lanes: 2,
+    pts: [
+      [-300, -190, 12],
+      [-310, -165, 15],
+      [-316, -150, 15],
+      [-322, -135, 15],
+      [-331, -114, 20],
+      [-355, -80, 27],
+      [-390, -51, 37],
+      [-414, -50, 40],
     ],
   },
   {
@@ -320,6 +416,8 @@ export interface Road extends RoadDef {
   len: number;
   index: number;
 }
+/** Queen's Road West is the last junction cars can use on Centre Street. */
+export const CENTRE_MARKET = -224;
 export const STEP = 2;
 /** One continuous alignment for the chase. The street name changes at Water Street. */
 export function roadName(r: Road, i: number) {
@@ -484,7 +582,19 @@ export function safeStreet(x: number, z: number) {
   return { x: r.x[j] + tz * 2, y: r.y[j], z: r.z[j] - tx * 2, heading: Math.atan2(tx, tz) };
 }
 
-const RANK: Record<string, number> = { CRW: 9, DVR: 9, QRW: 8, PFL: 8, UD: 5, THI: 3, EGD: 1, HAT: 1 };
+const RANK: Record<string, number> = {
+  CRW: 9,
+  DVR: 9,
+  QRW: 8,
+  PFL: 8,
+  UD: 5,
+  THI: 3,
+  FIR: 3,
+  SEC: 3,
+  HIG: 3,
+  EGD: 1,
+  HAT: 1,
+};
 /** Whether one road runs straight on where the two cross, leaving the other to give way. */
 export const outranks = (a: Road, b: Road) => {
   const [p, q] = [RANK[a.id] ?? 2, RANK[b.id] ?? 2];
@@ -495,11 +605,38 @@ const EASE = 11;
 /** Brings every side street level with the busier road it crosses, across that road's full width. */
 function settle(r: Road) {
   const gap = Array.from({ length: r.n }, (_, i): number | null => {
-    const main = roadsNear(r.x[i], r.z[i], 18).find(
-      (n) => n.road !== r && outranks(n.road, r) && n.d < n.road.hw + n.road.walk + 1 && Math.abs(n.y - r.y[i]) < 3.4,
-    );
+    const main = roadsNear(r.x[i], r.z[i], 18).find((n) => {
+      if (n.road === r || !outranks(n.road, r) || Math.abs(n.y - r.y[i]) >= 4.5) return false;
+      // On a diagonal approach the outer pavement reaches the main road first.
+      const dot = n.road.tx[n.i] * r.tx[i] + n.road.tz[n.i] * r.tz[i];
+      return n.d < n.road.hw + n.road.walk + 1.5 + Math.abs(dot) * (r.hw + r.walk);
+    });
     return main ? main.y - r.y[i] : null;
   });
+  // At the head of a T, the full width of the through road must meet a level stop line.
+  for (const end of [0, r.n - 1]) {
+    const crossing = roadsNear(r.x[end], r.z[end], 4.2).find(
+      (n) => n.road !== r && n.i > 2 && n.i < n.road.n - 3 && outranks(r, n.road) && Math.abs(n.y - r.y[end]) < 2.6,
+    );
+    if (!crossing) continue;
+    const reach = Math.ceil((crossing.road.hw + crossing.road.walk) / STEP);
+    for (let d = 0; d <= reach && d < r.n; d++) {
+      const i = end === 0 ? d : end - d;
+      if (gap[i] === null) gap[i] = r.y[end] - r.y[i];
+    }
+  }
+  // If two easements meet, join the two landings directly. Averaging
+  // two offsets otherwise leaves a sharp lip at both ends of short blocks.
+  let prev = -1;
+  for (let i = 0; i < gap.length; i++) {
+    if (gap[i] === null) continue;
+    if (prev >= 0 && i - prev <= EASE * 2) {
+      const a = r.y[prev] + (gap[prev] ?? 0),
+        b = r.y[i] + (gap[i] ?? 0);
+      for (let j = prev + 1; j < i; j++) gap[j] = lerp(a, b, (j - prev) / (i - prev)) - r.y[j];
+    }
+    prev = i;
+  }
   for (let i = 0; i < r.n; i++) {
     const own = gap[i];
     if (own !== null) {
@@ -533,6 +670,9 @@ export interface Pad {
   name: string;
 }
 export const PADS: Pad[] = [
+  { name: 'kings', x0: 128, x1: 167, z0: -88, z1: -78, y: 41.25 },
+  { name: 'ki-ling', x0: 220, x1: 234, z0: -267, z1: -242, y: 5.64 },
+  { name: 'westwood', x0: -314, x1: -295, z0: -162, z1: -134, y: 15 },
   { name: 'main', x0: 46, x1: 194, z0: -44, z1: 50, y: 55 },
   { name: 'street', x0: -130, x1: 47, z0: -33, z1: 66, y: 56 },
   { name: 'haking', x0: -232, x1: -129, z0: -4, z1: 53, y: 56 },
@@ -565,16 +705,48 @@ const PROFILE: [number, number][] = [
   [460, 200],
 ];
 const noise = createNoise2D(rng(1911));
+// Terrace heights along the Sai Ying Pun ladder. Track the bases of buildings on each cross street.
+const LADDER: [number, number][] = [
+  [-342, 3],
+  [-312, 3.6],
+  [-284, 4.4],
+  [-224, 7.4],
+  [-199, 11],
+  [-173, 17],
+  [-140, 24],
+  [-109, 32],
+  [-69, 39],
+  [-30, 50],
+];
+function section(z: number, profile: [number, number][]) {
+  let i = 0;
+  while (i < profile.length - 2 && z > profile[i + 1][0]) i++;
+  const [a, h] = profile[i],
+    [b, k] = profile[i + 1];
+  return lerp(h, k, clamp((z - a) / (b - a)));
+}
+const BELCHER_BANK: [number, number][] = [
+  [-180, 13],
+  [-150, 15.5],
+  [-135, 16],
+  [-114, 20.5],
+  [-80, 27.5],
+  [-50, 37],
+  [-40, 40],
+];
 function baseHeight(x: number, z: number) {
-  let k = 0;
-  while (k < PROFILE.length - 2 && z > PROFILE[k + 1][0]) k++;
-  const [a, ha] = PROFILE[k],
-    [b, hb] = PROFILE[k + 1];
-  let h = lerp(ha, hb, clamp((z - a) / (b - a)));
+  let h = lerp(section(z, PROFILE), section(z, LADDER), smooth(78, 180, x) * smooth(-30, -68, z));
   const up = smooth(120, 260, z);
   h += up * (noise(x * 0.009, z * 0.009) * 13 + noise(x * 0.03, z * 0.03) * 3.2);
   h -= up * 26 * smooth(200, 480, Math.abs(x - 40)); // the spur falls away east and west
   h -= smooth(-280, -480, x) * smooth(-150, 40, z) * 9;
+  // Ease the bank beside Belcher's Street down to its surveyed approach.
+  // The old north-south profile otherwise leaves an eight metre drop at the kerb.
+  if (x < -285 && x > -428 && z < -40 && z > -180) {
+    const bank = section(z, BELCHER_BANK);
+    const weight = smooth(-285, -313, x) * smooth(-428, -380, x) * smooth(-40, -65, z) * smooth(-180, -150, z);
+    h = lerp(h, bank, weight);
+  }
   // the western flank runs down to Pok Fu Lam Road, which would otherwise lie in a trench fifty metres deep
   const flank = 57 + (z - 140) * 0.04 + Math.max(0, x + 345) * 0.6;
   if (h > flank) h = lerp(h, flank, smooth(60, 150, z));
@@ -669,6 +841,10 @@ export const PLACES: Place[] = [
   { id: 'battery', name: 'Pinewood Battery', zh: '松林炮台', x: -50, z: 368, r: 52 },
   { id: 'lfs', name: 'Lung Fu Shan', zh: '龍虎山', x: 90, z: 270, r: 150 },
   { id: 'pier', name: 'Western Cargo Pier', zh: '西環貨運碼頭', x: 40, z: -334, r: 90 },
+  { id: 'kings', name: "King's College", zh: '英皇書院', x: 148, z: -97, r: 34 },
+  { id: 'kwan-yick-iii', name: 'Kwan Yick Building Phase III', zh: '均益大廈第三期', x: 145.5, z: -285.4, r: 34 },
+  { id: 'westwood', name: 'The Westwood', zh: '西寶城', x: -307, z: -148, r: 32 },
+  { id: 'ki-ling', name: "Ki Ling Lane Children's Playground", zh: '奇靈里兒童遊樂場', x: 227, z: -256, r: 13 },
   { id: 'syp', name: 'Sai Ying Pun', zh: '西營盤', x: 240, z: -200, r: 130 },
   { id: 'stt', name: 'Shek Tong Tsui', zh: '石塘咀', x: -230, z: -220, r: 190 },
 ];

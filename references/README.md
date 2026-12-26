@@ -42,6 +42,10 @@ Photos come from Wikimedia Commons at up to 1920 pixels, because Wikimedia block
 
 The game is in metres, x to the east, z to the south (north is negative z), y up.
 
+The fifteen points in `map.points` retain the original calibration. Use `bun scripts/road-coverage.ts` to evaluate the current junctions on that grid. See `controls` and `controlRms` in `reports/road-coverage.json`. The Main Building and Pinewood Battery anchors remain fixed.
+
+Run `bun scripts/bake-blocks.ts` after moving a road, terrace or reserved building. It fits compact blocks to residual plots and writes the excluded survey IDs and reasons to `reports/block-exclusions.json`. Run `bun scripts/outline-coverage.ts` next for the per-outline inventory. The extent, simplification tolerances and gaps matter. A collision with a reservation is a reason to flag a plot for review, not proof that its building exists.
+
 The game is a compressed cross-section and not a scale map. Buildings are about life size, but the distances between them are shorter, and by different amounts. No single conversion fits. `map` holds the best one made of a shift, a turn and one scale, by least squares over 15 points: 13 street corners, the Main Building and Pinewood Battery.
 
 | Value             | Result                                                                                     |

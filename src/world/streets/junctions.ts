@@ -1,6 +1,6 @@
 /** Where streets meet, worked out from the survey. Pure, so that rules about who may be where can be tested. */
 import type { Road } from '../layout';
-import { ROADS, roadsNear, STEP } from '../layout';
+import { CENTRE_MARKET, ROADS, roadsNear, STEP } from '../layout';
 
 export interface Junction {
   x: number;
@@ -56,7 +56,7 @@ const arms = JUNCTIONS.flatMap((j) =>
       const c = i + dir * Math.round(reach / STEP);
       const painted =
         !(r.elevated || r.hill || r.id === 'EGD') &&
-        !(r.id === 'CEN' && r.z[c] > -194) &&
+        !(r.id === 'CEN' && r.z[c] > CENTRE_MARKET) &&
         c >= 3 &&
         c <= r.n - 4 &&
         !j.links.some((l) => l.road.elevated);
