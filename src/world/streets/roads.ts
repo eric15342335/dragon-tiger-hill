@@ -260,7 +260,8 @@ const needsAccess = ([x, , z]: V3) =>
   (x > 235 && x < 249 && z > -181 && z < -177) || // B2 station lifts and steps on Second Street
   (x > 278 && x < 294 && z > -169 && z < -165) || // Sai Ying Pun Market frontage on Second Street
   (x > 233 && x < 244 && z > -136 && z < -132) || // path behind Third Street
-  (x > 128 && x < 168 && z > -62 && z < -49); // King's College
+  (x > 128 && x < 168 && z > -62 && z < -49) || // King's College
+  (x > 142 && x < 192 && z > -46 && z < -27); // Western Barracks and Chinese Rhenish Church
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
 export function roadsideBanks(r: Road, s: number) {
   const e = verge(r) + 0.3;
@@ -276,7 +277,18 @@ export function roadsideBanks(r: Road, s: number) {
     };
     return Math.max(probe(e + 6), probe(e + 3));
   });
-  return banks(rise);
+  const result = banks(rise);
+  if (r.id === 'PFL' && s < 0) {
+    // Keep the Tang Chi Ngong terrace wall full height up to Western Barracks' west cheek wall,
+    // instead of tapering across the closed gate recess.
+    for (let i = 0; i < result.length; i++) {
+      const p = at(r, i, s * e);
+      const cur = result[i];
+      if (p[0] > 118 && p[0] <= 142 && cur?.kind === 'wall')
+        result[i] = { kind: 'wall', height: Math.max(cur.height, 55.5 - r.y[i]) };
+    }
+  }
+  return result;
 }
 
 // Tang Chi Ngong's gate at x132 lost its two flanking banyans in

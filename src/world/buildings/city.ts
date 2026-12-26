@@ -19,9 +19,11 @@ import { kiLingLane } from './ki-ling-lane';
 import { kingsCollege } from './kings-college';
 import { kwanYick } from './kwan-yick';
 import { kwanYickOne, kwanYickTwo } from './kwan-yick-west';
+import { rhenishChurch } from './rhenish-church';
 import { marketStation } from './sai-ying-pun';
 import { bays, dressShopfronts, homeless, placeCopyShop, shopDistrict, shopfront, verticalSign } from './shopfronts';
 import { CAFE_SIGN } from './signs';
+import { westernBarracks } from './western-barracks';
 import { westernPoliceStation } from './western-police-station';
 import { westwood } from './westwood';
 import { yipCheong } from './yip-cheong';
@@ -64,6 +66,7 @@ reserve(395, 415, -246, -228);
 reserve(139, 174, -248, -223);
 reserve(326, 342, -87, -75);
 reserve(126, 172, -95, -52);
+reserve(141, 193, -39, -3);
 reserve(121, 170, -301, -267);
 reserve(-239, -176, -233, -186);
 reserve(-26, 38, -298, -258);
@@ -554,6 +557,8 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
   ]);
   k.at(148, 41, -73, 0, () => kingsCollege(k));
   FOOTPRINTS.push({ x: 148, z: -73, ry: 0, w: 38, d: 34, h: 25, surveyId: '3249416152T20050430' });
+  westernBarracks(k, FOOTPRINTS);
+  rhenishChurch(k, FOOTPRINTS);
   // The station entrance faces the tramway. Its return runs up Western
   // Street, between the sloping footway and the Queen's Road pavement.
   k.at(162.5, 4.4 + KERB, -238.3, Math.PI + 0.18, () => {

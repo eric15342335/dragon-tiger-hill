@@ -177,6 +177,9 @@ function plant(density: number) {
     const z = pfl.z[i] + pfl.tx[i] * -o;
     if (x < 215 && x > -320 && roadsNear(x, z, 14).every((n) => n.road === pfl || n.d > verge(n.road) + 3)) {
       const edge = bonhamFig(pfl, i, uphill[i]);
+      const bx = edge ? edge[0] : x;
+      const bz = edge ? edge[2] : z;
+      if (bx > 142 && bx < 196 && bz > -48 && bz < -18) continue;
       if (edge) put('banyan', edge[0], edge[2], 0.92, edge[1]);
       else put('banyan', x, z, 0.8);
     }
@@ -189,7 +192,7 @@ function plant(density: number) {
     [-39, 98, 0.85],
     [38, 78, 0.8],
     [48, 113, 0.84],
-    [158, -8, 0.75],
+    [158, 8, 0.75],
     [158, 30, 0.8],
     [-124, 62, 0.8],
     [186, 42, 0.8],
@@ -214,6 +217,8 @@ function plant(density: number) {
     ({ x, z }) =>
       !(x > 220 && x < 234 && z > -271 && z < -242) &&
       !(x > 158 && x < 168 && z > -62 && z < -53) &&
+      !(x > 141 && x < 169 && z > -30 && z < -3) &&
+      !(x > 168 && x < 194 && z > -39 && z < -8) &&
       !(x > -157 && x < -55 && z > 7 && z < 43) &&
       !(x > -67 && x < 67 && z > 42 && z < 79) &&
       !(x > 43 && x < 111 && z > 102 && z < 112) &&

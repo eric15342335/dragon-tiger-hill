@@ -128,6 +128,9 @@ export const HORIZONTAL: SignDef[] = [
   { zh: '第二街', en: 'Second Street', c: '#111', bg: '#f3f3ee' },
   { zh: '第三街', en: 'Third Street', c: '#111', bg: '#f3f3ee' },
   { zh: '高街', en: 'High Street', c: '#111', bg: '#f3f3ee' },
+  { zh: '西區軍營', en: 'WESTERN BARRACKS', c: '#fff6e0', bg: '#263830' },
+  { zh: '禮賢會堂', c: '#f2d272', bg: '#182538' },
+  { zh: '禮賢會香港堂', en: 'CHINESE RHENISH CHURCH', c: '#f2d272', bg: '#5a2120' },
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */

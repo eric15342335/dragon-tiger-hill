@@ -2854,6 +2854,87 @@
       "source": "src/world/buildings/kings-college.ts#kingsCollege"
     },
     {
+      "id": "western-barracks",
+      "name": "Western Barracks",
+      "zh": "西區軍營",
+      "lat": 22.2838,
+      "lon": 114.14034,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_ML_%E5%8D%8A%E5%B1%B1_Mid-level_%E8%88%AC%E5%92%B8%E9%81%93_63_Bonham_Road_Mansion_FV_7B_%E9%87%87%E6%96%87%E8%BB%92_Bonham_Mansion_view_88_Bonham_Towers_January_2016_DSC_01.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/HK_ML_%E5%8D%8A%E5%B1%B1_Mid-level_%E8%88%AC%E5%92%B8%E9%81%93_63_Bonham_Road_Mansion_FV_7B_%E9%87%87%E6%96%87%E8%BB%92_Bonham_Mansion_view_88_Bonham_Towers_January_2016_DSC_01.jpg/960px-HK_ML_%E5%8D%8A%E5%B1%B1_Mid-level_%E8%88%AC%E5%92%B8%E9%81%93_63_Bonham_Road_Mansion_FV_7B_%E9%87%87%E6%96%87%E8%BB%92_Bonham_Mansion_view_88_Bonham_Towers_January_2016_DSC_01.jpg",
+          "kind": "photo",
+          "author": "HUONGCH RAITAOW woo",
+          "licence": "CC BY-SA 4.0",
+          "date": "2016-01",
+          "side": "Full tower and podium from opposite Bonham Road",
+          "use": "24-storey L-shaped white-and-green tower on 2-storey white carpark podium with diagonal ramp vents",
+          "used": true,
+          "checked": true,
+          "evidence": "src/world/buildings/western-barracks.ts#westernBarracks"
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_Mid-levels_%E8%88%AC%E5%92%B8%E9%81%93_88_Bonham_Road_tree_%E8%88%AC%E5%92%B8%E9%96%A3_Bonham_Towers_March-2012_Ip4.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/HK_Mid-levels_%E8%88%AC%E5%92%B8%E9%81%93_88_Bonham_Road_tree_%E8%88%AC%E5%92%B8%E9%96%A3_Bonham_Towers_March-2012_Ip4.jpg/960px-HK_Mid-levels_%E8%88%AC%E5%92%B8%E9%81%93_88_Bonham_Road_tree_%E8%88%AC%E5%92%B8%E9%96%A3_Bonham_Towers_March-2012_Ip4.jpg",
+          "kind": "photo",
+          "author": "Tom Cravise",
+          "licence": "CC BY-SA 3.0",
+          "date": "2012-03",
+          "side": "Street level along Bonham Road",
+          "use": "Podium gate, white concrete grid and coral-red balcony slab edges",
+          "used": true,
+          "checked": true,
+          "evidence": "src/world/buildings/western-barracks.ts#podium"
+        }
+      ],
+      "game": {
+        "x": 155,
+        "z": -18,
+        "from": [152, -40]
+      },
+      "source": "src/world/buildings/western-barracks.ts#westernBarracks"
+    },
+    {
+      "id": "chinese-rhenish-church",
+      "name": "Chinese Rhenish Church Hong Kong",
+      "zh": "禮賢會香港堂",
+      "lat": 22.2838,
+      "lon": 114.1407,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Chinese_Rhenish_Church_Bonham_Road.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Chinese_Rhenish_Church_Bonham_Road.jpg/960px-Chinese_Rhenish_Church_Bonham_Road.jpg",
+          "kind": "photo",
+          "author": "Wikimedia Commons contributor",
+          "licence": "CC BY-SA 3.0",
+          "side": "Front facade from Bonham Road",
+          "use": "Pinkish-tan brick, cream plaster buttresses, Gothic pointed-arch portico, bellcote, stained glass and plaque",
+          "used": true,
+          "checked": true,
+          "evidence": "src/world/buildings/rhenish-church.ts#rhenishChurch"
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_ML_%E5%8D%8A%E5%B1%B1_Mid-level_%E8%88%AC%E5%92%B8%E9%81%93_63_Bonham_Road_Mansion_FV_7B_%E9%87%87%E6%96%87%E8%BB%92_Bonham_Mansion_view_88_Bonham_Towers_n_Rhenish_church_January_2016_DSC_06.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/HK_ML_%E5%8D%8A%E5%B1%B1_Mid-level_%E8%88%AC%E5%92%B8%E9%81%93_63_Bonham_Road_Mansion_FV_7B_%E9%87%87%E6%96%87%E8%BB%92_Bonham_Mansion_view_88_Bonham_Towers_n_Rhenish_church_January_2016_DSC_06.jpg/960px-HK_ML_%E5%8D%8A%E5%B1%B1_Mid-level_%E8%88%AC%E5%92%B8%E9%81%93_63_Bonham_Road_Mansion_FV_7B_%E9%87%87%E6%96%87%E8%BB%92_Bonham_Mansion_view_88_Bonham_Towers_n_Rhenish_church_January_2016_DSC_06.jpg",
+          "kind": "photo",
+          "author": "HUONGCH RAITAOW woo",
+          "licence": "CC BY-SA 4.0",
+          "date": "2016-01",
+          "side": "Elevated view showing red gable roof and spatial relation to 88 Bonham Road",
+          "use": "Crimson-red gable roof, side crenellated parapet and forecourt layout",
+          "used": true,
+          "checked": true,
+          "evidence": "src/world/buildings/rhenish-church.ts#naveAndRoof"
+        }
+      ],
+      "game": {
+        "x": 179,
+        "z": -24,
+        "from": [173, -44]
+      },
+      "source": "src/world/buildings/rhenish-church.ts#rhenishChurch"
+    },
+    {
       "id": "western-police-station",
       "name": "Western Police Station",
       "zh": "西區警署",
