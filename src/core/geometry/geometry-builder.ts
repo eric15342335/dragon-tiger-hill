@@ -296,8 +296,8 @@ export class GeometryBuilder {
         const id = `${bucket}|${size}|${at(0)}|${at(2)}`;
         let b = batches.get(id);
         if (!b) batches.set(id, (b = { bucket, size, parts: new Map() }));
-        const part = b.parts.get(mat + key) ?? { mat, g, tris: [] };
-        b.parts.set(mat + key, part);
+        let part = b.parts.get(key);
+        if (!part) b.parts.set(key, (part = { mat, g, tris: [] }));
         part.tris.push(g.idx[t], g.idx[t + 1], g.idx[t + 2]);
       }
     }
