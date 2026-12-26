@@ -659,6 +659,16 @@ export interface Place {
   r: number;
 }
 export const PLACES: Place[] = [
+  // The small labels follow the entrance terraces rather than the roofs.
+  { id: 'eliot', name: 'Eliot Hall', zh: '儀禮堂', x: 216, z: 115, r: 12 },
+  { id: 'may', name: 'May Hall', zh: '梅堂', x: 221, z: 132, r: 12 },
+  { id: 'lodge', name: 'University Lodge', zh: '大學道一號', x: 179, z: 137, r: 13 },
+  { id: 'tang', name: 'Tang Chi Ngong Building', zh: '鄧志昂樓', x: 244, z: -6, r: 13 },
+  { id: 'run-run', name: 'Run Run Shaw Building', zh: '邵逸夫樓', x: 95, z: 113, r: 14 },
+  { id: 'runme', name: 'Runme Shaw Building', zh: '邵仁枚樓', x: 130, z: 113, r: 14 },
+  { id: 'shaw', name: 'Shaw Podium', zh: '邵逸夫平台', x: 112.5, z: 107, r: 13 },
+  { id: 'starr', name: 'Starr Hall', zh: '施德堂', x: -303, z: -16, r: 13 },
+  { id: 'lady-ho-tung', name: 'Lady Ho Tung Hall', zh: '何東夫人紀念堂', x: -273, z: -30, r: 13 },
   { id: 'main', name: 'Main Building', zh: '本部大樓', x: 98, z: 5, r: 48 },
   { id: 'hhy', name: 'Hung Hing Ying Building', zh: '孔慶熒樓', x: 98, z: -48, r: 22 },
   { id: 'museum', name: 'University Museum', zh: '美術博物館', x: 206, z: 17, r: 24 },

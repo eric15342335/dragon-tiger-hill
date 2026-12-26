@@ -2,6 +2,10 @@
 
 The pictures behind the title, in `src/ui/title/`, are frames of this game posed and graded by `bun run title-art`. They carry the licences of what they show.
 
+## University hillside
+
+The eight campus exteriors in `src/world/buildings/campus-hillside.ts` and their nameplates were drawn for this game. Footprints and heights use [Lands Department data](https://data.gov.hk/en/terms-and-conditions), © The Government of the Hong Kong Special Administrative Region. HKU describes the [Shaw Podium](https://www.giving.hku.hk/zh/named-building/the-shaws-buildings), [Starr Hall](https://www.starr.hku.hk/hall-history/) and [Lady Ho Tung Hall](https://www.lhth.hku.hk/hall-life/). The Antiquities and Monuments Office records the [Old Halls](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_120/index.html) and [Tang Chi Ngong Building](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_58/index.html). The comparison photographs and individual credits are listed in [the survey](references/places.json). No photographs are embedded in these models.
+
 ## Western District survey
 
 The streets, track alignments and shop locations use data from © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The derived address and frontage data in `references/research/shops/` and `src/assets/shops.json` keep this licence. Run `bun run shops` to rebuild from the recorded survey. Hours are condensed for the game and estimated by category where missing. Place names and business names are used for identification. Their owners have no involvement in the story.

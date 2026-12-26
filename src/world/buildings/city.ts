@@ -49,6 +49,14 @@ for (const r of ROADS) {
 for (const p of PADS) reserve(p.x0 - 3, p.x1 + 3, p.z0 - 3, p.z1 + 3);
 reserve(-520, 520, -342, -322);
 reserve(-72, -49, -80, -64);
+// HKU residences below Pok Fu Lam Road. Reserve their approaches too.
+reserve(-311, -291, -42, -12);
+reserve(-280, -262, -56, -26);
+// Keep new planting off the Shaw stairs, Lodge, Old Halls and School of Chinese.
+reserve(79, 147, 97, 128);
+reserve(166, 200, 127, 159);
+reserve(197, 245, 107, 153);
+reserve(234, 252, -14, 14);
 reserve(306, 324, -185, -164);
 reserve(-359, -242, -296, -261);
 // Clear the full gliding corridor, including the outer edges of the rings.
