@@ -9,7 +9,7 @@ export const GUNS = {
     interval: 0.2,
     magazine: 12,
     reload: 1.35,
-    spread: 0.012,
+    spread: 0.015,
     range: 90,
     auto: false,
     bloom: 0.3,
