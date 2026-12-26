@@ -162,7 +162,6 @@ export class Game {
   private bolted = 0;
   /** Seconds until another knock counts as a crash of its own. */
   private dazed = 0;
-  private saved = 0;
   private lift = 0;
   private fadeAt = 0;
   private afterFade: (() => void) | null = null;
@@ -580,7 +579,7 @@ export class Game {
     keepRecords();
     const { settings, save } = useStore.getState();
     this.audio.levels(settings.music, settings.effects);
-    state.set(Vitals, { health: 100, arrest: 0, cash: save.cash });
+    state.set(Vitals, { health: 100, arrest: 0 });
     this.combat.arms = UNARMED;
     for (const t of this.tigers) t.mesh.visible = !save.tigers.includes(t.index);
     for (const gun of save.guns) this.combat.give(gun, restock(save, gun));
@@ -1770,12 +1769,6 @@ export class Game {
     const here = place && place.r < 80 ? place : near ? roadName(near.road, near.i) : place;
     if (here && here.id !== state.get(Whereabouts)?.id)
       state.set(Whereabouts, { id: here.id, name: here.name, zh: here.zh });
-    this.saved += dt;
-    if (this.saved > 1) {
-      this.saved = 0;
-      const nextCash = { cash: useStore.getState().save.cash };
-      if (!unchanged(state.get(Vitals), nextCash)) state.set(Vitals, nextCash);
-    }
     this.gpsTimer -= dt;
     if (this.gpsTimer < 0) {
       this.gpsTimer = 1.2;

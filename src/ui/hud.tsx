@@ -62,7 +62,7 @@ export function Goal() {
 }
 
 export function Wallet() {
-  const cash = useTrait(world, Vitals)?.cash ?? 0;
+  const cash = useStore((s) => s.save.cash);
   const minutes = useTrait(world, Clock)?.minutes ?? 0;
   return (
     <p className="over flex justify-end gap-4 text-xl font-bold max-[380px]:gap-2 max-[380px]:text-base max-[340px]:flex-col max-[340px]:items-end max-[340px]:gap-0 max-[340px]:leading-none">
