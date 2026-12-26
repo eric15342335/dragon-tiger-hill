@@ -100,7 +100,8 @@ export class Player {
     this.kcc.enableSnapToGround(0.45);
     this.kcc.setMaxSlopeClimbAngle(0.95);
     this.kcc.setApplyImpulsesToDynamicBodies(true);
-    this.kcc.setCharacterMass(75);
+    // how hard you push, not what you weigh: this sends a bin flying, and shifts a car by a hand's breadth
+    this.kcc.setCharacterMass(3);
   }
   private passenger = false;
   /** What the player is at the wheel of, and answers for. A passenger on a tram drives nothing. */

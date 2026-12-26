@@ -288,6 +288,42 @@ test('a car at walking pace pushes people aside and hurts nobody', async ({ page
   expect(seen.inside).toBeLessThan(10);
 });
 
+test('nobody can push a car, a minibus or a tram along the road', async ({ page, play }) => {
+  await forecourt(page, play);
+  const moved = await page.evaluate(() => {
+    const { game } = window;
+    const { input, player, rig, vehicleRegistry } = game;
+    const read = input.read.bind(input);
+    let running = false;
+    input.read = (riding) => {
+      const intent = read(riding);
+      if (running) {
+        intent.y = -1;
+        intent.held.sprint = true;
+      }
+      return intent;
+    };
+    const run = (seconds: number) => {
+      for (let i = 0; i < seconds * 30; i++) game.tick(1 / 30);
+    };
+    return (['taxi', 'coupe', 'minibus', 'tram'] as const).map((kind) => {
+      running = false;
+      player.teleport(60, 55.3, -38, 0);
+      const car = vehicleRegistry.spawn(kind, 98, 55.6, -40, 0, true);
+      run(1.5);
+      const { x, z } = car.position;
+      player.teleport(x, 55.3, z - car.model.half[2] - 0.8, 0);
+      rig.snap(player.position, 0);
+      running = true;
+      run(4);
+      const far = Math.hypot(car.position.x - x, car.position.z - z);
+      vehicleRegistry.remove(car);
+      return far;
+    });
+  });
+  for (const far of moved) expect(far).toBeLessThan(0.5);
+});
+
 test('an officer is knocked over and gets up again', async ({ page, play }) => {
   await forecourt(page, play);
   const seen = await drive(page, 'officer', 8);
