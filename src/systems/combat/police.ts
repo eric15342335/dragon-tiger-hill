@@ -205,13 +205,20 @@ export class Police {
     return eye.distanceTo(to) <= range && this.ballistics.clear(eye, to, 0.3, own);
   }
 
+  /** Somewhere out of your view to come from. Between large buildings most places are inside one of them. */
+  private approach(p: Vector3): Spot | null {
+    for (let tries = 0; tries < 8; tries++) {
+      const a = this.r.range(0, 6.28);
+      const d = this.r.range(24, 40);
+      const at = this.navigation.stand({ x: p.x + Math.sin(a) * d, y: p.y, z: p.z + Math.cos(a) * d });
+      if (at && !this.watched(new Vector3().copy(at)) && this.navigation.reaches(at, p)) return at;
+    }
+    return null;
+  }
   private addGuard(p: Vector3) {
-    const a = this.r.range(0, 6.28);
-    const d = this.r.range(24, 40);
-    const near = { x: p.x + Math.sin(a) * d, y: p.y, z: p.z + Math.cos(a) * d };
-    const at = this.navigation.stand(near);
+    const at = this.approach(p);
     const flyweight = this.flyweights.get(this.r.pick(OFFICERS));
-    if (!flyweight || !at || this.watched(new Vector3().copy(at)) || !this.navigation.reaches(at, p)) return;
+    if (!flyweight || !at) return;
     const agent = this.navigation.enter(at, 5.9, 0.36);
     if (!agent) return;
     const person = new Person(flyweight);
@@ -220,7 +227,7 @@ export class Police {
     this.guards.push({
       person,
       agent,
-      heading: a + Math.PI,
+      heading: Math.atan2(p.x - at.x, p.z - at.z),
       sees: false,
       down: 0,
       dead: -1,
