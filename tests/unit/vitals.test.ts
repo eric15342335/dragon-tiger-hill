@@ -5,13 +5,20 @@ import { absorb, ARMOUR, mend, MENDS } from '../../src/logic/vitals';
 describe('health', () => {
   it('comes back by itself up to the limit and no further', () => {
     expect(mend(40, 8, 1, false)).toBeCloseTo(43.6);
-    expect(mend(MENDS - 1, 8, 1, false)).toBe(MENDS);
+    expect(mend(MENDS - 0.1, 8, 1, false)).toBe(MENDS);
     expect(mend(MENDS, 8, 1, false)).toBe(MENDS);
   });
   it('waits after a wound, and twice as long while the fight goes on', () => {
     expect(mend(40, 7.5, 1, false)).toBe(40);
     expect(mend(40, 15, 1, true)).toBe(40);
     expect(mend(40, 15.1, 1, true)).toBeGreaterThan(40);
+  });
+  it('comes ever more slowly from halfway up, but gets to the limit', () => {
+    expect(mend(50, 8, 1, false)).toBeCloseTo(53.6);
+    expect(mend(70, 8, 1, false)).toBeCloseTo(70.49);
+    let health = 20;
+    for (let t = 0; t < 63; t += 1 / 60) health = mend(health, 8, 1 / 60, false);
+    expect(health).toBe(MENDS);
   });
   it('is never taken away above the limit', () => {
     expect(mend(93, 60, 1, false)).toBe(93);

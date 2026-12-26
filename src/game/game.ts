@@ -31,7 +31,7 @@ import { dry, GRAZE, type Gun, GUNS, KICK, ORDER, rounds, steady, UNARMED } from
 import { asking } from '../logic/bribe';
 import { DEADLY, meet } from '../logic/collision';
 import { nerve, RECENT } from '../logic/difficulty';
-import { type Boss, FARE, LEADERS, lossShare, purse, spoils } from '../logic/economy';
+import { type Boss, FARE, LEADERS, loss, purse, spoils } from '../logic/economy';
 import { clearance } from '../logic/footprint';
 import { jumpDamage } from '../logic/glide';
 import {
@@ -1350,8 +1350,7 @@ export class Game {
     this.jobs.drop();
     this.accidents.drop();
     const { cash } = useStore.getState().save;
-    const share = lossShare(heatLevel(state.get(HeatState)?.points ?? 0));
-    spend(cash - Math.round(cash * (1 - share)), how === 'nicked' ? 'fine' : 'doctor');
+    spend(loss(cash, heatLevel(state.get(HeatState)?.points ?? 0)), how === 'nicked' ? 'fine' : 'doctor');
     state.set(HeatState, { points: 0, unseen: 0 });
     this.keep();
     state.set(Vitals, { health: 100, arrest: 0 });

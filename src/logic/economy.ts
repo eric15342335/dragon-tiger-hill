@@ -7,7 +7,7 @@ export type Trade = 'dealer' | 'clinic' | 'shop';
 /** One lot of rounds, which is a magazine, and a gun, which comes with two of them. */
 const ROUNDS: Record<Gun, number> = { pistol: 80, smg: 150, shotgun: 150, rifle: 220, sniper: 250, grenade: 200 };
 const PIECE: Record<Gun, number> = { pistol: 600, smg: 2500, shotgun: 3000, rifle: 6000, sniper: 9000, grenade: 200 };
-export const HEAL = 300;
+export const HEAL = 200;
 export const VEST = 800;
 /** What a ride on a tram costs, however far. */
 export const FARE = 5;
@@ -58,8 +58,10 @@ export function spoils(who: Boss, sniper: boolean, chance: number): { cash: numb
   };
 }
 const LOSSES = [0.1, 0.1, 0.1, 0.25, 0.4, 0.4];
-/** The share of your cash that being caught or knocked out costs, by how many notches the signal is up. */
-export const lossShare = (level: number) => LOSSES[level];
+/** However rich you are, it costs no more than this. */
+const MOST = 4000;
+/** What being caught or knocked out costs: a share of your cash, by how many notches the signal is up. */
+export const loss = (cash: number, level: number) => Math.min(MOST, Math.round(cash * LOSSES[level]));
 /** What each kind of robbery is worth on a calm day. The names are also its crimes: more money, more trouble. */
 const HAULS = { till: 800, safe: 1300, vault: 2000 } as const;
 export type Haul = keyof typeof HAULS;

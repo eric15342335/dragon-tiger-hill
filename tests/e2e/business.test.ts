@@ -73,7 +73,7 @@ test('the clinic heals for money', async ({ page, play }) => {
   });
   await play.press('enter');
   await play.press('enter');
-  expect(await purse(page)).toMatchObject({ cash: 700, health: 100 });
+  expect(await purse(page)).toMatchObject({ cash: 800, health: 100 });
 });
 
 test('rest mends you only so far, and the clinic or a new chapter does the rest', async ({ page, play }) => {
@@ -82,10 +82,10 @@ test('rest mends you only so far, and the clinic or a new chapter does the rest'
   await page.evaluate(() => {
     window.game['harm'](60);
   });
-  expect((await play.run(20)).health).toBe(80);
+  expect((await play.run(70)).health).toBe(80);
   await play.press('enter');
   await play.press('enter');
-  expect(await purse(page)).toMatchObject({ cash: 700, health: 100 });
+  expect(await purse(page)).toMatchObject({ cash: 800, health: 100 });
   await play.press('kick');
   await page.evaluate(() => {
     window.game['harm'](5);
