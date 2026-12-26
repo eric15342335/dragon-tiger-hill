@@ -1,4 +1,4 @@
-/** Procedural texture bakery. No downloads: every surface in the game is computed at boot. */
+/** The surfaces of the game: photographs, and the few that are computed at boot. */
 import type { Texture } from 'three/webgpu';
 import {
   CanvasTexture,

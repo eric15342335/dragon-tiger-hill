@@ -31,7 +31,7 @@ Most text in the game is written by the mission director and the frame loop, out
 
 ## Ready-made assets
 
-Recordings, photographed surfaces, guns, people and their motion are other people's work under CC0 or MIT. Ready-made car packs were looked at and left out. The free ones are stylised low-poly sets with no Hong Kong taxis, green minibuses or trams, and they look like toys next to photographed stone. The one ready-made car is the Harbour GT.
+Recordings, photographed surfaces, guns, people and their motion are other people's work under CC0 or MIT. Ready-made car packs were looked at and left out. The free ones are stylised low-poly sets with no Hong Kong taxis, green minibuses or trams, and they look like toys next to photographed stone. The one ready-made car is the Harbour GT, under CC BY 4.0.
 
 ## Tried and dropped
 
