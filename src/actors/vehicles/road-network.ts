@@ -2,6 +2,7 @@
 import { clamp, lerp } from '../../logic/math';
 import { buildNetwork, type OnStreet, route, type Stretch } from '../../logic/network';
 import { openEnds, road, ROADS, roadsNear, STEP } from '../../world/layout';
+import { CENTRE_MARKET } from '../../world/layout';
 import { JUNCTIONS } from '../../world/streets/junctions';
 
 interface Spot {
@@ -10,7 +11,7 @@ interface Spot {
   z: number;
 }
 // The covered part of Centre Street is pedestrian-only.
-const centreEnd = road('CEN').z.findIndex((z) => z >= -194);
+const centreEnd = road('CEN').z.findIndex((z) => z >= CENTRE_MARKET);
 const drivable = (id: string, i: number) => id !== 'CEN' || i <= centreEnd + 1;
 export const NET = buildNetwork(
   ROADS.map((r) => ({

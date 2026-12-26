@@ -243,7 +243,7 @@ test('people stand on the ground, also on steep streets', async ({ page, play })
     for (const [x, y, z] of [
       [-214, 4, -289],
       [254, 44, -60],
-      [331, 12.4, -187],
+      [272, 12, -198],
     ] as const) {
       game.player.teleport(x, y, z, 0);
       for (let i = 0; i < 120; i++) game.tick(1 / 30);

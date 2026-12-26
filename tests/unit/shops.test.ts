@@ -16,7 +16,15 @@ import {
 } from '../../src/logic/shops';
 import { buildCity } from '../../src/world/buildings/city';
 import { bays } from '../../src/world/buildings/shopfronts';
-import { HORIZONTAL, NEIGHBOURS, VERTICAL, signUV, TENANTS, verticalIndex } from '../../src/world/buildings/signs';
+import {
+  HORIZONTAL,
+  NEIGHBOURS,
+  PRICES,
+  VERTICAL,
+  signUV,
+  TENANTS,
+  verticalIndex,
+} from '../../src/world/buildings/signs';
 import { groundY, roadName, roadsNear } from '../../src/world/layout';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: vi.fn<() => void>() }));
@@ -65,7 +73,7 @@ it('matches on the same side and block, keeps order and leaves excess bays vacan
   expect(placed.get(slots[1])).toBe(stores[1]);
   expect(placed.get(slots[4])).toBe(stores[2]);
   expect(placed.get(slots[5])).toBe(stores[5]);
-  expect(matchFronts([bay(151)], [bay(149)]).size).toBe(0);
+  expect(matchFronts([bay(185)], [bay(183)]).size).toBe(0);
 });
 
 it('gives each featured shop its own window, including aliases at different addresses', () => {
@@ -92,6 +100,7 @@ it('keeps neon, fascia, transport and road lettering in separate atlas cells', (
     signUV('clock'),
     signUV('slow'),
     signUV('poster'),
+    ...PRICES.map((_, i) => signUV('price', i)),
   ];
   for (const [i, [a, b, c, d]] of cells.entries()) {
     expect(a >= 0 && b <= 1 && c <= 1 && d >= 0 && a < c && d < b).toBe(true);

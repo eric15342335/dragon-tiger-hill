@@ -12,9 +12,16 @@ import { BOUNDS, KERB, PADS, ROADS, SIZE, groundY, road, roadName, roadsNear, te
 import { inDepotMouth } from '../streets/beside';
 import { standFence } from '../streets/fences';
 import { TRAM_PLATFORM_AHEAD, TRAM_STOPS } from '../streets/tram-stops';
+import { fillBlocks } from './blocks';
 import { con, fac, metal } from './facade';
+import { kiLingLane } from './ki-ling-lane';
+import { kingsCollege } from './kings-college';
+import { kwanYick } from './kwan-yick';
+import { kwanYickOne, kwanYickTwo } from './kwan-yick-west';
 import { bays, dressShopfronts, homeless, placeCopyShop, shopfront, verticalSign } from './shopfronts';
 import { CAFE_SIGN } from './signs';
+import { westernPoliceStation } from './western-police-station';
+import { westwood } from './westwood';
 
 const C = 2,
   RX = Math.ceil(SIZE.x / C),
@@ -49,7 +56,17 @@ for (const r of ROADS) {
 for (const p of PADS) reserve(p.x0 - 3, p.x1 + 3, p.z0 - 3, p.z1 + 3);
 reserve(-520, 520, -342, -322);
 reserve(-72, -49, -80, -64);
-reserve(306, 324, -185, -164);
+// Station A1, King's College, Kwan Yick III and the Belcher's podium.
+reserve(395, 415, -246, -228);
+reserve(139, 170, -247, -223);
+reserve(-311, -291, -42, -12);
+reserve(-280, -262, -56, -28);
+reserve(326, 342, -87, -75);
+reserve(126, 172, -119, -76);
+reserve(121, 170, -301, -267);
+reserve(-295, -233, -239, -207);
+reserve(-97, -35, -293, -261);
+reserve(-327, -222, -173, -49);
 reserve(-359, -242, -296, -261);
 // Clear the full gliding corridor, including the outer edges of the rings.
 reserve(-219, -202, -169, -90);
@@ -70,6 +87,7 @@ function claim(x: number, z: number, ry: number, w: number, d: number) {
   return true;
 }
 export interface Footprint {
+  surveyId?: string;
   x: number;
   z: number;
   ry: number;
@@ -198,7 +216,9 @@ function tongLau(k: GeometryBuilder, r: Rng, w: number, d: number, first?: numbe
   k.box(st, 0, 4.55, 0, w, fl * fh, d, 'tb');
   k.box(con, 0, H + 0.1, 0, w, 0.15, d, 'b');
   // cantilevered projections over the pavement, stepped windows and drying racks
-  const projections = r.chance(0.7),
+  // The upper end of a hillside plot can already meet the next storey.
+  // Leave windows flush there so the public pavement passes the building.
+  const projections = r.chance(0.7) && ![-0.42, 0, 0.42].some((t) => k.buried(t * w, 3.4, d / 2 + 0.9)),
     bw = w * r.range(0.5, 0.8);
   if (projections) {
     k.box(
@@ -322,7 +342,8 @@ function slab(k: GeometryBuilder, r: Rng, w: number, d: number, floors: number) 
   k.box(con, 0, 4.3, 0, w + 0.8, 0.3, d + 0.8);
   k.box(fac(c, seed, 0.6, 0, cw, fh, cw - 1.1, 1.5), 0, 4.6, 0, w, floors * fh, d, 'tb');
   for (let i = 0; i < n; i++)
-    if (i % 2 === 0)
+    if (i % 2 === 0) {
+      solid(k, -w / 2 + cw * (i + 0.5), 4.6, d / 2 + 0.45, cw * 0.9, floors * fh, 0.9);
       k.box(
         fac(c, seed + i, 0.6, 0, cw * 0.9, fh, cw * 0.9 - 0.7, 1.4),
         -w / 2 + cw * (i + 0.5),
@@ -333,6 +354,7 @@ function slab(k: GeometryBuilder, r: Rng, w: number, d: number, floors: number) 
         0.9,
         'n',
       );
+    }
   for (let i = 0; i <= n; i += 2)
     k.box(
       { mat: 'prop', c: [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6], a: [0.8, 0.1, 0, 0] },
@@ -363,7 +385,7 @@ function office(k: GeometryBuilder, r: Rng, w: number, d: number, floors: number
 
 export const CAFE = { x: 0, z: 0, ry: 0 };
 const low = () => 'low';
-export function buildCity(k: GeometryBuilder, detail: number) {
+export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlocks) {
   const r = rng(1842);
   // windows and louvres stop where the pavement of a steep street climbs past them
   k.ground = groundY;
@@ -484,6 +506,46 @@ export function buildCity(k: GeometryBuilder, detail: number) {
     if (claim(x, z, 0, 26, 26)) put(x, z, 0, 24, 24, groundY(x, z), () => tower(k, r, 24, 24, f, 0, true));
   placeCopyShop();
   infill(k);
+  // The shopping podia face the tram line. Register the survey envelopes
+  // in the same local frames as the towers so they cannot drift apart.
+  const estate = (
+    x: number,
+    z: number,
+    ry: number,
+    build: (k: GeometryBuilder) => void,
+    parts: [string, number, number, number, number, number][],
+  ) => {
+    k.at(x, 4.4 + KERB, z, ry, () => {
+      build(k);
+      for (const [surveyId, dx, dz, w, d, h] of parts) {
+        const [px, , pz] = k.world(dx, 0, dz);
+        FOOTPRINTS.push({ x: px, z: pz, ry, w, d, h, surveyId });
+      }
+    });
+  };
+  estate(-264, -223, 0, kwanYickOne, [
+    ['3189416428P20060312', 0, 0, 56, 26, 10.2],
+    ['3189816436T20050430', 0, 1.8, 55.6, 19.8, 71.8],
+  ]);
+  estate(-66, -277, 0, kwanYickTwo, [
+    ['3225216517P20060312', 0, 0, 56, 26, 6],
+    ['3222116498T20050430', -18, 0, 16, 22.8, 67.4],
+    ['3225316505T20050430', -4, 0, 12, 16, 76.4],
+    ['3227316510T20050430', 8, 0, 12, 16, 76.6],
+    ['3229216517T20050430', 20, 0, 12, 16, 81.6],
+  ]);
+  estate(145.5, -285.4, 0.09, kwanYick, [
+    ['3250916593P20060312', 0, -0.5, 41.4, 23.6, 10.7],
+    ['3249016586T20050430', -9.2, 0, 18.4, 20.7, 80.3],
+    ['3252816597T20050430', 9.2, 0, 18.4, 20.7, 79.7],
+  ]);
+  k.at(148, 41, -97, 0, () => kingsCollege(k));
+  FOOTPRINTS.push({ x: 148, z: -97, ry: 0, w: 38, d: 34, h: 25, surveyId: '3249416152T20050430' });
+  k.at(154, 4.4 + KERB, -237, Math.PI + 0.16, () => westernPoliceStation(k));
+  FOOTPRINTS.push({ x: 154, z: -237, ry: 0.16, w: 20.6, d: 15.5, h: 22, surveyId: '3252016543T20050430' });
+  westwood(k, FOOTPRINTS);
+  kiLingLane(k);
+  expand(k, FOOTPRINTS, claim);
   dressShopfronts(k);
   // pedestrian rails, bus shelters and the litter of street life on the flat streets
   const rail = metal('#8b9691', 0.45, 0.7);

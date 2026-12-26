@@ -29,3 +29,16 @@ it('turns Hatton Road gently enough for a minibus to follow', () => {
     expect((4 * STEP) / by, `sample ${i}`).toBeGreaterThan(18);
   }
 });
+
+// The lane sweep in scripts/check-clipping.ts follows alternate road samples. An abrupt
+// change in grade at a side street used to put a crest through its 60 cm bumper ray.
+it('leaves the bumper line clear over short blocks between junctions', () => {
+  const crests: string[] = [];
+  for (const r of ROADS) {
+    for (let i = 3; i + 3 < r.n; i += 2) {
+      const bumper = (r.y[i - 1] + r.y[i + 1]) / 2 + 0.6;
+      if (r.y[i] >= bumper) crests.push(`${r.id} sample ${i}`);
+    }
+  }
+  expect(crests).toEqual([]);
+});

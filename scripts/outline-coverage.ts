@@ -97,7 +97,12 @@ buildCity(new GeometryBuilder(), 1);
 const campus = new CampusInventory();
 buildCampus(campus);
 const models: Model[] = [...FOOTPRINTS.map((f) => Object.assign({ source: 'city' as const }, f)), ...campus.models];
+const excluded = Bun.file('reports/block-exclusions.json');
+const reasons: Record<string, string> = (await excluded.exists()) ? await excluded.json() : {};
 const rows = coverage(outlines, models);
+for (const row of rows) {
+  if (row.status === 'missing' && reasons[row.id]) row.reason = reasons[row.id];
+}
 const stats = ['identified', 'proxy', 'missing'].map((status) => {
   const group = rows.filter((row) => row.status === status);
   const rms =

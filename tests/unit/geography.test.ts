@@ -59,9 +59,9 @@ it('leaves Centre Street open below Queen’s Road and routes through traffic ar
     .map((e) => NET.getEdgeAttributes(e))
     .filter((e) => e.road === r.id);
   expect(links.length).toBeGreaterThan(0);
-  expect(Math.max(...links.flatMap((e) => [r.z[e.from], r.z[e.to]]))).toBeLessThan(-187);
-  const route = directions({ x: 330, y: 12, z: -194 }, { x: 330, y: 38, z: -92 });
-  expect(route.some((e) => e.road === 'WES' || e.road === 'WAT')).toBe(true);
+  expect(Math.max(...links.flatMap((e) => [r.z[e.from], r.z[e.to]]))).toBeLessThan(-221);
+  const route = directions({ x: 273, y: 7.4, z: -224 }, { x: 269, y: 39, z: -69 });
+  expect(route.some((e) => ['WES', 'WAT', 'EAS'].includes(e.road))).toBe(true);
 });
 it('joins Pokfield and Smithfield at grade and connects both ends of Water Street', () => {
   crossings('PKF', ['SMI', 'PFL']);

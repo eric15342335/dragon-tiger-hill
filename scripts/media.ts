@@ -42,9 +42,9 @@ const SHOTS: readonly Shot[] = [
   { name: 'loke-yew-hall', eye: [98, 2.5, -30], at: [98, 3, -14], minutes: NOON },
   { name: 'fung-ping-shan', eye: [205, 6, -14], at: [206, 6, 17], minutes: NOON },
   { name: 'hku-station', eye: [-88, 3, -50], at: [-52, 6, -72], minutes: NOON },
-  { name: 'sai-ying-pun-station', eye: [315, 3, -200], at: [316, 3, -176], minutes: NOON },
+  { name: 'sai-ying-pun-station', eye: [405, 3, -215], at: [405, 3, -238], minutes: NOON },
   // streets
-  { name: 'centre-street', eye: [325, 3, -188], at: [330, 6, -145], minutes: NOON },
+  { name: 'centre-street', eye: [270, 3, -220], at: [270, 6, -140], minutes: NOON },
   { name: 'water-street', eye: [-20, 3, -196], at: [-20, 4, -140], minutes: NOON },
   { name: 'third-street', eye: [-48, 3, -147], at: [10, 3, -145], minutes: NOON },
   { name: 'connaught-road-west', eye: [-120, 3, -312], at: [-60, 3, -312], minutes: NOON },

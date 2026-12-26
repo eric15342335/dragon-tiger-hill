@@ -94,7 +94,11 @@ function leaves(k: GeometryBuilder, r: Rng, at: V3) {
 // What lies behind the row. Local x runs along the row, and the street goes on towards -z.
 /** A roadside tree lying across the street, its crown heaped high enough to hide what is behind it. */
 function fallenTree(k: GeometryBuilder, r: Rng, half: number) {
-  limb(k, BARK, [-half - 1, 0.45, -2.2], [half * 0.4, 1, -3.6], 0.5);
+  const root: V3 = [-half - 1, 0.45, -2.2],
+    tip: V3 = [half * 0.4, 1, -3.6];
+  limb(k, BARK, root, tip, 0.5);
+  // A fallen trunk on a dead end can be approached from behind.
+  barrier(k.world(...root), k.world(...tip), -0.25, 0.8, 0.5);
   const n = Math.ceil(half * 3);
   for (let i = 0; i < n; i++) {
     const x = -half * 0.7 + ((i + r()) * half * 1.7) / n,

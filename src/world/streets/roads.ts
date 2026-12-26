@@ -11,6 +11,7 @@ import { FOOTPRINTS, type Footprint } from '../buildings/city';
 import { signUV } from '../buildings/signs';
 import { barrier, railing, roundPost, solid, triFan, triQuad } from '../colliders';
 import type { Road } from '../layout';
+import { CENTRE_MARKET } from '../layout';
 import {
   EDGE,
   groundY,
@@ -73,7 +74,9 @@ const room =
 /** A carriageway gives way to busier carriageways. */
 const street = room((n, r) => (outranks(n, r) ? n.hw : -9), false);
 /** A pavement gives way to every carriageway and to the pavements of busier roads. */
-const path = room((n, r) => (outranks(n, r) ? n.hw + n.walk : n.hw));
+// Let the raised kerb overhang the asphalt by 12 mm. At a bend its sampled chords
+// otherwise miss the edge by a few millimetres. Same-height surfaces still meet flush.
+const path = room((n, r) => (outranks(n, r) ? n.hw + n.walk : n.hw - 0.012));
 /**
  * The strip in front of buildings gives way to every road. Whatever it meets has been eased towards its own neighbours,
  * so it takes the height that is really there.
@@ -236,7 +239,12 @@ const lift = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
 /** Whether a flyover touches down here, so nothing may be built across its mouth. */
 const underFlyover = (p: V3) =>
   roadsNear(p[0], p[2], 12, true).some((n) => Math.abs(n.y - p[1]) < 4 && n.d < n.road.hw + 1.4);
-const wantsStationAccess = ([x, , z]: V3) => x > -67 && x < -53 && z > -67 && z < -61;
+const needsAccess = ([x, , z]: V3) =>
+  (x > -67 && x < -53 && z > -67 && z < -61) ||
+  (x > 398 && x < 412 && z < -226 && z > -235) ||
+  (x > -316 && x < -293 && z > -164 && z < -131) || // The Westwood
+  (x > 325 && x < 343 && z > -81 && z < -69) ||
+  (x > 128 && x < 168 && z > -86 && z < -73); // King's College
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
 function hillside(k: GeometryBuilder, r: Road, s: number) {
   const e = verge(r) + 0.3;
@@ -244,7 +252,7 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
     const p = at(r, i, s * e);
     // on the inside of a tight bend this line would double back over the road itself
     const folded = r.x.some((x, q) => Math.abs(q - i) > 1 && Math.hypot(x - p[0], r.z[q] - p[2]) < e - 0.04);
-    if (wantsStationAccess(p)) return null;
+    if (needsAccess(p)) return null;
     if (r.z[i] <= -186 || folded || other(r, p[0], p[2], 1.1, false, true) || underFlyover(p)) return null;
     const probe = (o: number) => {
       const q = at(r, i, s * o);
@@ -354,7 +362,7 @@ export function buildRoads(k: GeometryBuilder) {
   buildStations(k);
   addLight(-60, -26, 11, '#d8fff0', 0.9);
   addLight(-60, -64, 11, '#d8fff0', 0.9);
-  addLight(316, -181, 11, '#d8fff0', 0.9);
+  addLight(405, -230, 11, '#d8fff0', 0.9);
   addLight(12, -325, 11, '#d8fff0', 0.9);
   escalators(k);
   routeFour(k);
@@ -365,7 +373,7 @@ export function buildRoads(k: GeometryBuilder) {
     const hw = r.hw,
       W = hw + r.walk;
     const clear = Array.from({ length: r.n }, (_, i) => {
-      if (r.id === 'CEN' && r.z[i] > -194) return 0;
+      if (r.id === 'CEN' && r.z[i] > CENTRE_MARKET) return 0;
       let c = 1;
       if (!r.elevated)
         for (const n of roadsNear(r.x[i], r.z[i], 18))
@@ -457,7 +465,7 @@ export function buildRoads(k: GeometryBuilder) {
       const s = f % 2 ? 1 : -1,
         off = s * (hw + (r.walk ? 0.55 : 0.15)),
         p = at(r, i, off);
-      if (wantsStationAccess(p) || (r.id === 'DVR' && s < 0 && p[0] > -344 && p[0] < -312)) continue;
+      if (needsAccess(p) || (r.id === 'DVR' && s < 0 && p[0] > -344 && p[0] < -312)) continue;
       if (!r.elevated && other(r, p[0], p[2], 0.8)) continue;
       const h = r.lanes === 4 ? 9 : 7.2; // arm points at the road
       const l = at(r, i, s * (hw - 1.4));

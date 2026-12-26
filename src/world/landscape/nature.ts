@@ -175,6 +175,8 @@ function plant(density: number) {
       put('banyan', x, z, 0.8);
   }
   for (const [x, z, s] of [
+    [132, -77.5, 0.88],
+    [153.8, -76.2, 0.8],
     [-26, 78, 1.05],
     [38, 78, 0.8],
     [44, 108, 0.9],
@@ -199,6 +201,8 @@ function plant(density: number) {
   // Clear the paved approaches after planting, preserving the random sequence for the rest of the grove.
   plants.shrub = plants.shrub.filter(
     ({ x, z }) =>
+      !(x > 220 && x < 234 && z > -271 && z < -242) &&
+      !(x > 158 && x < 168 && z > -86 && z < -77) &&
       !(x > 66 && x < 191 && z > 35 && z < 65) &&
       !(x > 192 && x < 236 && z > -8 && z < 10) &&
       !(x > -209 && x < -199 && z > 54 && z < 60),
@@ -220,6 +224,11 @@ function plant(density: number) {
         put('street', x, z, 0.78);
     }
   }
+  put('street', 223.3, -264.9, 0.72, 5.76);
+  put('street', 230.7, -246.9, 0.64, 5.76);
+  put('street', 139, -244, 0.77);
+  put('street', -306.95, -156.55, 0.65);
+  put('street', -313.9, -139.6, 0.79);
   // Every trunk is solid. The later forest depends on quality and cannot enter the shared navigation map.
   for (const kind of ['palm', 'banyan', 'street'] as const) {
     const radius = { palm: 0.25, banyan: 0.55, street: 0.2 }[kind];
