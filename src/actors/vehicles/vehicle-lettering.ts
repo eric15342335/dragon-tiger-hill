@@ -24,7 +24,7 @@ interface Sign {
 }
 const SIGNS = {
   police: { text: '警察 POLICE', ink: '#163083', ground: '#ffffff' },
-  minibus: { text: '公共小型巴士 19 座位', ink: '#ffffff', ground: '#177145' },
+  minibus: { text: 'PUBLIC LIGHT BUS  19 SEATS  公共小型巴士十九座位', ink: '#ffffff', ground: '#177145' },
   kennedyTown: { text: '堅尼地城', ink: '#ffdd8b', ground: '#14130f' },
   sheungWan: { text: '上環', ink: '#ffdd8b', ground: '#14130f' },
   saiYingPun: { text: '西營盤', ink: '#ffbd4c', ground: '#14130f' },
@@ -153,7 +153,7 @@ const PLATES: Record<Kind, readonly Board[]> = {
   patrol: plates([2.386, 0.37], [-2.346, 0.565]),
   coupe: plates([2.422, 0.414], [-1.945, 0.545]),
   van: plates([2.477, 0.46], [-2.477, 0.505]),
-  minibus: plates([3.327, 0.46], [-3.327, 0.505]),
+  minibus: plates([3.341, 0.46], [-3.332, 0.833]),
   bus: plates([5.427, 0.46], [-5.427, 0.505]),
   tram: [4.14, -4.14].map((out) => ({ out, y: 2.26, width: 0.42, height: 0.22 })),
   scooter: [{ out: -0.952, y: 0.59, width: 0.22, height: 0.175 }],
@@ -171,8 +171,8 @@ const LETTERING: Partial<Record<Kind, readonly (readonly [SignName, Board])[]>> 
   patrol: both('police', { out: 0.884, y: 0.669, width: 0.76, height: 0.18, along: 0.35 }),
   bus: [['saiYingPun', { out: 5.451, y: 2.37, width: 2.12, height: 0.46 }]],
   minibus: [
-    ['university', { out: 3.351, y: 2.39, width: 1.4, height: 0.3 }],
-    ...both('minibus', { out: 1.046, y: 2.548, width: 2.35, height: 0.192, along: 0 }),
+    ['university', { out: 3.291, y: 2.509, width: 1.298, height: 0.322 }],
+    ...both('minibus', { out: 1.031, y: 2.416, width: 3.84, height: 0.205, along: -0.19 }),
   ],
 };
 const TRAM_BLIND: Board = { out: 4.15, y: 3.89, width: 1.38, height: 0.31 };

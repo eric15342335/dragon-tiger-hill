@@ -17,6 +17,7 @@ import { GeometryBuilder, hex, type Style, type V3 } from '../../core/geometry/g
 import { simplify } from '../../core/geometry/lod';
 import { cabin, type Cabin, cut, lid, steering } from './cabin';
 import { beam, body, CHROME, DRIVER_SEAT, GLASS, HEAD, PANE, PLATE_F, PLATE_R, sweep, TAIL, TRIM } from './coachwork';
+import { minibus } from './minibus-model';
 import { TAXI, taxi } from './taxi-model';
 import type { WheelDesign } from './wheel-factory';
 
@@ -234,8 +235,7 @@ interface BoxSpec {
   axle: [number, number];
   wheel: number;
   decks: number;
-  service: 'van' | 'bus' | 'minibus' | 'tram';
-  roof?: string;
+  service: 'van' | 'bus' | 'tram';
 }
 /** The doors are on the nearside, which is the left: at the front of a bus, and at both ends of a tram. */
 function entrances(k: GeometryBuilder, o: BoxSpec, low: number) {
@@ -260,8 +260,7 @@ function entrances(k: GeometryBuilder, o: BoxSpec, low: number) {
     return;
   }
   k.box(TRIM, 0, o.H - 0.43, h - 0.01, o.W * 0.72, 0.34, 0.108);
-  if (tram) for (const s of [1, -1]) door(s * (h - 0.99), 1);
-  else door(1.18, 0.91);
+  for (const s of [1, -1]) door(s * (h - 0.99), 1);
 }
 /** The sliding side door, the split rear doors and their latch. */
 function vanPanels(k: GeometryBuilder, o: BoxSpec) {
@@ -295,13 +294,11 @@ function tramFittings(k: GeometryBuilder, o: BoxSpec, low: number, paint: Style)
   k.box(TRIM, 0, 0.12, 0, 1.5, 0.4, 3.4);
   for (const s of [-1, 1]) k.box(paint, 0, low + 0.1, s * (h + 0.25), o.W - 0.5, 0.9, 0.5);
 }
-/** Buses, minibuses, vans and trams: rounded boxes with glazed decks. */
+/** Buses, vans and trams: rounded boxes with glazed decks. */
 function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
   const k = new GeometryBuilder(0);
   const h = o.L / 2;
   const tram = o.service === 'tram';
-  // where there is a painted roof, the shell stops under it
-  const upper = o.roof ? o.H - 0.24 : o.H;
   const low = tram ? 0.42 : 0.32;
   const paint = body(o.paint, 0.34, 0.05);
   const r = o.wheel + 0.08;
@@ -317,10 +314,10 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
       [
         ...skirt,
         [h + 0.02, o.H * 0.4],
-        [h - (tram ? 0.02 : 0.16), upper - 0.1],
-        [h - 0.3, upper],
-        [-h + 0.12, upper],
-        [-h, upper - 0.12],
+        [h - (tram ? 0.02 : 0.16), o.H - 0.1],
+        [h - 0.3, o.H],
+        [-h + 0.12, o.H],
+        [-h, o.H - 0.12],
       ],
       o.W,
       0.12,
@@ -330,23 +327,6 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
     ),
   );
   const end = sweep(h, o.W, 0.12);
-  if (o.roof)
-    k.add(
-      body(o.roof, 0.34, 0.05),
-      hull(
-        [
-          [h - 0.075, o.H - 0.24],
-          [h - 0.3, o.H + 0.02],
-          [-h + 0.12, o.H + 0.02],
-          [-h - 0.055, o.H - 0.24],
-        ],
-        o.W + 0.03,
-        0.12,
-        0.012,
-        1,
-        0.1,
-      ),
-    );
   const deckH = (o.H - low) / o.decks;
   for (let d = 0; d < o.decks; d++) {
     const y = low + deckH * d + (d ? 0.62 : o.decks > 1 ? 0.92 : 1.02);
@@ -587,18 +567,8 @@ export function createVehicleModels(lite: boolean): Record<Kind, VehicleModel & 
     }),
     minibus: light({
       tyres: 'lorry',
-      ...coach({
-        L: 6.6,
-        W: 2.05,
-        H: 2.65,
-        paint: '#d9d2b4',
-        roof: '#1d8a4e',
-        band: '#1d8a4e',
-        axle: [2.05, -1.95],
-        wheel: 0.36,
-        decks: 1,
-        service: 'minibus',
-      }),
+      ...windowed(minibus),
+      wheels: axles([2.05, -1.95], 0.845, 0.36, 0.26),
       ...box(6.6, 2.05, 2.65),
       seat: [-0.5, 1, 1.74],
       mass: 2600,
