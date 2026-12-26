@@ -134,8 +134,10 @@ test('an empty gun says what to do, and a kick gets you more bullets', async ({ 
   await ready(play);
   await page.evaluate(() => {
     const { game } = window;
-    const { gunmen, player, combat } = game;
+    const { gunmen, player, combat, police } = game;
     gunmen.onShot = () => undefined;
+    // an officer in reach would be kicked first
+    police['addGuard'] = () => undefined;
     combat.give('pistol', 1);
     const { x, y, z } = player.position;
     gunmen.post({ x: x + 1.5, y, z }, 1, 0.5, ['pistol'], false);

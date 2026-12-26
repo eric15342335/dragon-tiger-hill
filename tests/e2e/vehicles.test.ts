@@ -128,8 +128,8 @@ test('jumping out at 20 m/s hurts, rolls you clear, and leaves the car to run ou
   const seen = await page.evaluate(() => {
     const { game, lab } = window;
     const { player } = game;
-    // along Connaught Road West
-    const car = game.vehicleRegistry.spawn('sedan', -60, 4, -312.45, Math.PI / 2, true);
+    // along Connaught Road West, clear of the planters in the middle
+    const car = game.vehicleRegistry.spawn('sedan', -60, 4, -309, Math.PI / 2, true);
     player.board(car);
     lab.run(30);
     car.body.setLinvel({ x: 20, y: 0, z: 0 }, true);
@@ -410,21 +410,22 @@ test('a minibus stops at the upper floors that hang over a steep street, without
     const { game, lab } = window;
     const { bus } = lab;
     // Water Street, where the bay windows of one block are level with the road further up
-    bus.place(83, 36.9, -97.9, -Math.PI / 2);
+    bus.place(76, 28.5, -123.5, Math.PI / 2);
     lab.run(20);
-    game.player.teleport(85, 36.9, -97.9);
+    game.player.teleport(74, 28.5, -123.5);
     game.player.board(bus);
-    bus.body.setLinvel({ x: -10, y: 0, z: 0 }, true);
+    bus.body.setLinvel({ x: 10, y: 0, z: 0 }, true);
     lab.keys.gas = 1;
     let leap = 0;
     for (let i = 0; i < 150; i++) {
       lab.run(1);
       leap = Math.max(leap, bus.body.linvel().y);
     }
-    return { front: bus.position.x - bus.model.half[2], leap };
+    return { front: bus.position.x + bus.model.half[2], leap };
   });
-  // The bay projects from the masonry at x = 74.1.
-  expect(seen.front).toBeGreaterThan(74.1);
+  // the bay stands out from the masonry, to x = 86.4
+  expect(seen.front).toBeGreaterThan(84);
+  expect(seen.front).toBeLessThan(86.5);
   expect(seen.leap).toBeLessThan(1.2);
 });
 
