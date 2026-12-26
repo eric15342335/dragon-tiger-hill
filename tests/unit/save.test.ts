@@ -38,7 +38,7 @@ describe('saves', () => {
     expect(parseSave(JSON.stringify(broken))).toEqual({ ...save, heat: 0, shut: {}, rounds: {} });
   });
   it('goes without armour, and loses nothing else, when an older or broken save has none it can use', () => {
-    for (const armour of [undefined, 51, -1, 'steel'])
+    for (const armour of [undefined, 76, -1, 'steel'])
       expect(parseSave(JSON.stringify({ ...FRESH, cash: 900, armour }))).toEqual({ ...FRESH, cash: 900 });
   });
   it('starts a broken count from zero and keeps the rest, and never loses the story to it', () => {

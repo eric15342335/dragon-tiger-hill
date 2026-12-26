@@ -10,9 +10,11 @@ export const mend = (health: number, unhurt: number, dt: number, fighting: boole
   unhurt > (fighting ? REST.fighting : REST.calm) && health < MENDS ? Math.min(MENDS, health + dt * 7.2) : health;
 
 /** What new body armour stops before it is worn out. */
-export const ARMOUR = 50;
+export const ARMOUR = 75;
+/** The share of a wound that armour stops. The rest goes through. */
+const STOPS = 0.8;
 /** What a bullet or a blast leaves of the armour and of the health behind it. */
 export function absorb(armour: number, health: number, amount: number) {
-  const stopped = Math.min(armour, amount);
+  const stopped = Math.min(armour, amount * STOPS);
   return { armour: armour - stopped, health: Math.max(0, health - (amount - stopped)) };
 }

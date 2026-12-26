@@ -20,9 +20,9 @@ describe('health', () => {
 });
 
 describe('armour', () => {
-  it('takes the first 50, and health the rest', () => {
-    expect(absorb(ARMOUR, 100, 12)).toEqual({ armour: 38, health: 100 });
-    expect(absorb(ARMOUR, 100, 60)).toEqual({ armour: 0, health: 90 });
+  it('stops four fifths of a wound until it is worn out', () => {
+    expect(absorb(ARMOUR, 100, 10)).toEqual({ armour: 67, health: 98 });
+    expect(absorb(ARMOUR, 100, 100)).toEqual({ armour: 0, health: 75 });
     expect(absorb(5, 80, 9)).toEqual({ armour: 0, health: 76 });
   });
   it('leaves everything to health when there is none, which stops at nothing', () => {
