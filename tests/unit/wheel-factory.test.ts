@@ -1,3 +1,4 @@
+import { Mesh, Raycaster, Vector3 } from 'three/webgpu';
 import { describe, expect, it } from 'vitest';
 
 import { createWheelGeometry, DESIGN_NAMES } from '../../src/actors/vehicles/wheel-factory';
@@ -22,4 +23,12 @@ describe('wheels', () => {
       expect((g.index?.count ?? 0) / 3).toBeLessThan({ still: 6000, fast: 3500, far: 700 }[detail]);
     },
   );
+  it.each(['still', 'fast', 'far'] as const)('of a scooter are closed on both sides, %s', (detail) => {
+    const wheel = new Mesh(createWheelGeometry('scooter', detail));
+    for (const side of [-1, 1])
+      for (const r of [0, 0.2, 0.4, 0.55]) {
+        const from = new Vector3(side * 3, r, 0.01);
+        expect(new Raycaster(from, new Vector3(-side, 0, 0)).intersectObject(wheel), `${side}, ${r}`).not.toEqual([]);
+      }
+  });
 });

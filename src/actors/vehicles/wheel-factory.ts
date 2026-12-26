@@ -232,12 +232,12 @@ function hub(k: GeometryBuilder, d: Design, from: number, around: number) {
   );
 }
 /** The cast face, with a cap and nuts in the middle. */
-function face(k: GeometryBuilder, d: Design) {
+function face(k: GeometryBuilder, d: Design, corners: number) {
   const round = new Shape().absarc(0, 0, d.rim - 0.03, 0, Math.PI * 2);
   const [middle, half] = [(d.inner + d.outer) / 2, (d.outer - d.inner) / 2];
   for (let w = 0; w < d.windows; w++) {
-    const points = Array.from({ length: 20 }, (_, i) => {
-      const t = ((i + 0.5) / 20) * Math.PI * 2;
+    const points = Array.from({ length: corners }, (_, i) => {
+      const t = ((i + 0.5) / corners) * Math.PI * 2;
       const r = middle + Math.sign(Math.sin(t)) * Math.sqrt(Math.abs(Math.sin(t))) * half * 0.999;
       const a = (w / d.windows) * Math.PI * 2 + Math.sign(Math.cos(t)) * opening(d, r);
       return new Vector2(Math.cos(a) * r, Math.sin(a) * r);
@@ -268,7 +268,7 @@ function face(k: GeometryBuilder, d: Design) {
   }
 }
 /** What the eye makes of the face at speed: at every radius, the average of the metal and of the gaps in it. */
-function smear(k: GeometryBuilder, d: Design, around: number, rings: number) {
+function smear(k: GeometryBuilder, d: Design, around: number, rings: number, middle = around / 2) {
   for (let i = 0; i < rings; i++) {
     const [a, b] = [i / rings, (i + 1) / rings].map((t) => lerp(d.rim - 0.03, d.inner, t));
     const gap = (opening(d, (a + b) / 2) * d.windows) / Math.PI;
@@ -282,7 +282,8 @@ function smear(k: GeometryBuilder, d: Design, around: number, rings: number) {
       around,
     );
   }
-  hub(k, d, d.inner, around / 2);
+  // its corners reach out far enough for its sides to meet the ring
+  hub(k, d, d.inner / Math.cos(Math.PI / middle), middle);
 }
 /** Trams run on solid steel, with a flange on the inside that keeps them on the rails. */
 function rail(k: GeometryBuilder, around: number) {
@@ -309,14 +310,21 @@ function rail(k: GeometryBuilder, around: number) {
 export type Detail = 'still' | 'fast' | 'far';
 export function createWheelGeometry(design: WheelDesign, detail: Detail): BufferGeometry {
   const k = new GeometryBuilder(0);
-  const around = detail === 'far' ? 20 : 48;
+  // the wheels of a scooter stand in the open and have a face on both sides, each with less detail to make up for it
+  const open = design === 'scooter';
+  const around = detail === 'far' ? 20 : open ? 32 : 48;
   if (design === 'rail') rail(k, around);
   else {
     const d = DESIGNS[design];
     tyre(k, d, around, detail !== 'far');
-    if (detail !== 'far') rim(k, d, around, detail === 'still');
-    if (detail === 'still') face(k, d);
-    else smear(k, d, around, detail === 'far' ? 2 : 5);
+    for (const turned of open ? [0, Math.PI] : [0])
+      k.at(0, 0, 0, turned, () => {
+        if (detail !== 'far') rim(k, d, around, detail === 'still');
+        if (detail === 'still') face(k, d, open ? 10 : 20);
+        else if (detail === 'fast') smear(k, d, around, 5);
+        else if (open) smear(k, d, around, 1, 5);
+        else smear(k, d, around, 2);
+      });
   }
   return k.geo('body', 0, 0).build();
 }
