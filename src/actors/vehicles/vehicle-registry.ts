@@ -12,13 +12,17 @@ import {
 } from 'three/webgpu';
 
 import { fading } from '../../core/rendering/detail';
+import { PERSON_REACH } from '../people/person';
 import { nextPlate, PLATE_COUNT } from './registration';
 import { type Controls, IDLE, Vehicle } from './vehicle';
 import { VehicleLettering } from './vehicle-lettering';
 import { createVehicleModels, type Kind } from './vehicle-model-factory';
 import { WheelInstancePool } from './wheel-instance-pool';
 
-/** Vehicles have dissolved into the distance by here, in metres. Trams are bigger and keep to a timetable. */
+/**
+ * Vehicles have dissolved into the distance by here, in metres. Trams are bigger and keep to a timetable, and a scooter
+ * goes when its rider does.
+ */
 export const CAR_REACH = 230;
 export const TRAM_REACH = 420;
 /** Wheels are too small to see sooner than the rest. */
@@ -78,7 +82,7 @@ export class VehicleRegistry {
       simulated,
       slot,
     );
-    v.mesh.userData['reach'] = kind === 'tram' ? TRAM_REACH : CAR_REACH;
+    v.mesh.userData['reach'] = kind === 'tram' ? TRAM_REACH : kind === 'scooter' ? PERSON_REACH : CAR_REACH;
     const { glass } = v.model;
     if (glass) v.mesh.add(Object.assign(new Mesh(glass, this.glass), { userData: v.mesh.userData }));
     this.all.push(v);

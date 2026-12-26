@@ -26,7 +26,7 @@ vi.mock('../../src/core/rng', async (load) => {
 });
 beforeAll(prepareFleet);
 
-it('draws traffic from mostly private cars, then taxis, with few minibuses and buses', () => {
+it('draws traffic from mostly private cars, then taxis, with few minibuses, buses and scooters', () => {
   const world = new World({ x: 0, y: 0, z: 0 });
   const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
   const traffic = new Traffic(registry, new PerspectiveCamera(), 8);
@@ -34,7 +34,7 @@ it('draws traffic from mostly private cars, then taxis, with few minibuses and b
   const mix = picked.find((list) => list.includes('taxi'));
   if (!mix) throw new Error('No traffic came');
   const share = (kind: Kind) => mix.filter((k) => k === kind).length;
-  expect(mix).toHaveLength(11);
-  expect((['taxi', 'sedan', 'minibus', 'van', 'bus'] as const).map(share)).toEqual([3, 4, 1, 2, 1]);
+  expect(mix).toHaveLength(12);
+  expect((['taxi', 'sedan', 'minibus', 'van', 'bus', 'scooter'] as const).map(share)).toEqual([3, 4, 1, 2, 1, 1]);
   world.free();
 });

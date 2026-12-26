@@ -70,6 +70,7 @@ const MIX: readonly Kind[] = [
   'van',
   'van',
   'bus',
+  'scooter',
 ];
 /** How often a car in traffic is the fast red coupé, which is a find. */
 const COUPE = 0.01;
@@ -88,6 +89,9 @@ const LIMIT: Record<string, number> = {
   HIG: 7,
   WHI: 6,
 };
+/** Streets wide enough to leave a scooter at the kerb without holding anybody up, and how many stand around you. */
+const KERBS = new Set(['QRW', 'DVR', 'PFL', 'HIL', 'WAT', 'WES', 'CEN', 'SMI', 'PKF']);
+const PARKED = 5;
 /** Comfortable deceleration for a tram running up to its stop, in m/s². */
 const TRAM_BRAKE = 2;
 /** Seconds a tram rests at the end of the line in plain view. */
@@ -125,6 +129,7 @@ export class Traffic {
   onBell: (at: Vector3) => void = () => undefined;
   private readonly r = rng(7);
   private readonly edges = NET.edges().filter((e) => open(NET.getEdgeAttribute(e, 'road')) && !leadsOut(e));
+  private readonly kerbs = this.edges.filter((e) => KERBS.has(NET.getEdgeAttribute(e, 'road')));
   private timer = 0;
 
   constructor(
@@ -168,6 +173,8 @@ export class Traffic {
   adopt(car: Vehicle) {
     if (!this.strays.includes(car)) this.strays.push(car);
   }
+  /** Scooters that somebody left at the kerb, for anyone to take. */
+  private readonly parked: Vehicle[] = [];
   /** Trams without a driver of their own. They are no part of the traffic, which treats them like any parked vehicle. */
   private readonly taken: Driver[] = [];
   /** Lets the player drive a tram. */
@@ -279,6 +286,13 @@ export class Traffic {
   }
   private tidy(focus: Vector3, player: Vehicle | null) {
     const far = (v: Vehicle) => v.position.distanceTo(focus);
+    for (const [i, car] of [...this.parked.entries()].toReversed()) {
+      // once taken it is a stray like any other
+      const taken = !this.vehicleRegistry.has(car) || this.strays.includes(car);
+      if (!taken && (far(car) < CAR_REACH + 10 || this.seen(car.position))) continue;
+      this.parked.splice(i, 1);
+      if (!taken) this.vehicleRegistry.remove(car);
+    }
     this.strays.sort((a, b) => far(b) - far(a));
     for (let i = this.strays.length - 1; i >= 0; i--) {
       const car = this.strays[i];
@@ -293,6 +307,24 @@ export class Traffic {
   /** Whether anyone would see a car come or go at a place. */
   private seen({ x, y, z }: { x: number; y: number; z: number }, far = CAR_REACH - 12) {
     return noticed(this.camera, x, y, z, 40, far);
+  }
+  /** Leaves a scooter at the kerb of a street where traffic can still get past it, out of sight. */
+  private park(focus: Vector3) {
+    const edge = this.r.pick(this.kerbs);
+    const a = NET.getEdgeAttributes(edge);
+    const dir = a.to > a.from ? 1 : -1;
+    const [first, last] = [
+      a.from + (dir * (LINES[edge].clear + 4)) / STEP,
+      a.to - (dir * (LINES[edge].stop + 4)) / STEP,
+    ];
+    if ((last - first) * dir < 0) return;
+    const p = onRoad(a.road, this.r.range(first, last), -dir * (road(a.road).hw - 0.45));
+    const d = Math.hypot(p.x - focus.x, p.z - focus.z);
+    const near = (o: Vehicle) => Math.hypot(o.position.x - p.x, o.position.z - p.z) < 10;
+    if (d < 25 || d > CAR_REACH || this.seen(p) || this.vehicleRegistry.all.some(near)) return;
+    this.parked.push(
+      this.vehicleRegistry.spawn('scooter', p.x, p.y + 0.1, p.z, Math.atan2(p.tx * dir, p.tz * dir), true),
+    );
   }
   private spawn(focus: Vector3, near: number) {
     const edge = this.r.pick(this.edges);
@@ -337,6 +369,7 @@ export class Traffic {
       this.timer = 0.12;
       this.tidy(focus, player);
       for (let i = 0; i < 6 && this.drivers.length - 4 < count; i++) this.spawn(focus, 60);
+      if (this.parked.length < PARKED) this.park(focus);
     }
     for (let i = this.drivers.length - 1; i >= 0; i--) {
       const d = this.drivers[i];

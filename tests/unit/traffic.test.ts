@@ -1,5 +1,5 @@
 import { World } from '@dimforge/rapier3d-compat';
-import { MeshBasicNodeMaterial, PerspectiveCamera } from 'three/webgpu';
+import { MeshBasicNodeMaterial, PerspectiveCamera, Vector3 } from 'three/webgpu';
 import { beforeAll, expect, it, vi } from 'vitest';
 
 import { laneOf, LOCK, overlap, wayOver } from '../../src/actors/vehicles/crossings';
@@ -120,6 +120,22 @@ it('stops driving a car that has been shot to pieces', () => {
   // simulated is what lets the game set it alight, and nobody drives it any more
   expect(car.simulated).toBe(true);
   expect(traffic.drivers.some((d) => d.car === car)).toBe(false);
+  world.free();
+});
+
+it('leaves scooters at the kerb for anyone to take, and puts another out for one that was taken', () => {
+  const world = new World({ x: 0, y: 0, z: 0 });
+  const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
+  const traffic = new Traffic(registry, new PerspectiveCamera(), 0);
+  const wait = () => {
+    for (let i = 0; i < 1200; i++) traffic.update(1 / 10, new Vector3(0, 12, -200), null, 0);
+    return registry.all.filter((v) => v.kind === 'scooter');
+  };
+  const parked = wait();
+  expect(parked).toHaveLength(5);
+  expect(parked.every((v) => v.simulated && !v.occupied)).toBe(true);
+  traffic.adopt(parked[0]);
+  expect(wait().filter((v) => v !== parked[0])).toHaveLength(5);
   world.free();
 });
 
