@@ -111,6 +111,8 @@ const PLATES: SignDef[] = [
   { zh: '大學美術博物館', en: 'University Museum and Art Gallery', c: '#f4ecd8', bg: '#3b1f18' },
   { zh: '西營盤站', en: 'Sai Ying Pun Station', c: '#ffffff', bg: '#141c26' },
   { zh: '西環海旁', en: 'Harbourfront', c: '#ffffff', bg: '#25637e' },
+  { zh: '圖書館', en: 'MAIN LIBRARY', c: '#242626', bg: '#f5f1eb' },
+  { zh: 'THINK TANK', c: '#172437', bg: '#fcfaf4' },
 ];
 const WIDTH = 2048;
 const HEIGHT = 4096;
@@ -141,8 +143,9 @@ export function signUV(
   if (kind === 'p') {
     w = 512;
     h = 128;
-    x = i < 8 ? (i % 4) * 512 : 1536;
-    y = i < 8 ? 1024 + Math.floor(i / 4) * 128 : 1280 + (i - 8) * 128;
+    // The two free cells between LOOK RIGHT and SLOW hold the library plates.
+    x = i < 8 ? (i % 4) * 512 : i < 10 ? 1536 : 512;
+    y = i < 8 ? 1024 + Math.floor(i / 4) * 128 : 1280 + (i % 2) * 128;
   }
   if (kind === 'look') {
     w = 512;

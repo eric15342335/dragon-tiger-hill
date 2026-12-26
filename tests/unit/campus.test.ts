@@ -3,6 +3,7 @@ import { beforeAll, expect, it, vi } from 'vitest';
 import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
 import { buildCampus, SPOTS } from '../../src/world/buildings/campus';
 import { GALLERY, GRAND_STAIR, MAIN, STOREY, TILE } from '../../src/world/buildings/main-levels';
+import { LIBRARY, READING_ROOM } from '../../src/world/buildings/main-library';
 import { boxes, tri } from '../../src/world/colliders';
 import { PLACES } from '../../src/world/layout';
 
@@ -120,4 +121,25 @@ it('is stone all the way up under the hall stairs, and no higher than their ramp
   }
   // and the panelled sides of the stair well above, which the camera must not get into
   for (const x of [95.52, 100.48]) expect(solidAt(x, 61, -20)).toBe(true);
+});
+
+it('joins the library entrances to the G/F Think Tank and 2/F lounge', () => {
+  const { x, y, z } = LIBRARY;
+  const threshold = (dx: number, dy: number, dz: number) => {
+    const label = [dx, dy, dz].join(',');
+    expect(solidAt(x + dx, y + dy - 0.04, z + dz), 'floor at ' + label).toBe(true);
+    for (const up of [0.12, 1.7]) expect(solidAt(x + dx, y + dy + up, z + dz), 'open at ' + label).toBe(false);
+  };
+  for (let along = -19.93; along < 3; along += 0.25) threshold(0, 0, along);
+  for (let along = -30.93; along < 7; along += 0.25) threshold(along, READING_ROOM, 2);
+  for (const side of [-1, 1]) {
+    for (let along = 2; along < 14; along += 0.25) threshold(side * 4, 0, along);
+    expect(solidAt(x + side * 5, y + 1.5, z - 13.5)).toBe(true);
+    expect(solidAt(x - 22.86, y + READING_ROOM + 1.5, z + 2 + side * 6)).toBe(true);
+  }
+  // The stairwell must stay open through 1/F and 2/F.
+  for (let i = 0; i < 16; i++) {
+    const h = (READING_ROOM * (i + 0.5)) / 16;
+    expect(solidAt(x + 14, y + h + 1.65, z - 10 + i + 0.5)).toBe(false);
+  }
 });

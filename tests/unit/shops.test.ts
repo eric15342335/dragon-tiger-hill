@@ -87,7 +87,7 @@ it('keeps neon, fascia, transport and road lettering in separate atlas cells', (
   const cells = [
     ...HORIZONTAL.map((_, i) => signUV('h', i)),
     ...VERTICAL.map((_, i) => signUV('v', i)),
-    ...Array.from({ length: 10 }, (_, i) => signUV('p', i)),
+    ...Array.from({ length: 12 }, (_, i) => signUV('p', i)),
     signUV('look'),
     signUV('clock'),
     signUV('slow'),
