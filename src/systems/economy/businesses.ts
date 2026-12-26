@@ -28,7 +28,6 @@ export interface Business {
   /** Which way it faces: towards the road. */
   ry: number;
 }
-const RIGHT = Math.PI / 2;
 export const BUSINESSES: readonly Business[] = [
   {
     id: 'dealer',
@@ -36,10 +35,10 @@ export const BUSINESSES: readonly Business[] = [
     name: m.biz_dealer,
     zh: '蝦叔後巷檔',
     en: 'UNCLE HA',
-    x: -20.5,
-    y: 36.4,
-    z: -98.8,
-    ry: -RIGHT,
+    x: 88.1,
+    y: 36.5,
+    z: -100.1,
+    ry: -1.37,
   },
   {
     id: 'clinic',
@@ -83,9 +82,9 @@ export const BUSINESSES: readonly Business[] = [
     name: m.biz_pawn,
     zh: '旺記當舖',
     en: 'WONG KEE PAWN',
-    x: 365.8,
-    y: 13.15,
-    z: -184.75,
+    x: 327.75,
+    y: 7.6,
+    z: -214.7,
     ry: Math.PI,
   },
 ];

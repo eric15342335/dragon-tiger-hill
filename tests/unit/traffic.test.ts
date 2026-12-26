@@ -245,7 +245,9 @@ it('goes on over a junction once a tram that somebody left standing there is gon
   const world = new World({ x: 0, y: 0, z: 0 });
   world.timestep = 1 / 20;
   const registry = new VehicleRegistry(world, new MeshBasicNodeMaterial(), true);
-  const p = onRoad('DVR', 228, -1.5);
+  // just short of the middle of the junction with Water Street
+  const spot = NET.getEdgeAttribute(street('DVR', 'HIL', 'WAT'), 'to') + 2;
+  const p = onRoad('DVR', spot, -1.5);
   // from above, where every queue is in sight and nobody is cleared away
   const camera = new PerspectiveCamera();
   camera.position.set(p.x, p.y + 60, p.z);
@@ -253,7 +255,7 @@ it('goes on over a junction once a tram that somebody left standing there is gon
   const traffic = new Traffic(registry, camera, 25);
   const [tram] = traffic.drivers;
   traffic.take(tram.car);
-  Object.assign(tram, { s: 228, v: 0 });
+  Object.assign(tram, { s: spot, v: 0 });
   const over = (seconds: number, throttle: number) => {
     const lever = new Map([[tram.car, { throttle, steer: 0, handbrake: false }]]);
     const [inside, through] = [new Set<Driver>(), new Set<Driver>()];
