@@ -161,7 +161,10 @@ describe('where shots go', () => {
     expect(damage('pistol', 45, false)).toBe(34);
     expect(damage('pistol', 67.5, false)).toBeCloseTo(34 * 0.65);
     expect(damage('pistol', 500, false)).toBeCloseTo(34 * 0.3);
-    expect(damage('rifle', 10, true)).toBeCloseTo(72);
+  });
+  it('a bullet in the head kills with any gun, from any distance', () => {
+    for (const gun of ['pistol', 'smg', 'shotgun', 'rifle', 'sniper'] as const)
+      for (const far of [1, 40, 400]) expect(damage(gun, far, true)).toBe(Infinity);
   });
   it('gunmen miss more when you are far off, moving, newly seen or behind cover', () => {
     const easy = { distance: 6, speed: 0, seconds: 3, skill: 0.5, exposed: 1 };

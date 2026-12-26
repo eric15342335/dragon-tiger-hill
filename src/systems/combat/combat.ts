@@ -454,7 +454,9 @@ export class Combat {
     }
     this.sight.hit = 0.22;
     audio.cue('hit', 0.3, 1.7);
-    const pain = damage(gun, met.distance, met.head);
+    // a boss wears a helmet, which takes three shots to the head
+    const helmet = met.head && met.kind === 'gunman' && met.who.boss;
+    const pain = helmet ? met.who.most / (2.9 * GUNS[gun].pellets) : damage(gun, met.distance, met.head);
     const push = at.clone().sub(this.f.player.position).setY(0).normalize();
     this.f.gore.spray(at, push, met.head ? 14 : 7);
     // a shotgun close up takes things off

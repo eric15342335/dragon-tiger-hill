@@ -182,11 +182,12 @@ export function recoil(gun: Gun, how: { aiming: boolean; kick: number }, chance:
   const up = GUNS[gun].climb * (how.aiming ? 0.6 : 1) * (1 + how.kick);
   return { up, side: up * 0.6 * chance };
 }
-/** What a hit does, falling away over the last half of the gun's reach. Headshots count for more than double. */
+/** What a hit does, falling away over the last half of the gun's reach. A bullet in the head is always the end. */
 export function damage(gun: Gun, distance: number, head: boolean): number {
+  if (head) return Infinity;
   const { damage: full, range } = GUNS[gun];
   const fade = clamp((distance - range * 0.5) / (range * 0.5));
-  return full * (1 - fade * 0.7) * (head ? 2.4 : 1);
+  return full * (1 - fade * 0.7);
 }
 /**
  * What one shot from anybody but the player does to somebody who can fight back. Far less than the player's own, so that
