@@ -178,14 +178,13 @@ const ASTRAY = 27;
 /** The most a street may rise over the eight metres around a new shop. */
 const LEVEL = 2.1;
 const HOUSE = { w: 5.2, d: 5 };
-/** The top of its one storey, above the pavement. */
-const ROOF = 4.56;
-/** Builds one shallow shop beside a street, if there is room for it. */
+/** Builds one narrow house over a shop beside a street, if there is room for it. */
 function shophouse(k: GeometryBuilder, r: Road, i: number, side: number) {
   const { w, d } = HOUSE;
   const off = side * (verge(r) + 1.2 + d / 2);
   const [x, z, ry] = [r.x[i] - r.tz[i] * off, r.z[i] + r.tx[i] * off, Math.atan2(r.tz[i] * side, -r.tx[i] * side)];
   const y = r.y[i] + KERB;
+  const top = 4.55 + (3 + (i % 4)) * 3.15;
   // the middle of its front
   const [fx, fz] = [x + (Math.sin(ry) * d) / 2, z + (Math.cos(ry) * d) / 2];
   if (!clearOfStory(fx, fz) || Math.abs(groundY(fx, fz) - y) > 0.75 || Math.abs(groundY(x, z) - y) > 2.4) return false;
@@ -194,9 +193,11 @@ function shophouse(k: GeometryBuilder, r: Road, i: number, side: number) {
     k.box(con, 0, -3, 0, w, 7.5, d, 's');
     k.box(con, 0, -3, d / 2 - 0.06, w, 3, 0.12, 't');
     k.box(metal('#496566'), 0, 4.3, 0, w + 0.1, 0.26, d + 0.25);
-    solid(k, 0, -3, 0, w, 7.56, d);
+    k.box(fac(WALLS[i % WALLS.length], i * 0.37, 0.62, 0, w / 2, 3.15, 1.6, 1.5), 0, 4.55, 0, w, top - 4.55, d, 'tb');
+    k.box(con, 0, top, 0, w, 0.15, d, 'b');
+    solid(k, 0, -3, 0, w, top + 3.15, d);
   });
-  FOOTPRINTS.push({ x, z, w, d, h: ROOF, ry });
+  FOOTPRINTS.push({ x, z, w, d, h: top, ry });
   const id = shopDistrict(r, i);
   bays.push({
     road: id,
@@ -209,7 +210,6 @@ function shophouse(k: GeometryBuilder, r: Road, i: number, side: number) {
     width: w,
     paint: '#c3bcae',
     awning: '#166050',
-    roof: ROOF,
   });
   return true;
 }

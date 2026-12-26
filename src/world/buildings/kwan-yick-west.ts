@@ -114,6 +114,12 @@ function market(k: GeometryBuilder, one: boolean) {
     }
   }
   k.box(wall, 0, cap - 0.12, 13.13, 56, 0.16, 0.26, 'n');
+  // The back of Phase I runs along Queen's Road West.
+  if (one)
+    k.at(0, 0, -13, Math.PI, () => {
+      for (let i = -5; i <= 5; i++) k.box(terracotta, i * 5.5, 0, 0.04, 0.3, cap, 0.13, 'n');
+      for (let i = -5; i < 5; i++) k.box(vent, i * 5.5 + 2.75, cap - 1.5, 0.04, 3.4, 0.9, 0.1, 'n');
+    });
   for (const side of [-1, 1])
     k.at(side * 28, 0, 0, (side * Math.PI) / 2, () => {
       for (let i = -2; i <= 2; i++) {

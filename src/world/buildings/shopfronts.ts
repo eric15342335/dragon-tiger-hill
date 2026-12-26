@@ -36,8 +36,6 @@ interface Bay extends Front {
   paint: string;
   awning?: string;
   blade?: Blade;
-  /** How high its wall goes above `y`, where that is lower than a hanging sign. */
-  roof?: number;
   /** The sign of an invented shop, which keeps its place whatever the survey says. */
   invented?: number;
 }
@@ -131,7 +129,7 @@ interface Hours {
   opens: number;
   duration: number;
 }
-function hang(k: GeometryBuilder, ry: number, id: number, { opens, duration }: Hours, b: Blade, roof = Infinity) {
+function hang(k: GeometryBuilder, ry: number, id: number, { opens, duration }: Hours, b: Blade) {
   const index = verticalIndex(id);
   if (index < 0) return;
   const { bg, c, style } = VERTICAL[index];
@@ -150,9 +148,6 @@ function hang(k: GeometryBuilder, ry: number, id: number, { opens, duration }: H
   }
   k.box(metal('#2a2d2d'), 0, y - 0.05, z, 0.24, h + 0.1, w + 0.06, 'ew');
   for (const q of [0.2, 0.85]) k.box(metal('#3a3f3e'), 0, y + h * q, reach / 2, 0.08, 0.08, reach + 0.2);
-  // a single storey has no wall up there for the brackets, so a post on its roof carries them
-  const top = y + h * 0.85 + 0.04;
-  if (top > roof) k.box(metal('#3a3f3e'), 0, roof, 0, 0.1, top - roof, 0.1);
   const p = k.world(0, 0, z);
   addLight(p[0], p[2], 10, box ? bg : c, 0.44, { dx: Math.sin(ry), dz: Math.cos(ry), w: w / 2 });
 }
@@ -267,7 +262,7 @@ function dress(k: GeometryBuilder, b: Bay, display: number, shop?: Tenant | Neig
   if (real && shop.category === 'amusement') poster(k, b, shop, hours);
   const blade =
     b.blade ?? (!branded && (!real || id % 2) ? undefined : { h: 4.4, out: 0.8, flick: 0, low: 5, depth: 1.4 });
-  if (blade) hang(k, ry, id, hours, blade, b.roof);
+  if (blade) hang(k, ry, id, hours, blade);
   const p = k.world(0, 0, 1.25);
   addLight(p[0], p[2], 8, '#ffe4b4', 0.32);
   addLight(b.x, b.z, 4, HORIZONTAL[id].bg, 0.33, { dx: Math.cos(ry), dz: -Math.sin(ry), w: edge - 0.15 });

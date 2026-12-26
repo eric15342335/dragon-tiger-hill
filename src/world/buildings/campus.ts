@@ -2,6 +2,7 @@
 import {
   CylinderGeometry,
   ExtrudeGeometry,
+  LatheGeometry,
   Matrix4,
   Shape,
   SphereGeometry,
@@ -273,8 +274,6 @@ function rooftopFarm(k: GeometryBuilder) {
       k.box(lamp, x, y + 2.5, z, 0.16, 0.07, 3.9);
       for (const s of [-1, 1]) k.box(IRON, x, y, z + s * 2.15, 0.07, 2.6, 0.07);
       k.box(IRON, x, y + 2.57, z, 0.07, 0.07, 4.4);
-      const p = shawPoint(x, y, z);
-      addLight(p.x, p.z, 6, '#ff5fd2', 0.8);
     }
   for (const x of [-7.2, 7.2]) {
     k.add(duct, new CylinderGeometry(0.32, 0.32, 24, 14).rotateX(Math.PI / 2), move(x, y + 3.1, 8));
@@ -508,8 +507,9 @@ function streetAndPond(k: GeometryBuilder) {
     if (i % 5 === 0)
       k.add(
         paint('#e88fb4', 0.6, 0, 0.05),
-        new SphereGeometry(0.2, 7, 5),
-        move(px + Math.cos(a) * d * rx, 60.5, pz + Math.sin(a) * d * rz),
+        // an open flower: a cup, up the outside and down the inside
+        new LatheGeometry([new Vector2(0, 0), new Vector2(0.22, 0.17), new Vector2(0, 0.05)], 8),
+        move(px + Math.cos(a) * d * rx, 60.34, pz + Math.sin(a) * d * rz),
       );
   }
   for (const [x, y, z] of [
@@ -558,6 +558,8 @@ function battery(k: GeometryBuilder) {
   k.at(-95, 162, 385, 0, () => {
     k.box({ mat: 'walk', c: [0.9, 0.88, 0.8] }, -4, 0.02, -12, 34, 0.06, 18, 'b');
     solid(k, -4, -0.5, -12, 34, 0.58, 18);
+    // the last fight is here on the darkest night
+    for (const x of [-11, 5]) globeLamp(k, k.m.elements[12] + x, 162.08, k.m.elements[14] - 4.5);
     for (const [x, z] of [
       [-24, 8],
       [2, 10],
@@ -682,7 +684,7 @@ function battery(k: GeometryBuilder) {
 
 function pier(k: GeometryBuilder) {
   const r = rng(330);
-  k.box({ mat: 'concrete', c: [0.72, 0.72, 0.7] }, 0, SEA_Y - 4, -333, 1040, 3.24 - SEA_Y + 4, 19, 'b');
+  k.box({ mat: 'concrete', c: [0.4, 0.39, 0.37] }, 0, SEA_Y - 4, -333, 1040, 3.24 - SEA_Y + 4, 19, 'b');
   solid(k, 0, SEA_Y - 4, -333, 1040, 3.24 - SEA_Y + 4, 19);
   const colors = ['#b5432c', '#2f6a8c', '#3b7a57', '#c98a2b', '#7a7f80', '#8c2f3a'];
   for (const [cx, n] of [
