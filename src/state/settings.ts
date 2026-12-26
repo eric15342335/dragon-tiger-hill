@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { clearLocalTestBonusFlag } from '../logic/local-test';
 import { FRESH, parseSave, type Save } from '../logic/save';
 import { baseLocale, locales } from '../paraglide/runtime';
 import { phase } from './flow-machine';
@@ -80,6 +81,7 @@ export const useStore = create<Store>()(
         set((s) => ({ save: { ...s.save, ...patch } }));
       },
       reset: () => {
+        clearLocalTestBonusFlag();
         tellOthers();
         set({ save: afresh() });
       },
@@ -118,6 +120,7 @@ const afresh = (): Save => {
 };
 /** Forgets the story and the settings for good, but not the records. Only a new page can save again. */
 export const erase = () => {
+  clearLocalTestBonusFlag();
   tellOthers();
   useStore.setState({ settings: DEFAULTS, save: afresh() });
   erased = true;

@@ -5,12 +5,14 @@ import { directions, onRoad } from '../actors/vehicles/road-network';
 import { TRAM_STOPS, tramPlatform } from '../actors/vehicles/tram-stops';
 import { castWorld, collisionMesh } from '../core/physics';
 import { m } from '../i18n';
+import { isLocalTest } from '../logic/local-test';
 import { clamp, wrapPi } from '../logic/math';
 import { flow, phase } from '../state/flow-machine';
 import { Boot, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
 import { closed, CLOSURES, EDGE, groundY } from '../world/layout';
 import { Game } from './game';
+import { bindLocalTestKeys, ensureLocalTestCash } from './local-test';
 import { keep } from './offline';
 import { watch } from './release';
 import { follow, listen } from './report';
@@ -43,11 +45,13 @@ export async function boot(stage: HTMLElement): Promise<Game> {
     if (query.has('e2e') && label === m.load_people)
       Object.assign(window, { collision: collisionMesh, cast: castWorld });
   });
+  ensureLocalTestCash();
   follow(game);
   swim(game);
   flow.send({ type: 'READY' });
   // kept for the next try if the graphics chip was lost on the way
   if (phase() !== 'lost') resume(game);
+  if (isLocalTest()) bindLocalTestKeys(game);
   void keep();
   watch(game);
   if (query.has('e2e')) Object.assign(window, { game, flow, streets });

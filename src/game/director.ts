@@ -131,7 +131,7 @@ export class Director {
   }
 
   /** Lines up the next chapter after a pause for breath. */
-  start(index: number) {
+  start(index: number, silent = false) {
     U.vanStop.value.set(10000, 10000);
     const next = MISSIONS.at(index);
     if (!next) {
@@ -148,8 +148,10 @@ export class Director {
     this.left = null;
     this.checkpoint = { step: 0, ...this.doorstep(index) };
     this.dress();
-    notify(next.title);
-    this.say(next.intro);
+    if (!silent) {
+      notify(next.title);
+      this.say(next.intro);
+    }
     this.enter();
   }
   /** Where a failed attempt would start again. */
@@ -328,6 +330,44 @@ export class Director {
       this.say(run.choice);
     } else if (mission.outro) this.say(mission.outro);
     this.start(chapter);
+  }
+  /** Skips the current mission cleanly without teleporting the player. */
+  skip(): boolean {
+    const { mission } = this;
+    if (!mission) return false;
+    const chapter = MISSIONS.indexOf(mission) + 1;
+    if (this.quarry) {
+      this.s.vehicleRegistry.remove(this.quarry.car);
+      this.quarry = null;
+    }
+    this.van = null;
+    this.s.gunmen.clear();
+    this.posted = -1;
+    this.left = null;
+    this.calm = 0;
+    this.lost = 0;
+    this.queue = [];
+    this.finale = false;
+    this.s.heat(0);
+    this.s.clearPolice();
+    for (const [name, v] of this.props) {
+      if (name === 'scooter' || v === this.s.player.vehicle) continue;
+      this.s.vehicleRegistry.remove(v);
+      this.props.delete(name);
+    }
+    world.set(Camera35, { active: false, hint: blank });
+    for (const step of mission.steps) if (step.gives) this.s.arm(step.gives);
+    const { save, record } = useStore.getState();
+    record({
+      chapter: Math.max(save.chapter, chapter),
+      ...(chapter >= MISSIONS.length && !save.ending ? { ending: 'harbour' as const } : {}),
+    });
+    const now = phase();
+    if (now === 'scene') flow.send({ type: 'SKIP' });
+    else if (now === 'choice') flow.send({ type: 'PICKED' });
+    this.start(chapter, true);
+    notify(m.local_test_mission_skipped, () => (this.mission ? this.mission.title() : m.roam()), 'good');
+    return true;
   }
   /** Where each chapter puts you if you have to start it again. */
   doorstep(index: number) {

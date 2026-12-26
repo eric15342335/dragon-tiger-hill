@@ -55,6 +55,7 @@ import {
   Viewfinder,
   Wallet,
 } from './hud';
+import { LocalTestHud } from './local-test';
 import { QuickMap } from './minimap';
 
 interface KeyProps {
@@ -408,6 +409,9 @@ function Acting() {
     <>
       <div className="goal absolute top-17 left-4 max-w-[28vw] max-[700px]:top-34 portrait:max-w-[55vw]">
         <Goal />
+        <div className="mt-1.5">
+          <LocalTestHud compact />
+        </div>
       </div>
       <BossTags />
       <Sights />

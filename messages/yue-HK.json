@@ -518,5 +518,10 @@
   "claim_paid": "「咁先啱㗎嘛，多謝晒老細！」",
   "claim_quit": "「算啦算啦，當我冇講過…」",
   "claim_reported": "佢報咗警喇",
-  "claim_reported_body": "「有架車撞到我，仲走咗去呀！」"
+  "claim_reported_body": "「有架車撞到我，仲走咗去呀！」",
+  "local_test_add_cash": "+{cash}",
+  "local_test_cash_added": "加咗 {cash}",
+  "local_test_skip_mission": "跳過任務",
+  "local_test_mission_skipped": "跳過咗任務",
+  "local_test_no_mission": "全部任務搞掂"
 }

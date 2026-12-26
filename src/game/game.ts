@@ -116,6 +116,7 @@ import { breathe, buildWorld, type World } from '../world/world';
 import { Accidents } from './accidents';
 import { Director } from './director';
 import { Jobs, JOB_STARTS } from './jobs';
+import { ensureLocalTestCash } from './local-test';
 import { Odometer } from './odometer';
 import { COURSES, LANDMARKS, SCENES, syncTargets, TARGETS, TIGERS } from './story';
 import { Wat } from './wat';
@@ -586,6 +587,7 @@ export class Game {
 
   /** Leaves the title screen with what the save says you have. Returns the chapter you are on. */
   setOut() {
+    ensureLocalTestCash();
     keepRecords();
     const { settings, save } = useStore.getState();
     this.audio.levels(settings.music, settings.effects);

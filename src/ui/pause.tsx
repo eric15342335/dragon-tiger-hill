@@ -15,6 +15,7 @@ import { Objective, Release, world } from '../state/observable-traits';
 import { erase, type Settings, useStore } from '../state/settings';
 import { useGame } from './context';
 import { canFill, fill, isTouch, unfill, useFullscreen } from './fullscreen';
+import { LocalTestMenuActions } from './local-test';
 import { MapSheet, ZoomKey } from './minimap';
 import { ProblemReport } from './problem';
 import { RecordsPage } from './records';
@@ -614,6 +615,7 @@ export function PauseMenu() {
             <div className="flex flex-row-reverse flex-wrap gap-3">
               <Dialog.Close className="arrow shrink-0 text-lg">{m.resume()}</Dialog.Close>
               <UpdateButton />
+              <LocalTestMenuActions />
             </div>
           </header>
           <Tabs.Root defaultValue="map" className="mt-5 short:mt-2">

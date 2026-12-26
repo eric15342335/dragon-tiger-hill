@@ -518,5 +518,10 @@
   "claim_paid": "“Now that's more like it. Thanks, boss!”",
   "claim_quit": "“All right, all right, forget I said anything…”",
   "claim_reported": "They've called the police",
-  "claim_reported_body": "“A car hit me and drove off!”"
+  "claim_reported_body": "“A car hit me and drove off!”",
+  "local_test_add_cash": "+{cash}",
+  "local_test_cash_added": "Added {cash}",
+  "local_test_skip_mission": "Skip mission",
+  "local_test_mission_skipped": "Mission skipped",
+  "local_test_no_mission": "All missions done"
 }

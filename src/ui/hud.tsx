@@ -30,6 +30,7 @@ import { useStore } from '../state/settings';
 import { useGame } from './context';
 import { isTouch } from './fullscreen';
 import { Key } from './key';
+import { LocalTestHud } from './local-test';
 import { OpenMap, QuickMap } from './minimap';
 import { SignalMark } from './signal';
 
@@ -540,6 +541,9 @@ export function DesktopHud() {
     <div className="absolute inset-0">
       <div className="absolute top-5 left-6">
         <Goal />
+        <div className="mt-2">
+          <LocalTestHud />
+        </div>
       </div>
       <div className="absolute top-5 right-6">
         <Wallet />
