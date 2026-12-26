@@ -15,6 +15,7 @@ import {
   tramStopAt,
   tramTerminalS,
 } from '../../src/actors/vehicles/tram-stops';
+import * as catalogue from '../../src/actors/vehicles/vehicle-model-factory';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
 import { simplifierReady } from '../../src/core/geometry/lod';
 import { KERB, road, STEP } from '../../src/world/layout';
@@ -23,6 +24,11 @@ import { TRAM_PLATFORM_AHEAD } from '../../src/world/streets/tram-stops';
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
 beforeAll(async () => {
   await Promise.all([init(), simplifierReady]);
+  // The same read-only meshes serve every tram. Keep separate bodies and
+  // traffic worlds per case without simplifying an entire fleet each time.
+  const build = catalogue.createVehicleModels;
+  const meshes = build(true);
+  vi.spyOn(catalogue, 'createVehicleModels').mockImplementation((lite) => (lite ? meshes : build(false)));
 });
 
 it('finds the next stop strictly ahead in each direction', () => {
