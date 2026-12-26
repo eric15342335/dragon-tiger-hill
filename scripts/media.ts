@@ -62,11 +62,11 @@ const { values, positionals } = parseArgs({
 const out = values.draft ? 'reports/media' : 'docs/media';
 const wanted = (name: string) => positionals.length === 0 || positionals.includes(name);
 // twice the pixels, scaled down, is what smooths the edges
-const film = { tier: 'ultra', size: '1280x720', dpr: values.draft ? 1 : 2 };
+const film = { tier: 'ultra', size: '1280x720', dpr: values.draft ? 1 : 3 };
 const taken: { image: Buffer; caption: string }[] = [];
 const keep = async (name: string, image: Buffer) => {
   const picture = await sharp(image)
-    .resize(values.draft ? 640 : 1600)
+    .resize(values.draft ? 640 : 2560)
     .webp({ quality: 82, smartSubsample: true })
     .toBuffer();
   await Bun.write(`${out}/${name}.webp`, picture);
