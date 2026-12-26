@@ -108,28 +108,42 @@ export function roadMarkings(tar: Nd, x: Nd, s: Nd, hw: Nd, lanes: Nd, tram: Nd,
   const px = fwidth(x).mul(0.9).add(0.004);
   const py = fwidth(s).mul(0.9).add(0.004);
   const line = (d: Nd, w: number) => oneMinus(smoothstep(float(w).sub(px), float(w).add(px), abs(d)));
-  const f = fract(s.div(6)).toVar();
-  const dash = smoothstep(0, py, f).mul(oneMinus(smoothstep(0.42, 0.44, f)));
-  const centre = line(off.sub(0.16), 0.06);
-  const lane = line(off.sub(hw.mul(0.5)), 0.055)
+  // Keep the dash and both antialiased ends in metres, even when the road recedes sharply.
+  const d = abs(fract(s.div(6)).sub(0.5)).mul(6);
+  const dash = oneMinus(smoothstep(float(1.25).sub(py), float(1.25).add(py), d));
+  const centre = line(off.sub(0.16), 0.06).mul(oneMinus(tram));
+  // On Des Voeux Road the dashed white divider runs along the outside of the tram bed.
+  const lane = line(off.sub(mix(hw.mul(0.5), BED + 0.18, tram)), 0.055)
     .mul(dash)
     .mul(lanes);
   const kerb = max(line(off.sub(hw.sub(0.28)), 0.05), line(off.sub(hw.sub(0.52)), 0.05));
-  const rails = line(abs(off.sub(TRACK)).sub(RAIL), 0.045).mul(tram);
+  const edge = abs(off.sub(TRACK)).sub(RAIL);
+  const rails = line(edge, 0.04).mul(tram);
   const bed = oneMinus(smoothstep(2.75, 2.82, off)).mul(tram);
-  const slab = mix(tar, vec3(0.23, 0.225, 0.215).mul(mix(0.75, 1.1, b.g)), bed);
+  // Wheel wear follows traffic. The tram road has one motor lane each way, centred at 5.7 m.
+  const middle = mix(hw.mul(0.5), 5.7, tram);
+  const side = abs(off.sub(middle)).sub(hw.mul(0.25).mul(lanes).mul(oneMinus(tram)));
+  const rubber = oneMinus(smoothstep(0.06, 0.45, abs(abs(side).sub(0.8)))).mul(clear);
+  const blacktop = tar.mul(oneMinus(rubber.mul(0.12)));
+  // A little of the photographed grain breaks up the poured concrete without another texture read.
+  const slab = mix(
+    blacktop,
+    vec3(0.2, 0.19, 0.177)
+      .mul(mix(0.75, 1.1, b.g))
+      .add(tar.mul(0.25)),
+    bed,
+  );
   // fine marks fade out before they are thinner than a pixel, or they would shimmer
   const near = oneMinus(smoothstep(0.07, 0.24, max(fwidth(s), fwidth(x))));
-  const groove = oneMinus(smoothstep(0.065, 0.105, abs(abs(off.sub(TRACK)).sub(RAIL)))).mul(tram);
+  const groove = oneMinus(smoothstep(0.065, 0.105, abs(edge))).mul(tram);
   const joint = abs(fract(s.div(SLAB)).sub(0.5)).mul(SLAB);
   const seam = oneMinus(smoothstep(0.012, 0.045, joint))
     .mul(oneMinus(smoothstep(BED, BED + 0.12, off)))
     .mul(tram);
   const gutter = oneMinus(smoothstep(0.14, 0.23, hw.sub(off))).mul(clear);
-  const finished = mix(slab, vec3(0.18, 0.165, 0.14), gutter.mul(0.66)).mul(
-    float(1).sub(near.mul(max(groove.mul(0.67), seam.mul(0.46)))),
-  );
-  const white = max(centre, lane).mul(oneMinus(tram)).mul(clear).mul(wear);
+  const brushed = mix(slab, vec3(0.18, 0.165, 0.14), gutter.mul(0.66)).mul(oneMinus(near.mul(seam).mul(0.46)));
+  const finished = mix(brushed, vec3(0.075, 0.046, 0.032), groove.mul(near));
+  const white = max(centre, lane).mul(clear).mul(wear);
   const lined = mix(mix(finished, vec3(0.75, 0.74, 0.7), white), vec3(0.72, 0.5, 0.06), kerb.mul(clear).mul(wear));
   return { col: mix(lined, vec3(0.42, 0.4, 0.37), rails), rails };
 }
