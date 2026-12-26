@@ -319,6 +319,7 @@
   "tab_map": "地圖",
   "tab_journal": "日誌",
   "tab_records": "紀錄",
+  "metres": "{n} 米",
   "rec_km": "{n} 公里",
   "rec_kmh": "時速 {n} 公里",
   "rec_minutes": "{minutes} 分鐘",

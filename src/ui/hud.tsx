@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import type { Game } from '../game/game';
 import { CAST } from '../game/story';
-import { m, money, nameOf, percent } from '../i18n';
+import { distance as far, m, money, nameOf, percent } from '../i18n';
 import { clock } from '../logic/daylight';
 import { type Boss, LEADERS } from '../logic/economy';
 import { heatLevel, signalFor } from '../logic/heat';
@@ -33,7 +33,7 @@ import { OpenMap, QuickMap } from './minimap';
 import { SignalMark } from './signal';
 
 const duration = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const distance = (metres: number) => (metres >= 1000 ? `${(metres / 1000).toFixed(1)} km` : `${metres} m`);
+const distance = (metres: number) => (metres >= 1000 ? far(metres) : m.metres({ n: metres }));
 
 export function Goal() {
   const o = useTrait(world, Objective);

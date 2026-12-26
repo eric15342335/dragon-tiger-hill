@@ -319,6 +319,7 @@
   "tab_map": "Map",
   "tab_journal": "Journal",
   "tab_records": "Records",
+  "metres": "{n} m",
   "rec_km": "{n} km",
   "rec_kmh": "{n} km/h",
   "rec_minutes": "{minutes} min",
