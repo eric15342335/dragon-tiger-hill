@@ -11,6 +11,8 @@ test.use({
       '--use-angle=swiftshader',
       '--use-webgpu-adapter=swiftshader',
       '--ignore-gpu-blocklist',
+      // compiling every shader on a slow processor looks like a hang, and the browser would restart the renderer
+      '--disable-gpu-watchdog',
       '--autoplay-policy=no-user-gesture-required',
     ],
   },
