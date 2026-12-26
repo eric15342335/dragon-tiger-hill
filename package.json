@@ -16,7 +16,7 @@
     "format:check": "oxfmt --check .",
     "lint": "oxlint --deny-warnings",
     "typecheck": "tsc --noEmit",
-    "suppressions": "ast-grep scan src scripts tests",
+    "suppressions": "ast-grep scan src scripts tests *.config.ts vite.*.ts",
     "knip": "knip",
     "test": "vitest run --coverage",
     "test:mutation": "stryker run",
@@ -114,7 +114,7 @@
   },
   "overrides": {
     "minimatch": "^11.0.8",
-    "qs": "latest"
+    "qs": "^6.17.2"
   },
   "engines": {
     "bun": ">=1.3"

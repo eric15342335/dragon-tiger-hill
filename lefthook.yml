@@ -2,6 +2,6 @@ pre-commit:
   parallel: true
   jobs:
     - { name: format, run: bunx oxfmt --check }
-    - { name: lint, run: bunx oxlint }
+    - { name: lint, run: bunx oxlint --deny-warnings }
     - { name: suppressions, run: bunx ast-grep scan src scripts tests }
     - { name: unit, run: bunx vitest run }
