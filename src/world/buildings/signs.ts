@@ -76,6 +76,8 @@ export const HORIZONTAL: SignDef[] = [
     const [bg, c, accent] = PAINT[zh || en] ?? INDEPENDENTS[id % INDEPENDENTS.length];
     return { zh: zh || en, en: zh && zh !== en ? en : '', bg, c, accent };
   }),
+  { zh: '香港大學', en: 'The University of Hong Kong', c: '#fbf4dd', bg: '#322c28' },
+  { zh: '徐展堂樓', en: 'T.T. TSUI BUILDING', c: '#302927', bg: '#ded7c8' },
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */

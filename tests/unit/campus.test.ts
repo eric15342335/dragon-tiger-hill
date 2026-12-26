@@ -5,7 +5,7 @@ import { buildCampus, SPOTS } from '../../src/world/buildings/campus';
 import { GALLERY, GRAND_STAIR, MAIN, STOREY, TILE } from '../../src/world/buildings/main-levels';
 import { LIBRARY, READING_ROOM } from '../../src/world/buildings/main-library';
 import { boxes, tri } from '../../src/world/colliders';
-import { PLACES } from '../../src/world/layout';
+import { PLACES, roadsNear } from '../../src/world/layout';
 
 // Survey the generated solids without a browser canvas or GPU.
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
@@ -142,4 +142,33 @@ it('joins the library entrances to the G/F Think Tank and 2/F lounge', () => {
     const h = (READING_ROOM * (i + 0.5)) / 16;
     expect(solidAt(x + 14, y + h + 1.65, z - 10 + i + 0.5)).toBe(false);
   }
+});
+
+it('carries the C1 bridge above the full width of Pok Fu Lam Road with bus clearance', () => {
+  const dir = -0.23;
+  let roadSamples = 0;
+  for (let along = 0.3; along < 43; along += 0.33) {
+    for (const across of [-4.1, -2.8, -1.5]) {
+      const x = -195 + Math.cos(dir) * across + Math.sin(dir) * along;
+      const z = -60 - Math.sin(dir) * across + Math.cos(dir) * along;
+      expect(solidAt(x, 54.33, z), 'unsupported deck at ' + along).toBe(true);
+      for (const h of [54.55, 56.15]) expect(solidAt(x, h, z), 'obstruction at ' + along).toBe(false);
+      const street = roadsNear(x, z, 10).find((r) => r.road.id === 'PFL');
+      if (!street || street.d > street.road.hw) continue;
+      roadSamples++;
+      for (let up = 0.4; up < 4.8; up += 0.25) expect(solidAt(x, street.y + up, z)).toBe(false);
+      expect(54.35 - 0.58 - street.y).toBeGreaterThan(4.8);
+    }
+  }
+  expect(roadSamples).toBeGreaterThan(60);
+});
+
+it('joins the top museum floor to the tower without blocking the covered passage', () => {
+  const floor = 63.25;
+  const clear = (x: number, z: number) => {
+    expect(solidAt(x, floor - 0.03, z)).toBe(true);
+    for (const y of [floor + 0.2, floor + 1.8]) expect(solidAt(x, y, z), 'obstruction at ' + x + ',' + z).toBe(false);
+  };
+  for (let x = 215.7; x < 220.4; x += 0.2) clear(x, 3.5);
+  for (let z = 3.5; z < 7.7; z += 0.2) clear(215.7, z);
 });

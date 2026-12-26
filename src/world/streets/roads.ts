@@ -236,7 +236,8 @@ const lift = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
 /** Whether a flyover touches down here, so nothing may be built across its mouth. */
 const underFlyover = (p: V3) =>
   roadsNear(p[0], p[2], 12, true).some((n) => Math.abs(n.y - p[1]) < 4 && n.d < n.road.hw + 1.4);
-const wantsStationAccess = ([x, , z]: V3) => x > -67 && x < -53 && z > -67 && z < -61;
+const wantsStationAccess = ([x, , z]: V3) =>
+  (x > -67 && x < -53 && z > -67 && z < -61) || (x > -197 && x < -189 && z > -53 && z < -47);
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
 function hillside(k: GeometryBuilder, r: Road, s: number) {
   const e = verge(r) + 0.3;
