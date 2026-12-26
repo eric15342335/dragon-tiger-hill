@@ -653,7 +653,10 @@ export class Game {
       fadeNotice(dt);
     }
     const v = this.player.vehicle;
-    const rpm = v ? clamp((Math.abs(v.speed) % 13) / 13) * 0.7 + clamp(Math.abs(v.speed) / v.model.top) * 0.3 : 0;
+    const rails = v?.kind === 'tram';
+    const pace = v ? clamp(Math.abs(v.speed) / v.model.top) : 0;
+    // a tram has no gears to change
+    const rpm = v && !rails ? clamp((Math.abs(v.speed) % 13) / 13) * 0.7 + pace * 0.3 : pace;
     const siren = this.police.units.reduce(
       (loudest, u) => Math.max(loudest, 1 - u.car.position.distanceTo(this.player.position) / 130),
       0,
@@ -661,6 +664,7 @@ export class Game {
     const ear = this.player.position;
     this.audio.update({
       rpm,
+      rails,
       load: v ? Math.abs(this.inputs.get(v)?.throttle ?? 0) : 0,
       riding: v !== null,
       slip: v?.slip ?? 0,

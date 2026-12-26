@@ -343,6 +343,8 @@ export class AudioFacade {
 
   update(s: {
     rpm: number;
+    /** On a tram: electric motors and steel wheels in place of an engine. */
+    rails: boolean;
     load: number;
     riding: boolean;
     slip: number;
@@ -358,15 +360,28 @@ export class AudioFacade {
     this.heard = s.t;
     this.hushed = s.paused;
     this.deck.hold(s.paused);
-    const f = 42 + s.rpm * 132;
+    if (this.engineLow.mute !== s.rails) {
+      this.engineLow.mute = s.rails;
+      this.engine.type = s.rails ? 'triangle' : 'sawtooth';
+    }
+    // the gears of a tram's motors sing higher the faster it goes, and it stands in silence
+    const f = s.rails ? 90 + s.rpm * 520 : 42 + s.rpm * 132;
     this.engine.frequency.rampTo(f, 0.06);
     this.engineLow.frequency.rampTo(f / 2, 0.06);
     this.engineTone.frequency.rampTo(260 + s.rpm * 900 + s.load * 700, 0.08);
-    this.engineGain.gain.rampTo(s.riding && !s.paused ? 0.05 + s.load * 0.06 + s.rpm * 0.03 : 0, 0.1);
+    this.engineGain.gain.rampTo(
+      s.riding && !s.paused
+        ? s.rails
+          ? clamp(s.rpm * 12) * (0.03 + s.load * 0.04)
+          : 0.05 + s.load * 0.06 + s.rpm * 0.03
+        : 0,
+      0.1,
+    );
     this.rainGain.gain.rampTo(clamp(s.rain * 1.1) * 0.34, 0.4);
     this.windGain.gain.rampTo(s.gust * 0.8, 0.3);
     this.windTone.frequency.rampTo(220 + s.gust * 420, 0.5);
-    this.tyreGain.gain.rampTo(clamp((s.slip - 3.2) / 9) * 0.16, 0.05);
+    const rolling = s.rails && !s.paused ? s.rpm * 0.05 : 0;
+    this.tyreGain.gain.rampTo(Math.max(rolling, clamp((s.slip - 3.2) / 9) * 0.16), 0.05);
     this.siren.frequency.rampTo(720 + Math.sin(s.t * 3.4) * 260, 0.05);
     this.sirenGain.gain.rampTo(s.paused ? 0 : s.siren * 0.07, 0.2);
     if (s.riding !== this.driving) {
