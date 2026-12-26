@@ -361,7 +361,7 @@ export class Crowd {
       const out = shove(here.along, here.across, c.speed, c.model.half, 0.4, dt, open);
       const there = w.agent.target();
       // at the corner it was making for, so on to the next one
-      const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.25;
+      const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.5;
       if (!out && !rounded) continue;
       const goal = w.resume ?? { ...there };
       if (out) {
