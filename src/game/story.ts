@@ -81,7 +81,7 @@ export const COURSES: Record<string, readonly (readonly [number, number, number]
     [-414, 40, -50],
     [-300, 50, 8],
     [-100, 47, -51],
-    [160, 41, -74],
+    [160, 41.6, -67],
     [178, 24, -143],
     [273, 7.4, -224],
     [275, 4.4, -284],
