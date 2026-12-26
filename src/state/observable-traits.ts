@@ -75,13 +75,16 @@ export function unchanged(current: object | undefined, patch: object): boolean {
   return true;
 }
 
+/** The time left is not on screen, so it stays out of the state, which would have the page drawn again every frame. */
+let left = 0;
 /** Shows a message long enough to read it, then clears it on the game clock. */
 export function notify(title: Text, body: Text = blank, tone: 'info' | 'good' | 'bad' = 'info') {
-  world.set(Notice, { title, body, tone, seconds: 2.6 + body().length * 0.07 });
+  left = 2.6 + body().length * 0.07;
+  world.set(Notice, { title, body, tone, seconds: left });
 }
 export function fadeNotice(dt: number) {
   const n = world.get(Notice);
   if (!n || n.seconds <= 0) return;
-  const seconds = n.seconds - dt;
-  world.set(Notice, seconds > 0 ? { seconds } : { title: blank, body: blank, seconds: 0 });
+  left -= dt;
+  if (left <= 0) world.set(Notice, { title: blank, body: blank, seconds: 0 });
 }

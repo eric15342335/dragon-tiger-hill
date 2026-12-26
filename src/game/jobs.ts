@@ -20,7 +20,7 @@ import {
 } from '../logic/jobs';
 import type { Text } from '../logic/mission-machine';
 import { announce } from '../state/events';
-import { HeatState, notify, Objective, world } from '../state/observable-traits';
+import { HeatState, notify, Objective, unchanged, world } from '../state/observable-traits';
 import { earn } from '../state/purse';
 import { useStore } from '../state/settings';
 import type { Intent } from '../systems/input/input-adapter';
@@ -325,6 +325,8 @@ export class Jobs {
     this.end();
   }
 
+  /** The stop that the objective line is about. */
+  private told: object | null = null;
   /** The job takes the objective line, the marker and the route while it runs. */
   private show() {
     const { running } = this;
@@ -347,13 +349,16 @@ export class Jobs {
     director.target = stop;
     effects.course(kind === 'race' ? TRIAL : [], job.at, 4.4);
     effects.mark(stop, kind === 'race' ? 2.4 : 3);
-    world.set(Objective, {
-      text,
+    const next = {
       seconds: job.limit === null ? Math.floor(job.elapsed) : Math.ceil(job.limit - job.elapsed),
       up: job.limit === null,
       metres: Math.round(Math.hypot(stop.x - p.x, stop.z - p.z)),
       progress: job.at,
       total: kind === 'fare' ? 0 : job.count,
-    });
+    };
+    // the words only change with the stop
+    if (this.told === stop && unchanged(world.get(Objective), next)) return;
+    this.told = stop;
+    world.set(Objective, { text, ...next });
   }
 }

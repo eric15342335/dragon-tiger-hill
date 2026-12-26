@@ -1436,7 +1436,8 @@ export class Game {
         const { at } = tram;
         prompt = () => m.tram_off({ stop: nameOf(at) });
       } else if (tram?.terminus) prompt = m.tram_end;
-      state.set(Prompt, { text: this.accidents.prompt() ?? prompt, take: blank });
+      const riding = { text: this.accidents.prompt() ?? prompt, take: blank };
+      if (!unchanged(state.get(Prompt), riding)) state.set(Prompt, riding);
       return;
     }
     const tram = this.traffic.boardable(p);
