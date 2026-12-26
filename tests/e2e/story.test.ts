@@ -329,3 +329,38 @@ test('on foot, the minimap shows the way up the hall stairs to the courtyard', a
   await page.keyboard.up('KeyW');
   expect(left).toBeLessThan(5);
 });
+
+test('a reader can walk in at G/F, upstairs to 2/F, then out over the west terrace', async ({ page, play }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  await page.evaluate(() => window.game.player.teleport(92, 57.26, 59, 0));
+  await play.run(0.5);
+  await page.keyboard.down('KeyW');
+  const visited = await page.evaluate(() => {
+    const { game } = window;
+    const at = game.player.position;
+    const route = [
+      [92, 82, 57.07], // Think Tank, past the gates
+      [92, 66.65, 57.07],
+      [106, 66.65, 57.07], // G/F lobby and the foot of the stair
+      [106, 87, 65.07],
+      [102, 87, 65.07],
+      [102, 81, 65.07],
+      [75, 81, 65.07],
+      [62, 81, 65.07], // reception, then through the west entrance
+      [62, 59, 57.07], // back to the plaza
+    ];
+    for (const [x, z, y] of route) {
+      for (let i = 0; i < 390 && Math.hypot(x - at.x, z - at.z) > 0.48; i++) {
+        game.rig.snap(at, Math.atan2(x - at.x, z - at.z));
+        game.tick(1 / 30);
+      }
+      if (Math.hypot(x - at.x, z - at.z) > 0.5 || Math.abs(y - at.y) > 0.14)
+        return { goal: [x, y, z], actual: [at.x, at.y, at.z] };
+    }
+    return null;
+  });
+  await page.keyboard.up('KeyW');
+  expect(visited, 'both entrances and the two staircases must be passable').toBeNull();
+});

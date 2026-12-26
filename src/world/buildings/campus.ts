@@ -33,6 +33,7 @@ import {
 import { fac } from './facade';
 import { mainBuilding } from './main-building';
 import { GALLERY, MAIN } from './main-levels';
+import { mainLibrary } from './main-library';
 import { signUV } from './signs';
 
 /** World positions other systems need: spawn points, objectives, lifts. */
@@ -174,20 +175,6 @@ function museum(k: GeometryBuilder) {
     k.at(0, 0, 11, 0, () => steps(k, 8, 1.7, 4, STONE));
     k.box(STONE, 0, 0, 6.2, 8, 1.7, 1.6);
     solid(k, 0, 0, 6.2, 8, 1.7, 1.6);
-  });
-}
-
-function mainLibrary(k: GeometryBuilder) {
-  k.at(92, 57, 79, Math.PI, () => {
-    modern(k, { w: 46, d: 34, h: 28, wall: hex('#edece5'), cell: [2, 4, 1.94, 1.22], seed: 0.11, pilotis: 4 });
-    for (let y = 4; y < 28; y += 4) {
-      k.box(PLASTER, 0, y, 17.2, 46, 1.8, 0.6);
-      k.box(CONCRETE, 0, y + 1.72, 17.4, 46, 0.16, 1.1);
-    }
-    k.box(fac(hex('#55727c'), 0.24, 0.48, 3, 2.5, 4, 2.4, 3.9), -19.4, 0, 17.6, 7, 28, 3);
-    solid(k, -19.4, 0, 17.6, 7, 28, 3);
-    k.box(PLASTER, 0, 3.65, 14.5, 26, 0.46, 8);
-    pool(k, 0, 16, 12, '#fdeacb');
   });
 }
 
