@@ -6,9 +6,9 @@
  * lift and Lily Pond. HKU Estates routes 4–6 put the upper and lower walks
  * on 5/F and 4/F of Haking Wong. See references/places.json for photos.
  */
-import { hex, type GeometryBuilder, type Style } from '../../core/geometry/geometry-builder';
+import { hex, type GeometryBuilder, type Style, type V3 } from '../../core/geometry/geometry-builder';
 import { addLight } from '../atmosphere/lightmap';
-import { railing, solid } from '../colliders';
+import { railing, ramp, solid, triQuad } from '../colliders';
 import { paint } from './arch';
 import { approach } from './campus-hillside';
 import { fac } from './facade';
@@ -154,21 +154,107 @@ function balustrade(k: GeometryBuilder, x: number, z: number, w: number, ry = 0)
     railing(k.world(0, 0, 0), k.world(w, 0, 0));
   });
 }
+
+/** Estates routes 4 and 5 link the MTR lift deck directly to Haking Wong 5/F.
+ * Keep the station's road clearance and spread the 3.55 m rise over the full
+ * approach. Kadoorie's round stair core limits the width on the east side. */
+function stationApproach(k: GeometryBuilder) {
+  const width = 4.18,
+    run = 43.2,
+    rise = upper - 56.05,
+    sections = 12;
+  k.at(-60, 56.05, -26, 0, () => {
+    const at = (x: number, t: number, h = 0): V3 => [x, rise * t + h, t * run];
+    const edge = width / 2;
+    k.quad(paving, at(edge, 0), at(-edge, 0), at(-edge, 1), at(edge, 1), [0, 0, width, run]);
+    ramp(...k.world(...at(0, 0)), ...k.world(...at(0, 1)), edge);
+    // The station canopy projects over the first metre of the approach.
+    const from = 1.45 / run;
+    k.sheet(glass, at(edge, from, 3.4), at(-edge, from, 3.4), at(-edge, 1, 3.4), at(edge, 1, 3.4));
+    // The lower walkway looks straight into the end of the embankment.
+    k.quad(terracotta, [-edge, -0.8, run], [edge, -0.8, run], at(edge, 1), at(-edge, 1), [0, 0, width, 0.8 + rise]);
+    for (const side of [-1, 1]) {
+      const x = side * edge;
+      const a: V3 = [x, -0.8, 0],
+        b: V3 = [x, -0.8, run];
+      k.sheet(paint('#a26752'), a, b, at(x, 1), at(x, 0));
+      k.sheet(
+        cream,
+        at(x + side * 0.015, 0, -0.2),
+        at(x + side * 0.015, 1, -0.2),
+        at(x + side * 0.015, 1),
+        at(x + side * 0.015, 0),
+      );
+      triQuad(k.world(...a), k.world(...b), k.world(...at(x, 1)), k.world(...at(x, 0)));
+      const bar = side * (edge - 0.09);
+      k.sheet(glass, at(bar, 0, 0.11), at(bar, 1, 0.11), at(bar, 1, 0.99), at(bar, 0, 0.99));
+      k.sheet(rail, at(bar, 0, 0.99), at(bar, 1, 0.99), at(bar, 1, 1.07), at(bar, 0, 1.07));
+      k.sheet(cream, at(bar, from, 3.2), at(bar, 1, 3.2), at(bar, 1, 3.42), at(bar, from, 3.42));
+      for (let i = 0; i < sections; i++) {
+        const t = i / sections,
+          next = (i + 1) / sections;
+        railing(k.world(...at(bar, t)), k.world(...at(bar, next)), 0.25);
+        const post = t + 0.5 / sections;
+        k.box(rail, ...at(bar, post), 0.13, 3.41, 0.16);
+      }
+    }
+    for (let i = 0; i < sections; i++) {
+      const t = (i + 0.5) / sections;
+      solid(k, 0, -0.8, t * run, width, 0.8 + (i * rise) / sections, run / sections);
+      k.box(cream, ...at(0, t, 3.15), width, 0.25, 0.2);
+      k.box(lamp, ...at(0, t, 3.09), 1.66, 0.06, 0.14);
+    }
+  });
+}
+
+/** The four shallow steps in HKU RoboCPS's 2026 visitor guide come after
+ * the junction. The corridor goes above the lower walkway to the lifts. */
+function hakingPassage(k: GeometryBuilder) {
+  k.at(-59.4, upper, 23.5, Math.PI, () => {
+    const wall: Style = { mat: 'brick', c: [1.31, 1.7, 1.97] };
+    block(k, bronze, 0, -0.4, -0.76, 6.72, 0.4, 1.52);
+    block(k, paving, 0, -0.4, -5.91, 6.72, 1.08, 8.78);
+    for (let i = 0; i < 4; i++) block(k, terracotta, -0.56, 0, -(i + 0.5) * 0.38, 4.56, (i + 1) * 0.17, 0.38);
+    ramp(...k.world(-0.56, 0, 0.19), ...k.world(-0.56, 0.68, -1.33), 2.28);
+    for (const z of [0, -0.76, -1.52]) k.box(rail, -0.56, (-z * 0.68) / 1.52, z, 0.056, 1, 0.056);
+    k.sheet(rail, [-0.56, 0.98, 0], [-0.56, 1.04, 0], [-0.56, 1.72, -1.52], [-0.56, 1.66, -1.52]);
+    railing(k.world(-0.56, 0, 0), k.world(-0.56, 0.68, -1.52));
+    block(k, wall, 2.54, 0, -5.15, 1.64, 3.7, 10.3);
+    block(k, wall, -3.1, 0, -5.15, 0.52, 3.7, 10.3);
+    label(k, '黃克競樓', 2.54, 1.81, 0.023, 1.6);
+    label(k, '5/F', 2.54, 1.31, 0.023, 1.45);
+    block(k, cream, 0, 3.7, -5.15, 6.72, 0.19, 10.3);
+    for (let i = 0; i < 15; i++) {
+      const z = -0.28 - i * 0.69;
+      k.box(cream, -0.56, 3.54, z, 4.56, 0.16, 0.17);
+      if (i % 3 === 0) k.box(lamp, -0.56, 3.48, z, 1.72, 0.06, 0.12);
+    }
+    for (const z of [-4.55, -7.87])
+      k.at(1.72, 0.68, z, -Math.PI / 2, () => {
+        block(k, bronze, 0, 0, 0.025, 2.28, 2.45, 0.05);
+        for (const side of [-1, 1]) k.box(rail, side * 0.49, 0, 0.073, 0.965, 2.24, 0.036, 'tbnew');
+        k.box(lamp, 0, 2.29, 0.07, 0.38, 0.05, 0.06);
+      });
+    plantedEdge(k, -0.56, 0.68, -9.8, 4.52);
+    railing(k.world(-2.84, 0.68, -10.11), k.world(1.72, 0.68, -10.11));
+    k.box(rail, -0.56, 1.72, -10.11, 4.56, 0.065, 0.08);
+  });
+}
 export function buildEngineering(k: GeometryBuilder) {
   for (const site of engineeringSites) k.at(site.x, lower, site.z, Math.PI, () => academic(k, site));
+  stationApproach(k);
+  hakingPassage(k);
   // Visible face of the walkway and the two public stair flights.
-  // Carry the path on its own slab. The terrain collider dips below
-  // the level pad between the end of the A2 bridge and the first tread.
-  block(k, paving, -60, 55.34, -9.12, 4.18, 0.68, 33.76);
   block(k, paving, -105.5, lower - 0.68, 20.35, 99, 0.68, 6.3);
   block(k, paving, -59, lower - 0.68, 27.25, 6, 0.68, 7.5);
   block(k, terracotta, -105.5, upper - 0.4, 20.35, 99, 0.3, 6.3);
   block(k, paving, -105.5, upper - 0.1, 20.35, 99, 0.1, 6.3);
-  for (const x of [-151, -60]) k.at(x, upper, 17.2, Math.PI, () => approach(k, 0, 3.64, 9.2, false, { landing: 0 }));
+  for (const x of [-151, -66]) k.at(x, upper, 17.2, Math.PI, () => approach(k, 0, 3.64, 9.2, false, { landing: 0 }));
   for (const [a, b] of [
     [-155, -152.88],
-    [-149.12, -61.88],
-    [-58.12, -56],
+    [-149.12, -67.88],
+    [-64.12, -62],
+    [-58, -56],
   ])
     balustrade(k, a, 17.3, b - a);
   for (const x of [-154.9, -56.1]) balustrade(k, x, 17.29, 6.14, -Math.PI / 2);
@@ -176,7 +262,6 @@ export function buildEngineering(k: GeometryBuilder) {
     [-155, -153.2],
     [-131.9, -127.65],
     [-103.15, -102.6],
-    [-62.8, -56],
   ])
     balustrade(k, a, 23.4, b - a);
   // The upper walk is lit below the glass strip. The lower restaurant
@@ -186,7 +271,7 @@ export function buildEngineering(k: GeometryBuilder) {
   for (let i = 0; i <= 18; i++) {
     const x = -154.3 + i * 5.42;
     for (const y of [lower, upper]) {
-      if (y === upper && Math.min(Math.abs(x + 151), Math.abs(x + 60)) < 2.6) continue;
+      if (y === upper && (Math.abs(x + 151) < 2.6 || (x > -68 && x < -57))) continue;
       block(k, cream, x, y, 17.92, 0.42, y === upper ? 3.44 : 3.13, 0.44);
       k.box(lamp, x + 0.28, y + 3.06, 20.18, 0.21, 0.05, 2.83);
       if (i < 18 && (y === lower || (i > 0 && i < 17))) plantedEdge(k, x + 2.71, y, 17.91, 3.27);

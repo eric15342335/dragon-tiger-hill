@@ -4,6 +4,8 @@ The pictures behind the title, in `src/ui/title/`, are frames of this game posed
 
 ## University hillside
 
+The [HKU RoboCPS Lab route photographs](https://cps.hku.hk/contact/) show the junction of the A2 footbridge and the fifth floor of the Haking Wong Building. The covered walk and the corridor were drawn for the game.
+
 The two levels of University Street follow [HKU Estates routes 4 to 6](https://www.estates.hku.hk/campus-information/campus-accessibility/wheelchair-friendly-routes-hku-main-estate). The engineering frontage and hall use [HKU Giving](https://www.giving.hku.hk/zh/named-building/chow-yei-ching-building) and the photos by WoVhuman Fauor and GUALAMP Yeemenal listed in [the survey](references/places.json) as visual references. Those photos are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 The science buildings in `src/world/buildings/campus-science.ts` use HKU's [Faculty of Science site map](https://www.scifac.hku.hk/about/facilities-and-infrastructure), [museum history](https://shmuseum.hku.hk/about-us/museum-development), [Tam Wing Fan Innovation Wing](https://innowings.engg.hku.hk/innowing1/contact/) and [Innovation Wing Two](https://innowings.engg.hku.hk/innowing2/visitors/) entrance photographs for reference. The [James Lee exterior](https://commons.wikimedia.org/wiki/File:HKU_Stephen_Hui_Museum_James_Hsioung_Lee_Science_Building.JPG) was photographed by Watstinwoods under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
