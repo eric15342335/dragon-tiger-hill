@@ -65,6 +65,9 @@ interface Unit {
   reverse: number;
 }
 
+/** Metres from which a patrol car has been shaken off, and another one nearer to you takes over. */
+const LEFT_BEHIND = 150;
+
 /** A thrown wad, gone to pieces: a few flat notes in the colours of Hong Kong's. */
 function notes(material: Material): Mesh {
   const k = new GeometryBuilder(0);
@@ -249,17 +252,21 @@ export class Police {
     });
   }
   private addUnit(p: Vector3) {
-    const edge = this.r.pick(NET.edges());
-    const e = NET.getEdgeAttributes(edge);
-    if (e.road === 'HAT' || e.road === 'EGD') return;
-    const s = this.r.range(e.from, e.to);
-    const q = onRoad(e.road, s, 0);
-    const d = Math.hypot(q.x - p.x, q.z - p.z);
-    if (d < 70 || d > 190 || this.watched(new Vector3().copy(q))) return;
-    const dir = e.to > e.from ? 1 : -1;
-    const car = this.vehicleRegistry.spawn('patrol', q.x, q.y, q.z, Math.atan2(q.tx * dir, q.tz * dir), true);
-    car.occupied = true;
-    this.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0 });
+    // most streets are too far off or in view
+    for (let tries = 0; tries < 12; tries++) {
+      const edge = this.r.pick(NET.edges());
+      const e = NET.getEdgeAttributes(edge);
+      if (e.road === 'HAT' || e.road === 'EGD') continue;
+      const s = this.r.range(e.from, e.to);
+      const q = onRoad(e.road, s, 0);
+      const d = Math.hypot(q.x - p.x, q.z - p.z);
+      if (d < 70 || d > LEFT_BEHIND || this.watched(new Vector3().copy(q))) continue;
+      const dir = e.to > e.from ? 1 : -1;
+      const car = this.vehicleRegistry.spawn('patrol', q.x, q.y, q.z, Math.atan2(q.tx * dir, q.tz * dir), true);
+      car.occupied = true;
+      this.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0 });
+      return;
+    }
   }
 
   /** @returns whether anyone currently has eyes on the player */
@@ -272,7 +279,9 @@ export class Police {
       const fresh = this.lost < 4 && this.away <= 0;
       if (fresh && this.living < force.foot && (player.mode === 'foot' || (force.armed && player.vehicle)))
         this.addGuard(player.position);
-      if (fresh && this.units.length < force.cars) this.addUnit(player.position);
+      // cars are called in a little longer for a driver, or one fast corner would shake them all off
+      const called = fresh || (player.vehicle !== null && this.lost < 6 && this.away <= 0);
+      if (called && this.units.length < force.cars) this.addUnit(player.position);
     }
     this.settle(dt);
     this.nearest = Infinity;
@@ -573,7 +582,8 @@ export class Police {
     for (let i = this.units.length - 1; i >= 0; i--) {
       const u = this.units[i];
       const d = u.car.position.distanceTo(p);
-      if (d > 260 || u.car.position.y < -4 || (this.units.length > force.cars && d > 60)) {
+      const behind = force.cars > 0 && d > LEFT_BEHIND && !u.sees && !this.watched(u.car.position);
+      if (behind || d > 260 || u.car.position.y < -4 || (this.units.length > force.cars && d > 60)) {
         this.vehicleRegistry.remove(u.car);
         this.units.splice(i, 1);
       }

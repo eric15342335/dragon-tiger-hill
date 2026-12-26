@@ -41,7 +41,7 @@ describe('signals', () => {
   });
   it('sends more officers as the level rises', () => {
     const totals = [0, 8, 26, 54, 74, 95].map((p) => forceFor(p).foot + forceFor(p).cars);
-    expect(totals).toEqual([0, 2, 3, 5, 6, 8]);
+    expect(totals).toEqual([0, 2, 5, 7, 9, 11]);
   });
   it('sends better shots from signal 9', () => {
     expect([54, 74, 95].map((p) => forceFor(p).skill)).toEqual([0.5, 0.6, 0.6]);

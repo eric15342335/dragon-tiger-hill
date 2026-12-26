@@ -90,7 +90,7 @@ test('from signal 8 officers come on foot for a driver too, and shoot at the car
     return { three: sit(37), eight: sit(59) };
   });
   expect(got.three).toEqual({ officers: 0, shot: false, hit: false, hurt: false });
-  expect(got.eight).toEqual({ officers: 3, shot: true, hit: true, hurt: true });
+  expect(got.eight).toEqual({ officers: 4, shot: true, hit: true, hurt: true });
 });
 
 test('an umbrella does not spoil the aim of a boss, who answers at once', async ({ page, play }) => {
@@ -328,4 +328,34 @@ test('officers on foot stay off an elevated road that has no way up', async ({ p
   });
   expect(came[0].n).toBeGreaterThan(0);
   expect(came[1]).toEqual({ n: 0, y: 15 });
+});
+
+test('another patrol car takes over once you have raced away from the others', async ({ play, page }) => {
+  await ready(play);
+  const seen = await page.evaluate(() => {
+    const { game, streets } = window;
+    const { player, police } = game;
+    police.onShot = () => undefined;
+    game['heat'](100);
+    const near = () => police.units.filter(({ car }) => car.position.distanceTo(player.position) < 150).length;
+    const wait = (seconds: number) => {
+      for (let i = 0; i < seconds * 30; i++) game.tick(1 / 30);
+    };
+    const at = (s: number) => {
+      const { x, y, z } = streets.onRoad('CRW', s, 0);
+      player.teleport(x, y + 0.3, z, 0);
+      game.rig.snap(player.position, 0);
+    };
+    at(300);
+    wait(6);
+    const before = near();
+    // they have only just lost sight of you
+    police['lost'] = 0;
+    at(620);
+    wait(4);
+    return { before, after: near(), all: police.units.length };
+  });
+  expect(seen.before).toBeGreaterThan(2);
+  expect(seen.after).toBeGreaterThan(2);
+  expect(seen.all).toBeLessThanOrEqual(5);
 });

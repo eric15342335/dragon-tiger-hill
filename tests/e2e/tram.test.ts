@@ -267,6 +267,9 @@ test('Q kicks the driver out: the tram is yours, until the end of the line', asy
   // behind another tram
   const behind = await page.evaluate(() => {
     const { game } = window;
+    // patrol cars would ram them both
+    game.police.clear();
+    game.police['addUnit'] = () => undefined;
     const tram = game.player.vehicle;
     const other = game.traffic.drivers.find((d) => d.tram && d.dir === 1);
     if (!tram || !other) throw new Error('No other tram');

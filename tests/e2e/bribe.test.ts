@@ -27,10 +27,10 @@ const throwAt = (play: Play, points: number, before: number) =>
       const { police, player } = game;
       police.clear();
       game['heat'](heat);
-      for (let i = 0; i < 300 && police.guards.length < 3; i++) game.tick(1 / 30);
+      for (let i = 0; i < 300 && police.guards.length < 4; i++) game.tick(1 / 30);
       const { x, y, z } = player.position;
       for (const [i, g] of police.guards.entries())
-        g.agent.teleport({ x: x + Math.sin(i * 2.1) * 6, y, z: z + Math.cos(i * 2.1) * 6 });
+        g.agent.teleport({ x: x + Math.sin(i * 1.5) * 6, y, z: z + Math.cos(i * 1.5) * 6 });
       let shots = 0;
       const answer = police.onShot;
       police.onShot = (s) => {
@@ -70,7 +70,7 @@ test('officers who are paid look away, and the signal drops a step', async ({ pl
   expect(await saved(play)).toBe(5000);
   const paid = await throwAt(play, 54, 4);
   expect(paid.armed).toBeGreaterThan(0);
-  expect(paid.was).toEqual({ level: 3, officers: 3 });
+  expect(paid.was).toEqual({ level: 3, officers: 4 });
   expect(paid.busy).toEqual({ shots: 0, held: false });
   expect(paid.level).toBe(2);
   expect(await saved(play)).toBe(4200);
