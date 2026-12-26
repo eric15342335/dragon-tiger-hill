@@ -30,6 +30,7 @@ import {
   steps,
   STONE,
 } from './arch';
+import { buildHillside } from './campus-hillside';
 import { fac } from './facade';
 import { mainBuilding } from './main-building';
 import { GALLERY, MAIN } from './main-levels';
@@ -719,6 +720,7 @@ export function buildCampus(k: GeometryBuilder) {
   mainLibrary(k);
   modernBlocks(k);
   centennial(k);
+  buildHillside(k);
   streetAndPond(k);
   battery(k);
   pier(k);

@@ -56,17 +56,22 @@ for (const r of ROADS) {
 for (const p of PADS) reserve(p.x0 - 3, p.x1 + 3, p.z0 - 3, p.z1 + 3);
 reserve(-520, 520, -342, -322);
 reserve(-72, -49, -80, -64);
-// Station A1, King's College, Kwan Yick III and the Belcher's podium.
+// Station A1, Starr Hall, Lady Ho Tung Hall, King's College, Kwan Yick III and the Belcher's podium.
 reserve(395, 415, -246, -228);
 reserve(139, 170, -247, -223);
 reserve(-311, -291, -42, -12);
-reserve(-280, -262, -56, -28);
+reserve(-280, -262, -56, -26);
 reserve(326, 342, -87, -75);
 reserve(126, 172, -119, -76);
 reserve(121, 170, -301, -267);
 reserve(-295, -233, -239, -207);
 reserve(-97, -35, -293, -261);
 reserve(-327, -222, -173, -49);
+// Keep new planting off the Shaw stairs, Lodge, Old Halls and School of Chinese.
+reserve(79, 147, 97, 128);
+reserve(166, 200, 127, 159);
+reserve(197, 245, 107, 153);
+reserve(234, 252, -14, 14);
 reserve(-359, -242, -296, -261);
 // Clear the full gliding corridor, including the outer edges of the rings.
 reserve(-219, -202, -169, -90);

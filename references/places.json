@@ -2588,6 +2588,308 @@
         "from": [334, -59]
       },
       "source": "src/world/streets/stations.ts#bonhamExit"
+    },
+    {
+      "id": "tang-chi-ngong",
+      "name": "Tang Chi Ngong Building",
+      "zh": "鄧志昂樓",
+      "lat": 22.283572,
+      "lon": 114.139962,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93.JPG/1920px-%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93.JPG",
+          "kind": "photo",
+          "author": "Chingleung",
+          "licence": "Public domain",
+          "side": "Entrance front",
+          "use": "Granite front, balcony and door",
+          "used": true,
+          "checked": true,
+          "evidence": "Three pale storeys with a projecting central balcony and framed door."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_Tang_Chi_Ngong_Building_balconies_a.jpg",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/HKU_Tang_Chi_Ngong_Building_balconies_a.jpg/1280px-HKU_Tang_Chi_Ngong_Building_balconies_a.jpg",
+          "kind": "photo",
+          "author": "Wonnova",
+          "licence": "CC BY-SA 3.0",
+          "date": "2009-08-08",
+          "side": "Corner with balconies",
+          "use": "Side windows and frieze",
+          "used": true,
+          "checked": true,
+          "evidence": "Paired side balconies on the first floor."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_ML_%E8%A5%BF%E5%8D%8A%E5%B1%B1_Mid-Levels_West_%E8%88%AC%E5%92%B8%E9%81%93_Bonham_Road_8th_January_2021_SS2_HKU_gate_01.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/HK_ML_%E8%A5%BF%E5%8D%8A%E5%B1%B1_Mid-Levels_West_%E8%88%AC%E5%92%B8%E9%81%93_Bonham_Road_8th_January_2021_SS2_HKU_gate_01.jpg/1920px-HK_ML_%E8%A5%BF%E5%8D%8A%E5%B1%B1_Mid-Levels_West_%E8%88%AC%E5%92%B8%E9%81%93_Bonham_Road_8th_January_2021_SS2_HKU_gate_01.jpg",
+          "kind": "photo",
+          "author": "Jimlimktageo Tungfomz",
+          "licence": "CC BY-SA 4.0",
+          "date": "2021-01-08",
+          "side": "Gate on Bonham Road",
+          "use": "Chinese gate with a green tiled roof at the foot of the steps",
+          "used": true,
+          "checked": true,
+          "evidence": "Stone piers, an overhead lintel and a green raised roof ridge."
+        },
+        {
+          "page": "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_58/index.html",
+          "download": null,
+          "kind": "text",
+          "author": "Antiquities and Monuments Office",
+          "licence": "Reference only",
+          "use": "Former School of Chinese",
+          "used": true,
+          "evidence": "Pale three-storey exterior and entrance on the central axis.",
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 243,
+        "z": 3,
+        "from": [245.3, -20]
+      },
+      "source": "src/world/buildings/campus-hillside.ts#school",
+      "note": "East of the old museum. The tiled road gate stands below the three-storey school on the approach to University Drive."
+    },
+    {
+      "id": "run-run-shaw-building",
+      "name": "Run Run Shaw Building",
+      "zh": "邵逸夫樓",
+      "lat": 22.28253,
+      "lon": 114.13809,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%A6%E9%82%B5%E9%80%B8%E5%A4%AB%E6%A5%BC-HKU_Shaw_Building.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%A6%E9%82%B5%E9%80%B8%E5%A4%AB%E6%A5%BC-HKU_Shaw_Building.JPG/1920px-%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%A6%E9%82%B5%E9%80%B8%E5%A4%AB%E6%A5%BC-HKU_Shaw_Building.JPG",
+          "kind": "photo",
+          "author": "Shayumo",
+          "licence": "CC BY-SA 3.0",
+          "date": "2011-08-02",
+          "side": "Entrance court from the steps",
+          "use": "Purple-brown tiles, bands of windows",
+          "used": true,
+          "checked": true,
+          "evidence": "Space between the two blocks, shaded entrance and flanking planters."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Run_Run_Shaw_Building,_Main_Campus,_The_University_Of_Hong_Kong.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Run_Run_Shaw_Building%2C_Main_Campus%2C_The_University_Of_Hong_Kong.JPG/1920px-Run_Run_Shaw_Building%2C_Main_Campus%2C_The_University_Of_Hong_Kong.JPG",
+          "kind": "photo",
+          "author": "Rimanho",
+          "licence": "CC BY-SA 3.0",
+          "date": "2014-02-05",
+          "side": "Entrance",
+          "use": "Entrance level and planting",
+          "used": true,
+          "checked": true,
+          "evidence": "Dark facing, paired horizontal glazing and a stepped approach."
+        },
+        {
+          "page": "https://www.giving.hku.hk/zh/named-building/the-shaws-buildings",
+          "download": null,
+          "kind": "text",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "Shared entrance level",
+          "used": true,
+          "evidence": "An entrance platform spans the gap between the blocks.",
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 95,
+        "z": 118,
+        "from": [112.5, 98.3]
+      },
+      "source": "src/world/buildings/campus-hillside.ts#shaw",
+      "note": "Run Run Shaw on the west and Runme Shaw on the east share a raised entrance podium above the library."
+    },
+    {
+      "id": "eliot-may-halls",
+      "name": "Eliot Hall and May Hall",
+      "zh": "儀禮堂及梅堂",
+      "lat": 22.28244,
+      "lon": 114.13974,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:The_University_of_Hong_Kong.jpg",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/The_University_of_Hong_Kong.jpg/1280px-The_University_of_Hong_Kong.jpg",
+          "kind": "photo",
+          "author": "Baycrest",
+          "licence": "CC BY-SA 2.5",
+          "date": "2004-07",
+          "side": "Red brick halls above the round pond court",
+          "use": "Terraced brick halls and the court in front",
+          "used": true,
+          "checked": true,
+          "evidence": "Three-storey brick facades with pale surrounds, curved pediments and pitched roofs."
+        },
+        {
+          "page": "https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_120/index.html",
+          "download": null,
+          "kind": "text",
+          "author": "Antiquities and Monuments Office",
+          "licence": "Reference only",
+          "use": "May Hall exterior",
+          "used": true,
+          "evidence": "Curved door pediment, window sills and cornices.",
+          "checked": true
+        }
+      ],
+      "game": {
+        "x": 218,
+        "z": 122,
+        "from": [206, 94]
+      },
+      "source": "src/world/buildings/campus-hillside.ts#oldHall",
+      "note": "Eliot below May on two separate terraces. Their survey footprints conflict with the existing library and Knowles, so they follow the hillside across University Drive."
+    },
+    {
+      "id": "university-lodge",
+      "name": "University Lodge",
+      "zh": "大學道一號",
+      "lat": 22.28147,
+      "lon": 114.14007,
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_%E5%A4%A7%E5%AD%B8%E9%81%93%E4%B8%80%E8%99%9F_1_University_Drive_%E6%A0%A1%E9%95%B7%E5%AF%93%E6%89%80_University_Lodge,_2021.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_%E5%A4%A7%E5%AD%B8%E9%81%93%E4%B8%80%E8%99%9F_1_University_Drive_%E6%A0%A1%E9%95%B7%E5%AF%93%E6%89%80_University_Lodge%2C_2021.jpg/1920px-%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_%E5%A4%A7%E5%AD%B8%E9%81%93%E4%B8%80%E8%99%9F_1_University_Drive_%E6%A0%A1%E9%95%B7%E5%AF%93%E6%89%80_University_Lodge%2C_2021.jpg",
+          "kind": "photo",
+          "author": "Lord Jaraxxus",
+          "licence": "CC BY-SA 4.0",
+          "date": "2021-01-24",
+          "side": "House behind its wall",
+          "use": "White two-storey house and garden wall",
+          "used": true,
+          "checked": true,
+          "evidence": "Pale two-storey house, flat roof, framed sash windows and perimeter wall."
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HK_ML_%E5%8D%8A%E5%B1%B1%E5%8D%80_Mid-levels_%E6%97%AD%E9%BE%A2%E9%81%93_Kotewall_Road_HKU_University_Lodge_February_2023_Px3.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/HK_ML_%E5%8D%8A%E5%B1%B1%E5%8D%80_Mid-levels_%E6%97%AD%E9%BE%A2%E9%81%93_Kotewall_Road_HKU_University_Lodge_February_2023_Px3.jpg/1920px-HK_ML_%E5%8D%8A%E5%B1%B1%E5%8D%80_Mid-levels_%E6%97%AD%E9%BE%A2%E9%81%93_Kotewall_Road_HKU_University_Lodge_February_2023_Px3.jpg",
+          "kind": "photo",
+          "author": "Honahjs LWUEIMAHAG",
+          "licence": "CC BY-SA 4.0",
+          "date": "2023-02-18",
+          "side": "Gate",
+          "use": "Ironwork gate and posts",
+          "used": true,
+          "checked": true,
+          "evidence": "Gate lights, green metalwork, entrance plate and trimmed hedge."
+        }
+      ],
+      "game": {
+        "x": 184,
+        "z": 145,
+        "from": [174, 130]
+      },
+      "source": "src/world/buildings/campus-hillside.ts#lodge",
+      "note": "Up the drive from the paired halls. The main entrance gate is shut."
+    },
+    {
+      "id": "starr-hall",
+      "name": "Starr Hall",
+      "zh": "施德堂",
+      "lat": 22.2838451,
+      "lon": 114.132839,
+      "game": {
+        "x": -301,
+        "z": -28,
+        "from": [-300, -11.5]
+      },
+      "source": "src/world/buildings/campus-hillside.ts#residence",
+      "note": "The HKU residence page gives 24 floors. The Lands feature 3172816109T20050430 has 25 storeys. The model uses the university count and surveyed overall height.",
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Starr_Hall,_University_of_Hong_Kong.jpg",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Starr_Hall%2C_University_of_Hong_Kong.jpg",
+          "kind": "photo",
+          "author": "Huaiping",
+          "licence": "CC BY-SA 3.0",
+          "side": "Entrance elevation",
+          "use": "Student residence exterior",
+          "used": true,
+          "evidence": "Deep pink trims with a teal glass entrance.",
+          "checked": true
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:%E4%BD%95%E6%9D%B1%E5%A4%AB%E4%BA%BA%E7%B4%80%E5%BF%B5%E5%A0%82%E5%8F%8A%E6%96%BD%E5%BE%B7%E5%A0%82.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/70/%E4%BD%95%E6%9D%B1%E5%A4%AB%E4%BA%BA%E7%B4%80%E5%BF%B5%E5%A0%82%E5%8F%8A%E6%96%BD%E5%BE%B7%E5%A0%82.JPG/960px-%E4%BD%95%E6%9D%B1%E5%A4%AB%E4%BA%BA%E7%B4%80%E5%BF%B5%E5%A0%82%E5%8F%8A%E6%96%BD%E5%BE%B7%E5%A0%82.JPG",
+          "kind": "photo",
+          "author": "文子言木",
+          "licence": "CC BY-SA 3.0",
+          "side": "The pair above Ricci Hall",
+          "use": "Student residence exterior",
+          "used": true,
+          "evidence": "Relative height and slender profiles of the two residences.",
+          "checked": true
+        },
+        {
+          "page": "https://www.starr.hku.hk/hall-history/",
+          "download": null,
+          "kind": "text",
+          "author": "Starr Hall, HKU",
+          "licence": "Reference only",
+          "use": "Storey count",
+          "used": true,
+          "evidence": "The lobby and 23 rows of residential windows.",
+          "checked": true
+        }
+      ]
+    },
+    {
+      "id": "lady-ho-tung-hall",
+      "name": "Lady Ho Tung Hall",
+      "zh": "何東夫人紀念堂",
+      "lat": 22.2841513,
+      "lon": 114.1332734,
+      "game": {
+        "x": -271,
+        "z": -42,
+        "from": [-262, -22]
+      },
+      "source": "src/world/buildings/campus-hillside.ts#residence",
+      "note": "The official hall page gives 20 storeys. The Lands feature 3177216142T20050430 has 18 storeys. The model uses the university count and surveyed height.",
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_93_Pokfulam_Road_Jockey_Club_Student_Village_Lady_Ho_Tung_Hall_facade_Mar-2012.jpg",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/HKU_93_Pokfulam_Road_Jockey_Club_Student_Village_Lady_Ho_Tung_Hall_facade_Mar-2012.jpg/960px-HKU_93_Pokfulam_Road_Jockey_Club_Student_Village_Lady_Ho_Tung_Hall_facade_Mar-2012.jpg",
+          "kind": "photo",
+          "author": "Reabscottom",
+          "licence": "CC BY-SA 3.0",
+          "side": "Long facade",
+          "use": "Student residence exterior",
+          "used": true,
+          "evidence": "Pale tiled side walls with horizontal window hoods.",
+          "checked": true
+        },
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:Lady_Ho_Tung_Hall_of_HKU.JPG",
+          "download": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Lady_Ho_Tung_Hall_of_HKU.JPG",
+          "kind": "photo",
+          "author": "Nicoyu0710",
+          "licence": "CC BY-SA 4.0",
+          "side": "Lobby canopy",
+          "use": "Student residence exterior",
+          "used": true,
+          "evidence": "Round supports and a deep shelter above glazed doors.",
+          "checked": true
+        },
+        {
+          "page": "https://www.lhth.hku.hk/hall-life/",
+          "download": null,
+          "kind": "text",
+          "author": "Lady Ho Tung Hall, HKU",
+          "licence": "Reference only",
+          "use": "Storey count",
+          "used": true,
+          "evidence": "The lobby and 19 rows of residential windows.",
+          "checked": true
+        }
+      ]
     }
   ],
   "missing": [
@@ -2619,137 +2921,6 @@
           "date": "2008-01-20",
           "side": "Panorama from the shore",
           "use": "View over the water",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "tang-chi-ngong",
-      "name": "Tang Chi Ngong Building",
-      "zh": "鄧志昂樓",
-      "lat": 22.283572,
-      "lon": 114.139962,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93.JPG",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93.JPG/1920px-%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8%E9%84%A7%E5%BF%97%E6%98%82%E6%A8%93.JPG",
-          "kind": "photo",
-          "author": "Chingleung",
-          "licence": "Public domain",
-          "side": "Entrance front",
-          "use": "Granite front, balcony and door",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HKU_Tang_Chi_Ngong_Building_balconies_a.jpg",
-          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/HKU_Tang_Chi_Ngong_Building_balconies_a.jpg/1280px-HKU_Tang_Chi_Ngong_Building_balconies_a.jpg",
-          "kind": "photo",
-          "author": "Wonnova",
-          "licence": "CC BY-SA 3.0",
-          "date": "2009-08-08",
-          "side": "Corner with balconies",
-          "use": "Side windows and frieze",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HK_ML_%E8%A5%BF%E5%8D%8A%E5%B1%B1_Mid-Levels_West_%E8%88%AC%E5%92%B8%E9%81%93_Bonham_Road_8th_January_2021_SS2_HKU_gate_01.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/HK_ML_%E8%A5%BF%E5%8D%8A%E5%B1%B1_Mid-Levels_West_%E8%88%AC%E5%92%B8%E9%81%93_Bonham_Road_8th_January_2021_SS2_HKU_gate_01.jpg/1920px-HK_ML_%E8%A5%BF%E5%8D%8A%E5%B1%B1_Mid-Levels_West_%E8%88%AC%E5%92%B8%E9%81%93_Bonham_Road_8th_January_2021_SS2_HKU_gate_01.jpg",
-          "kind": "photo",
-          "author": "Jimlimktageo Tungfomz",
-          "licence": "CC BY-SA 4.0",
-          "date": "2021-01-08",
-          "side": "Gate on Bonham Road",
-          "use": "Chinese gate with a green tiled roof at the foot of the steps",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "run-run-shaw-building",
-      "name": "Run Run Shaw Building",
-      "zh": "邵逸夫樓",
-      "lat": 22.28253,
-      "lon": 114.13809,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%A6%E9%82%B5%E9%80%B8%E5%A4%AB%E6%A5%BC-HKU_Shaw_Building.JPG",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%A6%E9%82%B5%E9%80%B8%E5%A4%AB%E6%A5%BC-HKU_Shaw_Building.JPG/1920px-%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%A6%E9%82%B5%E9%80%B8%E5%A4%AB%E6%A5%BC-HKU_Shaw_Building.JPG",
-          "kind": "photo",
-          "author": "Shayumo",
-          "licence": "CC BY-SA 3.0",
-          "date": "2011-08-02",
-          "side": "Entrance court from the steps",
-          "use": "Purple-brown tiles, bands of windows",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:Run_Run_Shaw_Building,_Main_Campus,_The_University_Of_Hong_Kong.JPG",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Run_Run_Shaw_Building%2C_Main_Campus%2C_The_University_Of_Hong_Kong.JPG/1920px-Run_Run_Shaw_Building%2C_Main_Campus%2C_The_University_Of_Hong_Kong.JPG",
-          "kind": "photo",
-          "author": "Rimanho",
-          "licence": "CC BY-SA 3.0",
-          "date": "2014-02-05",
-          "side": "Entrance",
-          "use": "Entrance level and planting",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "eliot-may-halls",
-      "name": "Eliot Hall and May Hall",
-      "zh": "儀禮堂及梅堂",
-      "lat": 22.28244,
-      "lon": 114.13974,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:The_University_of_Hong_Kong.jpg",
-          "download": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/The_University_of_Hong_Kong.jpg/1280px-The_University_of_Hong_Kong.jpg",
-          "kind": "photo",
-          "author": "Baycrest",
-          "licence": "CC BY-SA 2.5",
-          "date": "2004-07",
-          "side": "Red brick halls above the round pond court",
-          "use": "Terraced brick halls and the court in front",
-          "used": false,
-          "checked": true
-        }
-      ]
-    },
-    {
-      "id": "university-lodge",
-      "name": "University Lodge",
-      "zh": "大學道一號",
-      "lat": 22.28147,
-      "lon": 114.14007,
-      "references": [
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_%E5%A4%A7%E5%AD%B8%E9%81%93%E4%B8%80%E8%99%9F_1_University_Drive_%E6%A0%A1%E9%95%B7%E5%AF%93%E6%89%80_University_Lodge,_2021.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_%E5%A4%A7%E5%AD%B8%E9%81%93%E4%B8%80%E8%99%9F_1_University_Drive_%E6%A0%A1%E9%95%B7%E5%AF%93%E6%89%80_University_Lodge%2C_2021.jpg/1920px-%E9%A6%99%E6%B8%AF%E5%A4%A7%E5%AD%B8_HKU_%E5%A4%A7%E5%AD%B8%E9%81%93%E4%B8%80%E8%99%9F_1_University_Drive_%E6%A0%A1%E9%95%B7%E5%AF%93%E6%89%80_University_Lodge%2C_2021.jpg",
-          "kind": "photo",
-          "author": "Lord Jaraxxus",
-          "licence": "CC BY-SA 4.0",
-          "date": "2021-01-24",
-          "side": "House behind its wall",
-          "use": "White two-storey house and garden wall",
-          "used": false,
-          "checked": true
-        },
-        {
-          "page": "https://commons.wikimedia.org/wiki/File:HK_ML_%E5%8D%8A%E5%B1%B1%E5%8D%80_Mid-levels_%E6%97%AD%E9%BE%A2%E9%81%93_Kotewall_Road_HKU_University_Lodge_February_2023_Px3.jpg",
-          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/HK_ML_%E5%8D%8A%E5%B1%B1%E5%8D%80_Mid-levels_%E6%97%AD%E9%BE%A2%E9%81%93_Kotewall_Road_HKU_University_Lodge_February_2023_Px3.jpg/1920px-HK_ML_%E5%8D%8A%E5%B1%B1%E5%8D%80_Mid-levels_%E6%97%AD%E9%BE%A2%E9%81%93_Kotewall_Road_HKU_University_Lodge_February_2023_Px3.jpg",
-          "kind": "photo",
-          "author": "Honahjs LWUEIMAHAG",
-          "licence": "CC BY-SA 4.0",
-          "date": "2023-02-18",
-          "side": "Gate",
-          "use": "Ironwork gate and posts",
           "used": false,
           "checked": true
         }

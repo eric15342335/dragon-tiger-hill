@@ -82,6 +82,16 @@ export const HORIZONTAL: SignDef[] = [
   { zh: '均益大廈第三期', en: 'KWAN YICK BUILDING PHASE III', c: '#ffeab3', bg: '#374e60' },
   { zh: "KING'S COLLEGE", c: '#252427', bg: '#efe8d7' },
   { zh: '西寶城', en: 'THE WESTWOOD', c: '#fff9df', bg: '#cc906b' },
+  ...[
+    'THE SHAW BUILDINGS',
+    'ELIOT HALL',
+    'MAY HALL',
+    '鄧志昂樓',
+    'TANG CHI NGONG SCHOOL OF CHINESE',
+    '1 UNIVERSITY DRIVE',
+    'STARR HALL',
+    'LADY HO TUNG HALL',
+  ].map((zh) => ({ zh, c: '#fff2d2', bg: '#462f26' })),
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */

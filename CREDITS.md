@@ -2,6 +2,10 @@
 
 The pictures behind the title, in `src/ui/title/`, are frames of this game posed and graded by `bun run title-art`. They carry the licences of what they show.
 
+## University hillside
+
+The eight campus exteriors in `src/world/buildings/campus-hillside.ts` and their nameplates were drawn for this game. Footprints and heights use [Lands Department data](https://data.gov.hk/en/terms-and-conditions), © The Government of the Hong Kong Special Administrative Region. HKU describes the [Shaw Podium](https://www.giving.hku.hk/zh/named-building/the-shaws-buildings), [Starr Hall](https://www.starr.hku.hk/hall-history/) and [Lady Ho Tung Hall](https://www.lhth.hku.hk/hall-life/). The Antiquities and Monuments Office records the [Old Halls](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_120/index.html) and [Tang Chi Ngong Building](https://www.amo.gov.hk/en/historic-buildings/monuments/hong-kong-island/monuments_58/index.html). The comparison photographs and individual credits are listed in [the survey](references/places.json). No photographs are embedded in these models.
+
 ## Western District survey
 
 The Westwood, The Belcher’s, King's College, Western Police Station, all three phases of Kwan Yick Building, Ki Ling Lane and the Bonham Road station entrance are original procedural models. The building envelopes and heights use [Lands Department data](https://data.gov.hk/en/terms-and-conditions), © The Government of the Hong Kong Special Administrative Region. The fitted data in `src/assets/blocks.json` is rebuilt with `bun scripts/bake-blocks.ts`. The [reference catalogue](references/places.json) credits each view, including LIEMN PorkwE MAO, WickerterEXPERTZ MMYPOOA and JiayouMei XueAm. Photographs were consulted for appearance only. Stock, price cards, signs and equipment were drawn for the game.
