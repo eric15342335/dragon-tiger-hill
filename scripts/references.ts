@@ -82,7 +82,11 @@ const queue = jobs.values();
 await Promise.all([work(queue), work(queue), work(queue)]);
 
 async function photograph() {
-  const [{ openGame }, { groundY }] = await Promise.all([import('./lib/game'), import('../src/world/layout')]);
+  const [{ openGame }, { groundY }, { GALLERY }] = await Promise.all([
+    import('./lib/game'),
+    import('../src/world/layout'),
+    import('../src/world/buildings/main-levels'),
+  ]);
   const game = await openGame({ size: '960x540' });
   const pictures = places
     .filter((p) => chosen.some((f) => f.id === p.id))
@@ -90,7 +94,11 @@ async function photograph() {
       const heading = Math.atan2(x - from[0], z - from[1]);
       return () =>
         attempt(`${id}: picture of the game`, async () => {
-          await game.stand([from[0], groundY(...from) + 0.3, from[1], heading], 720, 0);
+          await game.stand(
+            [from[0], (id === 'courtyards' ? GALLERY : groundY(...from)) + 0.3, from[1], heading],
+            720,
+            0,
+          );
           await Bun.write(`${FILES}/${id}/game.jpg`, await game.picture());
         });
     });

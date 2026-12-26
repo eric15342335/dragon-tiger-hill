@@ -6,6 +6,7 @@ import { m } from '../i18n';
 import type { Mission, Text } from '../logic/mission-machine';
 import { SPOTS } from '../world/buildings/campus';
 import { CAFE } from '../world/buildings/city';
+import { GALLERY, MAIN } from '../world/buildings/main-levels';
 
 export interface Line {
   who: keyof typeof CAST;
@@ -336,7 +337,7 @@ export const LANDMARKS: readonly {
 ];
 /** Hidden jade tigers. */
 export const TIGERS: readonly (readonly [number, number, number])[] = [
-  [78.7, 56, 15],
+  [MAIN.x - 19.3, GALLERY + 1, MAIN.z + 43],
   [-22, 61, 100],
   [-224, 106, 100],
   [-54, 163, 384],

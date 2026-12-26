@@ -57,7 +57,7 @@ test('a bystander in the way of a stray bullet dies of it, and that is no crime 
     const { crowd, gunmen, navigation } = game;
     gunmen.post({ x: 104, y: 55.05, z: -36 }, 1, 0.5, ['pistol'], false);
     const [g] = gunmen.standing;
-    game.player.teleport(98, 55.3, -20);
+    game.player.teleport(98, 59.3, -20);
     for (let i = 0; i < 300 && !crowd.walks.length; i++) game.tick(1 / 30);
     game.player.teleport(-213, 104.3, 100);
     const [walk] = crowd.walks;

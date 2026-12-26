@@ -441,7 +441,7 @@ export const starOff = (page: Page) =>
   page.evaluate(() =>
     [0, 2, 4].map((h) => {
       const { game } = window;
-      game.player.teleport(107, 55.3, -8.75, h);
+      game.player.teleport(107, 60.9, -8.75, h);
       game.rig.snap(game.player.position, h);
       for (let i = 0; i < 20; i++) game.tick(1 / 30);
       const el = document.querySelector<HTMLCanvasElement>('button canvas');
@@ -453,7 +453,7 @@ export const starOff = (page: Page) =>
         game.tick(0.2);
         return g.getImageData(0, 0, el.width, el.height).data;
       };
-      const [bare, starred] = [paint(null), paint({ x: 117.1, y: 55, z: -8.75 })];
+      const [bare, starred] = [paint(null), paint({ x: 117.1, y: 60.67, z: -8.75 })];
       const xs: number[] = [];
       const ys: number[] = [];
       for (let i = 0; i < starred.length; i += 4) {

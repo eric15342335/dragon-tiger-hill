@@ -14,6 +14,7 @@ import { heard } from '../../logic/horn';
 import { wrapPi } from '../../logic/math';
 import { BEAT, type Oddity, oddity, ROUTINES } from '../../logic/oddity';
 import { stroll, type Way, ways } from '../../logic/stroll';
+import { GALLERY } from '../../world/buildings/main-levels';
 import { closed, KERB, ROADS, roadsNear } from '../../world/layout';
 import { JUNCTIONS } from '../../world/streets/junctions';
 import { SMOKING, type SmokingSpot } from '../../world/streets/litter';
@@ -26,17 +27,17 @@ const CAMPUS: readonly Spot[] = [
   [98, 55, -34],
   [116, 55, -38],
   [134, 55, -34],
-  [98, 55, -24],
-  [79, 55, -19],
-  [117, 55, -19],
-  [79, 55, -9],
-  [117, 55, -9],
-  [69, 55, -9],
-  [127, 55, -9],
-  [79, 55, 4],
-  [117, 55, 4],
-  [79, 55, 15],
-  [117, 55, 15],
+  [98, 55, -27],
+  [79, GALLERY, -16],
+  [117, GALLERY, -16],
+  [79, GALLERY, -9],
+  [117, GALLERY, -9],
+  [69, GALLERY, -9],
+  [127, GALLERY, -9],
+  [79, GALLERY, 4],
+  [117, GALLERY, 4],
+  [79, GALLERY, 15],
+  [117, GALLERY, 15],
   [154, 55, -20],
   [154, 55, 4],
   [154, 55, 28],

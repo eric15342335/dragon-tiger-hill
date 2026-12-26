@@ -283,7 +283,7 @@ test('the van can be taken without a scratch, by holding it still', async ({ pla
   expect(got).toEqual({ early: true, stopped: true });
 });
 
-test('on foot, the minimap shows the way round the hall stairs to the courtyard', async ({ page, play }) => {
+test('on foot, the minimap shows the way up the hall stairs to the courtyard', async ({ page, play }) => {
   await play.open();
   await play.start();
   await play.skipScenes();
@@ -297,11 +297,21 @@ test('on foot, the minimap shows the way round the hall stairs to the courtyard'
   await play.skipScenes();
   await page.evaluate(() => {
     window.game.player.leave(() => false);
-    // in front of the shut doors of Loke Yew Hall, at the top of the stairs
-    window.game.player.teleport(98, 58.9, -17, 0);
+    // Start just inside the centre arch, below the stair.
+    window.game.player.teleport(98, 55.3, -27, 0);
   });
   await play.run(2);
   const way = await page.evaluate(() => window.game.walk.map((p) => [p.x, p.z]));
+  const levels = await page.evaluate(() => {
+    const { game } = window;
+    const dot = game.extras.find((p) => p.root.name === 'dot');
+    if (!dot || !game.director.target) throw new Error('Missing courtyard conversation');
+    const landing = game.navigation.floor({ x: 98, y: 61, z: -17 });
+    const hall = game.navigation.floor({ x: 98, y: landing, z: 0 });
+    const east = game.navigation.floor({ x: 130, y: landing, z: -1 });
+    return [hall, east, dot.root.position.y, game.director.target.y].map((y) => Math.abs(y - landing));
+  });
+  expect(Math.max(...levels), 'the hall, east entrance and conversation are all on 1/F').toBeLessThan(0.1);
   expect(way.length, 'the way bends round the walls').toBeGreaterThan(2);
   // and it can be walked: follow it corner by corner
   await page.keyboard.down('KeyW');
