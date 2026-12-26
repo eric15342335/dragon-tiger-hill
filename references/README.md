@@ -81,3 +81,18 @@ The error of each point is in `map.points`.
 2. `bun run clipping`, `bun run crowd` and `bun run playthrough`.
 3. Update `game`, `from` and `source` in `places.json`, and the points in `map`. The unit test prints the values it expects.
 4. `bun run references --shots` for new pictures, then `bun run verify`.
+
+## Measuring what is missing
+
+Use the same downloaded survey and projection when comparing two builds. Run these after `bun run references --place map`.
+
+```sh
+bun scripts/outline-coverage.ts --label before
+bun scripts/road-coverage.ts
+```
+
+The first command writes `reports/outlines-before.json`. Each row keeps the Lands Department identifier, position, base and top, overlap, distance to the model and any reason for a miss. Survey IDs establish identity even if a building is misplaced. An unlabelled building that overlaps a tower or podium by at least 25% intersection over union can be a proxy for one outline only. Look at the distances and shapes before relying on a match. A podium and the towers above it count separately.
+
+The second command writes `reports/road-coverage.json` and a north-up `reports/road-coverage.png`. Copy both before repeating it. It clips OpenStreetMap ways at the playable boundary. It checks each piece against corridors of the appropriate type, name and level. The length fraction counts the part inside the corridor. A road split into several ways contributes several rows, so use length when comparing districts. This measures alignment. It cannot tell you whether a crossing can be used safely or whether a path is connected.
+
+On main at `4028e94`, using the 24 December 2026 snapshot, 8 of 1,855 outlines had IDs (0.43%, RMS offset 112.37 game metres), 55 more had overlapping proxies and 1,792 were unmatched. Of 2,574 ways, 25 matched fully, 100 in part and 2,449 missed. The game covered 1,713.6 of 69,294.4 game metres (2.47%). These are conservative inventory counts. Unlabelled scenery and displaced routes can look plausible while failing these checks.
