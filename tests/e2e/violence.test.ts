@@ -7,7 +7,7 @@ const ready = async (play: Play) => {
   await play.start();
   await play.skipScenes();
   await play.page.evaluate(() => {
-    window.game.player.teleport(98, 55.3, -36, 0);
+    window.game.player.teleport(1.5, 55.3, -61, 0);
     window.game.rig.snap(window.game.player.position, 0);
   });
   await play.run(3);

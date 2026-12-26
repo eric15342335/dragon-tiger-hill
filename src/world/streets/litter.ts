@@ -86,6 +86,12 @@ function flat(
     corner(-w / 2, l / 2),
   ];
   if ((w > 0.3 || l > 0.3) && corners.some(walled)) return;
+  // A downhill camera can see the underside of a mark across a sharp
+  // change in grade. Keep these small stains on continuous paving.
+  if (st === GUM) {
+    const ys = corners.map((p) => p[1]);
+    if (Math.max(...ys) - Math.min(...ys) > 0.04) return;
+  }
   k.quad(st, ...corners);
 }
 
@@ -120,7 +126,10 @@ function bags(k: GeometryBuilder, d: Rng, r: Road, s: number, off: number) {
     if (walled([x, y, z])) continue;
     const [wide, high] = [d.range(0.8, 1.15), d.range(0.7, 1)];
     k.at(x, y, z, d.range(0, 6.3), () => {
-      k.add(d.pick(BAGS), bag, new Matrix4().makeScale(wide, high, wide).setPosition(0, 0.17 * high, 0));
+      const wrapper = d.pick(BAGS);
+      // Keep the same random sequence even at a shop with sacks out on the pavement.
+      if (houses.some((h) => clearance(h, x, z) < 1.25)) return;
+      k.add(wrapper, bag, new Matrix4().makeScale(wide, high, wide).setPosition(0, 0.17 * high, 0));
     });
   }
   flat(k, CARD, r, s + d.range(0.3, 0.45), off, 0.45, 0.6, d.range(-0.3, 0.3), 0.022);

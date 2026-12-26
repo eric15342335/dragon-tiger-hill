@@ -81,11 +81,11 @@ function porch(k: GeometryBuilder) {
 }
 
 /** Original harbour silhouettes stand in for the changing mural panels. */
-function exhibits(k: GeometryBuilder) {
+function exhibits(k: GeometryBuilder, panels: number) {
   const water = paint('#4b8a9c');
   const colours = ['#b45f41', '#e5af67', '#7a9c89', '#6b8eab'].map((c) => paint(c));
-  for (let i = 0; i < 4; i++) {
-    const x = (i - 1.5) * 1.34;
+  for (let i = 0; i < panels; i++) {
+    const x = (i - (panels - 1) / 2) * 1.34;
     k.box(paint('#bdd2d0'), x, 0.58, 0.04, 1.29, 1.52, 0.06, 'ntbew');
     k.box(water, x, 0.58, 0.085, 1.29, 0.32, 0.035, 'ntbew');
     for (let n = 0; n < 5; n++)
@@ -102,58 +102,56 @@ function exhibits(k: GeometryBuilder) {
   }
 }
 
+/** In the Lands outline the low wing extends from x3.5 to 13.8, about
+ * two metres in front of the high block. Its roof carries an open fence
+ * above the exhibition panels. The sloping side loses its bottom row. */
 function westWing(k: GeometryBuilder) {
-  volume(k, plinth, 7, 3.36, 6, 5.38, -2, 5.85);
-  k.at(7, 0, 6.05, 0, () => {
-    exhibits(k);
-    k.box(tinted, 0, 3.25, 0.04, 5.54, 1.77, 0.11, 'n');
-    for (let i = -3; i <= 3; i++) k.box(frame, i * 0.89, 3.25, 0.12, 0.07, 1.8, 0.12, 'n');
-    k.box(frame, 0, 3.08, 0.09, 5.61, 0.13, 0.17);
-  });
-  k.at(10, 0, 3.36, Math.PI / 2, () => {
-    k.box(tinted, 0, 3.25, 0.04, 4.97, 1.77, 0.11, 'n');
-    for (let i = -3; i <= 3; i++) k.box(frame, i * 0.78, 3.25, 0.12, 0.07, 1.8, 0.12, 'n');
-  });
-  volume(k, wall, 7, 3.36, 6.36, 5.82, 5.85, 6.1);
+  volume(k, plinth, 8.65, 5.25, 10.3, 6.3, -2, 5.85);
+  volume(k, wall, 8.65, 5.25, 10.68, 6.66, 5.85, 6.1);
   for (const [x, z, angle, w] of [
-    [7, 6.13, 0, 6.1],
-    [10.03, 3.36, 1, 5.54],
-    [7, 0.59, 2, 6.1],
-  ]) {
-    k.at(x, 6.1, z, (angle * Math.PI) / 2, () => {
-      k.box(IRON, 0, 0.94, 0, w, 0.085, 0.12);
-      for (let i = 0; i <= 19; i++) k.box(IRON, w * (i / 19 - 0.5), 0, 0, 0.035, 0.96, 0.035, 'tbew');
-      railing(k.world(-w / 2, 0, 0), k.world(w / 2, 0, 0), 0.32);
+    [8.65, 8.4, 0, 10.3],
+    [13.8, 5.25, 1, 6.3],
+    [8.65, 2.1, 2, 10.3],
+  ])
+    k.at(x, 0, z, (angle * Math.PI) / 2, () => {
+      if (angle === 0) {
+        exhibits(k, 7);
+        k.box(frame, 0, 2.15, 0.09, w, 0.09, 0.16);
+      }
+      k.box(tinted, 0, 3.28, 0.04, w - 0.33, 1.77, 0.11, 'n');
+      const n = Math.round(w / 1.12);
+      for (let i = 0; i < n; i++) k.box(frame, ((i + 0.5) / n - 0.5) * w, 3.25, 0.12, 0.075, 1.8, 0.09, 'n');
+      k.box(frame, 0, 3.08, 0.09, w, 0.13, 0.17);
+      for (const y of [5.24, 5.72, 7.04]) k.box(IRON, 0, y, 0.08, w, 0.07, 0.11);
+      for (let i = 0; i <= n * 3; i++) k.box(IRON, (i / (n * 3) - 0.5) * w, 6.1, 0.08, 0.035, 0.96, 0.035, 'tbew');
+      railing(k.world(-w / 2, 6.1, 0.08), k.world(w / 2, 6.1, 0.08), 0.32);
     });
-  }
 }
 
 export function westernPoliceStation(k: GeometryBuilder) {
   // Local +Z towards the tramways. A narrow return runs back from the
   // long wing, exposing the horizontal bands on both sides.
-  volume(k, wall, -1.35, 3.36, 10.7, 5.38, -2, 20.35);
-  volume(k, wall, -2.45, -2.79, 8.5, 6.92, -2, 20.35);
+  volume(k, wall, -1.6, -0.1, 10.2, 12.3, -2, 20.35);
   volume(k, wall, -8.35, 3.39, 3.3, 6.04, -2, 21.45);
-  volume(k, plinth, -1.35, 3.36, 11.32, 5.96, 20.35, 20.65);
-  volume(k, plinth, -2.45, -2.79, 9.05, 7.22, 20.35, 20.65);
+  volume(k, plinth, -1.6, -0.1, 10.84, 12.88, 20.35, 20.65);
   volume(k, plinth, -8.35, 3.39, 3.98, 6.7, 21.45, 21.68);
   volume(k, plinth, -2.6, -0.9, 4.38, 3.87, 20.65, 22);
   k.box(trim, -2.6, 21.1, 1.07, 3.95, 0.67, 0.11, 'n');
   for (let i = 0; i < 4; i++) k.box(frame, -2.6, 21.15 + i * 0.16, 1.15, 3.9, 0.056, 0.07, 'n');
   for (const [x, z, angle, w, bays, first, end, hood] of [
-    [-1.35, 6.05, 0, 10.7, 8, 1, 6, 1],
-    [1.92, 6.05, 0, 3.5, 3, 0, 1, 1],
+    [-1.6, 6.05, 0, 10.2, 8, 1, 6, 1],
+    [1.58, 6.05, 0, 3.09, 3, 0, 1, 1],
     [-8.35, 6.41, 0, 3.3, 3, 0, 6, 0],
     [-10, 3.39, -1, 6.04, 5, 1, 6, 0],
     [-6.7, -2.94, -1, 6.62, 5, 1, 6, 1],
-    [-2.45, -6.25, 2, 8.5, 6, 1, 6, 1],
-    [1.8, -2.79, 1, 6.92, 5, 1, 6, 1],
-    [4, 3.36, 1, 5.38, 4, 2, 6, 1],
+    [-1.6, -6.25, 2, 10.2, 8, 1, 6, 1],
+    [3.5, -0.1, 1, 12.3, 10, 2, 6, 1],
+    [3.5, -2.15, 1, 8.2, 7, 1, 2, 1],
   ])
     k.at(x, 0, z, (angle * Math.PI) / 2, () => windows(k, w, bays, first, end, hood === 1));
   for (let i = 0; i < 4; i++) k.box(trim, -9.55 + i * 0.8, 20.1, 6.48, 0.08, 0.72, 0.18, 'n');
   for (let i = 0; i < 7; i++) k.box(trim, -10.07, 20.1, 1.16 + i * 0.73, 0.18, 0.72, 0.085, 'e');
-  for (const x of [-6.52, -0.04, 3.93]) k.box(frame, x, 0.18, 6.13, 0.096, 20.2, 0.14, 'tb');
+  for (const x of [-6.52, -0.04, 3.39]) k.box(frame, x, 0.18, 6.13, 0.096, 20.2, 0.14, 'tb');
   porch(k);
   westWing(k);
 }

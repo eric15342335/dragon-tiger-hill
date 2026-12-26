@@ -4,6 +4,8 @@ import { lots, probes } from '../../scripts/lib/block-fit';
 import { measure, type Point } from '../../scripts/lib/outlines';
 import blocks from '../../src/assets/blocks.json';
 import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
+import { COURSES } from '../../src/game/story';
+import { clearance } from '../../src/logic/footprint';
 import { clearOfStory } from '../../src/logic/shops';
 import { fillBlocks } from '../../src/world/buildings/blocks';
 import { buildCity, FOOTPRINTS, type Footprint } from '../../src/world/buildings/city';
@@ -12,6 +14,7 @@ import { boxes } from '../../src/world/colliders';
 import { roadsNear, terrainY, verge } from '../../src/world/layout';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
+vi.mock('../../src/i18n', () => ({ m: {} }));
 
 function lot(rings: Point[][]) {
   return lots({ id: 'site', kind: 'Tower', name: '', base: 0, top: 24, storeys: 8, rings, ...measure(rings) });
@@ -76,8 +79,31 @@ it('keeps Yip Cheong Building on the uphill side of the tram corner, off all thr
   }
 });
 
+buildCity(new GeometryBuilder(), 1);
+
+it('keeps Phase I clear of the tram pavement and the full umbrella route between rings', () => {
+  const estate = FOOTPRINTS.filter((f) => f.surveyId === '3189416428P20060312' || f.surveyId === '3189816436T20050430');
+  expect(estate).toHaveLength(2);
+  const sky = COURSES['sky'];
+  for (const site of estate) {
+    for (const { x, z } of probes(site)) {
+      expect(clearOfStory(x, z)).toBe(true);
+      expect(roadsNear(x, z, 16).every((n) => n.d > verge(n.road))).toBe(true);
+    }
+    for (let i = 1; i < sky.length; i++) {
+      const [x, , z] = sky[i - 1];
+      const [u, , v] = sky[i];
+      const steps = Math.ceil(Math.hypot(u - x, v - z));
+      for (let n = 0; n <= steps; n++) {
+        const t = n / steps;
+        // A glide ring accepts the player up to eleven metres off its centre.
+        expect(clearance(site, x + (u - x) * t, z + (v - z) * t)).toBeGreaterThan(11);
+      }
+    }
+  }
+});
+
 it('builds each baked plot once, clear of streets and missions and solid to the roof', () => {
-  buildCity(new GeometryBuilder(), 1);
   expect(blocks.length).toBeGreaterThan(0);
   for (const b of blocks) {
     const id = b.surveyId;

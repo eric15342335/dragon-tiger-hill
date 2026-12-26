@@ -201,9 +201,25 @@ export class Player {
         : undefined;
     const railed = this.railed(d, dt);
     for (const v of railed) v.setBodyType(RigidBodyType.Fixed, false);
-    this.kcc.computeColliderMovement(this.body, d, undefined, groups(GROUP.player, EVERYTHING ^ GROUP.player), over);
+    const mask = groups(GROUP.player, EVERYTHING ^ GROUP.player);
+    this.kcc.computeColliderMovement(this.body, d, undefined, mask, over);
+    let m = this.kcc.computedMovement();
+    // On broad slabs the downward push can stop a whole step against the flat floor alone.
+    // Sweep sideways again without the push. A wall or a vehicle still stops the full capsule.
+    if (
+      this.grounded &&
+      d.y < 0 &&
+      Math.hypot(m.x, m.z) < Math.hypot(d.x, d.z) * 0.1 &&
+      this.kcc.numComputedCollisions() === 1
+    ) {
+      const floor = this.kcc.computedCollision(0);
+      if (floor && floor.normal1.y > 0.9999 && floor.collider?.collisionGroups() === groups(GROUP.world, EVERYTHING)) {
+        d.y = 0;
+        this.kcc.computeColliderMovement(this.body, d, undefined, mask, over);
+        m = this.kcc.computedMovement();
+      }
+    }
     for (const v of railed) v.setBodyType(RigidBodyType.KinematicPositionBased, false);
-    const m = this.kcc.computedMovement();
     const p = this.body.translation();
     this.body.setTranslation({ x: p.x + m.x, y: p.y + m.y, z: p.z + m.z });
     this.from.copy(this.to);

@@ -7,7 +7,7 @@ test('every jade tiger can be walked to and picked up, and the journal says wher
   const result = await page.evaluate(() => {
     const { game } = window;
     const map = game.navigation;
-    const forecourt = { x: 98, y: 55.1, z: -38 };
+    const forecourt = { x: 1.5, y: 55.1, z: -63 };
     // the lift is the only way onto the roof of Centennial Campus
     const roof = { x: -213, y: 104.7, z: 84 };
     // a long way is more than one search can cover, so each goes on from where the last one stopped
@@ -58,7 +58,7 @@ test('every jade tiger is fair: a way in wide enough to walk, and a glimpse of i
     const map = game.navigation;
     const sight = game['police']['ballistics'];
     const at = (x: number, y: number, z: number) => game.player.position.clone().set(x, y, z);
-    const forecourt = { x: 98, y: 55.1, z: -38 };
+    const forecourt = { x: 1.5, y: 55.1, z: -63 };
     const roof = { x: -213, y: 104.7, z: 84 };
     const route = (start: typeof roof, to: typeof roof) => {
       const points = [start];

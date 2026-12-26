@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest';
 
 import { GeometryBuilder } from '../../src/core/geometry/geometry-builder';
 import { buildCity } from '../../src/world/buildings/city';
+import { roofHut } from '../../src/world/buildings/facade';
 import { boxes } from '../../src/world/colliders';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
@@ -11,7 +12,7 @@ it('has something solid wherever a hut is drawn on a roof', () => {
   const huts: number[][] = [];
   const box = k.box.bind(k);
   vi.spyOn(k, 'box').mockImplementation((st, x, y, z, ...rest) => {
-    if (st.c?.join() === '0.8,0.78,0.75') huts.push(k.world(x, y + 1, z));
+    if (st === roofHut) huts.push(k.world(x, y + 1, z));
     box(st, x, y, z, ...rest);
   });
   buildCity(k, 0);

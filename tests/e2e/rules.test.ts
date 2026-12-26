@@ -19,7 +19,7 @@ test('moves smoothly and hears every key at 144 frames a second', async ({ page,
     const frame = () => {
       game.tick(1 / 144);
     };
-    game.player.teleport(98, 55.3, -40, 0);
+    game.player.teleport(1.5, 55.3, -65, 0);
     for (let i = 0; i < 144; i++) frame();
     // six presses, each at a different moment between two physics steps
     let count = 0;
@@ -56,7 +56,7 @@ test('an officer who is after you shoots, and the bullet hurts', async ({ page, 
   const got = await page.evaluate(() => {
     const { game } = window;
     const { police, player } = game;
-    player.teleport(98, 55.3, -36, 0);
+    player.teleport(1.5, 55.3, -61, 0);
     const shots = { hit: 0 };
     const deliver = police.onShot;
     police.onShot = (shot) => {
@@ -198,7 +198,7 @@ test('a car that is cleared away leaves no shape behind in the physics', async (
   const left = await page.evaluate(() => {
     const { game } = window;
     const { colliders } = game.physics;
-    const car = game.vehicleRegistry.spawn('taxi', 128, 56, -30, 1, true);
+    const car = game.vehicleRegistry.spawn('taxi', 17, 56, -59, 1, true);
     const parked = colliders.len();
     game.vehicleRegistry.remove(car);
     game.physics.step();
@@ -296,7 +296,7 @@ test('the hand that holds up the umbrella is on its pole', async ({ play }) => {
     const run = (n: number) => {
       for (let i = 0; i < n; i++) game.tick(1 / 30);
     };
-    player.teleport(98, 100, -30, 0);
+    player.teleport(1.5, 100, -55, 0);
     run(10);
     press = true;
     run(30);

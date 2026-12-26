@@ -205,7 +205,8 @@ export class Director {
     if (step.kind === 'chase') {
       const q = road('PFL');
       let i = 0;
-      while (q.x[i] > 205) i++;
+      // Start on the downhill side of Bonham’s bend, in sight of Western Street.
+      while (q.x[i] > 194) i++;
       const v = this.s.vehicleRegistry.spawn('van', q.x[i], q.y[i], q.z[i], Math.atan2(q.tx[i], q.tz[i]), true);
       Object.assign(v, { pinned: true, occupied: true });
       this.quarry = new Runner(v, 'PFL', i);

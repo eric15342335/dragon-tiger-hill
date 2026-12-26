@@ -76,12 +76,58 @@ export const HORIZONTAL: SignDef[] = [
     const [bg, c, accent] = PAINT[zh || en] ?? INDEPENDENTS[id % INDEPENDENTS.length];
     return { zh: zh || en, en: zh && zh !== en ? en : '', bg, c, accent };
   }),
+  { zh: '正街街市', en: 'CENTRE STREET MARKET', c: '#214a3d', bg: '#e9dcbf' },
+  { zh: '西營盤街市', en: 'SAI YING PUN MARKET', c: '#f4efe1', bg: '#226057' },
   { zh: '西區警署', en: 'WESTERN POLICE STATION', c: '#ffffff', bg: '#244681' },
   { zh: '均益大廈第一期', c: '#f7ece8', bg: '#95655e' },
   { zh: '均益大廈第二期', c: '#f7ece8', bg: '#95655e' },
   { zh: '均益大廈第三期', en: 'KWAN YICK BUILDING PHASE III', c: '#ffeab3', bg: '#374e60' },
   { zh: "KING'S COLLEGE", c: '#252427', bg: '#efe8d7' },
   { zh: '西寶城', en: 'THE WESTWOOD', c: '#fff9df', bg: '#cc906b' },
+  ...[
+    'THE SHAW BUILDINGS',
+    'ELIOT HALL',
+    'MAY HALL',
+    '鄧志昂樓',
+    'TANG CHI NGONG SCHOOL OF CHINESE',
+    '1 UNIVERSITY DRIVE',
+    'STARR HALL',
+    'LADY HO TUNG HALL',
+  ].map((zh) => ({ zh, c: '#fff2d2', bg: '#462f26' })),
+  { zh: '許愛周科學館', en: 'HUI OI CHOW SCIENCE BUILDING', c: '#ebe2cb', bg: '#413037' },
+  { zh: '厲樹雄科學館', en: 'JAMES HSIOUNG LEE SCIENCE BUILDING', c: '#ebe2cb', bg: '#413037' },
+  { zh: '許士芬地質博物館', en: 'STEPHEN HUI GEOLOGICAL MUSEUM', c: '#16272b', bg: '#e3dcca' },
+  { zh: '譚榮芬創科翼', en: 'TAM WING FAN INNOVATION WING', c: '#263135', bg: '#c4d3d3' },
+  { zh: '譚榮芬創科翼二期', en: 'TAM WING FAN INNOVATION WING TWO', c: '#f6f1dd', bg: '#272524' },
+  { zh: '李國賢堂', en: 'SIMON K.Y. LEE HALL', c: '#46372e', bg: '#ede6d7' },
+  { zh: '周亦卿樓', en: 'CHOW YEI CHING BUILDING', c: '#f6ead7', bg: '#70392b' },
+  { zh: '周亦卿樓上落貨區', en: 'CHOW YEI CHING LOADING BAY', c: '#f6ead7', bg: '#70392b' },
+  { zh: '徐朗星文娛中心', en: 'HSU LONG SING AMENITIES CENTRE', c: '#f6ead7', bg: '#594336' },
+  { zh: '黃克競樓', en: 'HAKING WONG BUILDING', c: '#f6ead7', bg: '#594336' },
+  { zh: '4/F', en: 'LOWER UNIVERSITY STREET', c: '#ffffff', bg: '#28534b' },
+  { zh: 'B1', c: '#ffffff', bg: '#151e28' },
+  { zh: 'B2', c: '#ffffff', bg: '#151e28' },
+  { zh: '5/F', en: 'UPPER UNIVERSITY STREET', c: '#ffffff', bg: '#28534b' },
+  { zh: 'LG/F', en: 'LOWER UNIVERSITY STREET', c: '#ffffff', bg: '#28534b' },
+  { zh: 'G/F', en: 'UPPER UNIVERSITY STREET', c: '#ffffff', bg: '#28534b' },
+  { zh: '鄭裕彤教學樓', en: 'CHENG YU TUNG TOWER', c: '#ffffff', bg: '#583b32' },
+  { zh: '逸夫教學樓', en: 'RUN RUN SHAW TOWER', c: '#ffffff', bg: '#583b32' },
+  { zh: '賽馬會教學樓', en: 'THE JOCKEY CLUB TOWER', c: '#ffffff', bg: '#583b32' },
+  { zh: '香港大學校園', en: 'THE UNIVERSITY OF HONG KONG', c: '#503b2d', bg: '#eee6d9' },
+  { zh: '香港大學', en: 'The University of Hong Kong', c: '#fbf4dd', bg: '#322c28' },
+  { zh: '徐展堂樓', en: 'T.T. TSUI BUILDING', c: '#302927', bg: '#ded7c8' },
+  { zh: '明華綜合大樓', en: 'MENG WAH COMPLEX', c: '#fff0c7', bg: '#592c22' },
+  { zh: '1/F  儀禮堂', en: 'T4 / T5    ELIOT HALL', c: '#ffffff', bg: '#244e40' },
+  { zh: '3/F  梅堂', en: 'MAY HALL', c: '#ffffff', bg: '#244e40' },
+  { zh: '太古樓', en: 'SWIRE BUILDING', c: '#41392f', bg: '#efe9da' },
+  { zh: '太古堂', en: 'SWIRE HALL', c: '#efe9da', bg: '#50332e' },
+  { zh: '方樹泉文娛中心', en: 'FONG SHU CHUEN AMENITIES CENTRE', c: '#41392f', bg: '#efe9da' },
+  { zh: '莊月明化學樓', en: 'CHONG YUET MING CHEMISTRY BUILDING', c: '#fff1d9', bg: '#95203f' },
+  { zh: '莊月明物理樓', en: 'CHONG YUET MING PHYSICS BUILDING', c: '#224553', bg: '#e1eced' },
+  { zh: '第一街', en: 'First Street', c: '#111', bg: '#f3f3ee' },
+  { zh: '第二街', en: 'Second Street', c: '#111', bg: '#f3f3ee' },
+  { zh: '第三街', en: 'Third Street', c: '#111', bg: '#f3f3ee' },
+  { zh: '高街', en: 'High Street', c: '#111', bg: '#f3f3ee' },
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */
@@ -108,7 +154,7 @@ if (HORIZONTAL.length > ROOM.fascias || VERTICAL.length > ROOM.hanging) throw ne
 
 export const PRICES = ['魷魚 $180', '瑤柱 $220', '杞子 $60', '花旗參 $280'];
 
-const PLATES: SignDef[] = [
+export const PLATES: SignDef[] = [
   { zh: '香港大學站', en: 'HKU Station', c: '#ffffff', bg: '#141c26' },
   { zh: '本部大樓', en: 'Main Building', c: '#f4ecd8', bg: '#3b1f18' },
   { zh: '陸佑堂', en: 'Loke Yew Hall', c: '#f4ecd8', bg: '#3b1f18' },
@@ -119,6 +165,8 @@ const PLATES: SignDef[] = [
   { zh: '大學美術博物館', en: 'University Museum and Art Gallery', c: '#f4ecd8', bg: '#3b1f18' },
   { zh: '西營盤站', en: 'Sai Ying Pun Station', c: '#ffffff', bg: '#141c26' },
   { zh: '西環海旁', en: 'Harbourfront', c: '#ffffff', bg: '#25637e' },
+  { zh: '圖書館', en: 'MAIN LIBRARY', c: '#242626', bg: '#f5f1eb' },
+  { zh: 'THINK TANK', c: '#172437', bg: '#fcfaf4' },
   { zh: '屈地街', en: 'Whitty Street', c: '#111', bg: '#f3f3ee' },
 ];
 const WIDTH = 2048;
@@ -155,10 +203,16 @@ export function signUV(
     x = i < 48 ? 512 + (i % 24) * w : ((i - 48) % 32) * w;
     y = i < 48 ? 1536 + Math.floor(i / 24) * h : 3072 + Math.floor((i - 48) / 32) * h;
   }
-  if (kind === 'p') {
+  if (kind === 'p' && i >= 12) {
+    // Short street names fit beside the four price cards without enlarging the atlas.
+    w = 256;
+    h = 64;
+    x = 1152 + (i - 12) * w;
+    y = 3840;
+  } else if (kind === 'p') {
     w = 512;
     h = 128;
-    // The remaining two plate slots fit between LOOK RIGHT and SLOW.
+    // The two free cells between LOOK RIGHT and SLOW hold the library plates.
     x = i < 8 ? (i % 4) * 512 : i < 10 ? 1536 : 512;
     y = i < 8 ? 1024 + Math.floor(i / 4) * 128 : 1280 + (i % 2) * 128;
   }

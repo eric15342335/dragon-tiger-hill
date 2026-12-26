@@ -8,17 +8,19 @@ import { rng, clamp } from '../../core/rng';
 import { along, clearOfStory, isLadder } from '../../logic/shops';
 import { roundPost, solid } from '../colliders';
 import type { Road } from '../layout';
-import { BOUNDS, KERB, PADS, ROADS, SIZE, groundY, road, roadName, roadsNear, terrainY, verge } from '../layout';
+import { BOUNDS, KERB, PADS, ROADS, SIZE, groundY, road, roadsNear, terrainY, verge } from '../layout';
 import { inDepotMouth } from '../streets/beside';
 import { standFence } from '../streets/fences';
 import { TRAM_PLATFORM_AHEAD, TRAM_STOPS } from '../streets/tram-stops';
 import { fillBlocks } from './blocks';
-import { con, fac, metal } from './facade';
+import { centreMarkets } from './centre-markets';
+import { con, fac, metal, roofHut } from './facade';
 import { kiLingLane } from './ki-ling-lane';
 import { kingsCollege } from './kings-college';
 import { kwanYick } from './kwan-yick';
 import { kwanYickOne, kwanYickTwo } from './kwan-yick-west';
-import { bays, dressShopfronts, homeless, placeCopyShop, shopfront, verticalSign } from './shopfronts';
+import { marketStation } from './sai-ying-pun';
+import { bays, dressShopfronts, homeless, placeCopyShop, shopDistrict, shopfront, verticalSign } from './shopfronts';
 import { CAFE_SIGN } from './signs';
 import { westernPoliceStation } from './western-police-station';
 import { westwood } from './westwood';
@@ -57,20 +59,31 @@ for (const r of ROADS) {
 for (const p of PADS) reserve(p.x0 - 3, p.x1 + 3, p.z0 - 3, p.z1 + 3);
 reserve(-520, 520, -342, -322);
 reserve(-72, -49, -80, -64);
-// Station A1, King's College, Kwan Yick III and the Belcher's podium.
+// Station A1, Western Police Station, King's College and the shopping podia.
 reserve(395, 415, -246, -228);
-reserve(139, 170, -247, -223);
-reserve(-311, -291, -42, -12);
-reserve(-280, -262, -56, -28);
+reserve(139, 174, -248, -223);
 reserve(326, 342, -87, -75);
-reserve(126, 172, -119, -76);
+reserve(126, 172, -95, -52);
 reserve(121, 170, -301, -267);
-reserve(-295, -233, -239, -207);
+reserve(-239, -176, -233, -186);
 reserve(-26, 38, -298, -258);
 reserve(-327, -222, -173, -49);
+// HKU residences below Pok Fu Lam Road. Reserve their approaches too.
+reserve(-311, -291, -42, -12);
+reserve(-280, -262, -56, -26);
+// Keep new planting off the Shaw stairs, Lodge, Old Halls and School of Chinese.
+reserve(79, 147, 97, 128);
+reserve(126, 154, 109, 132);
+reserve(98, 142, 47, 92);
+reserve(124, 141, -20, 6);
+reserve(306, 324, -185, -164);
 reserve(-359, -242, -296, -261);
+// HKU Station C1 lift tower and stairs.
+reserve(-205, -187, -70, -50);
 // Clear the full gliding corridor, including the outer edges of the rings.
-reserve(-219, -197, -299, -82);
+reserve(-230, -199, -110, -82);
+reserve(-246, -208, -160, -110);
+reserve(-269, -226, -299, -160);
 // The outside of the bend is a steep cutting, not a building site.
 reserve(-381, -300, 78, 143);
 
@@ -123,7 +136,7 @@ function rooftop(k: GeometryBuilder, r: Rng, w: number, d: number, y: number) {
   const hx = r.range(-0.2, 0.2) * w,
     hz = r.range(-0.2, 0.1) * d,
     hh = r.range(2.6, 4.4);
-  k.box({ ...con, c: [0.8, 0.78, 0.75] }, hx, y, hz, w * 0.32, hh, d * 0.34);
+  k.box(roofHut, hx, y, hz, w * 0.32, hh, d * 0.34);
   solid(k, hx, y, hz, w * 0.32, hh, d * 0.34);
   if (r.chance(0.7)) {
     const x = r.range(-0.35, 0.35) * w,
@@ -165,7 +178,7 @@ function shophouse(k: GeometryBuilder, r: Road, i: number, side: number) {
     solid(k, 0, -3, 0, w, 7.56, d);
   });
   FOOTPRINTS.push({ x, z, w, d, h: ROOF, ry });
-  const { id } = roadName(r, i);
+  const id = shopDistrict(r, i);
   bays.push({
     road: id,
     side,
@@ -194,7 +207,7 @@ function infill(k: GeometryBuilder) {
     const fits = (i: number) =>
       i >= 3 &&
       i < r.n - 3 &&
-      roadName(r, i).id === id &&
+      shopDistrict(r, i) === id &&
       Math.abs(line[i] - at) <= ASTRAY &&
       Math.abs(r.y[i - 2] - r.y[i + 2]) <= LEVEL;
     // here first, then one step back, one step on, two steps back and so on
@@ -474,13 +487,76 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
   front(road('DVR'), [-1, 1], low);
   front(road('QRW'), [-1, 1], low);
   front(road('CRW'), [1], (x) => (Math.sin(x * 0.02) > -0.1 ? 'office' : 'low'));
-  for (const id of ['HIL', 'WAT', 'WES', 'CEN', 'SMI', 'PKF'])
-    front(road(id), [-1, 1], (_x, z) => (z < -182 ? 'low' : 'slope'));
-  front(road('THI'), [-1, 1], () => 'slope');
   // Bonham / Pok Fu Lam Road: keep the harbour side open in front of the Main Building so the view survives
   front(road('PFL'), [-1, 1], (x, z) =>
     x > 190 ? 'slope' : z > -20 && x < -300 ? 'slope' : x < 20 && x > -150 && z < -40 ? 'slope' : null,
   );
+  // Keep continuous shopfronts on the main roads, then give
+  // measured plots priority over anonymous hillside infill.
+  // The shopping podia face the tram line. Register the survey envelopes
+  // in the same local frames as the towers so they cannot drift apart.
+  const estate = (
+    x: number,
+    z: number,
+    ry: number,
+    build: (k: GeometryBuilder) => void,
+    parts: [string, number, number, number, number, number][],
+  ) => {
+    k.at(x, 4.4 + KERB, z, ry, () => {
+      build(k);
+      for (const [surveyId, dx, dz, w, d, h] of parts) {
+        const [px, , pz] = k.world(dx, 0, dz);
+        FOOTPRINTS.push({ x: px, z: pz, ry, w, d, h, surveyId });
+      }
+    });
+  };
+  // The two blocks of Phase I follow the tram bend. Keep the flight
+  // above the gap to their west rather than moving the estate one block.
+  estate(-207, -209.5, -0.34, kwanYickOne, [
+    ['3189416428P20060312', 0, 0, 56, 26, 10.2],
+    ['3189816436T20050430', 0, 1.8, 55.6, 19.8, 71.8],
+  ]);
+  // The surveyed Phase II centre (6.3, -264.1) puts the shopfronts
+  // on the tram line. At this bend the south wall has 1.2 m to the pavement.
+  estate(6, -278, 0.15, kwanYickTwo, [
+    ['3225216517P20060312', 0, 0, 56, 26, 6],
+    ['3222116498T20050430', -18, 0, 16, 22.8, 67.4],
+    ['3225316505T20050430', -4, 0, 12, 16, 76.4],
+    ['3227316510T20050430', 8, 0, 12, 16, 76.6],
+    ['3229216517T20050430', 20, 0, 12, 16, 81.6],
+  ]);
+  // Phase III's surveyed centre (157.3, -309.1) falls inside the
+  // Connaught Road West carriageway, 2.9 m from its centre line. Turn
+  // the podium slightly so the diagonal shop clears the tram-side footway.
+  estate(145, -286.65, 0.06, kwanYick, [
+    ['3250916593P20060312', 0, -0.5, 41.4, 23.6, 10.7],
+    ['3249016586T20050430', -9.2, 0, 18.4, 20.7, 80.3],
+    ['3252816597T20050430', 9.2, 0, 18.4, 20.7, 79.7],
+  ]);
+  k.at(148, 41, -73, 0, () => kingsCollege(k));
+  FOOTPRINTS.push({ x: 148, z: -73, ry: 0, w: 38, d: 34, h: 25, surveyId: '3249416152T20050430' });
+  // The station entrance faces the tramway. Its return runs up Western
+  // Street, between the sloping footway and the Queen's Road pavement.
+  k.at(162.5, 4.4 + KERB, -238.3, Math.PI + 0.18, () => {
+    westernPoliceStation(k);
+    const [x, , z] = k.world(1.9, 0, 1.3);
+    FOOTPRINTS.push({ x, z, ry: 0.18, w: 23.8, d: 15.1, h: 22, surveyId: '3252016543T20050430' });
+  });
+  westwood(k, FOOTPRINTS);
+  yipCheong(k, FOOTPRINTS);
+  kiLingLane(k);
+  // The two market sites meet the uphill crossing at Second Street.
+  reserve(284, 292.7, -212.7, -204.2);
+  reserve(250, 263.7, -193.2, -180.3);
+  reserve(278.5, 292.68, -166.25, -162.54);
+  centreMarkets(k, FOOTPRINTS);
+  // Both faces of MTR station block 3265216387T20150331 are permanent.
+  reserve(235.4, 248.4, -193.1, -180.5);
+  marketStation(k, FOOTPRINTS);
+  expand(k, FOOTPRINTS, claim);
+  for (const id of ['HIL', 'WAT', 'WES', 'CEN', 'SMI', 'PKF'])
+    front(road(id), [-1, 1], (_x, z) => (z < -182 ? 'low' : 'slope'));
+  front(road('THI'), [-1, 1], () => 'slope');
   front(road('UD'), [-1], (x, z) => (x > 225 && z > -40 ? 'lux' : null));
   // infill towers up the slope
   for (let z = -172; z < -84; z += 8)
@@ -513,47 +589,6 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
     if (claim(x, z, 0, 26, 26)) put(x, z, 0, 24, 24, groundY(x, z), () => tower(k, r, 24, 24, f, 0, true));
   placeCopyShop();
   infill(k);
-  // The shopping podia face the tram line. Register the survey envelopes
-  // in the same local frames as the towers so they cannot drift apart.
-  const estate = (
-    x: number,
-    z: number,
-    ry: number,
-    build: (k: GeometryBuilder) => void,
-    parts: [string, number, number, number, number, number][],
-  ) => {
-    k.at(x, 4.4 + KERB, z, ry, () => {
-      build(k);
-      for (const [surveyId, dx, dz, w, d, h] of parts) {
-        const [px, , pz] = k.world(dx, 0, dz);
-        FOOTPRINTS.push({ x: px, z: pz, ry, w, d, h, surveyId });
-      }
-    });
-  };
-  estate(-264, -223, 0, kwanYickOne, [
-    ['3189416428P20060312', 0, 0, 56, 26, 10.2],
-    ['3189816436T20050430', 0, 1.8, 55.6, 19.8, 71.8],
-  ]);
-  estate(6, -278, 0.15, kwanYickTwo, [
-    ['3225216517P20060312', 0, 0, 56, 26, 6],
-    ['3222116498T20050430', -18, 0, 16, 22.8, 67.4],
-    ['3225316505T20050430', -4, 0, 12, 16, 76.4],
-    ['3227316510T20050430', 8, 0, 12, 16, 76.6],
-    ['3229216517T20050430', 20, 0, 12, 16, 81.6],
-  ]);
-  estate(145.5, -285.4, 0.09, kwanYick, [
-    ['3250916593P20060312', 0, -0.5, 41.4, 23.6, 10.7],
-    ['3249016586T20050430', -9.2, 0, 18.4, 20.7, 80.3],
-    ['3252816597T20050430', 9.2, 0, 18.4, 20.7, 79.7],
-  ]);
-  k.at(148, 41, -97, 0, () => kingsCollege(k));
-  FOOTPRINTS.push({ x: 148, z: -97, ry: 0, w: 38, d: 34, h: 25, surveyId: '3249416152T20050430' });
-  k.at(154, 4.4 + KERB, -237, Math.PI + 0.16, () => westernPoliceStation(k));
-  FOOTPRINTS.push({ x: 154, z: -237, ry: 0.16, w: 20.6, d: 15.5, h: 22, surveyId: '3252016543T20050430' });
-  westwood(k, FOOTPRINTS);
-  yipCheong(k, FOOTPRINTS);
-  kiLingLane(k);
-  expand(k, FOOTPRINTS, claim);
   dressShopfronts(k);
   // pedestrian rails, bus shelters and the litter of street life on the flat streets
   const rail = metal('#8b9691', 0.45, 0.7);

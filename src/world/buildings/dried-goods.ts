@@ -136,8 +136,8 @@ function sacks(k: GeometryBuilder, seed: number, sea: boolean) {
     }
     solid(k, x, 0, 0.26, 0.41, 0.677, 0.41);
   }
-  k.box(mahogany, 0, 0.34, 0.435, 0.36, 0.035, 0.11, 'n');
-  ticket(k, 0, 0.285, 0.49, sea ? '瑤柱 $220' : '杞子 $60');
+  k.box(mahogany, 0, 0.34, 0.478, 0.36, 0.035, 0.11, 'n');
+  ticket(k, 0, 0.285, 0.534, sea ? '瑤柱 $220' : '杞子 $60');
 }
 
 /** Check both ends of every display, including where a second street meets

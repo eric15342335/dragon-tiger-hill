@@ -16,7 +16,7 @@ test('the objective star stays on its target on the large map, zoomed in too', a
   await play.start();
   await play.skipScenes();
   await page.evaluate(() => {
-    window.game.player.teleport(107, 55.3, -8.75, 0);
+    window.game.player.teleport(7.26, 60.9, -40.68, 0);
     window.game.tick(1 / 30);
   });
   await page.keyboard.down('KeyM');
@@ -36,11 +36,11 @@ test('the objective star stays on its target on the large map, zoomed in too', a
         game.tick(0.2);
         return g.getImageData(0, 0, el.width, el.height).data;
       };
-      const [bare, starred] = [await paint(null), await paint({ x: 187, y: 55, z: -8.75 })];
+      const [bare, starred] = [await paint(null), await paint({ x: 87.26, y: 55, z: -40.68 })];
       // where it belongs: north up, the whole district (1040 m, centred on z 59) or a fifth of it round you
       const k = (el.width / 1040) * (near ? 5 : 1);
       const centre = near ? game.player.position : { x: 0, z: 59 };
-      const [ex, ey] = [el.width / 2 + (187 - centre.x) * k, el.height / 2 + (-8.75 - centre.z) * k];
+      const [ex, ey] = [el.width / 2 + (87.26 - centre.x) * k, el.height / 2 + (-40.68 - centre.z) * k];
       const xs: number[] = [];
       const ys: number[] = [];
       for (let i = 0; i < starred.length; i += 4) {

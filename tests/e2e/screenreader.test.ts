@@ -36,7 +36,7 @@ test('the choice is announced and takes the keyboard, without a key answering it
 test('the large map says in words where you are and what to do', async ({ page, play }) => {
   await enter(play);
   await page.evaluate(() => {
-    window.game.player.teleport(98, 55.3, -40, 0);
+    window.game.player.teleport(1.5, 55.3, -65, 0);
     window.game.tick(1 / 30);
     window.flow.send({ type: 'PAUSE' });
   });

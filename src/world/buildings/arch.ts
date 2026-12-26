@@ -230,8 +230,9 @@ export function steps(k: GeometryBuilder, w: number, rise: number, run: number, 
   }
   // half a tread ahead of the noses, so that no foot is more than half a riser off the tread it stands on
   const half = run / n / 2;
-  ramp(...k.world(0, 0, half), ...k.world(0, rise, half - run), w / 2);
-  ramp(...k.world(0, rise, half - run), ...k.world(0, rise, -run), w / 2);
+  const across = (w / 2) * Math.hypot(k.m.elements[0], k.m.elements[2]);
+  ramp(...k.world(0, 0, half), ...k.world(0, rise, half - run), across);
+  ramp(...k.world(0, rise, half - run), ...k.world(0, rise, -run), across);
   for (const q of [-1, 1]) {
     const x = q * (w / 2 + 0.06);
     for (let i = 0; i <= 3; i++) k.box(IRON, x, (rise * i) / 3, (-run * i) / 3, 0.06, 1, 0.06);

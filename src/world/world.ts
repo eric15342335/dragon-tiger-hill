@@ -22,7 +22,7 @@ import type { Label } from '../state/observable-traits';
 import { commitLights, commitRoofs } from './atmosphere/lightmap';
 import { Sky } from './atmosphere/sky';
 import { Weather } from './atmosphere/weather';
-import { buildCampus } from './buildings/campus';
+import { buildCampus, SPOTS } from './buildings/campus';
 import { buildCity, FOOTPRINTS } from './buildings/city';
 import { Harbour } from './landscape/harbour';
 import { buildNature, Grove } from './landscape/nature';
@@ -147,7 +147,7 @@ export async function buildWorld(
   scene.add(root);
   await breathe();
   const sky = new Sky(gfx.renderer, lamps, scene, noise, q);
-  sky.update(new Vector3(98, 55, -40), true);
+  sky.update(new Vector3(SPOTS.forecourt.x, SPOTS.forecourt.y, SPOTS.forecourt.z), true);
   const focus = (eye: Vector3) => {
     if (detail.update(eye, gfx.reach)) sky.shadows.expire();
     grove?.update(eye);

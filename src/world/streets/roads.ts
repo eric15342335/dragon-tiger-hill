@@ -4,7 +4,7 @@ import { CylinderGeometry, Matrix4 } from 'three/webgpu';
 import type { GeometryBuilder, Style, V3, V4 } from '../../core/geometry/geometry-builder';
 import { hex } from '../../core/geometry/geometry-builder';
 import { rng } from '../../core/rng';
-import { banks } from '../../logic/banks';
+import { type Bank, banks } from '../../logic/banks';
 import { clearance } from '../../logic/footprint';
 import { addLight } from '../atmosphere/lightmap';
 import { FOOTPRINTS, type Footprint } from '../buildings/city';
@@ -24,6 +24,7 @@ import {
   road,
   roadsNear,
   terrainY,
+  bankEdge,
   verge,
 } from '../layout';
 import { beside as at } from './beside';
@@ -72,7 +73,13 @@ const room =
       .map((n) => ({ of: n.road, y: null, gap: Math.max(n.d - n.road.hw + 0.15, n.past) })),
   ];
 /** A carriageway gives way to busier carriageways. */
-const street = room((n, r) => (outranks(n, r) ? n.hw : -9), false);
+const street = room((n, r) => {
+  if (!outranks(n, r)) return -9;
+  // The tram bend at Western Street misses the cut edge by up to 65.1 mm between samples.
+  if (n.id === 'DVR' && r.id === 'WES') return n.hw - 0.066;
+  // On Water Street the carriageway also meets a bend. Lap the seam like the footway below.
+  return n.id === 'PFL' && r.id === 'WAT' ? n.hw - 0.028 : n.hw;
+}, false);
 /** A pavement gives way to every carriageway and to the pavements of busier roads. */
 // Carry the kerb and the adjoining paving 28 mm past the sampled edge.
 // Tangents on a bend otherwise miss the chords of the through pavement.
@@ -127,18 +134,20 @@ function surface(
   edge?: Edge,
 ): void {
   const strips = Math.ceil(to - from);
+  function corner(ii: number, off: number): Corner {
+    const p = at(r, ii, off, high);
+    const limits = allowed(r, p[0], p[2], p[1] - high);
+    return { p: ease(p, limits, high), off, along: r.s[ii], clear: clear[ii], cuts: [], limits };
+  }
+  // Adjacent strips share the same eased edge. Clipping creates new
+  // corners, so both strips can use the original pair and its road queries.
+  let start = corner(i, from),
+    end = corner(i + 1, from);
   for (let q = 0; q < strips; q++) {
-    const [o0, o1] = [from + ((to - from) * q) / strips, from + ((to - from) * (q + 1)) / strips];
-    const corners = [
-      [i, o0],
-      [i, o1],
-      [i + 1, o1],
-      [i + 1, o0],
-    ].map(([ii, off]): Corner => {
-      const p = at(r, ii, off, high);
-      const limits = allowed(r, p[0], p[2], p[1] - high);
-      return { p: ease(p, limits, high), off, along: r.s[ii], clear: clear[ii], cuts: [], limits };
-    });
+    const off = from + ((to - from) * (q + 1)) / strips;
+    const corners = [start, corner(i, off), corner(i + 1, off), end];
+    start = corners[1];
+    end = corners[2];
     // Sutherland and Hodgman's clip, one edge at a time, so that two edges meet in a true corner
     let kept = corners;
     for (const of of new Set(corners.flatMap((c) => c.limits.map((l) => l.of)))) {
@@ -240,16 +249,20 @@ const lift = (p: V3, y: number): V3 => [p[0], p[1] + y, p[2]];
 const underFlyover = (p: V3) =>
   roadsNear(p[0], p[2], 12, true).some((n) => Math.abs(n.y - p[1]) < 4 && n.d < n.road.hw + 1.4);
 const needsAccess = ([x, , z]: V3) =>
+  (x > 124 && x < 130 && z > -140 && z < -134) || // Third Street shop threshold
   (x > -67 && x < -53 && z > -67 && z < -61) ||
+  (x > -197 && x < -189 && z > -53 && z < -47) ||
   (x > 398 && x < 412 && z < -226 && z > -235) ||
   (x > -316 && x < -293 && z > -164 && z < -131) || // The Westwood
   (x > 358 && x < 384 && z > -62 && z < -53) || // shop entrances above Eastern Street
   (x > 325 && x < 343 && z > -81 && z < -69) ||
   (x > -62 && x < -48 && z > -144 && z < -133) || // shophouses below the Third Street bend
+  (x > 235 && x < 249 && z > -181 && z < -177) || // B2 station lifts and steps on Second Street
+  (x > 278 && x < 294 && z > -169 && z < -165) || // Sai Ying Pun Market frontage on Second Street
   (x > 233 && x < 244 && z > -136 && z < -132) || // path behind Third Street
-  (x > 128 && x < 168 && z > -86 && z < -73); // King's College
+  (x > 128 && x < 168 && z > -62 && z < -49); // King's College
 /** Retaining walls uphill and railings downhill, wherever the road is cut into the slope. */
-function hillside(k: GeometryBuilder, r: Road, s: number) {
+export function roadsideBanks(r: Road, s: number) {
   const e = verge(r) + 0.3;
   const rise = Array.from({ length: r.n }, (_, i) => {
     const p = at(r, i, s * e);
@@ -263,7 +276,54 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
     };
     return Math.max(probe(e + 6), probe(e + 3));
   });
-  const list = banks(rise);
+  return banks(rise);
+}
+
+// Tang Chi Ngong's gate at x132 lost its two flanking banyans in
+// May 2018. Keep the gap clear and plant on the adjoining stonework.
+export function bonhamFig(r: Road, i: number, wall: Bank) {
+  if (r.id !== 'PFL' || (i - 40) % 11 !== 0 || wall?.kind !== 'wall' || wall.height < 4) return undefined;
+  const edge = at(r, i, -verge(r) - 0.51, wall.height);
+  return edge[0] > 98 && edge[0] < 201 && Math.abs(edge[0] - 132) > 10 ? edge : undefined;
+}
+
+// Tapered aerial roots follow the curved stone face. They end in its
+// joints, within the thickness of the kerb and clear of the footway.
+function wallRoots(k: GeometryBuilder, r: Road, i: number, h: number) {
+  const bark: Style = { mat: 'prop', c: hex('#695341') };
+  const shade: Style = { mat: 'prop', c: hex('#433328') };
+  const local = rng(323 + i);
+  const edge = verge(r) + 0.3;
+  const point = (t: number, u: number, out: number, drop: number): V3 => {
+    const f = u / STEP,
+      j = i + Math.floor(f),
+      mix = f - Math.floor(f);
+    const a = at(r, j, -edge + out, h - t * drop);
+    const b = at(r, j + 1, -edge + out, h - t * drop);
+    return [a[0] + (b[0] - a[0]) * mix, a[1] + (b[1] - a[1]) * mix, a[2] + (b[2] - a[2]) * mix];
+  };
+  for (let n = -3; n <= 3; n++) {
+    const drop = Math.min(h - 0.6, local.range(4.1, 10.2)),
+      spread = n * local.range(0.6, 1.18);
+    const stem = local.range(0.1, 0.22);
+    let last: V3[] = [];
+    for (let step = 0; step <= 8; step++) {
+      const t = step / 8,
+        off = spread * Math.sqrt(t) + (step === 0 ? 0 : local.range(-0.28, 0.28));
+      const w = stem * (1 - 0.92 * t),
+        depth = step === 0 ? -0.08 : 0.038;
+      const q = [point(t, off - w, depth, drop), point(t, off, depth + w, drop), point(t, off + w, depth, drop)];
+      if (step > 0) {
+        k.sheet(bark, last[0], q[0], q[1], last[1]);
+        k.sheet(shade, last[1], q[1], q[2], last[2]);
+      }
+      last = q;
+    }
+  }
+}
+
+function hillside(k: GeometryBuilder, r: Road, s: number) {
+  const list = roadsideBanks(r, s);
   const rubble: Style = { mat: 'rubble' };
   const coping: Style = { mat: 'concrete' };
   const kerb: Style = { mat: 'concrete', c: [0.9, 0.88, 0.84] };
@@ -275,6 +335,7 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
   for (const [i, here] of list.entries()) {
     if (!here) continue;
     const next = list.at(i + 1);
+    const e = bankEdge(r, i, s);
     const w0 = at(r, i, s * e);
     if (here.kind === 'rail' && i % 2 === 0) {
       const turn = Math.atan2(r.tx[i], r.tz[i]);
@@ -282,6 +343,7 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
     }
     const q0 = at(r, i, s * (e + 0.5));
     const A = here.height;
+    if (s < 0 && bonhamFig(r, i, here)) wallRoots(k, r, i, A);
     // close the end of the wall, so nobody sees that it is hollow
     if (here.kind === 'wall' && (list[i - 1]?.kind !== 'wall' || next?.kind !== 'wall')) {
       both(rubble, lift(w0, -0.6), lift(q0, -0.6), lift(q0, A), lift(w0, A), [0, 0, 0.5, A]);
@@ -292,7 +354,8 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
       triQuad(lift(w0, -1.2), lift(q0, -4), lift(q0, 0.42), lift(w0, 0.42));
     }
     if (!next || next.kind !== here.kind) continue;
-    const [w1, q1, B] = [at(r, i + 1, s * e), at(r, i + 1, s * (e + 0.5)), next.height];
+    const nextEdge = bankEdge(r, i + 1, s);
+    const [w1, q1, B] = [at(r, i + 1, s * nextEdge), at(r, i + 1, s * (nextEdge + 0.5)), next.height];
     if (here.kind === 'wall') {
       both(rubble, lift(w1, -0.6), lift(w0, -0.6), lift(w0, A), lift(w1, B), [
         r.s[i + 1],
@@ -300,7 +363,58 @@ function hillside(k: GeometryBuilder, r: Road, s: number) {
         r.s[i],
         (A + B) / 2 + 0.6,
       ]);
-      both(coping, lift(w1, B), lift(w0, A), lift(q0, A), lift(q1, B), [0, 0, STEP, 0.5]);
+      // Match the two diagonals of a twisted cap on a sloping bend.
+      k.sheet(coping, lift(w1, B), lift(w0, A), lift(q0, A), lift(q1, B));
+      if (s < 0 && r.id === 'PFL' && w0[0] > 102 && w0[0] < 197 && A > 5 && B > 5) {
+        // Carry the Bonham footway across the recess to the closed gate.
+        if (Math.max(e, nextEdge) > verge(r) + 0.31) {
+          const edge = -verge(r);
+          const sill: [V3, V3, V3, V3] = [
+            at(r, i, edge, KERB),
+            at(r, i + 1, edge, KERB),
+            lift(w1, KERB),
+            lift(w0, KERB),
+          ];
+          k.quad({ mat: 'walk' }, ...sill, [r.s[i], 0, r.s[i + 1], 1.42]);
+          triQuad(...sill);
+        }
+        // Where the Tang Chi Ngong terrace reaches the road, fill the
+        // hollow between the crest and the carved terrain. The gate is
+        // closed at street level. Upper approaches stay behind the rail.
+        if (w0[0] > 112 && w0[0] < 146) {
+          const behind = (j: number): V3 => {
+            const [x, , z] = at(r, j, -verge(r) - 10.6);
+            return [x, terrainY(x, z) - 0.06, z];
+          };
+          const a = lift(q0, A),
+            b = lift(q1, B),
+            c = behind(i + 1),
+            d = behind(i);
+          // Face the terrace with the same concrete as the coping.
+          k.quad(coping, a, b, c, d, [r.s[i], 0, r.s[i + 1], 9.8]);
+          triQuad(a, b, c, d);
+          const end = (p: V3, t: V3) => {
+            both(rubble, p, t, lift(t, -15), lift(p, -15), [0, 0, 9.8, 15]);
+            triQuad(p, t, lift(t, -15), lift(p, -15));
+            railing(p, t);
+            for (const dy of [0.35, 0.99])
+              both(steel, lift(p, dy), lift(t, dy), lift(t, dy + 0.06), lift(p, dy + 0.06));
+          };
+          if (at(r, i - 1, -e)[0] >= 146) end(a, d);
+          if (w1[0] <= 112) end(b, c);
+        }
+        railing(lift(w0, A), lift(w1, B));
+        // Coping and the thin green rail at the terrace edge.
+        const green: Style = { mat: 'prop', c: hex('#354b3b') };
+        both(coping, lift(w0, A), lift(w1, B), lift(w1, B + 0.15), lift(w0, A + 0.15), [0, 0, STEP, 0.15]);
+        for (const dh of [0.36, 1])
+          both(green, lift(w0, A + dh), lift(w1, B + dh), lift(w1, B + dh + 0.06), lift(w0, A + dh + 0.06));
+        for (const u of [0, 0.25, 0.5, 0.75]) {
+          const x = w0[0] + (w1[0] - w0[0]) * u,
+            z = w0[2] + (w1[2] - w0[2]) * u;
+          k.box(green, x, w0[1] + A + u * (w1[1] + B - w0[1] - A), z, 0.044, 1.04, 0.044, 'tb');
+        }
+      }
       // a low wall can be stepped onto
       triQuad(lift(w1, B), lift(w0, A), lift(q0, A), lift(q1, B));
       both(rubble, lift(q1, B), lift(q0, A), lift(q0, A - 2.4), lift(q1, B - 2.4), [r.s[i + 1], 2.4, r.s[i], 0]);
@@ -343,6 +457,22 @@ function skirt(k: GeometryBuilder, a: V3, b: V3, deep: number, kerb: boolean) {
 /** Paves what is left between a street and its buildings. Runs after the city, so it can stop at their walls. */
 export function buildVerges(k: GeometryBuilder) {
   buildFurniture(k);
+  // The closed end of Third Street sits a storey below the back of the
+  // Bonham pavement. Return the retaining wall behind the last house.
+  k.at(-34.6, 34.48, -97.1, 0, () => {
+    k.box({ mat: 'rubble' }, 0, 0, 0, 6.7, 10.86, 5.2, 'tb');
+    k.box({ mat: 'concrete' }, 0, 10.86, 0, 6.7, 0.24, 5.2, 'b');
+    solid(k, 0, 0, 0, 6.7, 11.1, 5.2);
+    // A masonry parapet protects both exposed edges.
+    for (const [x, z, w, d] of [
+      [0, -2.43, 6.7, 0.34],
+      [3.18, 0, 0.34, 5.2],
+    ]) {
+      k.box({ mat: 'concrete' }, x, 11.1, z, w, 1.06, d, 'b');
+      solid(k, x, 11.1, z, w, 1.06, d);
+    }
+  });
+  const radii = FOOTPRINTS.map((h) => Math.hypot(h.w, h.d) / 2 + 5);
   for (const r of ROADS.filter((q) => q.walk > 2.3))
     for (const s of [-1, 1]) {
       const [a, b] = [s * verge(r), s * (verge(r) + VERGE)];
@@ -354,7 +484,9 @@ export function buildVerges(k: GeometryBuilder) {
       for (const [i, open] of level.entries()) {
         if (!open) continue;
         const mid = at(r, i, b);
-        const houses = FOOTPRINTS.filter((h) => Math.hypot(h.x - mid[0], h.z - mid[2]) < Math.hypot(h.w, h.d) / 2 + 5);
+        const houses = FOOTPRINTS.filter(
+          (h, j) => Math.abs(h.x - mid[0]) < radii[j] && Math.hypot(h.x - mid[0], h.z - mid[2]) < radii[j],
+        );
         const allowed = verges(houses);
         surface(k, r, i, 'walk', Math.min(a, b), Math.max(a, b), KERB - 0.045, allowed, [], (p, q, side) => {
           const goesOn = (side === 'start' && level[i - 1]) || (side === 'end' && level[i + 1]);
@@ -413,7 +545,7 @@ export function buildRoads(k: GeometryBuilder) {
   routeFour(k);
   tramway(k);
   streetBlade(k, road('HIL'), 4);
-  streetBlade(k, road('WHI'), 10);
+  streetBlade(k, road('WHI'), 12);
   const r0 = rng(42),
     post: Style = { mat: 'prop', c: hex('#5d6a66'), a: [0.55, 0.6, 0, 0] };
   for (const r of ROADS) {

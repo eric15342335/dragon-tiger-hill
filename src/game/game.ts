@@ -98,7 +98,7 @@ import { lanes } from '../world/streets/roads';
 import { breathe, buildWorld, type World } from '../world/world';
 import { Accidents } from './accidents';
 import { Director } from './director';
-import { Jobs } from './jobs';
+import { Jobs, JOB_STARTS } from './jobs';
 import { Odometer } from './odometer';
 import { COURSES, LANDMARKS, SCENES, syncTargets, TARGETS, TIGERS } from './story';
 import { Wat } from './wat';
@@ -499,7 +499,7 @@ export class Game {
     const cafe = TARGETS['cafe'];
     for (const [name, x, y, z, ry, clip] of [
       ['lin', cafe.x - 1.6, cafe.y, cafe.z - 0.4, 0.3, 'talkF'],
-      ['dot', SPOTS.courtyard.x + 1.5, 55.08, SPOTS.courtyard.z - 1.7, 0.9, 'talkF'],
+      ['dot', SPOTS.courtyard.x + 1.5, SPOTS.courtyard.y, SPOTS.courtyard.z - 1.7, 0.9, 'talkF'],
       ['bing', 71.6, 11.9, -200.4, Math.PI / 2, 'talkF'],
       ['dot', -81.6, 162.4, 401.5, 2.2, 'look'],
     ] as const) {
@@ -512,10 +512,10 @@ export class Game {
       this.extras.push(p);
     }
     for (const [x, z, a, kind] of [
-      [128, -40.5, Math.PI / 2, 'taxi'],
-      [70, -40.6, Math.PI / 2, 'sedan'],
-      [160, 26, 0, 'sedan'],
-      [157, 18, 0, 'sedan'],
+      [JOB_STARTS.taxi.x, JOB_STARTS.taxi.z, Math.PI / 2, 'taxi'],
+      [-15, -65.6, Math.PI / 2, 'sedan'],
+      [43, -20, 0, 'sedan'],
+      [43, -27, 0, 'sedan'],
       [30, -330, 0.3, 'van'],
       [-107, 367, 1.4, 'sedan'],
     ] as const) {
@@ -1587,7 +1587,11 @@ export class Game {
     harbour.update(this.time, sky.storm);
     sky.dome.position.copy(this.camera.position);
     this.world.focus(this.camera.position);
-    sky.update(phase() === 'title' || phase() === 'loading' ? new Vector3(98, 55, -20) : this.player.position);
+    sky.update(
+      phase() === 'title' || phase() === 'loading'
+        ? new Vector3(SPOTS.forecourt.x, SPOTS.forecourt.y, SPOTS.forecourt.z)
+        : this.player.position,
+    );
     U.player.value.copy(this.player.position);
     this.appear();
     const farm = SPOTS.farm;

@@ -24,6 +24,7 @@ import { HeatState, notify, Objective, world } from '../state/observable-traits'
 import { earn } from '../state/purse';
 import { useStore } from '../state/settings';
 import type { Intent } from '../systems/input/input-adapter';
+import { COURT, MUSEUM } from '../world/buildings/main-levels';
 import { pickupKerb, safeStreet } from '../world/layout';
 import type { Game } from './game';
 import { CAST, TARGETS } from './story';
@@ -39,9 +40,9 @@ const ADDRESSES: readonly Place[] = [
   { name: 'Sai Ying Pun station', zh: '西營盤站', x: 405, z: -230 },
   { name: 'Western Cargo Pier', zh: '西環貨運碼頭', x: 40, z: -318 },
   { name: 'Shek Tong Tsui', zh: '石塘咀', x: -230, z: -220 },
-  { name: 'the University Museum', zh: '美術博物館', x: 206, z: 17 },
+  { name: 'the University Museum', zh: '美術博物館', x: MUSEUM.x, z: MUSEUM.z - 13 },
   { name: 'the Centennial Campus', zh: '百周年校園', x: -205, z: 20 },
-  { name: 'the Main Building', zh: '本部大樓', x: 98, z: -40 },
+  { name: 'the Main Building', zh: '本部大樓', x: COURT.x, z: COURT.z },
 ];
 /** Where the rings of the time trial hang: along the streets and up the hill. */
 const TRIAL: readonly (readonly [number, number, number])[] = [
@@ -51,13 +52,13 @@ const TRIAL: readonly (readonly [number, number, number])[] = [
   [-414, 40, -50],
   [-300, 50, 8],
   [-100, 47, -51],
-  [160, 41.6, -69],
+  [160, 41.6, -41],
 ];
 /** Where each job is found, for the maps. The taxi mark is the cab parked on the forecourt. */
 export const JOB_STARTS = {
   delivery: { x: TARGETS['cafe'].x - 4.5, y: TARGETS['cafe'].y, z: TARGETS['cafe'].z },
   race: { x: 72, y: 6.9, z: -225 },
-  taxi: { x: 128, y: 55, z: -40.5 },
+  taxi: { x: COURT.x + 20, y: COURT.y, z: COURT.z - 4.5 },
 };
 type Kind = 'food' | 'race' | 'fare';
 export interface Running {

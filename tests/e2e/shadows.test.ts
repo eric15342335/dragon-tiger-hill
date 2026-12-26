@@ -19,8 +19,8 @@ for (const tier of ['medium', 'high'])
       const { sky } = game.world;
       // the slowest computer gets the least sharpness and reach, and must keep its shadows
       for (let late = 2.9; late > 0.8; late *= 0.85) game.gfx.govern(late, late * 1000, game.camera);
-      const scooter = game.vehicleRegistry.spawn('scooter', 101, 55.6, -40.5, 0.9, true);
-      game.player.teleport(98, 55.3, -40, 0);
+      const scooter = game.vehicleRegistry.spawn('scooter', 4.5, 55.6, -65.5, 0.9, true);
+      game.player.teleport(1.5, 55.3, -65, 0);
       const look = async () => {
         await new Promise((done) => {
           requestAnimationFrame(done);
@@ -57,8 +57,8 @@ for (const tier of ['medium', 'high'])
       const drops = await Array.fromAsync([13 * 60, 19 * 60, 22 * 60], async (minutes) => {
         sky.minutes = minutes;
         for (let i = 0; i < 40; i++) game.tick(1 / 30);
-        game.camera.position.set(104, 58.5, -30);
-        game.camera.lookAt(99, 55.6, -45);
+        game.camera.position.set(7.5, 58.5, -55);
+        game.camera.lookAt(2.5, 55.6, -70);
         game.camera.updateMatrixWorld();
         const shaded = await look();
         for (const l of Object.values(sky.lamps)) if (l) l.shadow.intensity = 0;

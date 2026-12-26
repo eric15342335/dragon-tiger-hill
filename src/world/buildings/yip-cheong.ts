@@ -28,6 +28,7 @@ export function yipCheong(k: GeometryBuilder, houses: Footprint[]) {
         y = Math.min(5.3, 1.1 + i * 0.95);
       k.box(grille, bx, y, 8.035, 3.18, 3.04, 0.07, 'tbenw');
       k.box(sill, bx, y + 3.04, 8.15, 3.32, 0.57, 0.3, 'n');
+      solid(k, bx, y + 3.04, 8.15, 3.32, 0.57, 0.3);
       for (let j = 0; j < 4; j++) k.box(casing, bx, y + 1.46 + j * 0.33, 8.076, 3.15, 0.042, 0.02, 'tbenw');
     }
     // Fourteen continuous window ribbons with blue trim and projecting condensers.

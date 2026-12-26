@@ -4,12 +4,12 @@ import type { Page } from '@playwright/test';
 import { expect, type Play, test } from './play';
 
 /** Free roam on the forecourt, with a parked minibus and scooter, and helpers on `window` to try things with. */
-async function forecourt(page: Page, play: Play) {
+async function forecourt(page: Page, play: Play, heading = 0) {
   await play.open();
   await play.start();
   await play.skipScenes();
   await play.chapter(5);
-  await page.evaluate(() => {
+  await page.evaluate((angle) => {
     const { game } = window;
     const read = game.input.read.bind(game.input);
     const keys = { enter: false, gas: 0 };
@@ -23,15 +23,15 @@ async function forecourt(page: Page, play: Play) {
     const run = (n: number) => {
       for (let i = 0; i < n; i++) game.tick(1 / 60);
     };
-    const [x, y, z] = [98, 55.4, -30];
+    const [x, y, z] = [1.5, 55.4, -60];
     game.player.teleport(x - 12, y, z);
-    const bus = game.vehicleRegistry.spawn('minibus', x, y, z, 0, true);
+    const bus = game.vehicleRegistry.spawn('minibus', x, y, z, angle, true);
     const lab = {
       keys,
       run,
       bus,
       scooter: (dx: number, dz: number) => {
-        const v = game.vehicleRegistry.spawn('scooter', x + dx, y, z + dz, 0, true);
+        const v = game.vehicleRegistry.spawn('scooter', x + dx, y, z + dz, angle, true);
         run(40);
         game.player.board(v);
         run(3);
@@ -50,8 +50,7 @@ async function forecourt(page: Page, play: Play) {
     };
     run(30);
     Object.assign(window, { lab });
-    return lab;
-  });
+  }, heading);
 }
 interface Lab {
   keys: { enter: boolean; gas: number };
@@ -68,10 +67,11 @@ declare global {
 }
 
 test('crashing into a minibus never puts you behind its wheel', async ({ page, play }) => {
-  await forecourt(page, play);
+  // The 12 m run fits along the forecourt. Across it the scooter starts inside Hung Hing Ying.
+  await forecourt(page, play, -Math.PI / 2);
   const seen = await page.evaluate(() => {
     const { game, lab } = window;
-    const scooter = lab.scooter(0, -12);
+    const scooter = lab.scooter(12, 0);
     lab.keys.gas = 1;
     const ridden = new Set<string>();
     let hardest = 0;
@@ -152,14 +152,14 @@ test('getting off beside a railing leaves you on this side of it', async ({ page
   await forecourt(page, play);
   const z = await page.evaluate(() => {
     const { game, lab } = window;
-    // the railing of the courtyard runs along z = -43.2, with a long drop behind it
-    game.player.board(game.vehicleRegistry.spawn('scooter', 98, 55.6, -42.4, Math.PI / 2, true));
+    // the railing of the courtyard runs along z = -68.2, with a long drop behind it
+    game.player.board(game.vehicleRegistry.spawn('scooter', -23, 55.6, -67.4, Math.PI / 2, true));
     lab.run(3);
     lab.press();
     lab.run(30);
     return game.player.position.z;
   });
-  expect(z).toBeGreaterThan(-43.2);
+  expect(z).toBeGreaterThan(-68.2);
 });
 
 test('only a vehicle within reach that has all but stopped can be taken', async ({ page, play }) => {
@@ -188,24 +188,26 @@ const drive = (page: Page, who: 'walker' | 'officer' | 'gunman', speed: number) 
       const { game, lab } = window;
       const { crowd, police, gunmen, vehicleRegistry, player } = game;
       vehicleRegistry.remove(lab.bus);
-      player.teleport(98, 55.4, -24);
+      player.teleport(1.5, 55.4, -55.4);
       lab.run(240);
       if (kind === 'officer')
         for (let i = 0; !police.guards.length && i < 40; i++) {
           game.crime('ram');
           lab.run(30);
         }
-      if (kind === 'gunman') gunmen.post({ x: 98, y: 55, z: -36 }, 1, 2, ['pistol'], false);
+      if (kind === 'gunman') gunmen.post({ x: 1.5, y: 55, z: -61 }, 1, 2, ['pistol'], false);
       const [person] = { walker: crowd.walks, officer: police.guards, gunman: gunmen.standing }[kind];
       const { root } = person.person;
       const dead = () => 'dead' in person && person.dead >= 0;
-      const car = vehicleRegistry.spawn('sedan', 86, 55.3, -37, Math.PI / 2, true);
+      const car = vehicleRegistry.spawn('sedan', -10.5, 55.3, -62, Math.PI / 2, true);
       player.board(car);
-      person.agent.teleport({ x: 100, y: 55, z: -37 });
+      const crossing = { x: 3.5, y: 55, z: -62 };
+      person.agent.teleport(crossing);
       lab.run(1);
       const { heat } = game.stats();
       let [down, inside, lost] = [false, 0, 0];
-      while (car.position.x < 110 && !down) {
+      // Keep the 24 m run on the forecourt, 14 m to the crossing and 10 m beyond it.
+      while (car.position.x < crossing.x + 10 && !down) {
         // straight at them until the last moment, then it is up to them
         const { x } = car.body.translation();
         if (x < root.position.x - 4) car.body.setTranslation({ x, y: 55.3, z: root.position.z }, true);
@@ -222,7 +224,7 @@ const drive = (page: Page, who: 'walker' | 'officer' | 'gunman', speed: number) 
       player.leave(() => false);
       vehicleRegistry.remove(car);
       // out of reach of anyone who would shoot or arrest
-      player.teleport(98, 55.4, 10);
+      player.teleport(1.5, 61, -28.68);
       let up = false;
       for (let i = 0; i < 60 * 13 && !up; i++) {
         lab.run(1);
@@ -279,7 +281,7 @@ test("a rider's feet stay off the road in the hardest turn", async ({ page, play
   await play.skipScenes();
   const lowest = await page.evaluate(() => {
     const { game } = window;
-    const scooter = game.vehicleRegistry.spawn('scooter', 75, 55.3, -36, Math.PI / 2, true);
+    const scooter = game.vehicleRegistry.spawn('scooter', -21.5, 55.3, -61, Math.PI / 2, true);
     game.player.board(scooter);
     const read = game.input.read.bind(game.input);
     let least = Infinity;
@@ -343,10 +345,19 @@ test('a minibus stops at the upper floors that hang over a steep street, without
   const seen = await page.evaluate(() => {
     const { game, lab } = window;
     const { bus } = lab;
-    // Western Street climbs to the height of the first-floor bay on the downhill block.
-    bus.place(180.7, 15.25, -186.96, -Math.PI / 2);
+    // Pokfield Road climbs to the first-floor bay of this tong lau. Measure both faces from the road.
+    const [x, z] = [-407.5, -80];
+    const y = window.streets.groundY(x, z) + 0.4;
+    const face = (height: number) => {
+      const hit = window.cast(game.physics, { x, y: height, z }, { x: -1, y: 0, z: 0 }, 12);
+      if (hit === null) throw new Error('Missing tong lau frontage');
+      return x - hit;
+    };
+    const wall = face(36.5);
+    const bay = face(37.5);
+    bus.place(x, y, z, -Math.PI / 2);
     lab.run(20);
-    game.player.teleport(182.7, 15.25, -186.96);
+    game.player.teleport(x + 2, y, z);
     game.player.board(bus);
     bus.body.setLinvel({ x: -10, y: 0, z: 0 }, true);
     lab.keys.gas = 1;
@@ -355,11 +366,11 @@ test('a minibus stops at the upper floors that hang over a steep street, without
       lab.run(1);
       leap = Math.max(leap, bus.body.linvel().y);
     }
-    return { front: bus.position.x - bus.model.half[2], leap };
+    return { front: bus.position.x - bus.model.half[2], leap, wall, bay };
   });
-  // The bay projects from the masonry at x = 172.28 to x = 173.18.
-  expect(seen.front).toBeGreaterThan(172.28);
-  expect(seen.front).toBeLessThan(174);
+  expect(seen.bay - seen.wall).toBeCloseTo(1.2, 1);
+  expect(seen.front).toBeGreaterThan(seen.wall);
+  expect(seen.front).toBeCloseTo(seen.bay, 0);
   expect(seen.leap).toBeLessThan(1.2);
 });
 

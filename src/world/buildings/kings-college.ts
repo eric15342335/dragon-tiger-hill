@@ -330,7 +330,8 @@ function garden(k: GeometryBuilder) {
     block(k, BRICK, x - 0.14, x + 0.14, 13.8, 16.84, 0.9, 2.16);
     block(k, lintel, x - 0.17, x + 0.17, 13.8, 16.79, 2.16, 2.23);
   }
-  block(k, leaf[1], -7.8, 0.7, 11.88, 14.18, 0.9, 0.96);
+  block(k, BRICK, -7.8, 0.7, 11.88, 14.18, 0.9, 1.08);
+  block(k, leaf[1], -7.8, 0.7, 11.88, 14.18, 1.08, 1.14);
   // Seen from the gallery. Adapt the changing anniversary bed to the
   // school's centenary theme. Each dark clump stands above the lawn.
   const flowers = paint('#442953');
@@ -347,10 +348,11 @@ function garden(k: GeometryBuilder) {
         k.add(
           flowers,
           shrub,
-          new Matrix4().makeScale(0.24, 0.17, 0.23).setPosition(0.25 - i * 0.33, 1.03, 13.74 - row * 0.34),
+          new Matrix4().makeScale(0.24, 0.043, 0.23).setPosition(0.25 - i * 0.33, 1.129, 13.74 - row * 0.34),
         );
-  for (const x of [-7.15, 0.12])
-    k.add(paint('#aaa34a'), shrub, new Matrix4().makeScale(0.35, 0.25, 0.3).setPosition(x, 1.05, 14.52));
+  // The two gold corner plants sit inside the raised bed, below its rim.
+  for (const x of [-7.72, 0.58])
+    k.add(paint('#aaa34a'), shrub, new Matrix4().makeScale(0.13, 0.08, 0.16).setPosition(x, 1.11, 14));
   for (const [l, r] of [
     [-12, 0.75],
     [2.3, 5],

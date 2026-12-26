@@ -7,7 +7,7 @@ const ready = async (play: Play) => {
   await play.start();
   await play.skipScenes();
   await play.page.evaluate(() => {
-    window.game.player.teleport(98, 55.3, -36, 0);
+    window.game.player.teleport(1.5, 55.3, -61, 0);
     window.game.rig.snap(window.game.player.position, 0);
     window.game.gunmen.onShot = () => undefined;
     window.game.police.onShot = () => undefined;
@@ -39,20 +39,22 @@ test('a wall keeps off a blast and a fire', async ({ page, play }) => {
   const got = await page.evaluate(() => {
     const { game } = window;
     const { gunmen, player, combat } = game;
-    const spot = { x: 80, y: 55.05, z: 8 };
+    // Stand on the gallery inside the west courtyard wall. Use the same
+    // scaled bay as the corresponding line-of-sight check in gunfight.
+    const spot = { x: -10.02, y: 60.7, z: -29.96 };
     gunmen.post(spot, 1, 0.5, ['pistol'], false);
     const [g] = gunmen.list;
-    player.teleport(79, 55.05, 8);
+    player.teleport(-10.66, spot.y, spot.z);
     g.person.root.position.set(spot.x, spot.y, spot.z);
     /** What a blast and then a fire cost the man and you, going off at `z`. */
     const cost = (z: number) => {
       const [his, yours] = [g.health, game.stats().health];
-      const at = g.person.root.position.clone().set(79, 55.2, z);
+      const at = g.person.root.position.clone().set(-10.66, spot.y + 0.1, z);
       combat.explode(at);
       combat['scorch']({ p: at, radius: 9, left: 1, mine: false, over: 0 });
       return [his - g.health, yours - game.stats().health].map((n) => n > 0);
     };
-    return { behind: cost(0), open: cost(5) };
+    return { behind: cost(-35.08), open: cost(-31.88) };
   });
   expect(got).toEqual({ behind: [false, false], open: [true, true] });
 });
@@ -138,7 +140,7 @@ test('a body stays while you are looking at it', async ({ page, play }) => {
       game.crime('joyride');
       game.tick(1 / 30);
     }
-    gunmen.post({ x: 84, y: 55.05, z: -36 }, 1, 0.5, ['pistol'], false);
+    gunmen.post({ x: -12.5, y: 55.05, z: -61 }, 1, 0.5, ['pistol'], false);
     const [g] = gunmen.list;
     const [officer] = police.guards;
     police.guards.length = 1;

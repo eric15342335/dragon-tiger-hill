@@ -124,5 +124,47 @@ it('does not extend the end of a street by the width of its carriageway', () => 
       name,
       [short],
     ),
-  ).toMatchObject({ status: 'missing', matched: 0 });
+  ).toMatchObject({ status: 'missing', matched: 0, gap: { rejectedBy: ['beyond end'] } });
+});
+
+it('explains name and level conflicts even when the plan traces coincide', () => {
+  const path = [
+    [0, -8],
+    [0, 8],
+  ];
+  expect(inspect(path, { highway: 'service' })).toMatchObject({
+    status: 'missing',
+    matched: 0,
+    reason: 'unnamed road has no unnamed game alignment',
+    gap: { nearest: 'Water Street', distance: 0, rejectedBy: ['name'] },
+  });
+  expect(inspect(path, { ...name, bridge: 'yes' })).toMatchObject({
+    status: 'missing',
+    reason: 'different level',
+    gap: { level: 'raised', nearestLevel: 'ground', distance: 0, rejectedBy: ['level'] },
+  });
+  expect(inspect(path, { highway: 'steps' })).toMatchObject({
+    status: 'missing',
+    reason: 'no alignment of this type',
+    gap: undefined,
+  });
+});
+
+it('reports the first failed sample, even when only heading fails and another sample is farther away', () => {
+  expect(
+    inspect([
+      [2, -10],
+      [2, 0],
+      [1, 0],
+    ]),
+  ).toMatchObject({
+    status: 'partial',
+    gap: { at: { x: 2, z: 0 }, distance: 2, rejectedBy: ['heading'] },
+  });
+  expect(
+    inspect([
+      [0, -10],
+      [0, 10],
+    ])?.gap,
+  ).toBeUndefined();
 });

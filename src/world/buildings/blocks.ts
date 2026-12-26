@@ -7,7 +7,7 @@ import blocks from '../../assets/blocks.json';
 import { type GeometryBuilder, hex, type RGB } from '../../core/geometry/geometry-builder';
 import { solid } from '../colliders';
 import type { Footprint } from './city';
-import { fac } from './facade';
+import { fac, roofHut } from './facade';
 
 export interface Block extends Footprint {
   surveyId: string;
@@ -26,7 +26,7 @@ function draw(k: GeometryBuilder, b: Block) {
   const { w, d, h, storeys, low, high } = b;
   const id = Number.parseInt(b.surveyId, 10);
   const tint = paints[id % paints.length];
-  const roof = h > 16 ? Math.min(2.75, h * 0.045) : 0;
+  const roof = h > 16 ? Math.min(2.75, Math.max(2.2, h * 0.045)) : 0;
   const top = h - roof,
     y = low - high - 1.2;
   // The foundation continues under the slope. All windows clear the
@@ -55,7 +55,9 @@ function draw(k: GeometryBuilder, b: Block) {
   if (roof) {
     const sw = w * 0.43,
       sd = d * 0.4;
-    k.box(concrete(tint), 0, top, 0, sw, roof, sd, 'b');
+    k.box(roofHut, 0, top, 0, sw, roof, sd, 'b');
+    // A shaded louvre on the lift overrun breaks up the bare rooftop.
+    if (sw > 2.1) k.box(concrete(hex('#586166')), 0, top + 1.15, sd / 2 + 0.015, sw * 0.67, 0.71, 0.04, 'tbnew');
     solid(k, 0, top, 0, sw, roof, sd);
   }
 }

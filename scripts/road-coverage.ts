@@ -199,7 +199,7 @@ const report = {
   area: EDGE,
   projection: { origin: map.origin, rotation: map.rotation, scale: map.scale },
   method:
-    'OSM highway ways clipped to EDGE. Distances in game metres to same-name, same-type alignments. Angles within 30 degrees and offsets within half-width. Areas compared by perimeter. Building interiors, levels and navigability require separate review.',
+    'OSM highway ways clipped to EDGE. Distances in game metres to eligible traces of the same type and level. Named ways need a matching name. Unnamed carriageways need an unnamed carriageway. Angles within 30 degrees and offsets within half-width. Areas compared by perimeter. Each gap illustrates the first uncovered sample against the nearest trace of that type. Building interiors and navigability require separate review.',
   totals,
   items,
 };

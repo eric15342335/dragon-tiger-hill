@@ -45,11 +45,15 @@ it('uses rotated geometry and assigns each anonymous model to at most one outlin
   );
   expect(rows.map((r) => r.status)).toEqual(['missing', 'proxy', 'missing']);
   expect(rows[1].iou).toBeCloseTo(1);
+  expect(rows[0].reason).toContain('already assigned to outline B');
+  expect(rows[1].reason).toContain('no survey identifier');
+  expect(rows[2].reason).toContain('No anonymous building overlaps');
 });
 
 it('does not promote a partial overlap or replace a recorded omission with an unrelated block', () => {
   const rows = coverage([surveyed('A', 7), surveyed('B')], [model], new Map([['B', 'Keeps the stairs open']]));
   expect(rows.map((r) => r.status)).toEqual(['missing', 'missing']);
+  expect(rows[0].reason).toContain('below 0.25');
   expect(rows[1].reason).toBe('Keeps the stairs open');
 });
 

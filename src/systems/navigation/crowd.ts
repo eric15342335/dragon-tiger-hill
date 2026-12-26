@@ -14,42 +14,44 @@ import { heard } from '../../logic/horn';
 import { wrapPi } from '../../logic/math';
 import { BEAT, type Oddity, oddity, ROUTINES } from '../../logic/oddity';
 import { stroll, type Way, ways } from '../../logic/stroll';
+import { COURT, GALLERY, MAIN, MAIN_PLAN } from '../../world/buildings/main-levels';
 import { closed, KERB, ROADS, roadsNear } from '../../world/layout';
 import { JUNCTIONS } from '../../world/streets/junctions';
 import { SMOKING, type SmokingSpot } from '../../world/streets/litter';
 import { ANYWHERE, type NavigationFacade, ON_FOOT, type Spot } from './navigation-facade';
 
+const gallery = (x: number, z: number) => [MAIN.x + x * MAIN_PLAN, GALLERY, MAIN.z + z * MAIN_PLAN];
 /** Places on campus worth walking to. Streets are added from the road survey. */
 const CAMPUS: readonly Spot[] = [
-  [62, 55, -34],
-  [80, 55, -38],
-  [98, 55, -34],
-  [116, 55, -38],
-  [134, 55, -34],
-  [98, 55, -24],
-  [79, 55, -19],
-  [117, 55, -19],
-  [79, 55, -9],
-  [117, 55, -9],
-  [69, 55, -9],
-  [127, 55, -9],
-  [79, 55, 4],
-  [117, 55, 4],
-  [79, 55, 15],
-  [117, 55, 15],
-  [154, 55, -20],
-  [154, 55, 4],
-  [154, 55, 28],
-  [130, 55, 42],
-  [98, 55, 42],
-  [66, 55, 42],
+  [-23, 55, -59],
+  [-10, 55, -63],
+  [COURT.x, COURT.y, COURT.z + 2],
+  [11, 55, -63],
+  [25, 55, -59],
+  [MAIN.x, MAIN.y, MAIN.z - 2.8],
+  gallery(-19, 12),
+  gallery(19, 12),
+  gallery(-19, 22.5),
+  gallery(19, 22.5),
+  gallery(-29, 19),
+  gallery(29, 19),
+  gallery(-19, 32),
+  gallery(19, 32),
+  gallery(-19, 45.5),
+  gallery(19, 45.5),
+  [38, 55, -30],
+  [38, 55, -17],
+  [76, 55, -29],
+  [24, 55, -11],
+  [0, 55, -11],
+  [-20, 55, -11],
   [40, 56, 40],
   [10, 56, 44],
   [-20, 56, 36],
   [-50, 56, 44],
-  [-80, 56, 37],
+  [-80, 56.07, 20],
   [-110, 56, 44],
-  [-140, 56, 40],
+  [-140, 59.6, 20],
   [-170, 56, 44],
   [-200, 58, 62],
   [-170, 58, 63],
