@@ -354,7 +354,12 @@ export class Crowd {
         return { along: x * fx + z * fz, across: x * fz - z * fx };
       };
       const here = local(p);
-      const out = pushOut(here.along, here.across, c.model.half, 0.4);
+      // A clipped corner can steer a walker back against the side. Do not reset
+      // their velocity every tick while they still have room to slide past.
+      const out =
+        w.resume && !pushOut(here.along, here.across, c.model.half, 0.35)
+          ? null
+          : pushOut(here.along, here.across, c.model.half, 0.4);
       const there = w.agent.target();
       // at the corner it was making for, so on to the next one
       const rounded = w.resume && Math.hypot(p.x - there.x, p.z - there.z) < 0.9;
