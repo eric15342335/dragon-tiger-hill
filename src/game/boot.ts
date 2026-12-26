@@ -5,7 +5,7 @@ import { directions, onRoad } from '../actors/vehicles/road-network';
 import { castWorld, collisionMesh } from '../core/physics';
 import { m } from '../i18n';
 import { clamp, wrapPi } from '../logic/math';
-import { flow } from '../state/flow-machine';
+import { flow, phase } from '../state/flow-machine';
 import { Boot, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
 import { closed, CLOSURES, EDGE, groundY } from '../world/layout';
@@ -31,7 +31,8 @@ export async function boot(stage: HTMLElement): Promise<Game> {
   });
   follow(game);
   flow.send({ type: 'READY' });
-  resume(game);
+  // kept for the next try if the graphics chip was lost on the way
+  if (phase() !== 'lost') resume(game);
   void keep();
   watch(game);
   if (query.has('e2e')) Object.assign(window, { game, flow, streets });
