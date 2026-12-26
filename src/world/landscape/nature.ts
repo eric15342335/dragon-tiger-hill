@@ -175,9 +175,9 @@ function plant(density: number) {
       put('banyan', x, z, 0.8);
   }
   for (const [x, z, s] of [
-    [-26, 78, 1.05],
+    [-39, 98, 0.85],
     [38, 78, 0.8],
-    [44, 108, 0.9],
+    [48, 113, 0.84],
     [158, -8, 0.75],
     [158, 30, 0.8],
     [-124, 62, 0.8],
@@ -199,6 +199,8 @@ function plant(density: number) {
   // Clear the paved approaches after planting, preserving the random sequence for the rest of the grove.
   plants.shrub = plants.shrub.filter(
     ({ x, z }) =>
+      !(x > -67 && x < -15 && z > 57 && z < 79) &&
+      !(x > 43 && x < 111 && z > 102 && z < 112) &&
       !(x > 66 && x < 191 && z > 35 && z < 65) &&
       !(x > 192 && x < 236 && z > -8 && z < 10) &&
       !(x > -209 && x < -199 && z > 54 && z < 60),

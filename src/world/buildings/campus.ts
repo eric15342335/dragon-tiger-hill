@@ -31,6 +31,7 @@ import {
   STONE,
 } from './arch';
 import { buildHillside } from './campus-hillside';
+import { buildScience } from './campus-science';
 import { fac } from './facade';
 import { mainBuilding } from './main-building';
 import { signUV } from './signs';
@@ -274,18 +275,6 @@ function modernBlocks(k: GeometryBuilder) {
       pilotis: 4,
     }),
   );
-  k.at(-66, 60, 92, 0, () =>
-    modern(k, {
-      w: 20,
-      d: 28,
-      h: 37,
-      wall: hex('#c4b7a4'),
-      cell: [2.5, 3.3, 2, 1.6],
-      seed: 0.72,
-      fins: 'v',
-      pilotis: 4,
-    }),
-  );
 }
 
 const green = (shade: number): Style => ({
@@ -503,6 +492,8 @@ function streetAndPond(k: GeometryBuilder) {
     [148, 55, 40],
     [-6, 60, 80],
     [-30, 60, 80],
+    [-17.6, 60, 78.1],
+    [-46.7, 60, 81],
     [40, 60, 84],
     [40, 60, 114],
     [2, 60, 106],
@@ -732,6 +723,7 @@ export function buildCampus(k: GeometryBuilder) {
   modernBlocks(k);
   centennial(k);
   buildHillside(k);
+  buildScience(k);
   streetAndPond(k);
   battery(k);
   pier(k);

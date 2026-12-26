@@ -2262,6 +2262,17 @@
           "used": true,
           "evidence": "An entrance platform spans the gap between the blocks.",
           "checked": true
+        },
+        {
+          "page": "https://innowings.engg.hku.hk/innowing2/visitors/",
+          "download": "https://innowings.engg.hku.hk/wp-content/uploads/2022/01/IMG-20220111-WA0051-1024x498.jpg",
+          "kind": "photo",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "Tam Wing Fan Innovation Wing Two",
+          "used": true,
+          "checked": true,
+          "evidence": "The deep silver canopy, coloured exhibition panels and freestanding campus map at the G/F entrance of Run Run Shaw."
         }
       ],
       "game": {
@@ -2270,7 +2281,7 @@
         "from": [112.5, 98.3]
       },
       "source": "src/world/buildings/campus-hillside.ts#shaw",
-      "note": "Run Run Shaw on the west and Runme Shaw on the east share a raised entrance podium above the library."
+      "note": "Run Run Shaw on the west and Runme Shaw on the east share a raised entrance podium above the library. The second Innovation Wing opens onto the balcony reached from the pond."
     },
     {
       "id": "eliot-may-halls",
@@ -2453,6 +2464,104 @@
           "used": true,
           "evidence": "The lobby and 19 rows of residential windows.",
           "checked": true
+        }
+      ]
+    },
+    {
+      "id": "hui-oi-chow",
+      "name": "Hui Oi Chow Science Building and Tam Wing Fan Innovation Wing",
+      "zh": "許愛周科學館及譚榮芬創科翼",
+      "lat": 22.2828038,
+      "lon": 114.137718,
+      "game": {
+        "x": -31,
+        "z": 67.6,
+        "from": [-15, 88]
+      },
+      "source": "src/world/buildings/campus-science.ts#lab",
+      "note": "Six levels facing the existing courtyard. The restricted entrance wraps the corner towards the Lily Pond. The ground floor of the adjacent Shaw building contains the second wing.",
+      "references": [
+        {
+          "page": "https://innowings.engg.hku.hk/innowing1/contact/",
+          "download": "https://innowings.engg.hku.hk/wp-content/uploads/2020/09/outside_day-768x346.jpg",
+          "kind": "photo",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "Entrance from the Lily Pond",
+          "used": true,
+          "checked": true,
+          "evidence": "Double-height glass at the corner, metal hood, white upper panes and paired globe lamps."
+        },
+        {
+          "page": "https://innowings.engg.hku.hk/innowing1/contact/",
+          "download": "https://innowings.engg.hku.hk/wp-content/uploads/2020/09/outside_night-768x373.jpeg",
+          "kind": "photo",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "After dark",
+          "used": true,
+          "checked": true,
+          "evidence": "A band of white light above the entrance."
+        },
+        {
+          "page": "https://innowings.engg.hku.hk/innowing1/contact/",
+          "download": "https://innowings.engg.hku.hk/wp-content/uploads/2020/09/direction_mtr_3-1024x461.jpg",
+          "kind": "photo",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "Approach from University Street",
+          "used": true,
+          "checked": true,
+          "evidence": "A covered pedestrian route with regular light-coloured ribs leads from the station."
+        },
+        {
+          "page": "https://www.scifac.hku.hk/about/facilities-and-infrastructure",
+          "download": "https://www.scifac.hku.hk/f/page/4498/4827/0p0/Science%20building_3_1538653568.png",
+          "kind": "map",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "Locations of the science buildings",
+          "used": true,
+          "checked": true,
+          "evidence": "Hui Oi Chow at the north of James Lee and west of the two Shaw blocks."
+        }
+      ]
+    },
+    {
+      "id": "james-hsioung-lee",
+      "name": "James Hsioung Lee Science Building and Stephen Hui Geological Museum",
+      "zh": "厲樹雄科學館及許士芬地質博物館",
+      "lat": 22.2825358,
+      "lon": 114.1374488,
+      "game": {
+        "x": -57,
+        "z": 87,
+        "from": [-33, 83]
+      },
+      "source": "src/world/buildings/campus-science.ts#lab",
+      "note": "Six levels to the southwest of Hui Oi Chow. The east entrance looks onto the edge of Sun Yat-sen Place. The western footpath remains clear.",
+      "references": [
+        {
+          "page": "https://commons.wikimedia.org/wiki/File:HKU_Stephen_Hui_Museum_James_Hsioung_Lee_Science_Building.JPG",
+          "download": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/HKU_Stephen_Hui_Museum_James_Hsioung_Lee_Science_Building.JPG/960px-HKU_Stephen_Hui_Museum_James_Hsioung_Lee_Science_Building.JPG",
+          "kind": "photo",
+          "author": "Watstinwoods",
+          "licence": "CC BY-SA 3.0",
+          "use": "Museum entrance and laboratory floors",
+          "used": true,
+          "checked": true,
+          "evidence": "Warm brown tiles, horizontal windows, white entrance panel and projecting upper glass."
+        },
+        {
+          "page": "https://shmuseum.hku.hk/about-us/museum-development",
+          "download": null,
+          "kind": "text",
+          "author": "University of Hong Kong",
+          "licence": "Reference only",
+          "use": "Rebuilt museum elevations",
+          "used": true,
+          "checked": true,
+          "evidence": "Glazing on the north and east sides at ground and first floors."
         }
       ]
     }

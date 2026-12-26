@@ -68,18 +68,40 @@ function entrance(k: GeometryBuilder, z: number, label: string) {
 /** A solid flight climbs from the actual grade to a level threshold. Use
  * half-tread ramp contacts as in arch.steps. The sides are enclosed all the
  * way to the ground even where the library terrace drops away sharply. */
-function approach(k: GeometryBuilder, z: number, w: number, run: number, balustrade = false) {
-  const start = z + 1.2 + run;
+export function approach(
+  k: GeometryBuilder,
+  z: number,
+  w: number,
+  run: number,
+  balustrade = false,
+  { landing = 1.2, depth = 1 } = {},
+) {
+  const start = z + landing + run;
   const [x, y, p] = k.world(0, 0, start);
   const rise = y - groundY(x, p);
   const n = Math.max(2, Math.round(rise / 0.17));
   const step = run / n;
   // The ramp starts half a tread early, including at its downhill corner.
-  k.box(STONE, 0, -rise - 1, start + step / 4, w, 1.04, step / 2, 'b');
-  block(k, STONE, 0, -rise - 1, z + 0.6, w + 0.24, rise + 1, 1.2);
+  k.box(STONE, 0, -rise - depth, start + step / 4, w, depth + 0.04, step / 2, 'b');
+  if (landing) block(k, STONE, 0, -rise - depth, z + landing / 2, w + 0.24, rise + depth, landing);
+  // A long flight across a dip can leave a navigable tunnel inside the
+  // stone. Fill it to within one metre of the ramp, below the treads.
+  if (!landing) {
+    const sections = Math.ceil(rise);
+    for (let i = 0; i < sections; i++)
+      solid(
+        k,
+        0,
+        -rise - depth,
+        start - ((i + 0.5) * run) / sections,
+        w,
+        depth + (i * rise) / sections,
+        run / sections,
+      );
+  }
   for (let i = 0; i < n; i++) {
     const top = ((i + 1) * rise) / n;
-    k.box(STONE, 0, -rise - 1, start - (i + 0.5) * step, w, top + 1, step, 'b');
+    k.box(STONE, 0, -rise - depth, start - (i + 0.5) * step, w, top + depth, step, 'b');
   }
   ramp(...k.world(0, -rise, start + step / 2), ...k.world(0, 0, start - run + step / 2), w / 2);
   ramp(...k.world(0, 0, start - run + step / 2), ...k.world(0, 0, start - run), w / 2);
@@ -89,8 +111,8 @@ function approach(k: GeometryBuilder, z: number, w: number, run: number, balustr
     // taller flights when viewed from the lower terrace.
     const edge = (side * w) / 2;
     triFan([
-      k.world(edge, -rise - 1, start),
-      k.world(edge, -rise - 1, start - run),
+      k.world(edge, -rise - depth, start),
+      k.world(edge, -rise - depth, start - run),
       k.world(edge, 0, start - run),
       k.world(edge, -rise, start),
     ]);
@@ -348,6 +370,8 @@ function shaw(k: GeometryBuilder, runme: boolean) {
       block(k, tile, side * 3.74, 0, 5.55, 0.92, 3.4, 2.9);
       // Stepped planters flank the approach on the library side.
       for (let i = 0; i < 7; i++) {
+        // Leave the top of the western side open to Innovation Wing Two.
+        if (side === 1 && i < 5) continue;
         const x = side * (3.64 + i * 0.16),
           y = 0.42 - i * 1.48,
           z = 8.1 + i * 1.9;
@@ -360,7 +384,8 @@ function shaw(k: GeometryBuilder, runme: boolean) {
       }
     }
     light(k, 7.8);
-    approach(k, 7, 5.32, 13.01);
+    // Keep a turning space past the western rail onto the gallery.
+    k.at(-0.44, 0, 0, 0, () => approach(k, 7, 4.44, 13.01));
   });
 }
 
