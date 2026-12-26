@@ -174,7 +174,9 @@ test('an empty gun says what to do, and a kick gets you more bullets', async ({ 
       g.agent.teleport(spot);
       game.tick(1 / 30);
       player.teleport(p.x + 1, p.y, p.z);
-      for (let i = 0; i < 3; i++) game.tick(1 / 30);
+      // nobody kicks in mid-air
+      do game.tick(1 / 30);
+      while (!player.grounded);
       kick();
       kicks += 1;
     }
