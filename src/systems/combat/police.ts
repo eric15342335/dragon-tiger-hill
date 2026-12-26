@@ -323,7 +323,8 @@ export class Police {
     if (!busy) this.giveWay(g, dt, d < 1 ? [dx / (d || 1), dz / (d || 1)] : null);
     g.replan -= dt;
     if (g.replan < 0) {
-      g.replan = 0.35;
+      // right behind you they would else run to where you no longer are, and never quite reach you
+      g.replan = sees && d < 5 ? 0.1 : 0.35;
       const close = shooting && d < 13;
       if (busy) g.beat = null;
       if (!busy) this.patrol(g);
