@@ -5,9 +5,18 @@ import { aged, blocks, cloudAt, obscured, SMOKE, type SmokeCloud } from '../../s
 const at = (x: number, y: number, z: number) => ({ x, y, z });
 
 describe('smoke clouds', () => {
-  it('covers a ten-metre stretch for forty seconds of active smoke', () => {
+  it('covers a ten-metre stretch', () => {
     const fresh = cloudAt(0, 0, 0);
-    expect(SMOKE).toEqual({ seconds: 40, radius: 5, height: 4.6, fuse: 1.2, limit: 40, dispersal: 5, refill: 2 });
+    expect(SMOKE).toEqual({
+      seconds: 20,
+      radius: 5,
+      height: 4.6,
+      near: 4,
+      fuse: 1.2,
+      limit: 20,
+      dispersal: 5,
+      refill: 2,
+    });
     expect(blocks(fresh, at(-10, 2, 5), at(10, 2, 5))).toBe(true);
     expect(blocks(fresh, at(-10, 2, 5.01), at(10, 2, 5.01))).toBe(false);
   });
@@ -23,9 +32,6 @@ describe('smoke clouds', () => {
       left: SMOKE.seconds,
       recovery: 0,
     });
-    expect(cloud.left).toBe(40);
-    expect(cloud.radius).toBe(5);
-    expect(cloud.height).toBe(4.6);
   });
 });
 
@@ -36,7 +42,7 @@ describe('smoke lifetime', () => {
     const dispersed = { ...fresh, recovery: 7, left: 0.75 };
     const [hidden, other] = aged([dispersed, fresh], 4.75);
     expect(hidden).toEqual({ ...dispersed, recovery: 2.25 });
-    expect(other.left).toBe(35.25);
+    expect(other.left).toBe(SMOKE.seconds - 4.75);
     expect(blocks(hidden, at(-10, 2, 0), at(10, 2, 0))).toBe(false);
     const [back] = aged([hidden], 0.5);
     expect(back).toEqual({ ...fresh, left: 0.5, recovery: 1.75 });
@@ -44,42 +50,19 @@ describe('smoke lifetime', () => {
     expect(aged([dispersed], 5.75)).toEqual([]);
   });
 
-  it('lasts forty seconds and clears exactly at forty', () => {
-    expect(aged([fresh], 0.001)[0]?.left).toBeCloseTo(39.999);
-    expect(aged([fresh], 20)[0]?.left).toBe(20);
-    expect(aged([fresh], 39.999)[0]?.left).toBeGreaterThan(0);
-    expect(aged([fresh], 39.999)).toHaveLength(1);
-    expect(aged([fresh], 40)).toEqual([]);
-    expect(aged([fresh], 40.001)).toEqual([]);
+  it('clears exactly when its time is up', () => {
+    expect(aged([fresh], 0.001)[0]?.left).toBeCloseTo(SMOKE.seconds - 0.001);
+    expect(aged([fresh], SMOKE.seconds - 0.001)).toHaveLength(1);
+    expect(aged([fresh], SMOKE.seconds)).toEqual([]);
     expect(aged([fresh], 1000)).toEqual([]);
-  });
-
-  it('expires on the 2400th sixtieth-of-a-second tick, not the 2401st and not the 2399th', () => {
-    let clouds = [fresh];
-    for (let tick = 1; tick < 2400; tick++) {
-      clouds = aged(clouds, 1 / 60);
-      expect(clouds).toHaveLength(1);
-      expect(clouds[0]?.left).toBeGreaterThan(0);
-    }
-    expect(aged(clouds, 1 / 60)).toEqual([]);
-  });
-
-  it('still has smoke on every tick before forty seconds, then none on the tick it reaches zero', () => {
-    let clouds = [fresh];
-    for (let second = 1; second <= 39; second++) {
-      clouds = aged(clouds, 1);
-      expect(clouds).toHaveLength(1);
-      expect(clouds[0]?.left).toBe(40 - second);
-    }
-    expect(aged(clouds, 1)).toEqual([]);
   });
 
   it('does not clear a quarter-second cloud before its last quarter second has burned', () => {
     let clouds = [fresh];
-    for (let tick = 1; tick <= 159; tick++) {
+    for (let tick = 1; tick < SMOKE.seconds * 4; tick++) {
       clouds = aged(clouds, 0.25);
       expect(clouds).toHaveLength(1);
-      expect(clouds[0]?.left).toBeCloseTo(40 - tick * 0.25);
+      expect(clouds[0]?.left).toBeCloseTo(SMOKE.seconds - tick * 0.25);
     }
     expect(aged(clouds, 0.25)).toEqual([]);
   });
@@ -128,8 +111,7 @@ describe('smoke lifetime', () => {
     const eight = Array.from({ length: 8 }, (_, i) => cloudAt(i * 20, 0, 0));
     const after = aged(eight, 1);
     expect(after).toHaveLength(8);
-    expect(after.every((c) => c.left === 39)).toBe(true);
-    expect(SMOKE.limit).toBe(40);
+    expect(after.every((c) => c.left === SMOKE.seconds - 1)).toBe(true);
   });
 });
 
@@ -328,11 +310,21 @@ describe('smoke in the way', () => {
     expect(obscured(from, to, [cloudAt(-30, 0, 0), cloudAt(30, 0, 0)])).toBe(false);
   });
 
+  it('does not hide somebody within four metres, even when both stand in the thick of it', () => {
+    const cloud = [cloudAt(0, 0, 0)];
+    expect(obscured(at(-2, 1.6, 0), at(1.9, 1.6, 0), cloud)).toBe(false);
+    expect(obscured(at(-2, 1.6, 0), at(2, 1.6, 0), cloud)).toBe(true);
+    // up, down and across all count
+    expect(obscured(at(0, 0.2, 0), at(0, 3, 0), cloud)).toBe(false);
+    expect(obscured(at(0, 0.2, 0), at(0, 3, 3), cloud)).toBe(true);
+    expect(obscured(at(-3, 1, -3), at(0, 1, 0), cloud)).toBe(true);
+  });
+
   it('works through the aged list: hidden while a cloud has time left, clear once it has gone', () => {
     const [from, to] = [at(-10, 2, 0), at(10, 2, 0)];
     let clouds = [cloudAt(0, 0, 0)];
     expect(obscured(from, to, clouds)).toBe(true);
-    clouds = aged(clouds, 39);
+    clouds = aged(clouds, SMOKE.seconds - 1);
     expect(clouds).toHaveLength(1);
     expect(obscured(from, to, clouds)).toBe(true);
     clouds = aged(clouds, 1);

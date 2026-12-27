@@ -29,7 +29,8 @@ test('pedestrians lose sight of gunmen and vehicles in smoke, but still hear sho
       crowd['step'](walker, 1 / 30, p, distance === undefined ? [] : [threat], null, 0, 0);
       return walker.scared > 0;
     };
-    const ahead = car.model.half[2] + 2;
+    // far enough for smoke to hide it
+    const ahead = car.model.half[2] + 3.5;
     const open = [react(), react(ahead)];
     combat.fire.smoke.add(player.position.clone().copy(behind(3)));
     const hidden = [react(), react(ahead)];

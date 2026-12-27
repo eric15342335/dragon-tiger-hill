@@ -172,10 +172,10 @@ describe('SmokeScreen', () => {
     for (let i = 0; i < 149; i++) screen.update(STEP, FACE);
     expect(across()).toBe(false);
     expect(screen.mesh.visible).toBe(false);
-    expect(screen.clouds.map((c) => c.left)).toEqual([32, 32]);
+    expect(screen.clouds.map((c) => c.left)).toEqual([SMOKE.seconds - 8, SMOKE.seconds - 8]);
     screen.update(STEP, FACE);
     expect(screen.mesh.visible).toBe(false);
-    expect(screen.clouds.map((c) => c.left)).toEqual([32, 32]);
+    expect(screen.clouds.map((c) => c.left)).toEqual([SMOKE.seconds - 8, SMOKE.seconds - 8]);
     const advance = (seconds: number) => {
       screen.update(seconds, FACE);
       return opacity(look(screen));
@@ -211,7 +211,7 @@ describe('SmokeScreen', () => {
     expect(screen.disperse(at, FACE)).toBe(true);
     screen.update(5, FACE);
     expect(screen.mesh.visible).toBe(false);
-    expect(screen.clouds[0].left).toBe(36.5);
+    expect(screen.clouds[0].left).toBe(SMOKE.seconds - 3.5);
   });
 
   it('leaves a gap through the blast plume only when the grenade dispersed smoke', () => {
@@ -236,7 +236,7 @@ describe('SmokeScreen', () => {
     screen.disperse(new Vector3(0, 1, 0), FACE);
     expect(screen.mesh.count).toBe(112);
     screen.update(2, FACE);
-    expect(screen.clouds.map((c) => c.left)).toEqual([38, 36, 36]);
+    expect(screen.clouds.map((c) => c.left)).toEqual([2, 4, 4].map((spent) => SMOKE.seconds - spent));
     screen.clear();
     screen.update(5, FACE);
     expect(look(screen)).toMatchObject({ visible: false, count: 0, cloud: 0 });
@@ -293,9 +293,9 @@ describe('SmokeScreen', () => {
       expect(fullSpan.top - at.y).toBeGreaterThan(SMOKE.height * 0.9);
       expect(opacity(early)).toBeLessThan(opacity(full));
       // mid-life density
-      const middle = advance(20 - 2.2);
+      const middle = advance(10 - 2.2);
       expect(opacity(middle)).toBeGreaterThan(opacity(early));
-      const before = advance(SMOKE.seconds - 1.4 - 20);
+      const before = advance(SMOKE.seconds - 1.4 - 10);
       const thinning = advance(0.8);
       const nearlyGone = advance(0.45);
       expect(screen.clouds).toHaveLength(1);
@@ -313,13 +313,13 @@ describe('SmokeScreen', () => {
     }
   });
 
-  it('gives every canister in a full pocket its own forty seconds', () => {
+  it('gives every canister in a full pocket its own time', () => {
     const screen = new SmokeScreen();
     for (let i = 0; i < 9; i++) {
       screen.add(new Vector3(i * 12, 1, 0));
       screen.update(1, FACE);
     }
-    screen.update(30, FACE);
+    screen.update(SMOKE.seconds - 10, FACE);
     expect(screen.clouds).toHaveLength(9);
     expect(screen.clouds[0]).toMatchObject({ x: 0, left: 1 });
     expect(look(screen).puffs.some((p) => p.x < SMOKE.radius)).toBe(true);
@@ -355,8 +355,8 @@ describe('SmokeScreen', () => {
     alone.add(at);
     both.update(0.5, FACE);
     alone.update(0.5, FACE);
-    both.update(38.4, FACE);
-    alone.update(38.4, FACE);
+    both.update(SMOKE.seconds - 1.6, FACE);
+    alone.update(SMOKE.seconds - 1.6, FACE);
     expect(both.clouds).toHaveLength(2);
     both.update(0.2, FACE);
     alone.update(0.2, FACE);
