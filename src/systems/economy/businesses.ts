@@ -230,7 +230,7 @@ export class Businesses {
             : offer.kind === 'rounds' && !isThrowable(offer.gun)
               ? () => m.picked_rounds({ count: offer.count })
               : isThrowable(offer.gun)
-                ? () => m.picked_throwable({ gun: gunName(offer.gun) })
+                ? () => m.picked_throwable({ gun: gunName(offer.gun).toLowerCase() })
                 : () => m.picked_up({ gun: gunName(offer.gun) });
     notify(what, () => money(-offer.price), offer.kind === 'pill' ? 'info' : 'good');
   }

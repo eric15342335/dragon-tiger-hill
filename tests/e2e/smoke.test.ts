@@ -78,7 +78,7 @@ test('the dealer sells one smoke grenade for $300, and the pick-up names it', as
   await expect(smoke).toContainText('× 1');
   await smoke.click();
 
-  await expect(page.getByText(/Picked up a Smoke grenade/u)).toBeVisible();
+  await expect(page.getByText(/Picked up a smoke grenade/u)).toBeVisible();
   const got = await page.evaluate(() => {
     const { game } = window;
     return {

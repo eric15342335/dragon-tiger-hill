@@ -15,7 +15,7 @@ test('a $200 flashbang leaves the hand and whites out the screen for one second 
   await play.draw('Flashbang at the dealer');
   await offer.click();
   await expect(offer).toHaveAttribute('aria-disabled', 'true');
-  await expect(page.getByText('Picked up a Flashbang')).toBeVisible();
+  await expect(page.getByText('Picked up a flashbang')).toBeVisible();
   await play.press('kick');
   await page.keyboard.down('KeyZ');
   const pocket = await page.evaluate(() => {
