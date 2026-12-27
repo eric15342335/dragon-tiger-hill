@@ -29,11 +29,11 @@ export const GUNS = {
     climb: 0.017,
   },
   tec9: {
-    damage: 20,
+    damage: 25,
     pellets: 1,
     interval: 60 / 500,
     magazine: 18,
-    reload: 2.5,
+    reload: 2,
     spread: 0.03,
     range: 90,
     auto: false,
@@ -164,15 +164,15 @@ export const rounds = (a: Arms, gun: Held) =>
 export function take(a: Arms, gun: Gun, count: number): Arms {
   const { magazine } = GUNS[gun];
   const ammo = ammoFor(gun);
-  const owned = a.loaded[gun] !== undefined;
-  const intoGun = owned ? 0 : Math.min(magazine, count);
   const throwable = isThrowable(gun);
+  const owned = throwable ? !!a.loaded[gun] : a.loaded[gun] !== undefined;
+  const intoGun = owned ? 0 : Math.min(magazine, count);
   // rounds for another gun bring it out when the one in your hand is empty, but never a throwable
   const spent = a.held === 'umbrella' ? dry(a) : a.held !== null && rounds(a, a.held) === 0;
   return {
     ...a,
     held: throwable ? a.held : spent ? gun : (a.held ?? gun),
-    loaded: { ...a.loaded, [gun]: a.loaded[gun] ?? intoGun },
+    loaded: { ...a.loaded, [gun]: (a.loaded[gun] ?? 0) + intoGun },
     spare: { ...a.spare, [ammo]: Math.min(POCKETS[ammo], (a.spare[ammo] ?? 0) + count - intoGun) },
   };
 }

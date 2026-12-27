@@ -50,6 +50,12 @@ describe('picking up guns', () => {
     expect(take(pistol, 'pistol', 10)).toMatchObject({ loaded: { pistol: 12 }, spare: { pistol: 28 } });
     expect(take(pistol, 'pistol', 9999).spare.pistol).toBe(96);
   });
+  it.each(THROWABLES)('fills an emptied pocket of %s as full as a new one', (gun) => {
+    const full = take(UNARMED, gun, 99);
+    let a = full;
+    while (rounds(a, gun)) a = { ...(lob(a, gun) ?? a), wait: 0 };
+    expect(rounds(take(a, gun, 99), gun)).toBe(rounds(full, gun));
+  });
   it('keeps the gun in your hand', () => {
     expect(both).toMatchObject({ held: 'pistol', loaded: { pistol: 12, smg: 30 }, spare: { smg: 10 } });
   });
@@ -127,19 +133,19 @@ describe('Tec-9', () => {
   });
   it('hits for 20 and shoots less accurately than a rifle', () => {
     expect(GUNS.tec9.pellets).toBe(1);
-    expect(damage('tec9', 10, false)).toBe(20);
+    expect(damage('tec9', 10, false)).toBe(25);
     for (const aiming of [true, false])
       for (const kick of [0, 1]) {
         const how = { aiming, kick, speed: 0 };
         expect(spread('tec9', how)).toBeGreaterThan(spread('rifle', how));
       }
   });
-  it('takes 2.5 seconds to refill its own magazine from the shared pistol reserve', () => {
+  it('takes its reload time to refill its own magazine from the shared pistol reserve', () => {
     const guns = swap(take(pistol, 'tec9', 18));
     const loading = reload({ ...guns, loaded: { pistol: 9, tec9: 2 } });
-    expect(loading.reloading).toBe(2.5);
-    expect(settle(loading, 2.49).loaded.tec9).toBe(2);
-    const full = settle(loading, 2.5);
+    expect(loading.reloading).toBe(GUNS.tec9.reload);
+    expect(settle(loading, GUNS.tec9.reload - 0.01).loaded.tec9).toBe(2);
+    const full = settle(loading, GUNS.tec9.reload);
     expect(full.loaded).toEqual({ pistol: 9, tec9: 18 });
     expect(full.spare).toEqual({ pistol: 2 });
     expect(rounds(full, 'tec9')).toBe(20);
