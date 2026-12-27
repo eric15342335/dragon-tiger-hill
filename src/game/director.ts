@@ -42,6 +42,7 @@ export interface Stage {
   heat(points: number): void;
   fade(then: () => void): void;
   clearPolice(): void;
+  clearFire(): void;
   gunmen: Gunmen;
   /** Up to `count` places within `radius` metres to come from without being seen to. */
   hidden(at: { x: number; y: number; z: number }, radius: number, count: number): { x: number; y: number; z: number }[];
@@ -354,6 +355,7 @@ export class Director {
       this.left = null;
       this.s.heat(0);
       this.s.clearPolice();
+      this.s.clearFire();
       this.queue = [];
       const { player } = this.s;
       player.leave(() => false);

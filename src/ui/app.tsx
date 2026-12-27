@@ -44,7 +44,7 @@ const whiteout = (game: Game) => (el: HTMLDivElement) =>
 
 function Playing({ starting }: { readonly starting: Promise<Game> }) {
   const game = use(starting);
-  const locale = useStore((s) => s.settings.locale);
+  const { locale, shake } = useStore((s) => s.settings);
   const phase = useSelector(flow, (s) => s.value);
   // Tapping the map freezes the game clock, including a flash already on screen.
   const mapPaused = useTrait(world, Atlas)?.waits;
@@ -57,7 +57,7 @@ function Playing({ starting }: { readonly starting: Promise<Game> }) {
         <div
           ref={whiteout(game)}
           aria-hidden="true"
-          className="flashbang pointer-events-none absolute inset-0 z-50 bg-white opacity-0"
+          className={`flashbang pointer-events-none absolute inset-0 z-50 opacity-0 ${shake ? 'bg-white motion-reduce:bg-white/35' : 'bg-white/35'}`}
         />
       )}
       {/* a counter's menu waits behind the pause page, which switching to another app opens */}

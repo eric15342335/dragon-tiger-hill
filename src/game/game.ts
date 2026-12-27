@@ -67,6 +67,7 @@ import type { Stretch } from '../logic/network';
 import { gap } from '../logic/ram';
 import { collect, restock, saveArms } from '../logic/save';
 import { exposure } from '../logic/shelter';
+import { blocks } from '../logic/smoke';
 import { COMEDOWN, TRIP } from '../logic/trip';
 import { absorb, ARMOUR, mend } from '../logic/vitals';
 import { announce } from '../state/events';
@@ -338,6 +339,9 @@ export class Game {
       },
       clearPolice: () => {
         this.police.clear();
+      },
+      clearFire: () => {
+        this.combat.fire.clear();
       },
       gunmen,
       hidden: (at, radius, count) =>
@@ -678,6 +682,8 @@ export class Game {
     });
   }
 
+  /** Whether somebody has rung for an ambulance that has not found room to set out. */
+  private called = false;
   /** Advances the whole game by `dt` seconds. Deterministic apart from input, so tests can call it directly. */
   tick(dt: number) {
     const mode = phase();
@@ -695,7 +701,8 @@ export class Game {
     } else if (mode === 'title' || mode === 'loading') this.simulate(dt);
     else if (mode === 'scene' || mode === 'choice' || mode === 'ending') this.converse(dt);
     else if (mode === 'down') this.aftermath(dt, intent);
-    if (smoky && !clouds.some(outsideStarSeafood)) this.traffic.dispatchAmbulance(this.player.position);
+    if (smoky && !clouds.some(outsideStarSeafood)) this.called = true;
+    if (this.called) this.called = !this.traffic.dispatchAmbulance(this.player.position);
     if (mode === 'scene' && (intent.pressed.enter || intent.confirm)) flow.send({ type: 'NEXT' });
     if (mode === 'scene' && intent.pressed.swap) flow.send({ type: 'SKIP' });
     if (mode !== 'playing' && mode !== 'loading' && mode !== 'scene') pressButton(intent);
@@ -1418,7 +1425,10 @@ export class Game {
     if (this.police.paid) notify(m.bribe_done, m.bribe_done_body, 'good');
     // read again: the police add to it too, as when you shove one of them
     const now = state.get(HeatState) ?? heat;
-    const cooled = cool(this.police.paid ? eased(now) : now, dt, seen);
+    // whoever waits in a cloud is known to be in it
+    const chest = player.position.clone().setY(player.position.y + 1);
+    const wrapped = this.combat.fire.smoke.clouds.some((c) => blocks(c, chest, chest));
+    const cooled = cool(this.police.paid ? eased(now) : now, dt, seen || wrapped);
     if (cooled.points === 0) this.killings = 0;
     const storm = stormFor(cooled.points, this.director.forecast);
     const nextHeat = { ...cooled, storm };
@@ -1510,6 +1520,7 @@ export class Game {
       this.fade(() => {
         this.heat(0);
         this.police.clear();
+        this.combat.fire.clear();
         this.player.leave(() => false);
         // the wounded come round at the clinic, the arrested by the pond
         const bed = how === 'wiped' ? BUSINESSES.find((b) => b.trade === 'clinic') : null;

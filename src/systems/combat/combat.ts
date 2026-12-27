@@ -218,9 +218,10 @@ export class Combat {
     for (const foe of this.foes()) {
       // officers are only picked out once they are after you, and bystanders never: nobody shoots one by accident
       if (foe.kind === 'bystander' || (foe.kind === 'guard' && (!foe.who.sees || foe.who.down > 0))) continue;
-      const to = this.chest(foe).sub(from);
+      const chest = this.chest(foe);
+      const to = chest.clone().sub(from);
       const d = to.length();
-      if (d > range) continue;
+      if (d > range || this.f.ballistics.smoked(from, chest)) continue;
       to.divideScalar(d);
       const score = to.dot(view) - d * 0.0016 + (foe.who === this.target?.who ? 0.05 : 0);
       if (score > top && this.f.ballistics.obstacle(from, to, d - 0.5, this.f.player.vehicle) === null) {
@@ -400,7 +401,7 @@ export class Combat {
     const best = this.foes()
       // officers only count once they are after you, so nobody shoots one by accident
       .filter((foe) => foe.kind === 'gunman' || (foe.kind === 'guard' && foe.who.sees))
-      .filter((foe) => this.chest(foe).distanceTo(from) < wall)
+      .filter((foe) => this.chest(foe).distanceTo(from) < wall && !ballistics.smoked(from, this.chest(foe)))
       .flatMap((foe) => lean(line, this.body(foe), slack) ?? [])
       .toSorted((a, b) => a.off - b.off)
       .at(0);
@@ -591,14 +592,14 @@ export class Combat {
   bled({ root }: Person) {
     this.f.gore.stain(root.position, 1.5);
   }
-  /** The player sees the flash. Only people in reach and clear of walls are stunned. */
+  /** Only those in reach and clear of walls are caught: the player sees white, and everybody else is stunned. */
   private flashbang(at: Vector3) {
     const { audio, ballistics, crowd, police, traffic } = this.f;
     const { flash } = this.fire;
-    flash.burst();
     audio.cue('blast', 0.65, 1.8);
     const source = at.clone().setY(at.y + 0.4);
     const caught = (p: Vector3) => p.distanceTo(at) <= 12 && ballistics.open(source, p.clone().setY(p.y + 1.4));
+    if (caught(this.f.player.position)) flash.burst();
     for (const foe of this.foes()) {
       const { person, agent } = foe.who;
       if (!caught(person.root.position)) continue;
@@ -616,7 +617,6 @@ export class Combat {
       } else {
         foe.who.sees = false;
         foe.who.replan = foe.who.taking = 0;
-        state.set(Vitals, { arrest: 0 });
       }
     }
     crowd.scare(at.x, at.y, at.z, 30);

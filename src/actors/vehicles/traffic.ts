@@ -364,13 +364,13 @@ export class Traffic {
     this.join(kind, edge, s, dir, lane, p);
   }
 
-  /** Send one ambulance round the bend. Try farther back if traffic occupies the approach. */
+  /** Sends one ambulance round the bend, from farther back if traffic is in the way. @returns whether there was room */
   dispatchAmbulance(focus: Vector3) {
     const edge = TRAMWAY.find((e) => {
       const { from, to } = NET.getEdgeAttributes(e);
       return from < STAR && STAR < to;
     });
-    if (!edge || this.drivers.some((d) => d.call !== undefined)) return;
+    if (!edge || this.drivers.some((d) => d.call !== undefined)) return false;
     const lane = laneOf(edge);
     for (let s = STAR - 16; s > NET.getEdgeAttribute(edge, 'from') + 10; s -= 4) {
       const p = onRoad('DVR', s, lane);
@@ -382,8 +382,9 @@ export class Traffic {
       const driver = this.join('ambulance', edge, s, 1, lane, p);
       driver.turn = exits[edge].car.find((e) => NET.getEdgeAttribute(e, 'road') === 'DVR');
       driver.call = 15;
-      return;
+      return true;
     }
+    return false;
   }
 
   private join(kind: Kind, edge: string, s: number, dir: 1 | -1, lane: number, p: ReturnType<typeof onRoad>) {

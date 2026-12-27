@@ -30,7 +30,12 @@ test('a $200 flashbang leaves the hand and whites out the screen for one second 
     const { game } = window;
     const { fire, arms } = game.combat;
     const kind = fire.bombs[0]?.kind;
-    for (let i = 0; i < 90 && fire.bombs.length; i++) game.tick(1 / 30);
+    // follow it, as only somebody near sees white
+    for (let i = 0; i < 90 && fire.bombs.length; i++) {
+      const { x, y, z } = fire.bombs[0].mesh.position;
+      game.player.teleport(x, y, z, 0);
+      game.tick(1 / 30);
+    }
     const overlay = document.querySelector('.flashbang');
     if (!overlay) throw new Error('missing flash overlay');
     const sample = (seconds: number) => {
@@ -109,7 +114,7 @@ test('a flashbang interrupts pursuit, gunfire and pedestrian movement for five s
     guard.sees = gunman.sighted = true;
     guard.seen = gunman.seen = 3;
     guard.wait = gunman.wait = 0;
-    const force = { foot: 1, cars: 1, armed: true, skill: 1, grabs: true, search: 12, tips: Infinity, rest: 0 };
+    const force = { foot: 8, cars: 1, armed: true, skill: 1, grabs: true, search: 12, tips: Infinity, rest: 0 };
     const inputs = new Map();
     const frame = () => {
       const dt = 1 / 30;
@@ -131,6 +136,7 @@ test('a flashbang interrupts pursuit, gunfire and pedestrian movement for five s
       aiming: gunman.sighted || guard.sees || unit.sees,
       grabbing: police.nearest < 2,
       brake: inputs.get(car)?.handbrake,
+      crew: unit.crew,
       shots,
       seen,
     };
@@ -151,6 +157,7 @@ test('a flashbang interrupts pursuit, gunfire and pedestrian movement for five s
       aiming: false,
       grabbing: false,
       brake: true,
+      crew: 2,
       shots: 0,
       seen: false,
     },
@@ -158,4 +165,39 @@ test('a flashbang interrupts pursuit, gunfire and pedestrian movement for five s
     looking: true,
     walking: true,
   });
+});
+
+test('a flashbang far off or behind a wall leaves the screen alone, and is softer without camera shake', async ({
+  page,
+  play,
+}) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  await play.run(0.5);
+  const white = (dx: number, wall: boolean) =>
+    page.evaluate(
+      ([away, hidden]) => {
+        const { combat } = window.game;
+        const { fire } = combat;
+        const { ballistics } = combat['f'];
+        const open = ballistics.open.bind(ballistics);
+        if (hidden) ballistics.open = () => false;
+        const at = window.game.player.position.clone();
+        fire.onFlash(at.setX(at.x + away));
+        ballistics.open = open;
+        fire.flash.update(0.2);
+        const { opacity } = fire.flash;
+        fire.flash.clear();
+        return opacity;
+      },
+      [dx, wall] as const,
+    );
+  expect(await white(1, false)).toBe(1);
+  expect(await white(1, true)).toBe(0);
+  expect(await white(13, false)).toBe(0);
+  const overlay = page.locator('.flashbang');
+  await expect(overlay).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(overlay).not.toHaveCSS('background-color', 'rgb(255, 255, 255)');
 });
