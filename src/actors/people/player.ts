@@ -108,9 +108,12 @@ export class Player {
   get driving() {
     return this.passenger ? null : this.vehicle;
   }
+  /** On foot no more than the way you really make, or running against a wall would count as getting away. */
   get speed() {
-    return this.vehicle ? Math.abs(this.vehicle.speed) : Math.hypot(this.velocity.x, this.velocity.z);
+    if (this.vehicle) return Math.abs(this.vehicle.speed);
+    return Math.min(this.made, Math.hypot(this.velocity.x, this.velocity.z));
   }
+  private made = 0;
 
   teleport(x: number, y: number, z: number, heading = this.heading) {
     this.position.set(x, y + 0.05, z);
@@ -220,6 +223,7 @@ export class Player {
       }
     }
     for (const v of railed) v.setBodyType(RigidBodyType.KinematicPositionBased, false);
+    this.made = damp(this.made, Math.hypot(m.x, m.z) / dt, 8, dt);
     const p = this.body.translation();
     this.body.setTranslation({ x: p.x + m.x, y: p.y + m.y, z: p.z + m.z });
     this.from.copy(this.to);

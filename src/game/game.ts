@@ -316,6 +316,10 @@ export class Game {
       nerve(this.falls.filter((at) => this.played - at < RECENT).length, useStore.getState().save.chapter);
     this.crowd.stages = Object.values(TARGETS);
     police.round = (at, beat) => this.crowd.round(at, beat);
+    police.onAbandoned = (car) => {
+      this.traffic.adopt(car);
+    };
+    police.gun = () => this.combat.arms.held !== null;
     police.onShoved = () => {
       this.crime('shove');
     };
@@ -1257,15 +1261,15 @@ export class Game {
       );
     }
   }
-  /** Where a boss's name goes on screen, from -1 to 1, whether he is close, and how strongly it shows: not behind a wall. */
-  nameplate({ person: { root }, low, sighted }: Gunman) {
+  /** Where words over somebody's head go on screen, from -1 to 1, whether he is close, and how strongly they show: not behind a wall. */
+  nameplate({ person: { root }, low, sighted }: Pick<Gunman, 'person' | 'low' | 'sighted'>, within = 25) {
     const { camera, player } = this;
     const top = root.position.clone().setY(root.position.y + (low ? 1.5 : 2.05));
     // a scope brings him closer
     const away = (top.distanceTo(camera.position) * camera.fov) / 58;
     const { x, y, z } = top.project(camera);
     const seen = sighted && z < 1 && Math.abs(x) < 1;
-    const near = root.position.distanceTo(player.position) < 25;
+    const near = root.position.distanceTo(player.position) < within;
     return { x, y, near, clear: seen ? clamp(1 - (away - 12) / 60, 0.7, 1) : 0 };
   }
   /** Officers who have died drop rounds too. */
@@ -1722,7 +1726,7 @@ export class Game {
     const tram = car.kind === 'tram';
     if (tram) this.traffic.take(car);
     else car.release();
-    if (car.occupied) this.crime('joyride');
+    if (car.occupied || car.kind === 'patrol') this.crime('joyride');
     car.occupied = true;
     this.police.surrender(car);
     if (!tram) this.traffic.adopt(car);

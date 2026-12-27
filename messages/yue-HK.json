@@ -538,5 +538,11 @@
   "claim_paid": "「咁先啱㗎嘛，多謝晒老細！」",
   "claim_quit": "「算啦算啦，當我冇講過…」",
   "claim_reported": "佢報咗警喇",
-  "claim_reported_body": "「有架車撞到我，仲走咗去呀！」"
+  "claim_reported_body": "「有架車撞到我，仲走咗去呀！」",
+  "shout_out": "落車！",
+  "shout_freeze": "差人！咪郁！",
+  "shout_engine": "熄匙，落車！",
+  "shout_gun": "佢有槍！",
+  "shout_lost": "走咗去邊呀？",
+  "shout_alone": "快啲叫人嚟！"
 }

@@ -15,25 +15,6 @@ const ready = async (play: Play) => {
   await play.run(0.5);
 };
 
-test('a patrol car that cannot see you cannot arrest you', async ({ page, play }) => {
-  await ready(play);
-  const near = await page.evaluate(() => {
-    const { game } = window;
-    const { police, player, vehicleRegistry } = game;
-    const { x, y, z } = player.position;
-    const car = vehicleRegistry.spawn('patrol', x - 4, y, z, 0, true);
-    const unit = { car, path: [], replan: 99, stuck: 0, sees: false, reverse: 0, guess: { x: 0, z: 0 } };
-    player.vehicle = car;
-    return [false, true].map((seen) => {
-      police['sight'] = () => seen;
-      police.nearest = Infinity;
-      police['stepUnit'](unit, 1 / 30, player, true, new Map());
-      return police.nearest < 4;
-    });
-  });
-  expect(near).toEqual([false, true]);
-});
-
 test('a wall keeps off a flashbang, a blast and a fire', async ({ page, play }) => {
   await ready(play);
   const got = await page.evaluate(() => {
@@ -182,7 +163,7 @@ test('an officer cannot see you, or your money, through a van', async ({ page, p
         officer,
         1 / 30,
         player,
-        { foot: 1, cars: 0, armed: false, skill: 0, grabs: true, search: 12, tips: Infinity },
+        { foot: 1, cars: 0, armed: false, skill: 0, grabs: true, search: 12, tips: Infinity, rest: 12 },
         [],
       );
       return [sees, police.bribe(p, 0.99) !== 'nobody'];

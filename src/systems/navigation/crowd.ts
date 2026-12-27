@@ -517,8 +517,8 @@ export class Crowd {
       const across = dx * c.forward.z - dz * c.forward.x;
       // whoever means to be hit does not get out of the way, and only your own real speed makes it real
       if (w.claim && (c !== driven || Math.abs(c.speed) <= DEADLY)) continue;
-      // the player's vehicle is noticed from further off than one that keeps to its lane
-      const met = meet(along, across, c.speed, c.model.half, c === driven ? 9 : undefined);
+      // the player's vehicle is noticed from further off than one that keeps to its lane, but nobody expects a cow
+      const met = meet(along, across, c.speed, c.model.half, c === driven ? (c.cow ? 2 : 9) : undefined);
       // traffic keeps to its lane and never knocks anyone down
       const struck = met === 'hit' && (c.simulated || c === driven);
       if (struck && Math.abs(c.speed) > DEADLY) {

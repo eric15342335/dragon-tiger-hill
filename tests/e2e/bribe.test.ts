@@ -27,7 +27,11 @@ const throwAt = (play: Play, points: number, before: number) =>
       const { police, player } = game;
       police.clear();
       game['heat'](heat);
-      for (let i = 0; i < 300 && police.guards.length < 4; i++) game.tick(1 / 30);
+      // some would otherwise wait for a patrol car, which cannot get up here
+      for (let i = 0; i < 300 && police.guards.length < 4; i++) {
+        police['addGuard'](player.position);
+        game.tick(1 / 30);
+      }
       const { x, y, z } = player.position;
       for (const [i, g] of police.guards.entries())
         g.agent.teleport({ x: x + Math.sin(i * 1.5) * 6, y, z: z + Math.cos(i * 1.5) * 6 });

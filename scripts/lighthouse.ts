@@ -21,6 +21,8 @@ const result = await lighthouse(`${site.url.href}?webgl&e2e`, {
   screenEmulation: { mobile: false, width: 1280, height: 720, deviceScaleFactor: 1, disabled: false },
   throttlingMethod: 'provided',
   maxWaitForLoad: 120_000,
+  // some audits need five quiet seconds in the recording, which the usual 5.25 can miss on a slow machine
+  cpuQuietThresholdMs: 10_000,
 });
 await browser.close();
 await site.stop(true);

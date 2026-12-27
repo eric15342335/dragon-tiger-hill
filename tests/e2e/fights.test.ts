@@ -281,8 +281,7 @@ test('hitting a wall is nothing to the police, however hard, unless you hit a pa
     for (let i = 0; i < 60; i++) game.tick(1 / 30);
     const { x, y, z } = car.position;
     const patrol = game.vehicleRegistry.spawn('patrol', x + 3, y, z, 0, true);
-    const unit = { car: patrol, path: [], replan: 99, stuck: 0, sees: false, reverse: 0, guess: { x: 0, z: 0 } };
-    game.police.units.push(unit);
+    game.police.enlist(patrol).replan = 99;
     /** With a patrol car so many metres from the side of yours. */
     const hit = (hard: number, away: number) => {
       const { position, model } = car;
@@ -518,4 +517,30 @@ test('a rocket takes a car or a gunman at once, but a boss only half way', async
   expect(got.left[0]).toBeGreaterThan(0.2);
   expect(got.left[0]).toBeLessThanOrEqual(0.5);
   expect(got.left[1]).toBe(0);
+});
+
+test('running against a parked car does not keep officers from arresting you', async ({ play, page }) => {
+  await ready(play);
+  const got = await page.evaluate(() => {
+    const { game } = window;
+    const { player, police, vehicleRegistry } = game;
+    player.teleport(1.5, 55.3, -62, 0);
+    for (let i = 0; i < 30; i++) game.tick(1 / 30);
+    const { x, y, z } = player.position;
+    vehicleRegistry.spawn('van', x + 2, y, z, 0, true);
+    game['heat'](17);
+    for (let i = 0; i < 60 && !police.guards.length; i++) police['addGuard'](player.position);
+    police.guards[0].agent.teleport({ x: x - 1, y, z });
+    const read = game.input.read.bind(game.input);
+    game.input.read = (riding) => {
+      const i = read(riding);
+      [i.x, i.y] = [Math.sin(Math.PI / 2 - game.rig.yaw), Math.cos(Math.PI / 2 - game.rig.yaw)];
+      i.held.sprint = true;
+      return i;
+    };
+    let t = 0;
+    for (; t < 15 && game.stats().phase === 'playing'; t += 1 / 30) game.tick(1 / 30);
+    return { t, phase: game.stats().phase };
+  });
+  expect(got).toMatchObject({ phase: 'down' });
 });

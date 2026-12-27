@@ -1,4 +1,4 @@
-/** Pursuit. Guards run you down on foot; patrol cars route over the street graph and close in by sight. */
+/** Pursuit. Guards run you down on foot; patrol cars route over the street graph, close in by sight and let their crews out. */
 import type { World } from '@dimforge/rapier3d-compat';
 import type { CrowdAgent } from 'recast-navigation';
 import { BoxGeometry, type Material, Matrix4, Mesh, type Scene, Vector3 } from 'three/webgpu';
@@ -35,7 +35,13 @@ export interface Force {
   /** Seconds for which they look for you after losing you, and between two reports of where you are in that time. */
   search: number;
   tips: number;
+  /** Seconds after the last loss until the dead and the cars you took or wrecked are replaced. */
+  rest: number;
 }
+
+/** What officers shout, shown over their heads. */
+export const SHOUTS = ['out', 'freeze', 'engine', 'gun', 'lost', 'alone'] as const;
+export type Shout = (typeof SHOUTS)[number];
 
 export interface Guard extends Fighter {
   person: Person;
@@ -60,9 +66,23 @@ export interface Guard extends Fighter {
   /** Seconds left of standing clear of you, and how long you have kept shoving. */
   aside: number;
   shoved: number;
+  /** The patrol car they got out of, and seconds spent on the way back to it. */
+  from: Unit | null;
+  boarding: number;
+  /** Whether they are back in it. */
+  aboard: boolean;
+  /** The last thing they shouted. */
+  said: Shout | null;
 }
 interface Unit extends FlashTarget {
   car: Vehicle;
+  /** How many officers sit in it. */
+  crew: number;
+  /** Seconds since it was sent, and until its crew may try the doors again after finding no way to you. */
+  age: number;
+  shut: number;
+  /** Whether it is stopping to let them out. */
+  halting: boolean;
   path: Stretch[];
   replan: number;
   stuck: number;
@@ -79,6 +99,18 @@ const RELIEF = 4;
 /** Seconds from the first crime until anybody turns up, and between one arrival and the next. */
 const RESPONSE = 3;
 const PACE = 1.5;
+/** Officers in a patrol car, and seconds for which others on foot leave them room when one is on its way. They do too while its crew see you. */
+const CREW = 2;
+const EXPECTED = 20;
+/** Metres from which they still get out when they cannot drive any closer. */
+const WALK = 36;
+/** Metres from their car within which officers get back in when you drive off, and seconds after which they give up on it. */
+const HOME = 12;
+const BOARDING = 5;
+/** Seconds between two shouts, seconds one is shown, and metres from which you hear it. */
+const BREATH = 2.5;
+const SHOWN = 2;
+const EARSHOT = 35;
 
 /** A thrown wad, gone to pieces: a few flat notes in the colours of Hong Kong's. */
 function notes(material: Material): Mesh {
@@ -110,7 +142,7 @@ const body = ({ position, forward, speed, model }: Vehicle) => ({
 export class Police {
   readonly guards: Guard[] = [];
   readonly units: Unit[] = [];
-  /** Closest officer who could take hold of you, metres: on foot, or parked alongside while you are riding. */
+  /** Closest officer who could take hold of you, metres. In a vehicle they have to get to your door. */
   nearest = Infinity;
   onShot: (s: Shot) => void = () => undefined;
   /** Whom they fight besides the player. */
@@ -122,6 +154,14 @@ export class Police {
     beat: [0, 0],
     to: at,
   });
+  /** Nobody is left to come back to a patrol car. */
+  onAbandoned: (car: Vehicle) => void = () => undefined;
+  /** Whether the player holds a gun. */
+  gun: () => boolean = () => false;
+  /** What is being shouted right now. */
+  shout: { who: Guard; line: Shout; left: number } | null = null;
+  private breath = 0;
+  private spotted = false;
   /** Fires when you will not stop walking into an officer. */
   onShoved: () => void = () => undefined;
   /** Seconds before notes can be thrown again. */
@@ -136,6 +176,17 @@ export class Police {
   private most = Infinity;
   /** How far from where you were last seen patrol cars look for you, in metres. */
   private stray = 90;
+  /** How far from you they stop to let their crew out, in metres, and how many officers may get out. */
+  private halt = 13;
+  private room = 0;
+  /** What you run slower than, in m/s, when they get out for you: without guns they would never catch up. */
+  private sprint = 6;
+  /** Seconds since your vehicle came nearly to a stop. */
+  private parked = 0;
+  /** Officers and cars lost, and seconds until they are replaced. */
+  private readonly fallen = { foot: 0, cars: 0 };
+  private rest = 0;
+  private pause = 0;
 
   constructor(
     private readonly scene: Scene,
@@ -291,14 +342,18 @@ export class Police {
   }
   private addGuard(p: Vector3, seen = p) {
     const at = this.approach(this.lost > 0 ? seen : p);
+    if (at) this.post(at, p);
+  }
+  /** Puts an officer on foot somewhere, facing `p`. */
+  private post(at: Spot, p: Vector3, from: Unit | null = null): Guard | undefined {
     const flyweight = this.flyweights.get(this.r.pick(OFFICERS));
-    if (!flyweight || !at) return;
+    if (!flyweight) return undefined;
     const agent = this.navigation.enter(at, 5.9, 0.36);
-    if (!agent) return;
+    if (!agent) return undefined;
     const person = new Person(flyweight);
     person.root.position.set(at.x, this.navigation.floor(at), at.z);
     this.scene.add(person.root);
-    this.guards.push({
+    const g: Guard = {
       person,
       agent,
       heading: Math.atan2(p.x - at.x, p.z - at.z),
@@ -317,7 +372,13 @@ export class Police {
       taking: 0,
       aside: 0,
       shoved: 0,
-    });
+      from,
+      boarding: 0,
+      aboard: false,
+      said: null,
+    };
+    this.guards.push(g);
+    return g;
   }
   /** Sends a car after you, from around `seen`. */
   private addUnit(p: Vector3, seen = p) {
@@ -344,9 +405,59 @@ export class Police {
       if (this.vehicleRegistry.all.some(taken)) continue;
       const car = this.vehicleRegistry.spawn('patrol', at.x, at.y, at.z, at.heading, true);
       car.occupied = true;
-      this.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0, guess: { x: 0, z: 0 } });
+      this.enlist(car);
       return;
     }
+  }
+  /** Has a full crew take a patrol car after you. */
+  enlist(car: Vehicle): Unit {
+    const u: Unit = {
+      car,
+      crew: CREW,
+      age: 0,
+      shut: 0,
+      halting: false,
+      path: [],
+      replan: 0,
+      stuck: 0,
+      sees: false,
+      reverse: 0,
+      guess: { x: 0, z: 0 },
+    };
+    this.units.push(u);
+    return u;
+  }
+  /** Places to stand beside the front doors of a vehicle, the one closest to `at` first. */
+  private doors(car: Vehicle, at: Spot): Spot[] {
+    const across = car.model.half[0] + 0.6;
+    return [-across, across]
+      .map((side) => car.beside({ along: car.model.seat[2], across: side }, at.y))
+      .toSorted((a, b) => Math.hypot(a.x - at.x, a.z - at.z) - Math.hypot(b.x - at.x, b.z - at.z));
+  }
+  /** Lets out as many of the crew as there is room for, unless there is no way to you from the doors. */
+  private unload(u: Unit, p: Vector3) {
+    const { car } = u;
+    const free = this.doors(car, car.position).filter(
+      (q) => this.navigation.open(q) && this.navigation.reaches(q, p, 90),
+    );
+    for (let i = 0; free.length && u.crew > 0 && this.room > 0; i++) {
+      const [door, back] = [free[i % free.length], i < free.length ? 0 : 1];
+      const at = { ...door, x: door.x - car.forward.x * back, z: door.z - car.forward.z * back };
+      const g = this.post(at, p, u);
+      if (!g) break;
+      u.crew -= 1;
+      this.room -= 1;
+      this.say(g, 'out', p);
+    }
+    car.occupied = u.crew > 0;
+    // they stay in for a while then, and drive on
+    if (car.occupied) u.shut = 3;
+  }
+  private say(g: Guard, line: Shout, p: Vector3) {
+    if (this.breath > 0 || g.said === line || g.person.root.position.distanceTo(p) > EARSHOT) return;
+    g.said = line;
+    this.shout = { who: g, line, left: SHOWN };
+    this.breath = BREATH;
   }
 
   /** @returns whether anyone currently has eyes on the player */
@@ -356,22 +467,36 @@ export class Police {
     this.late = this.late.map((left) => left - dt).filter((left) => left > 0);
     if (force.foot > 0 && !this.called) this.away = Math.max(this.away, RESPONSE);
     this.called = force.foot > 0;
+    this.pause = force.rest;
+    this.rest -= dt;
+    if (this.rest <= 0 || force.foot === 0) this.fallen.foot = this.fallen.cars = 0;
+    this.breath -= dt;
+    if (this.shout && ((this.shout.left -= dt) <= 0 || this.shout.who.dead >= 0)) this.shout = null;
+    if (force.foot === 0) this.spotted = false;
+    this.parked = player.vehicle && Math.abs(player.vehicle.speed) < 2 ? this.parked + dt : 0;
+    const crewed = this.units.some((u) => u.crew > 0 && (u.sees || u.age < EXPECTED));
     if (this.timer < 0) {
       this.timer = 0.4;
       const before = this.guards.length + this.units.length;
       // nobody new turns up once they have lost you, and officers on foot only come for a vehicle when they can shoot at it
       const fresh = this.lost < (force.armed ? force.search : 4) && this.away <= 0;
-      if (fresh && this.living < force.foot && (player.mode === 'foot' || (force.armed && player.vehicle)))
+      const due = this.living + this.fallen.foot + (crewed && player.mode === 'foot' ? CREW : 0);
+      if (fresh && due < force.foot && (player.mode === 'foot' || (force.armed && player.vehicle)))
         this.addGuard(player.position, this.known);
       // cars are called in a little longer for a driver, or one fast corner would shake them all off
       const called = this.lost < (force.armed ? force.search : player.vehicle ? 6 : 4) && this.away <= 0;
-      if (called && this.units.length + this.late.length < force.cars) this.addUnit(player.position, this.known);
+      if (called && this.units.length + this.late.length + this.fallen.cars < force.cars)
+        this.addUnit(player.position, this.known);
       if (this.guards.length + this.units.length > before) this.timer = PACE;
     }
     this.settle(dt);
     this.nearest = Infinity;
     this.most = force.armed ? 17 : Infinity;
     this.stray = force.armed ? 45 : 90;
+    this.halt = force.armed ? 22 : 13;
+    this.sprint = force.armed ? Infinity : 6;
+    // a car that is there already does not wait for the dead to be replaced
+    this.room = force.foot - this.living;
     if (force.foot === 0) this.lost = 0;
     // with guns out, they also radio which way you went
     if (this.lost < (force.armed ? 4 : 1.5)) this.known.copy(player.position);
@@ -387,6 +512,10 @@ export class Police {
       ...this.units.map((u) => this.stepUnit(u, dt, player, force.cars > 0, inputs)),
     ].some(Boolean);
     this.cull(player.position, force);
+    if (force.foot > 0 && this.lost < 3 && this.lost + dt >= 3) {
+      const [near] = this.standing(player.position);
+      if (near) this.say(near, 'lost', player.position);
+    }
     // the search does not go cold while they are still on their way
     this.lost = seen || this.away > 0 ? 0 : this.lost + dt;
     return seen;
@@ -429,7 +558,11 @@ export class Police {
     g.seen = sees ? g.seen + dt : 0;
     g.blocked -= dt;
     const willing = foe !== null || !force.grabs || (player.vehicle !== null && d > 3.5);
-    const shooting = armed && sees && willing && d < 34 && g.blocked <= 0;
+    const home = this.returning(g, dt, player);
+    const shooting = armed && sees && willing && !home && d < 34 && g.blocked <= 0;
+    // a passenger sits nowhere near the driver's door
+    const doors = player.driving && !foe ? this.doors(player.driving, at) : [];
+    const door = doors.find((q) => this.navigation.open(q));
     if (!busy) this.giveWay(g, dt, d < 1 ? [dx / (d || 1), dz / (d || 1)] : null);
     g.replan -= dt;
     if (g.replan < 0) {
@@ -437,9 +570,10 @@ export class Police {
       g.replan = sees && d < 5 ? 0.1 : 0.35;
       const close = shooting && d < 13;
       if (busy) g.beat = null;
-      if (!busy) this.patrol(g);
+      if (home) g.agent.requestMoveTarget(this.skirt(at, home, null));
+      else if (!busy) this.patrol(g);
       else if (!close) {
-        if (sees) g.agent.requestMoveTarget(this.skirt(at, p, player.vehicle));
+        if (sees) g.agent.requestMoveTarget(door ? this.skirt(at, door, null) : this.skirt(at, p, player.vehicle));
         else {
           // to the last place you were seen, then spread out and search around it
           const fresh = this.lost < 3;
@@ -467,10 +601,37 @@ export class Police {
     if (shooting && g.seen > 0.9 && g.wait < 0) {
       g.wait = this.r.range(0.75, 1.58);
       this.shoot(g, foe ?? player, force.skill);
+      if (!foe && !this.spotted && this.gun()) {
+        this.spotted = true;
+        this.say(g, 'gun', p);
+      }
     }
-    if (g.sees && Math.abs(at.y - player.position.y) < 2.4)
-      this.nearest = Math.min(this.nearest, Math.hypot(player.position.x - at.x, player.position.z - at.z));
+    if (g.sees && Math.abs(at.y - player.position.y) < 2.4) {
+      const [to = player.position] = doors;
+      // at the door they are as close as an arm's length to you
+      const reach = Math.hypot(to.x - at.x, to.z - at.z) + (doors.length ? 0.9 : 0);
+      this.nearest = Math.min(this.nearest, reach);
+      if (active && !foe && force.grabs && reach < 6 && (!doors.length || this.parked > 0))
+        this.say(g, doors.length ? 'engine' : 'freeze', p);
+    }
     return g.sees;
+  }
+  /** The door of their own patrol car, if they are on the way back to it because you are driving off. */
+  private returning(g: Guard, dt: number, player: Player): Spot | null {
+    const { from } = g;
+    const off = player.vehicle !== null && Math.abs(player.vehicle.speed) > 4;
+    const at = g.person.root.position;
+    if (!off || !from || !this.units.includes(from) || from.car.position.distanceTo(at) > HOME) {
+      g.boarding = 0;
+      return null;
+    }
+    if (g.boarding > BOARDING) return null;
+    // also when they only turned round this moment
+    if (g.boarding === 0) g.replan = 0;
+    g.boarding += dt;
+    const doors = this.doors(from.car, at);
+    g.aboard = Math.hypot(doors[0].x - at.x, doors[0].z - at.z) < 1;
+    return doors.find((q) => this.navigation.open(q)) ?? null;
   }
   /** Keeps an officer out of every vehicle. */
   private keepOut(g: Guard, dt: number) {
@@ -531,6 +692,11 @@ export class Police {
     if (shot) this.onShot(shot);
     else g.blocked = 1.5;
   }
+  /** Officers who are on their feet, the one closest to `p` first. */
+  private standing(p: Vector3) {
+    const away = (g: Guard) => g.person.root.position.distanceTo(p);
+    return this.guards.filter((g) => g.dead < 0 && g.down <= 0).toSorted((a, b) => away(a) - away(b));
+  }
   private get living() {
     return this.guards.filter((g) => g.dead < 0).length;
   }
@@ -542,6 +708,10 @@ export class Police {
     this.fell(g, Infinity);
     g.dead = 0;
     this.navigation.leave(g.agent);
+    this.fallen.foot += 1;
+    this.rest = this.pause;
+    const left = this.standing(g.person.root.position);
+    if (left.length === 1 && this.living === 1) this.say(left[0], 'alone', g.person.root.position);
     return true;
   }
   /** Knocks an officer over for a while. They get up again. */
@@ -573,6 +743,13 @@ export class Police {
 
   private stepUnit(u: Unit, dt: number, player: Player, active: boolean, inputs: Map<Vehicle, Controls>) {
     const { car } = u;
+    u.age += dt;
+    u.shut -= dt;
+    if (!u.crew) {
+      u.sees = u.halting = false;
+      inputs.delete(car);
+      return false;
+    }
     if (u.stunned) {
       inputs.set(car, { throttle: 0, steer: 0, handbrake: true });
       return false;
@@ -625,16 +802,24 @@ export class Police {
     // a steep street costs your car about this much, and theirs has engine to spare
     const climb = 1 - 1.2 * clamp(car.forward.y, 0, 0.33);
     const standing = !player.vehicle && u.sees && player.speed < 2;
+    const willing = active && direct && this.room > 0 && u.shut <= 0 && Math.abs(car.position.y - p.y) < 6;
+    const landing =
+      willing && (player.vehicle ? this.parked > 1 : player.mode === 'foot' && player.speed < this.sprint);
+    // whoever runs on while they brake is still worth getting out for, and so is walking past what holds them up
+    u.halting = landing && d < (u.halting || u.stuck > 1 ? WALK : this.halt);
     // with room to stop short of somebody on foot
-    const near = standing
-      ? Math.min(20, Math.max(1, (d - 7) * 0.7))
-      : u.sees && d < 14
-        ? Math.max(4, player.speed + 3)
-        : 20;
+    const near = landing
+      ? clamp((d - this.halt + 2) * 0.7, standing ? 1 : player.speed + 3, 20)
+      : standing
+        ? Math.min(20, Math.max(1, (d - 7) * 0.7))
+        : u.sees && d < 14
+          ? Math.max(4, player.speed + 3)
+          : 20;
     const fast = climb * Math.min(most, this.most, Math.abs(aim) > 0.7 ? 7 : near);
     // and wait rather than drive into you, or beside a railing that you stand behind
+    const waiting = this.guards.some((g) => g.from === u && g.boarding > 0 && g.boarding <= BOARDING && g.dead < 0);
     const blocked = active
-      ? standing && d < (direct ? 9 : 14)
+      ? u.halting || waiting || (standing && d < (direct ? 9 : 14))
       : d < 9 && (p.x - car.position.x) * car.forward.x + (p.z - car.position.z) * car.forward.z > 0;
     let throttle = clamp(((blocked ? 0 : active ? fast : Math.min(most, 8)) - car.speed) * 0.35, -1, 1);
     u.stuck = !blocked && Math.abs(car.speed) < 0.8 && d > 7 ? u.stuck + dt : 0;
@@ -647,18 +832,10 @@ export class Police {
     inputs.set(car, {
       throttle,
       steer: u.reverse > 0 ? -steer : steer,
-      handbrake: Math.abs(aim) > 1.1 && car.speed > 9,
+      handbrake: u.halting || (Math.abs(aim) > 1.1 && car.speed > 9),
     });
-    if (direct && player.vehicle && Math.abs(car.position.y - p.y) < 3 && this.beside(car, player.vehicle, p))
-      this.nearest = Math.min(this.nearest, Math.max(0, d - 2.6));
+    if (u.halting && Math.abs(car.speed) < 0.5) this.unload(u, p);
     return u.sees;
-  }
-  /** Whether no other vehicle stands between a patrol car and yours, or nobody could get out and take hold of you. */
-  private beside(car: Vehicle, own: Vehicle, p: Vector3) {
-    const from = car.position.clone().setY(car.position.y + 0.9);
-    const way = new Vector3(p.x, p.y + 1, p.z).sub(from);
-    const far = way.length();
-    return this.vehicleRegistry.cast(from, way.divideScalar(far || 1), far, own) === null;
   }
   private ahead(at: Vector3, path: readonly Stretch[]): [number, number] | null {
     let best: [number, number] | null = null;
@@ -681,6 +858,14 @@ export class Police {
   private cull(p: Vector3, force: Force) {
     for (let i = this.guards.length - 1; i >= 0; i--) {
       const g = this.guards[i];
+      if (g.aboard && g.dead < 0 && g.from) {
+        g.from.crew += 1;
+        g.from.car.occupied = true;
+        this.navigation.leave(g.agent);
+        g.person.dispose();
+        this.guards.splice(i, 1);
+        continue;
+      }
       const d = g.person.root.position.distanceTo(p);
       const over = g.dead < 0 ? this.living > force.foot : g.dead > 40;
       const gone = (d > 85 || (over && d > 30)) && !this.watched(g.person.root.position);
@@ -699,13 +884,19 @@ export class Police {
         if (d > LEFT_BEHIND) this.late.push((this.late.at(-1) ?? 0) + RELIEF);
         this.vehicleRegistry.remove(u.car);
         this.units.splice(i, 1);
+      } else if (!u.crew && !this.guards.some((g) => g.from === u && g.dead < 0)) {
+        this.surrender(u.car);
+        this.onAbandoned(u.car);
       }
     }
   }
   /** Forgets a patrol car that was stolen or destroyed. */
   surrender(car: Vehicle) {
     const i = this.units.findIndex((u) => u.car === car);
-    if (i >= 0) this.units.splice(i, 1);
+    if (i < 0) return;
+    this.units.splice(i, 1);
+    this.fallen.cars += 1;
+    this.rest = this.pause;
   }
   clear() {
     for (const g of this.guards) {
@@ -714,6 +905,9 @@ export class Police {
     }
     for (const u of this.units) this.vehicleRegistry.remove(u.car);
     this.guards.length = this.units.length = this.late.length = 0;
+    this.fallen.foot = this.fallen.cars = this.rest = 0;
+    this.shout = null;
+    this.spotted = false;
     this.deal = null;
     this.wait = 0;
     this.wad.visible = false;

@@ -14,7 +14,8 @@ jobs:
   deploy:
     name: Deploy
     needs: ci
-    if: github.ref == 'refs/heads/main'
+    # said outright, as the jobs that CI skips would skip this one too
+    if: ${{ !cancelled() && needs.ci.result == 'success' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     concurrency: { group: pages, cancel-in-progress: false }

@@ -538,5 +538,11 @@
   "claim_paid": "“Now that's more like it. Thanks, boss!”",
   "claim_quit": "“All right, all right, forget I said anything…”",
   "claim_reported": "They've called the police",
-  "claim_reported_body": "“A car hit me and drove off!”"
+  "claim_reported_body": "“A car hit me and drove off!”",
+  "shout_out": "Out of the car!",
+  "shout_freeze": "Police! Don't move!",
+  "shout_engine": "Engine off, get out!",
+  "shout_gun": "He's got a gun!",
+  "shout_lost": "Where'd he go?",
+  "shout_alone": "Get more people here!"
 }

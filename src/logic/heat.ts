@@ -11,15 +11,16 @@ const STORM = [0, 0.14, 0.4, 0.68, 0.86, 1] as const;
 /**
  * Officers dispatched on foot and by car at each level, and how well they shoot. Below signal 8 that is only at the gang,
  * and at signal 1 at nobody. `search` is how many seconds they look for you after losing you, before the signal begins to
- * fall, and `tips` how often in that time somebody in the street tells them where you are.
+ * fall, and `tips` how often in that time somebody in the street tells them where you are. `rest` is how many seconds it
+ * takes until those you have killed are replaced.
  */
 const FORCE = [
-  { foot: 0, cars: 0, skill: 0.39, search: 12, tips: Infinity },
-  { foot: 2, cars: 0, skill: 0, search: 12, tips: Infinity },
-  { foot: 3, cars: 2, skill: 0.39, search: 12, tips: Infinity },
-  { foot: 4, cars: 4, skill: 0.5, search: 12, tips: Infinity },
-  { foot: 5, cars: 5, skill: 0.6, search: 18, tips: 22 },
-  { foot: 6, cars: 6, skill: 0.6, search: 28, tips: 16 },
+  { foot: 0, cars: 0, skill: 0.39, search: 12, tips: Infinity, rest: 0 },
+  { foot: 2, cars: 0, skill: 0, search: 12, tips: Infinity, rest: 12 },
+  { foot: 3, cars: 2, skill: 0.39, search: 12, tips: Infinity, rest: 12 },
+  { foot: 4, cars: 4, skill: 0.5, search: 12, tips: Infinity, rest: 18 },
+  { foot: 5, cars: 5, skill: 0.6, search: 18, tips: 22, rest: 14 },
+  { foot: 6, cars: 6, skill: 0.6, search: 28, tips: 16, rest: 10 },
 ] as const;
 
 export const CRIMES = {

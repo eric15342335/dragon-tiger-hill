@@ -274,7 +274,7 @@ test('a burnt patrol car leaves a wreck on the road', async ({ page, play }) => 
     const { game } = window;
     const { police, vehicleRegistry } = game;
     const car = vehicleRegistry.spawn('patrol', 98, 55.4, -30, 0, true);
-    police.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0, guess: { x: 0, z: 0 } });
+    police.enlist(car);
     car.shot(100);
     game.tick(1 / 30);
     return { burnt: car.burnt, present: vehicleRegistry.has(car), pursuing: police.units.some((u) => u.car === car) };
@@ -294,7 +294,7 @@ test('a patrol car pulls up short of somebody standing in the road', async ({ pa
     player.teleport(to.x, to.y + 0.3, to.z);
     const car = vehicleRegistry.spawn('patrol', from.x, from.y, from.z, Math.atan2(from.tx, from.tz), true);
     car.body.setLinvel({ x: from.tx * 20, y: 0, z: from.tz * 20 }, true);
-    police.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0, guess: { x: 0, z: 0 } });
+    police.enlist(car);
     return [30, 100].map((points) => {
       let near = Infinity;
       for (let i = 0; i < 240; i++) {
@@ -311,6 +311,41 @@ test('a patrol car pulls up short of somebody standing in the road', async ({ pa
   }
 });
 
+test('the crew of a patrol car get out and arrest you, on foot and at your car door', async ({ page, play }) => {
+  await bystander(page, play);
+  const got = await page.evaluate(() => {
+    const { game, streets } = window;
+    const { player, police, traffic, vehicleRegistry } = game;
+    traffic.update = () => undefined;
+    return [false, true].map((riding) => {
+      for (const v of vehicleRegistry.all.slice()) vehicleRegistry.remove(v);
+      police.clear();
+      police['addGuard'] = police['addUnit'] = () => undefined;
+      const [from, to] = [streets.onRoad('CRW', 300, 3), streets.onRoad('CRW', 330, 3)];
+      const heading = Math.atan2(from.tx, from.tz);
+      player.teleport(to.x, to.y + 0.3, to.z);
+      if (riding) game.board(vehicleRegistry.spawn('taxi', to.x, to.y + 0.3, to.z, heading, true));
+      const { car } = police.enlist(vehicleRegistry.spawn('patrol', from.x, from.y, from.z, heading, true));
+      let [out, held, most, shouts] = [Infinity, Infinity, 0, ''];
+      for (let t = 0; t < 30 && t < held + 3; t += 1 / 30) {
+        game['heat'](30);
+        game.tick(1 / 30);
+        most = Math.max(most, police.guards.length);
+        if (police.guards.length === 2) out = Math.min(out, t);
+        if (police.shout && !shouts.includes(police.shout.line)) shouts += `${police.shout.line} `;
+        if (police.nearest < 1.9) held = Math.min(held, t);
+      }
+      return { out, held, most, empty: !car.occupied, shouts };
+    });
+  });
+  for (const { out, held, most, empty } of got) {
+    expect(out).toBeLessThan(8);
+    expect(held).toBeLessThan(15);
+    expect({ most, empty }).toEqual({ most: 2, empty: true });
+  }
+  expect(got.map((g) => g.shouts)).toEqual(['out freeze ', 'out engine ']);
+});
+
 test('a patrol car waits beside a railing that somebody stands behind', async ({ page, play }) => {
   await bystander(page, play);
   const seen = await page.evaluate(() => {
@@ -322,7 +357,7 @@ test('a patrol car waits beside a railing that somebody stands behind', async ({
     at();
     game.tick(1 / 30);
     const car = vehicleRegistry.spawn('patrol', road.x, road.y, road.z, Math.atan2(road.tx, road.tz), true);
-    police.units.push({ car, path: [], replan: 0, stuck: 0, sees: false, reverse: 0, guess: { x: 0, z: 0 } });
+    police.enlist(car);
     let [hits, nearest] = [0, Infinity];
     for (let i = 0; i < 300; i++) {
       if (i % 30 === 0) game.crime('murder');

@@ -44,3 +44,36 @@ test('a cow grazes on the hill, carries you, and runs off when it has had enough
   expect(ridden).toMatchObject({ near: true, riding: true, heat: 0, off: true, burnt: false, again: false });
   expect(ridden.ran).toBeGreaterThan(3);
 });
+
+test('a galloping cow runs people down, and a trotting one knocks them over', async ({ page, play }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const got = await page.evaluate(() => {
+    const { game, streets } = window;
+    const { crowd, player, vehicleRegistry } = game;
+    const { x, y, z, tx, tz } = streets.onRoad('CRW', 300, 3);
+    const heading = Math.atan2(tx, tz);
+    return [7, 12].map((speed) => {
+      player.teleport(x, y + 0.3, z, heading);
+      for (let i = 0; i < 300 && !crowd.walks.some((w) => w.dead < 0 && w.down <= 0); i++) game.tick(1 / 30);
+      const cow = vehicleRegistry.spawn('cow', x, y + 0.3, z, heading, true);
+      game.board(cow);
+      for (let i = 0; i < 10; i++) game.tick(1 / 30);
+      const who = crowd.walks.find((w) => w.dead < 0 && w.down <= 0);
+      if (!who) throw new Error('Nobody in the street');
+      const at = cow.position;
+      who.agent.teleport({ x: at.x + tx * 14, y: at.y, z: at.z + tz * 14 });
+      for (let i = 0; i < 90 && who.dead < 0 && who.down <= 0; i++) {
+        cow.body.setLinvel({ x: tx * speed, y: cow.body.linvel().y, z: tz * speed }, true);
+        game.tick(1 / 30);
+      }
+      const met = { dead: who.dead >= 0, down: who.down > 0 };
+      player.leave(() => false);
+      vehicleRegistry.remove(cow);
+      return met;
+    });
+  });
+  expect(got[0]).toEqual({ dead: false, down: true });
+  expect(got[1].dead).toBe(true);
+});

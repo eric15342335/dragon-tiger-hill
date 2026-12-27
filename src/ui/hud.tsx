@@ -6,7 +6,7 @@ import type { Game } from '../game/game';
 import { CAST } from '../game/story';
 import { distance as far, m, money, nameOf, percent } from '../i18n';
 import { clock } from '../logic/daylight';
-import { type Boss, LEADERS } from '../logic/economy';
+import { LEADERS } from '../logic/economy';
 import { heatLevel, signalFor } from '../logic/heat';
 import type { Text } from '../logic/mission-machine';
 import { ARMOUR, MENDS } from '../logic/vitals';
@@ -27,6 +27,8 @@ import {
   world,
 } from '../state/observable-traits';
 import { useStore } from '../state/settings';
+import type { Gunman } from '../systems/combat/gunmen';
+import { type Shout, SHOUTS } from '../systems/combat/police';
 import { useGame } from './context';
 import { isTouch } from './fullscreen';
 import { Key } from './key';
@@ -281,24 +283,25 @@ export function Crosshair() {
   );
 }
 
-/** Keeps a boss's name over his head, above the sights, and out of sight where it would cover anything else on screen. */
-const hang = (game: Game, who: Boss) => (el: HTMLParagraphElement) => {
+type Labelled = Pick<Gunman, 'person' | 'low' | 'sighted' | 'health' | 'most'>;
+/** Keeps words over somebody's head, above the sights, and out of sight where they would cover anything else on screen. */
+const hang = (game: Game, find: () => Labelled | undefined, within?: number) => (el: HTMLParagraphElement) => {
   const line = el.querySelector('span');
   const bar = el.querySelector('i');
-  const find = () => game.gunmen.standing.find((g) => g.boss === who);
   let [half, tall] = [0, 0];
   let taken: DOMRect[] = [];
   // reading the page can lay it out again, so that is done ten times a second rather than every frame
   const measure = game.onDisplay(() => {
     if (!find()) return;
     [half, tall] = [el.offsetWidth / 2, el.offsetHeight];
-    taken = Array.from(document.querySelectorAll('#ui :is(.over, .plate, output, button):not([data-boss])'), (other) =>
-      other.getBoundingClientRect(),
+    taken = Array.from(
+      document.querySelectorAll('#ui :is(.over, .plate, output, button):not([data-boss], [data-shout])'),
+      (other) => other.getBoundingClientRect(),
     );
   }, 10);
   const follow = game.onDisplay(() => {
     const boss = find();
-    const at = boss ? game.nameplate(boss) : null;
+    const at = boss ? game.nameplate(boss, within) : null;
     if (!boss || !at?.clear) {
       el.style.opacity = '0';
       return;
@@ -332,7 +335,7 @@ export function BossTags() {
   return LEADERS.map((who) => (
     <p
       key={who}
-      ref={hang(game, who)}
+      ref={hang(game, () => game.gunmen.standing.find((g) => g.boss === who))}
       aria-hidden="true"
       data-boss={who}
       translate="no"
@@ -342,6 +345,38 @@ export function BossTags() {
       <span className="invisible mx-auto mt-0.5 block h-1.5 w-12 border border-soot bg-soot/70">
         <i className="block h-full origin-left bg-taxi" />
       </span>
+    </p>
+  ));
+}
+
+const WORDS: Record<Shout, () => string> = {
+  out: m.shout_out,
+  freeze: m.shout_freeze,
+  engine: m.shout_engine,
+  gun: m.shout_gun,
+  lost: m.shout_lost,
+  alone: m.shout_alone,
+};
+/** What an officer shouts, over their head. */
+export function Shouts() {
+  const game = useGame();
+  if (useTrait(world, Camera35)?.active) return null;
+  const find = (line: Shout) => () => {
+    const { shout } = game.police;
+    // a shout is heard round a corner too
+    return shout?.line === line
+      ? { person: shout.who.person, low: false, sighted: true, health: 1, most: 1 }
+      : undefined;
+  };
+  return SHOUTS.map((line) => (
+    <p
+      key={line}
+      ref={hang(game, find(line), 35)}
+      aria-hidden="true"
+      data-shout={line}
+      className="over fixed top-0 left-0 text-center text-sm leading-tight font-semibold whitespace-nowrap opacity-0 transition-opacity duration-150"
+    >
+      {WORDS[line]()}
     </p>
   ));
 }
@@ -580,6 +615,7 @@ export function DesktopHud() {
         <Speedometer />
       </div>
       <BossTags />
+      <Shouts />
       <Crosshair />
       <div className="absolute inset-x-0 top-[18%] px-6">
         <Announcement />
