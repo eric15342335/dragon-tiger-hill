@@ -20,6 +20,10 @@ const label = (o: Offer) => {
   return o.kind === 'gun' ? m.counter_gun(what) : m.counter_rounds(what);
 };
 
+const reveal = (row: HTMLElement | null) => {
+  row?.scrollIntoView({ block: 'nearest' });
+};
+
 export function CounterMenu() {
   const game = useGame();
   const counter = useTrait(world, Counter);
@@ -42,6 +46,7 @@ export function CounterMenu() {
           <li key={'gun' in o ? o.gun : o.kind}>
             <button
               type="button"
+              ref={chosen && counter?.at === i ? reveal : null}
               aria-current={chosen && counter?.at === i}
               aria-disabled={!o.ok}
               onClick={() => {

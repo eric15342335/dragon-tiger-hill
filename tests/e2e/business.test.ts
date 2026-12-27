@@ -350,3 +350,19 @@ test('on a short screen the key guide makes way for the use prompt', async ({ pa
   await expect(page.getByText(/Hold to rob/u)).toBeVisible();
   await expect(guide).toBeHidden();
 });
+
+test('the chosen row of the dealer stays in view on a short screen', async ({ page, play }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await ready(play);
+  await play.visit('dealer');
+  await play.press('enter');
+  const last = page.getByRole('listitem').last().getByRole('button');
+  await inOrder([...Array(await page.getByRole('listitem').count()).keys()].slice(1), async () => {
+    await page.keyboard.down('ArrowDown');
+    await play.run(1 / 30);
+    await page.keyboard.up('ArrowDown');
+    await play.run(1 / 30);
+  });
+  await expect(last).toHaveAttribute('aria-current', 'true');
+  await expect(last).toBeInViewport({ ratio: 0.9 });
+});

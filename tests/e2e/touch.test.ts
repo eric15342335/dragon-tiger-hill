@@ -178,3 +178,15 @@ test('a counter takes the keys off the screen, and leaving it brings them back',
   await page.getByRole('button', { name: '走人' }).tap();
   await expect(jump).toBeVisible();
 });
+
+test('a finger held on a counter takes the till', async ({ page, play }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const cash = () => page.evaluate(() => window.game.businesses.cash);
+  const before = await cash();
+  await play.visit('pawn');
+  await page.getByRole('button', { name: /打劫/u }).dispatchEvent('pointerdown');
+  await play.run(3.5);
+  expect(await cash()).toBeGreaterThan(before);
+});

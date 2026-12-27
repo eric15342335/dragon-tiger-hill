@@ -14,7 +14,6 @@ import { busy } from '../logic/jobs';
 import { clearOfMarks, openAt } from '../logic/shops';
 import { Atlas, HeatState, Objective, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
-import { BUSINESSES } from '../systems/economy/businesses';
 import { MAIN, MAIN_PLAN } from '../world/buildings/main-levels';
 import { fronts } from '../world/buildings/shopfronts';
 import { boxes as solid } from '../world/colliders';
@@ -150,7 +149,7 @@ function drawMap(
   const put = (mark: Kind, x: number, z: number, colour?: string) => {
     stamp(g, MARKS[mark], { x, z }, view, { large, ...(colour && { colour }) });
   };
-  for (const b of BUSINESSES) put(b.trade, b.x, b.z);
+  for (const b of game.businesses.places) put(b.trade, b.x, b.z);
   for (const kind of jobStarts(game)) put(kind, JOB_STARTS[kind].x, JOB_STARTS[kind].z);
   // jade tigers still to be found show once they are close
   const { tigers } = useStore.getState().save;
@@ -284,7 +283,7 @@ const wholeMap = (game: Game, zoomed: boolean) => (el: HTMLCanvasElement) => {
       // sizes are in CSS pixels, so names stay readable however small the map is shown
       const { target } = game.director;
       const cafe = TARGETS['cafe'];
-      const fixed = [...BUSINESSES, ...jobStarts(game).map((kind) => JOB_STARTS[kind]), cafe];
+      const fixed = [...game.businesses.places, ...jobStarts(game).map((kind) => JOB_STARTS[kind]), cafe];
       // the markers that move: the gang, the police and the next objective
       const moving = [
         ...game.gunmen.standing.map((s) => s.person.root.position),
