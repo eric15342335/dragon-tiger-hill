@@ -1,9 +1,8 @@
-/** Pavement counters and the tills of the district’s convenience stores. */
+/** Pavement counters and the tills of the convenience stores. */
 import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, type Material, Vector3 } from 'three/webgpu';
 
 import { GeometryBuilder, hex, type Style } from '../../core/geometry/geometry-builder';
 import { canvas } from '../../core/rendering/textures';
-import { stamp } from '../../core/trace';
 import { blank, gunName, m, money, nameOf } from '../../i18n';
 import { type Arms, type Gun, isThrowable } from '../../logic/arms';
 import { expected, type Haul, HOLDUP, type Offer, offers, SHUT, takings, type Trade } from '../../logic/economy';
@@ -20,8 +19,6 @@ export interface Business {
   trade: Trade;
   /** What there is to rob. */
   haul?: Haul;
-  /** A till that refills on its own schedule and pays the same at every signal. */
-  fixed?: { cash: number; cooldown: number };
   name: Text;
   zh: string;
   en: string;
@@ -191,7 +188,6 @@ export class Businesses {
         id: s.osm,
         trade: 'shop',
         haul: 'till',
-        fixed: { cash: 800, cooldown: 5 * 60 },
         name: () => nameOf(s),
         zh: s.zh,
         en: s.name,
@@ -270,8 +266,8 @@ export class Businesses {
     this.meter = threat ? this.meter + dt : 0;
     if (this.meter < HOLDUP) return;
     this.meter = 0;
-    this.shut.set(near.id, near.fixed?.cooldown ?? SHUT);
-    const taken = near.fixed?.cash ?? takings(near.haul, this.customer.level(), Math.random(), Math.random());
+    this.shut.set(near.id, SHUT);
+    const taken = takings(near.haul, this.customer.level(), Math.random(), Math.random());
     earn(taken, 'robbery');
     announce({ type: 'robbed', shop: near.id, haul: near.haul });
     this.customer.robbery(near.haul);
@@ -301,19 +297,15 @@ export class Businesses {
     const { haul } = b;
     if (!haul) return b.trade === 'clinic' ? m.see_doctor : m.deal;
     if (this.shut.has(b.id)) return null;
-    if (this.meter <= 0) {
-      const { fixed } = b;
-      if (fixed) return () => m.rob_fixed({ sum: money(fixed.cash) });
-      return () => m.rob({ sum: money(expected(haul, this.customer.level())) });
-    }
+    if (this.meter <= 0) return () => m.rob({ sum: money(expected(haul, this.customer.level())) });
     const left = Math.ceil(HOLDUP - this.meter);
     return () => m.robbing({ seconds: left });
   }
   /** What to say at a robbed shop, where the key is free for something else. */
   notice(): Text {
     const b = this.near();
-    const left = b && this.shut.get(b.id);
-    if (!left) return blank;
-    return b.fixed ? () => m.till_empty({ time: stamp(Math.ceil(left)) }) : m.shop_shut;
+    if (!b || !this.shut.has(b.id)) return blank;
+    // a real shop has no shutter to bring down
+    return BUSINESSES.includes(b) ? m.shop_shut : m.till_empty;
   }
 }

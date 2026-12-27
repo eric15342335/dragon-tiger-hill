@@ -1,4 +1,5 @@
 /** Smoke grenades: sold at the dealer, thrown by hand, a screen for a while, and harmless. */
+import { SMOKE } from '../../src/logic/smoke';
 import { expect, type Play, test } from './play';
 
 /** Starts in English with money in the pocket, past the opening scenes. */
@@ -28,7 +29,7 @@ const tapSmoke = async (play: Play) => {
   await play.page.keyboard.up('KeyN');
 };
 
-test('the gamepad keeps sprint, smoke, grenade and flashbang controls separate', async ({ page, play }) => {
+test('the gamepad keeps sprint, the map and the three throws separate', async ({ page, play }) => {
   await page.addInitScript(() => {
     const pad = {
       id: 'pad',
@@ -50,19 +51,17 @@ test('the gamepad keeps sprint, smoke, grenade and flashbang controls separate',
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       const { held, pressed } = window.game.input.read(false);
       Object.assign(pad.buttons[index], { pressed: false, value: 0 });
-      return { sprint: held.sprint, smoke: pressed.smoke, grenade: pressed.grenade, flashbang: pressed.flashbang };
+      const { chart, smoke, grenade, flashbang } = pressed;
+      return Object.entries({ sprint: held.sprint, chart, smoke, grenade, flashbang }).flatMap(([name, on]) =>
+        on ? name : [],
+      );
     };
-    const plain = [await press(5), await press(10), await press(15)];
+    const plain = [await press(5), await press(10), await press(14), await press(15)];
     await press(6);
     Object.assign(pad.buttons[6], { pressed: true, value: 1 });
-    return [...plain, await press(15)];
+    return [...plain, await press(14), await press(15)];
   });
-  expect(buttons).toEqual([
-    { sprint: true, smoke: false, grenade: false, flashbang: false },
-    { sprint: false, smoke: true, grenade: false, flashbang: false },
-    { sprint: false, smoke: false, grenade: true, flashbang: false },
-    { sprint: false, smoke: false, grenade: false, flashbang: true },
-  ]);
+  expect(buttons).toEqual([['sprint'], ['sprint'], ['chart'], ['grenade'], ['smoke'], ['flashbang']]);
 });
 
 test('the dealer sells one smoke grenade for $300, and the pick-up names it', async ({ page, play }) => {
@@ -150,8 +149,8 @@ test('smoke is thrown by hand: one is spent at release, and it bursts into a dra
   expect(got.cloud).not.toBeNull();
   expect(got.cloud?.radius).toBe(5);
   expect(got.cloud?.height).toBe(4.6);
-  expect(got.cloud?.left).toBeGreaterThan(39.9);
-  expect(got.cloud?.left).toBeLessThanOrEqual(40);
+  expect(got.cloud?.left).toBeGreaterThan(SMOKE.seconds - 0.1);
+  expect(got.cloud?.left).toBeLessThanOrEqual(SMOKE.seconds);
   expect(got.bombs).toBe(0);
   expect(got.patches).toBe(0);
   expect(got.drawn.visible).toBe(true);
@@ -199,12 +198,12 @@ test('a grenade opens a five-second gap in smoke when it explodes and leaves the
   expect(result.back.left).toBeCloseTo(result.left - 2);
 });
 
-test('a cloud stands for forty seconds, still drawn with a moment left and gone after forty-one', async ({ play }) => {
+test('a cloud is still drawn with a moment left and gone soon after', async ({ play }) => {
   await ready(play);
   await forecourt(play);
   await play.page.evaluate(() => window.game.combat.give('smoke', 1));
   await tapSmoke(play);
-  const got = await play.page.evaluate(() => {
+  const got = await play.page.evaluate((life) => {
     const { game } = window;
     const { combat } = game;
     const smoke = combat.fire.smoke;
@@ -213,25 +212,25 @@ test('a cloud stands for forty seconds, still drawn with a moment left and gone 
       for (let i = 0; i < Math.round(seconds * 30); i++) game.tick(1 / 30);
     };
     const first = { clouds: smoke.clouds.length, left: smoke.clouds[0]?.left ?? 0 };
-    step(39);
-    const after39 = {
+    step(life - 1);
+    const late = {
       clouds: smoke.clouds.length,
       left: smoke.clouds[0]?.left ?? 0,
       visible: smoke.mesh.visible,
       drawn: smoke.mesh.count,
     };
     step(2);
-    const after41 = { clouds: smoke.clouds.length, visible: smoke.mesh.visible, drawn: smoke.mesh.count };
-    return { first, after39, after41 };
-  });
+    const after = { clouds: smoke.clouds.length, visible: smoke.mesh.visible, drawn: smoke.mesh.count };
+    return { first, late, after };
+  }, SMOKE.seconds);
   expect(got.first.clouds).toBe(1);
-  expect(got.first.left).toBeGreaterThan(39.9);
-  expect(got.after39.clouds).toBe(1);
-  expect(got.after39.left).toBeGreaterThan(0);
-  expect(got.after39.left).toBeLessThan(1.1);
-  expect(got.after39.visible).toBe(true);
-  expect(got.after39.drawn).toBeGreaterThan(0);
-  expect(got.after41).toEqual({ clouds: 0, visible: false, drawn: 0 });
+  expect(got.first.left).toBeGreaterThan(SMOKE.seconds - 0.1);
+  expect(got.late.clouds).toBe(1);
+  expect(got.late.left).toBeGreaterThan(0);
+  expect(got.late.left).toBeLessThan(1.1);
+  expect(got.late.visible).toBe(true);
+  expect(got.late.drawn).toBeGreaterThan(0);
+  expect(got.after).toEqual({ clouds: 0, visible: false, drawn: 0 });
 });
 
 test('a gunman sees and shoots across open ground, loses you in smoke, and finds you again when it clears', async ({
@@ -342,7 +341,7 @@ test('a gunman sees and shoots across open ground, loses you in smoke, and finds
   expect(got.through.clear).toBeGreaterThan(0);
   expect(got.through.seen).toBe(0);
   expect(got.blocked).toMatchObject({ firing: 0, sighted: 0 });
-  expect(got.throughLife.frames).toBeGreaterThan(30 * 30);
+  expect(got.throughLife.frames).toBeGreaterThan(30 * (SMOKE.seconds - 5));
   expect(got.throughLife.firing).toBe(0);
   expect(got.throughLife.sighted).toBe(0);
   expect(got.clouds).toBe(0);
@@ -376,7 +375,7 @@ test('foot officers and patrol cars cannot see you through live smoke, and see y
     officer.agent.teleport(spot);
     // nobody new turns up or chases meanwhile: the direct checks below are what is being measured
     game['heat'](0);
-    const force = { foot: 1, cars: 0, armed: false, skill: 0, grabs: true, search: 12, tips: Infinity };
+    const force = { foot: 1, cars: 0, armed: false, skill: 0, grabs: true, search: 12, tips: Infinity, rest: 0 };
     const foot = () => {
       officer.agent.teleport(spot);
       return police['stepGuard'](officer, 1 / 30, player, force, []);

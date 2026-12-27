@@ -92,8 +92,8 @@ test('a flashbang interrupts pursuit, gunfire and pedestrian movement for five s
     const [guard] = police.guards;
     const [walker, far] = crowd.walks.filter((w) => w.dead < 0);
     const car = vehicleRegistry.spawn('patrol', at.x + 8, at.y + 0.3, at.z, 0, true);
-    police.units.push({ car, path: [], replan: 0, stuck: 0, sees: true, reverse: 0, guess: { x: 0, z: 0 } });
-    const [unit] = police.units;
+    const unit = police.enlist(car);
+    unit.sees = true;
     for (const [who, p] of [
       [guard, spot(-1)],
       [walker, spot(3)],
@@ -109,7 +109,7 @@ test('a flashbang interrupts pursuit, gunfire and pedestrian movement for five s
     guard.sees = gunman.sighted = true;
     guard.seen = gunman.seen = 3;
     guard.wait = gunman.wait = 0;
-    const force = { foot: 1, cars: 1, armed: true, skill: 1, grabs: true, search: 12, tips: Infinity };
+    const force = { foot: 1, cars: 1, armed: true, skill: 1, grabs: true, search: 12, tips: Infinity, rest: 0 };
     const inputs = new Map();
     const frame = () => {
       const dt = 1 / 30;

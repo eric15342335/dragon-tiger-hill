@@ -51,7 +51,7 @@ const keys = {
 } as const;
 const pad = {
   jump: ['south'],
-  sprint: ['rightBumper'],
+  sprint: ['leftStick', 'rightBumper'],
   enter: ['north'],
   kick: ['west'],
   photo: ['leftBumper'],
@@ -64,7 +64,7 @@ const pad = {
   swap: ['dpadUp'],
   guide: ['dpadDown'],
   grenade: ['dpadRight'],
-  smoke: ['leftStick'],
+  smoke: ['dpadLeft'],
   flashbang: ['dpadRight'],
   // every button has a job already: this one only changes weapon on foot, which the d-pad does as well
   bribe: ['rightStick'],
@@ -273,9 +273,10 @@ export class InputAdapter {
     const { fire, aim, clicked, wheel } = this.mouse;
     this.mouse.clicked = this.mouse.wheel = false;
     const padded = (n: Button, how: 'held' | 'pressed') => {
-      // Holding LT changes D-pad right from a grenade to a flashbang.
-      if (n === 'grenade' || n === 'flashbang')
-        return !riding && b.actions.aim.held === (n === 'flashbang') && b.actions[n][how];
+      // on foot, holding LT turns the grenade's button into the flashbang's, and the map's into the smoke grenade's
+      const aiming = !riding && b.actions.aim.held;
+      if (n === 'flashbang' || n === 'smoke') return aiming && b.actions[n][how];
+      if (n === 'grenade' || n === 'chart') return !aiming && b.actions[n][how];
       return n === 'fire' ? shoot[how] : n === 'aim' && riding ? false : b.actions[n][how];
     };
     const intent: Intent = {

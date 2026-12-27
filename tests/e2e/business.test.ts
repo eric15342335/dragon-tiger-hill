@@ -312,56 +312,33 @@ test('holding the use key at a counter takes the till, once', async ({ page, pla
   expect((await play.run(0)).mode).toBe('vehicle');
 });
 
-test('7-Eleven and Circle K tills pay $800 and refill independently after five minutes', async ({ page, play }) => {
+test('each 7-Eleven and Circle K has a till of its own, and one that has been robbed stays empty', async ({
+  page,
+  play,
+}) => {
   await ready(play);
   const branches = await page.evaluate(() =>
-    window.game.businesses.places.filter((b) => b.en === '7-Eleven' || b.en === 'Circle K'),
+    window.game.businesses.places.filter((b) => b.en === '7-Eleven' || b.en === 'Circle K').map((b) => b.id),
   );
-  const sevens = branches.filter((b) => b.en === '7-Eleven');
-  const circles = branches.filter((b) => b.en === 'Circle K');
-  expect(sevens.length).toBeGreaterThanOrEqual(2);
-  expect(circles.length).toBeGreaterThanOrEqual(2);
-  await inOrder(branches, async ({ id }) => {
+  expect(branches.length).toBeGreaterThanOrEqual(4);
+  await inOrder(branches, async (id) => {
     expect(await play.visit(id), id).toBe(true);
-    await expect(page.getByText('Hold to rob for $800')).toBeVisible();
+    await expect(page.getByText(/Hold to rob/u)).toBeVisible();
   });
-
   const hold = async () => {
     await page.keyboard.down('KeyE');
     await play.run(3.2);
     await page.keyboard.up('KeyE');
+    return (await purse(page)).cash;
   };
-  await play.visit(sevens[0].id);
-  await hold();
-  expect(await purse(page)).toMatchObject({ cash: 1800, heat: 30 });
-  await expect(page.getByText('Till empty · 5:00')).toBeVisible();
-  await hold();
-  expect((await purse(page)).cash).toBe(1800);
-
-  await play.visit(sevens[1].id);
-  await expect(page.getByText('Hold to rob for $800')).toBeVisible();
-  await hold();
-  expect((await purse(page)).cash).toBe(2600);
-  await play.visit(circles[0].id);
-  await hold();
-  expect((await purse(page)).cash).toBe(3400);
-
-  // Advance only the shop clocks, so the police cannot interrupt the wait.
-  const left = await page.evaluate(
-    ([first, second, third]) => {
-      const { businesses, input } = window.game;
-      const time = (id: string) => businesses.shut.get(id) ?? 0;
-      const timers = [time(first), time(second), time(third)];
-      businesses.update(time(first), input.read(false));
-      return { timers, open: [first, second, third].map((id) => !businesses.shut.has(id)) };
-    },
-    [sevens[0].id, sevens[1].id, circles[0].id],
-  );
-  expect(left.timers[2]).toBeCloseTo(300, 0);
-  expect(left.timers[1]).toBeLessThan(left.timers[2]);
-  expect(left.open).toEqual([true, false, false]);
-  await play.visit(sevens[0].id);
-  await expect(page.getByText('Hold to rob for $800')).toBeVisible();
+  const before = (await purse(page)).cash;
+  await play.visit(branches[0]);
+  const once = await hold();
+  expect(once).toBeGreaterThan(before);
+  await expect(page.getByText(/Till empty/u)).toBeVisible();
+  expect(await hold()).toBe(once);
+  await play.visit(branches[1]);
+  expect(await hold()).toBeGreaterThan(once);
 });
 
 test('on a short screen the key guide makes way for the use prompt', async ({ page, play }) => {
