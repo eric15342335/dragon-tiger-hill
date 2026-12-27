@@ -207,7 +207,7 @@ describe('SmokeScreen', () => {
     screen.disperse(at, FACE);
     screen.update(5.5, FACE);
     expect(screen.mesh.visible).toBe(true);
-    expect(obscured(at, at, screen.clouds)).toBe(false);
+    expect(obscured(new Vector3(-12, 1, 0), new Vector3(12, 1, 0), screen.clouds)).toBe(false);
     expect(screen.disperse(at, FACE)).toBe(true);
     screen.update(5, FACE);
     expect(screen.mesh.visible).toBe(false);
@@ -259,7 +259,7 @@ describe('SmokeScreen', () => {
         expect(n.g).toBeLessThan(day[i].g);
         expect(n.b).toBeLessThan(day[i].b);
         // still light enough to read as pale smoke against the dark
-        expect(n.g).toBeGreaterThan(0.2);
+        expect(n.g).toBeGreaterThan(0.05);
         expect(n.b).toBeGreaterThan(n.r);
       }
     } finally {

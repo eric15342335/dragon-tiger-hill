@@ -469,3 +469,25 @@ test('smoke only hides: the canister bursts without a bang, a fire or a scratch'
   expect(got).toMatchObject({ booms: 0, bursts: 1, healthLost: 0, clouds: 1, bombs: 0, patches: 0, blastVisible: 0 });
   expect(got.heat).toBe(0);
 });
+
+test('the signal waits while you stand in smoke, and falls once you have slipped away', async ({ page, play }) => {
+  await ready(play);
+  const heat = await page.evaluate(() => {
+    const { game } = window;
+    const { player, combat, police } = game;
+    // nobody ever sees you, so that only the smoke counts
+    police['sight'] = () => false;
+    police['spots'] = () => false;
+    game['heat'](60);
+    const wait = () => {
+      for (let i = 0; i < 18 * 30; i++) game.tick(1 / 30);
+      return game.stats().heat;
+    };
+    combat.fire.smoke.add(player.position);
+    const inside = wait();
+    combat.fire.clear();
+    return { inside, outside: wait() };
+  });
+  expect(heat.inside).toBe(60);
+  expect(heat.outside).toBeLessThan(60);
+});

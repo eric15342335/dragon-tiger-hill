@@ -189,9 +189,9 @@ export class SmokeScreen {
     const night = U.night.value;
     const shade = 1 - 0.1 * U.storm.value;
     // Unlit smoke keeps its own colour: sunlit white in the day, a cooler moonlit grey at night, both readable.
-    const red = (0.8 - 0.49 * night) * shade;
-    const green = (0.815 - 0.48 * night) * shade;
-    const blue = (0.84 - 0.45 * night) * shade;
+    const red = (0.8 - 0.69 * night) * shade;
+    const green = (0.815 - 0.695 * night) * shade;
+    const blue = (0.84 - 0.69 * night) * shade;
 
     let drawn = 0;
     for (const cloud of this.clouds) {
@@ -225,12 +225,14 @@ export class SmokeScreen {
 
         const angle = p.a + turn + p.spin * age;
         const reach = Math.max(0, p.r + p.orbit * Math.sin(age * p.orbitRate + p.phase)) * radiusK * radius;
+        const size = radius * p.size * sizeK * (1 + 0.075 * Math.sin(rhythm + p.phase));
         this.at.set(
           cx + Math.cos(angle) * reach,
-          cy + height * (LOW + SPAN * q) * heightK + 0.08 * Math.sin(age * p.orbitRate + p.phase),
+          // high enough for its soft edge to meet the ground, which would cut straight through a lower one
+          cy + Math.max(size * 0.4, height * (LOW + SPAN * q) * heightK) + 0.08 * Math.sin(age * p.orbitRate + p.phase),
           cz + Math.sin(angle) * reach,
         );
-        this.size.setScalar(radius * p.size * sizeK * (1 + 0.075 * Math.sin(rhythm + p.phase)));
+        this.size.setScalar(size);
         this.mesh.setMatrixAt(drawn, this.m.compose(this.at, facing, this.size));
         // Light from above: higher rolls are paler, and each puff carries a little warm or cool variation.
         const tone = 0.78 + 0.28 * q + 0.11 * p.warm + warm;
