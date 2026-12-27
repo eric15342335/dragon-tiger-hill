@@ -56,7 +56,7 @@ test('the Tec-9 takes pistol rounds and shoots once per press', async ({ page, p
   await page.keyboard.down('KeyR');
   await play.run(0.1);
   await page.keyboard.up('KeyR');
-  expect((await play.run(2.3)).loaded).toBe(16);
+  expect((await play.run(1.8)).loaded).toBe(16);
   expect((await play.run(0.2)).loaded).toBe(18);
   const arms = await page.evaluate(() => window.game.combat.arms);
   expect(arms.loaded).toEqual({ tec9: 18 });
