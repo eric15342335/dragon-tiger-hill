@@ -118,7 +118,7 @@ jobs:
       - run: docker build .
 
   browser:
-    name: Browser tests ${{ matrix.part }} of 26
+    name: Browser tests
     needs: [unchanged, build]
     if: needs.unchanged.outputs.hit != 'true'
     runs-on: ubuntu-latest
@@ -164,7 +164,7 @@ jobs:
         with: { name: 'browser-report-${{ matrix.part }}', path: reports/e2e-html, if-no-files-found: ignore }
 
   world:
-    name: World ${{ matrix.part }}
+    name: World
     needs: [unchanged, build]
     if: needs.unchanged.outputs.hit != 'true'
     runs-on: ubuntu-latest
