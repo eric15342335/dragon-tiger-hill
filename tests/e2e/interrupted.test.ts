@@ -62,14 +62,14 @@ test('nothing is boarded on the frame that you go down', async ({ page, play }) 
 });
 
 /** Changes the graphics setting from the pause screen, which loads the page again, and carries on. */
-const reload = async (play: Play) => {
+const reload = async (play: Play, tier = '低') => {
   const { page } = play;
   await page.evaluate(() => {
     window.flow.send({ type: 'PAUSE' });
   });
   await page.getByRole('tab', { name: '設定' }).click();
   const again = page.waitForEvent('load');
-  await page.getByRole('radio', { name: '低' }).click();
+  await page.getByRole('radio', { name: tier }).click();
   await again;
   await page.waitForFunction(() => 'game' in window, null, { timeout: 120_000 });
   await page.getByRole('button', { name: '繼續' }).click();
@@ -126,14 +126,14 @@ test('changing graphics keeps the time since the last wound', async ({ page, pla
   expect((await play.run(2)).health).toBeGreaterThan(40);
 });
 
-test('changing graphics keeps what is left of a pill, and being knocked out ends it', async ({ page, play }) => {
+test('stacked pills survive a graphics change and end on knockout', async ({ page, play }) => {
   await ready(play);
   await page.evaluate(() => {
-    window.game.trip = 10;
+    window.game.trip = 40;
   });
   await play.run(5);
   await reload(play);
-  expect((await play.run(4)).health).toBe(100);
+  expect((await play.run(34)).health).toBe(100);
   expect((await play.run(1.5)).health).toBe(80);
   await page.evaluate(() => {
     const { game } = window;
@@ -477,6 +477,58 @@ test('a reload keeps the umbrella in your hand, and a new start keeps it in reac
     window.game.combat.draw('umbrella');
   });
   expect((await play.run(0.1)).gun).toBe('umbrella');
+});
+
+test('a reload keeps the smoke grenades in your pockets, and you can still throw one', async ({ page, play }) => {
+  await ready(play);
+  const pocket = () =>
+    page.evaluate(() => {
+      const { arms } = window.game.combat;
+      return {
+        smoke: (arms.loaded.smoke ?? 0) + (arms.spare.smoke ?? 0),
+        pistol: (arms.loaded.pistol ?? 0) + (arms.spare.pistol ?? 0),
+        held: arms.held,
+      };
+    });
+  await page.evaluate(() => {
+    const { combat, player } = window.game;
+    // the open forecourt: level ground with a clear line ahead for the throw
+    player.teleport(1.5, 55.3, -61, 0);
+    combat.give('pistol', 12);
+    combat.give('smoke', 2);
+  });
+  expect(await pocket()).toEqual({ smoke: 2, pistol: 12, held: 'pistol' });
+  await reload(play);
+  expect((await play.run(0.3)).phase).toBe('playing');
+  expect(await pocket()).toEqual({ smoke: 2, pistol: 12, held: 'pistol' });
+  // smoke can also be drawn straight into the hand, which the snapshot has to carry as well
+  await page.evaluate(() => window.game.combat.draw('smoke'));
+  await reload(play, '中');
+  expect((await play.run(0.3)).phase).toBe('playing');
+  expect(await pocket()).toEqual({ smoke: 2, pistol: 12, held: 'smoke' });
+  // one frame with the smoke button pressed, then time for the canister to leave the hand
+  await page.evaluate(() => {
+    const { game } = window;
+    const read = game.input.read.bind(game.input);
+    let first = true;
+    game.input.read = (riding, seconds) => {
+      const intent = read(riding, seconds);
+      intent.pressed.smoke = first;
+      first = false;
+      return intent;
+    };
+    game.tick(1 / 30);
+    game.input.read = read;
+  });
+  await play.run(0.6);
+  const thrown = await page.evaluate(() => {
+    const { arms, fire } = window.game.combat;
+    return {
+      smoke: (arms.loaded.smoke ?? 0) + (arms.spare.smoke ?? 0),
+      inAir: fire.bombs.filter((b) => b.kind === 'smoke').length,
+    };
+  });
+  expect(thrown).toEqual({ smoke: 1, inAir: 1 });
 });
 
 test('starting over from the title asks first, and keeps the records', async ({ page, play }) => {

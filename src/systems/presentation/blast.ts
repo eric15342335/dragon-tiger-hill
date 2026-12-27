@@ -102,14 +102,17 @@ export class Blast {
   }
 
   /** `floor` is the height of the ground under the blast. */
-  burst(at: Vector3, floor: number) {
+  burst(at: Vector3, floor: number, dispersed: boolean) {
     this.fire.take(at, 0, 0.18, 4).floor = 1;
     for (let i = 0; i < 24; i++) {
       const b = this.fire.take(at.clone().add(spread(2.5, 1.5)), -Math.random() * 0.15, 0.7 + Math.random() * 0.7, 4.4);
       b.v.copy(spread(11, 5, 11)).y += 2 + Math.random() * 4;
       b.floor = 0;
     }
-    for (let i = 0; i < 28; i++) this.plume(at.clone().add(spread(2.4, 1, 2.4)), -0.2 - Math.random() * 1.6, 2.6);
+    // Don't fill the gap a grenade just opened with a second wall of smoke.
+    if (!dispersed) {
+      for (let i = 0; i < 28; i++) this.plume(at.clone().add(spread(2.4, 1, 2.4)), -0.2 - Math.random() * 1.6, 2.6);
+    }
     for (let i = 0; i < 20; i++) {
       const b = this.scraps.take(at, 0, 3 + Math.random() * 3, 0.16 + Math.random() * 0.2);
       b.v.copy(spread(16, 0, 16)).y = 4 + Math.random() * 8;

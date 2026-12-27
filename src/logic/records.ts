@@ -4,7 +4,19 @@ import type { Boss, Haul } from './economy';
 import type { Signal } from './heat';
 
 /** What can be driven, in the order in which it is listed. */
-export const RIDES = ['scooter', 'taxi', 'sedan', 'coupe', 'patrol', 'van', 'minibus', 'bus', 'tram', 'cow'] as const;
+export const RIDES = [
+  'scooter',
+  'taxi',
+  'sedan',
+  'coupe',
+  'patrol',
+  'ambulance',
+  'van',
+  'minibus',
+  'bus',
+  'tram',
+  'cow',
+] as const;
 type Ride = (typeof RIDES)[number];
 export type Travel = 'foot' | 'umbrella' | Ride;
 /** Whoever can be killed. `crew` is anybody who works for one of the bosses. */

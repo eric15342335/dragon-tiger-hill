@@ -1,10 +1,12 @@
 /** Chooses what covers the game. Phases come from the statechart and live values from koota. */
 import { useSelector } from '@xstate/react';
+import { useTrait } from 'koota/react';
 import { type ComponentType, Suspense, use } from 'react';
 import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 
 import type { Game } from '../game/game';
 import { flow, type Phase } from '../state/flow-machine';
+import { Atlas, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
 import { Backdrop } from './backdrop';
 import { GameContext, useGame } from './context';
@@ -35,15 +37,29 @@ function Veil() {
   return <div ref={cover(useGame())} aria-hidden="true" className="absolute inset-0 bg-black opacity-0" />;
 }
 
+const whiteout = (game: Game) => (el: HTMLDivElement) =>
+  game.onDisplay(() => {
+    el.style.opacity = String(game.combat.fire.flash.opacity);
+  });
+
 function Playing({ starting }: { readonly starting: Promise<Game> }) {
   const game = use(starting);
   const locale = useStore((s) => s.settings.locale);
   const phase = useSelector(flow, (s) => s.value);
+  // Tapping the map freezes the game clock, including a flash already on screen.
+  const mapPaused = useTrait(world, Atlas)?.waits;
   const Screen = SCREENS[phase];
   return (
     <GameContext value={game}>
       <Veil />
       <Screen key={locale} />
+      {phase === 'playing' && !mapPaused && (
+        <div
+          ref={whiteout(game)}
+          aria-hidden="true"
+          className="flashbang pointer-events-none absolute inset-0 z-50 bg-white opacity-0"
+        />
+      )}
       {/* a counter's menu waits behind the pause page, which switching to another app opens */}
       {phase === 'playing' && <CounterMenu key={`counter-${locale}`} />}
     </GameContext>

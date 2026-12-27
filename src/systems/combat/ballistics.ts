@@ -8,7 +8,9 @@ import type { VehicleRegistry } from '../../actors/vehicles/vehicle-registry';
 import { castWorld } from '../../core/physics';
 import type { Rng } from '../../core/rng';
 import { type Gun, GUNS, stray, strike, threat } from '../../logic/arms';
+import type { FlashTarget } from '../../logic/flashbang';
 import { prefer } from '../../logic/sides';
+import { obscured, type SmokeCloud } from '../../logic/smoke';
 
 /** Whoever is being shot at. */
 export interface Mark {
@@ -27,7 +29,7 @@ export interface Shot {
   mark: Mark;
 }
 /** Somebody armed, apart from the player. */
-export interface Fighter {
+export interface Fighter extends FlashTarget {
   /** What the other side shoots at. */
   mark: Mark;
   /** Whom they are fighting, or null while that is the player or nobody. */
@@ -48,6 +50,8 @@ const PARTS = [1.6, 1.1, 0.45];
 export class Ballistics {
   /** The share of their skill that everyone shoots with. */
   nerve = () => 1;
+  /** The smoke clouds standing between people, as the explosives keep them. */
+  smoke: readonly SmokeCloud[] = [];
   constructor(
     private readonly world: World,
     private readonly vehicleRegistry: VehicleRegistry,
@@ -82,9 +86,18 @@ export class Ballistics {
     const d = dir.length();
     return d < 0.1 || castWorld(this.world, from, dir.divideScalar(d), d) === null;
   }
+  /** Whether smoke hides the line from one point to another. Walls are not asked here. */
+  smoked(from: Vector3, to: Vector3) {
+    return obscured(from, to, this.smoke);
+  }
   /** The parts of someone that can be hit from a point. */
   showing(from: Vector3, { position, vehicle }: Mark): Vector3[] {
     return PARTS.map((h) => position.clone().setY(position.y + h)).filter((p) => this.clear(from, p, 0.25, vehicle));
+  }
+  /** The parts of someone that can be seen from a point: clear of walls and vehicles, and not lost in smoke. */
+  seen(from: Vector3, mark: Mark): Vector3[] {
+    const clear = this.showing(from, mark);
+    return this.smoke.length ? clear.filter((p) => !this.smoked(from, p)) : clear;
   }
   /** Looks round for whom to fight. `you` is the player, while in view and wanted. @returns null when that is the player, or nobody */
   seek(f: Fighter, eye: Vector3, foes: readonly Mark[], you: Mark | null, dt: number): Mark | null {
@@ -97,7 +110,7 @@ export class Ballistics {
     f.look = LOOK;
     const seen = [...foes, ...(you ? [you] : [])]
       .map((who) => ({ who, distance: eye.distanceTo(who.position) }))
-      .filter(({ who, distance }) => who === you || (distance < NOTICE && this.showing(eye, who).length > 0));
+      .filter(({ who, distance }) => who === you || (distance < NOTICE && this.seen(eye, who).length > 0));
     const next = prefer(seen, f.foe ?? you);
     const foe = next === you ? null : next;
     // new to their sights
@@ -118,7 +131,8 @@ export class Ballistics {
     const from = by.muzzle(new Vector3());
     // a barrel poked through a wall is not a way through it
     if (!this.clear(by.root.position.clone().setY(from.y), from, 0, null)) return null;
-    const parts = this.showing(from, mark);
+    // smoke hides them, so no shot is taken at somebody it covers
+    const parts = this.seen(from, mark);
     if (!parts.length) return null;
     const { gun, seconds } = how;
     const skill = how.skill * this.nerve();

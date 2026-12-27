@@ -27,6 +27,8 @@ for (const [locale, deviceScaleFactor] of [
       await page.evaluate(() => {
         const { combat } = window.game;
         combat.give('grenade', 4);
+        combat.give('smoke', 1);
+        combat.give('flashbang', 1);
         combat.give('sniper', 10);
         combat.draw('sniper');
         window.game['heat'](100);

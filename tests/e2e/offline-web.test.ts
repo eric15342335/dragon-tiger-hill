@@ -275,6 +275,7 @@ test('a reset holds when the game is also open in another tab', async ({ context
   await host.open('/dragon-tiger-hill/');
   await prepare(context);
   await visit(page);
+  await saved(page);
   const other = await context.newPage();
   await visit(other);
   // wanted in the other tab, which saves that as it closes
@@ -298,6 +299,7 @@ test('of two open games, the older one does not write over what the other has sa
   await host.open('/dragon-tiger-hill/');
   await prepare(context);
   await visit(page);
+  await saved(page);
   await page.evaluate(() => {
     window.game.begin();
     window.game.businesses['customer'].give('pistol', 12);

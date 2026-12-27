@@ -6,7 +6,7 @@ import { expect, test } from './play';
 
 const AXES = [0, 1, 2].flatMap((axis) => [1, -1].map((way) => new Vector3().setComponent(axis, way)));
 
-for (const kind of ['taxi', 'sedan', 'coupe', 'patrol', 'van', 'minibus', 'bus'] as const)
+for (const kind of ['taxi', 'sedan', 'coupe', 'patrol', 'van', 'ambulance', 'minibus', 'bus'] as const)
   test(`nothing of the player sticks out of the ${kind}`, async ({ play }) => {
     await play.open();
     await play.start();

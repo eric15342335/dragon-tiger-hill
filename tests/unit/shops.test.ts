@@ -186,9 +186,18 @@ it('installs the right signs on the built streets and retains the two fictional 
   }
   expect(signs.size).toBeGreaterThan(120);
   expect(signs.has(0) && signs.has(1)).toBe(true);
+  // Each profile covers a whole side of the road, often shared by dozens of shopfronts.
+  const banks = new Map<string, ReturnType<typeof roadsideBanks>>();
   const walled = built.filter(({ x, z }) => {
     const [{ road, i, side, d }] = roadsNear(x, z, 22);
-    return d > verge(road) + 0.3 && roadsideBanks(road, side)[i]?.kind === 'wall';
+    if (d <= verge(road) + 0.3) return false;
+    const key = road.id + ':' + side;
+    let profile = banks.get(key);
+    if (!profile) {
+      profile = roadsideBanks(road, side);
+      banks.set(key, profile);
+    }
+    return profile[i]?.kind === 'wall';
   });
   expect(walled.map((f) => f.name)).toEqual([]);
   for (const row of order.values()) {

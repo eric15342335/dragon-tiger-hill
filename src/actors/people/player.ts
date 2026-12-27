@@ -142,7 +142,8 @@ export class Player {
     v.occupied = this.passenger;
     this.vehicle = null;
     this.body.setEnabled(true);
-    const side = v.model.half[0] + 0.75;
+    // A tram is wider than a car and stands on a crowned track, so give a passenger enough room to settle beside it.
+    const side = v.model.half[0] + (v.kind === 'tram' ? 0.5 : 0) + 0.75;
     const spot = [1, -1].map(
       (s) =>
         new Vector3(v.position.x + v.forward.z * side * s, v.position.y + 0.3, v.position.z - v.forward.x * side * s),

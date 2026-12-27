@@ -3,9 +3,11 @@ import type { PerspectiveCamera, Vector3 } from 'three/webgpu';
 
 import { noticed } from '../../core/rendering/detail';
 import { rng } from '../../core/rng';
+import type { FlashTarget } from '../../logic/flashbang';
 import { heard, pullOver } from '../../logic/horn';
 import { clamp, damp, lerp, wrapPi } from '../../logic/math';
 import { turns } from '../../logic/network';
+import type { SmokeCloud } from '../../logic/smoke';
 import { tramSpeed } from '../../logic/tram';
 import { groundY, road, STEP } from '../../world/layout';
 import { cornering, laneOf, LINES, LOCK, met, overlap, paceAt, paceOn, pointOn, type Way, wayOver } from './crossings';
@@ -25,7 +27,7 @@ import type { Controls, Vehicle } from './vehicle';
 import type { Kind } from './vehicle-model-factory';
 import { CAR_REACH, type VehicleRegistry, TRAM_REACH } from './vehicle-registry';
 
-export interface Driver {
+export interface Driver extends FlashTarget {
   car: Vehicle;
   edge: string;
   s: number;
@@ -38,6 +40,8 @@ export interface Driver {
   want: number;
   tram: boolean;
   bell: number;
+  /** Seconds to stay outside Star Seafood once the ambulance gets there. */
+  call?: number;
   /** Seconds spent standing behind a vehicle, or at the end of the line. */
   waited?: number;
   /** The way round a vehicle that will not move: which lane, past which sample, and what is being passed. */
@@ -100,6 +104,15 @@ const STEEP = 0.1;
 const TRAM_BRAKE = 2;
 /** Seconds a tram rests at the end of the line in plain view. */
 const TRAM_REST = 20;
+// The restaurant faces the bend on Des Voeux Road West, just short of Western Street.
+const STAR = 342;
+const kerb = onRoad('DVR', STAR, -road('DVR').hw);
+/** The pavement and near lane in front of the window, at street level below the flyover. */
+export function outsideStarSeafood(cloud: SmokeCloud) {
+  const [x, z] = [cloud.x - kerb.x, cloud.z - kerb.z];
+  const across = z * kerb.tx - x * kerb.tz;
+  return Math.abs(cloud.y - kerb.y) < 1.5 && Math.abs(x * kerb.tx + z * kerb.tz) < 4.5 && across >= -5 && across <= 6;
+}
 const open = (id: string) => id !== 'HAT' && id !== 'EGD';
 /** Streets that leave the map end at a barrier. */
 const leadsOut = (edge: string) => !NET.getNodeAttribute(NET.target(edge), 'open');
@@ -348,10 +361,36 @@ export class Traffic {
     const kind = this.r.chance(COUPE) ? 'coupe' : this.r.chance(SCOOTER) ? 'scooter' : this.r.pick(MIX);
     if (kind === 'bus' && ['WES', 'CEN', 'THI', 'EAS', 'FIR', 'SEC', 'HIG', 'HIL', 'WHI', 'WAT', 'UD'].includes(a.road))
       return;
+    this.join(kind, edge, s, dir, lane, p);
+  }
+
+  /** Send one ambulance round the bend. Try farther back if traffic occupies the approach. */
+  dispatchAmbulance(focus: Vector3) {
+    const edge = TRAMWAY.find((e) => {
+      const { from, to } = NET.getEdgeAttributes(e);
+      return from < STAR && STAR < to;
+    });
+    if (!edge || this.drivers.some((d) => d.call !== undefined)) return;
+    const lane = laneOf(edge);
+    for (let s = STAR - 16; s > NET.getEdgeAttribute(edge, 'from') + 10; s -= 4) {
+      const p = onRoad('DVR', s, lane);
+      if (Math.hypot(focus.x - p.x, focus.z - p.z) < 8) continue;
+      if (
+        this.vehicleRegistry.all.some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < v.model.half[2] + 5)
+      )
+        continue;
+      const driver = this.join('ambulance', edge, s, 1, lane, p);
+      driver.turn = exits[edge].car.find((e) => NET.getEdgeAttribute(e, 'road') === 'DVR');
+      driver.call = 15;
+      return;
+    }
+  }
+
+  private join(kind: Kind, edge: string, s: number, dir: 1 | -1, lane: number, p: ReturnType<typeof onRoad>) {
     const heading = Math.atan2(p.tx * dir, p.tz * dir);
     const car = this.vehicleRegistry.spawn(kind, p.x, p.y, p.z, heading, false);
     car.occupied = true;
-    this.drivers.push({
+    const driver: Driver = {
       car,
       edge,
       s,
@@ -361,10 +400,12 @@ export class Traffic {
       z: p.z,
       heading,
       v: 6,
-      want: LIMIT[a.road] ?? 9,
+      want: LIMIT[NET.getEdgeAttribute(edge, 'road')] ?? 9,
       tram: false,
       bell: 0,
-    });
+    };
+    this.drivers.push(driver);
+    return driver;
   }
 
   update(dt: number, focus: Vector3, player: Vehicle | null, storm: number, inputs?: ReadonlyMap<Vehicle, Controls>) {
@@ -594,7 +635,7 @@ export class Traffic {
     }
     d.waited = (blocker || left < 2 || (d.held && !d.tram)) && d.v < 0.5 ? (d.waited ?? 0) + dt : 0;
     if (blocker && d.waited > 4 && !d.tram && !this.driving(blocker)) d.pass = this.wayRound(d, blocker);
-    if (d.waited > 15 && !this.seen(d.car.position, d.tram ? TRAM_REACH : undefined)) {
+    if (d.waited > 15 && d.call === undefined && !this.seen(d.car.position, d.tram ? TRAM_REACH : undefined)) {
       if (d.tram) this.turnTram(d);
       else {
         this.vehicleRegistry.remove(d.car);
@@ -607,6 +648,17 @@ export class Traffic {
     const stop = d.tram ? nextTramStop(d.s, d.dir, 0) : null;
     const toStop = stop ? (stop.s - d.s) * d.dir : Infinity;
     if (stop) v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, toStop) * STEP));
+    if (d.call !== undefined) {
+      // Pull up just before the crossing, then rejoin the traffic after the call.
+      const metres = (STAR - 1 - d.s) * STEP;
+      v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, metres)));
+      if (metres <= 0.1) {
+        d.v = v = 0;
+        d.call -= dt;
+        if (d.call <= 0) d.call = undefined;
+      }
+    }
+    if (d.stunned) v = 0;
     d.v = Math.min(damp(d.v, v, v < d.v ? 4 : 0.9, dt), Math.max(0, left) / dt);
     if (d.tram && stop && (toStop <= 0.04 || (d.v * dt) / STEP >= toStop)) {
       this.berth(d, stop, dt);
@@ -633,7 +685,7 @@ export class Traffic {
     if (d.tram) return Infinity;
     const next = exits[d.edge][d.car.kind === 'bus' ? 'bus' : 'car'];
     if (!d.way && next.length) {
-      d.turn = this.r.pick(next);
+      d.turn ??= this.r.pick(next);
       d.way = wayOver(d.car, d.edge, d.turn, d.lane);
       d.gone = (d.s - d.way.from) * d.dir * STEP;
     }
@@ -658,8 +710,9 @@ export class Traffic {
       }
     }
     const { way, gone = 0 } = d;
-    // trams ask sooner, which gives them the right of way
-    if (!way || d.claimed || -gone > (d.tram ? 25 : 4 + d.v * 1.2)) return Infinity;
+    // Trams and an ambulance on a call ask sooner, but still wait for the crossing to clear.
+    const priority = d.tram || d.call !== undefined;
+    if (!way || d.claimed || -gone > (priority ? 25 : 4 + d.v * 1.2)) return Infinity;
     // but not before they have called at a stop on this side
     const stop = d.tram ? nextTramStop(d.s, d.dir, 0) : null;
     if (stop && (stop.s - way.from) * d.dir * STEP < way.middle) return Infinity;

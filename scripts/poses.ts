@@ -12,7 +12,7 @@ import type { Person } from '../src/actors/people/person';
 import { openGame, SPOTS } from './lib/game';
 import { contactSheet } from './lib/sheet';
 
-const GUNS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper', 'rpg'] as const;
+const GUNS = ['pistol', 'tec9', 'smg', 'shotgun', 'rifle', 'sniper', 'rpg'] as const;
 const ARMED = [
   ...GUNS.map((gun) => ({ clip: 'idle', seconds: 1, gun, pitch: 0 }) as const),
   ...GUNS.map((gun) => ({ clip: 'crouch', seconds: 1, gun, pitch: 0 }) as const),
@@ -20,6 +20,7 @@ const ARMED = [
   { clip: 'back', seconds: 0.4, gun: 'rifle', pitch: -0.4 },
   { clip: 'jog', seconds: 0.3, gun: 'shotgun', pitch: 0 },
   { clip: 'right', seconds: 0.4, gun: 'pistol', pitch: 0.4 },
+  { clip: 'right', seconds: 0.4, gun: 'tec9', pitch: 0.4 },
 ] as const;
 const POSES = [
   ...ARMED,

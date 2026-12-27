@@ -209,12 +209,15 @@ export function TramCard() {
 
 export const NAMES: Record<string, Text> = {
   pistol: m.gun_pistol,
+  tec9: m.gun_tec9,
   smg: m.gun_smg,
   shotgun: m.gun_shotgun,
   rifle: m.gun_rifle,
   sniper: m.gun_sniper,
   rpg: m.gun_rpg,
   grenade: m.gun_grenade,
+  smoke: m.gun_smoke,
+  flashbang: m.gun_flashbang,
   umbrella: m.gun_umbrella,
 };
 /** What is in your hand and how many rounds are left. */
@@ -502,17 +505,20 @@ function Guide() {
       : []),
     ...(owned > 1 || (owned === 1 && !weapon?.gun) ? ([['X', m.do_swap]] as const) : []),
     ...(weapon?.grenades && !role ? ([['B', m.pad_grenade]] as const) : []),
+    ...(weapon?.smoke && !role ? ([['N', m.pad_smoke]] as const) : []),
+    ...(weapon?.flashbang && !role ? ([['Z', m.pad_flashbang]] as const) : []),
   ];
   const hunted = heatLevel(useTrait(world, HeatState)?.points ?? 0) > 0;
   const paying: readonly (readonly [string, Text])[] = hunted ? [['V', m.do_bribe]] : [];
   const prompt = useTrait(world, Prompt);
   const asking = prompt?.text();
-  const news = useTrait(world, Notice)?.title();
   // a counter's menu takes the same side of the screen
   // nor anything bright over the black round a scope
   const lens = useTrait(world, Camera35)?.active;
   // and it would stick out from under the large map
   const atlas = useTrait(world, Atlas)?.open;
+  // on a short screen the news reaches the two-column guide, so the guide folds into one column beside it until it has gone
+  const news = Boolean(useTrait(world, Notice)?.title());
   if (useTrait(world, Counter)?.id || weapon?.scoped || lens || atlas) return null;
   const list = open
     ? role

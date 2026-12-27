@@ -2,6 +2,7 @@ import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeom
 /** Vehicle catalogue. Bodies are bevelled extrusions of a side profile, then tapered and crowned like pressed steel. */
 import {
   BufferGeometry,
+  BoxGeometry,
   CylinderGeometry,
   ExtrudeGeometry,
   LatheGeometry,
@@ -15,13 +16,14 @@ import carAsset from '../../assets/car.json';
 import { unpack } from '../../core/geometry/baked';
 import { GeometryBuilder, hex, type Style, type V3 } from '../../core/geometry/geometry-builder';
 import { simplify } from '../../core/geometry/lod';
+import { RIDES } from '../../logic/records';
 import { cabin, type Cabin, cut, lid, steering } from './cabin';
 import { beam, body, CHROME, DRIVER_SEAT, GLASS, HEAD, PANE, PLATE_F, PLATE_R, sweep, TAIL, TRIM } from './coachwork';
 import { minibus } from './minibus-model';
 import { TAXI, taxi } from './taxi-model';
 import type { WheelDesign } from './wheel-factory';
 
-export const KINDS = ['taxi', 'sedan', 'coupe', 'patrol', 'van', 'minibus', 'bus', 'tram', 'scooter', 'cow'] as const;
+export const KINDS = RIDES;
 export type Kind = (typeof KINDS)[number];
 interface Wheel {
   x: number;
@@ -235,7 +237,7 @@ interface BoxSpec {
   axle: [number, number];
   wheel: number;
   decks: number;
-  service: 'van' | 'bus' | 'tram';
+  service: 'van' | 'ambulance' | 'bus' | 'tram';
 }
 /** The doors are on the nearside, which is the left: at the front of a bus, and at both ends of a tram. */
 function entrances(k: GeometryBuilder, o: BoxSpec, low: number) {
@@ -269,6 +271,33 @@ function vanPanels(k: GeometryBuilder, o: BoxSpec) {
   k.box(TRIM, o.W / 2 + 0.045, 1.08, 0.74, 0.038, 0.04, 0.21);
   k.box(TRIM, 0, 0.7, -h - 0.034, 0.03, 1.34, 0.035);
   k.box(CHROME, -0.13, 0.98, -h - 0.044, 0.2, 0.035, 0.03);
+}
+/** Reflective checks, a blue medical star on each side and flashing lamps visible from either end. */
+function ambulance(k: GeometryBuilder, o: BoxSpec) {
+  const red = body('#ff2418', 0.3, 0, 1, 2);
+  const blue = body('#2a6bff', 0.3, 0, 1, 3);
+  const yellow = body('#ffdc24', 0.4, 0, 0.35);
+  const stripe = body(o.band, 0.4, 0, 0.3);
+  const star = body('#1259b7', 0.35, 0, 0.3);
+  k.box(TRIM, 0, o.H + 0.06, 1.54, 1.68, 0.08, 0.34);
+  k.box(PLATE_F, 0, o.H + 0.14, 1.54, 0.45, 0.14, 0.3);
+  for (const s of [-1, 1]) {
+    const x = s * (o.W / 2 + 0.01);
+    const lamp = s < 0 ? red : blue;
+    k.box(lamp, s * 0.53, o.H + 0.14, 1.54, 0.6, 0.16, 0.32);
+    k.box(lamp, s * 0.78, o.H - 0.24, -o.L / 2, 0.28, 0.16, 0.1);
+    k.box(lamp, s * 0.34, 0.76, o.L / 2 + 0.04, 0.2, 0.09, 0.05);
+    k.box(red, x, 2.23, 1.9, 0.045, 0.14, 0.38);
+    k.box(blue, x, 2.23, -2.14, 0.045, 0.14, 0.38);
+    k.box(stripe, x, 2.09, 0, 0.026, 0.1, o.L - 0.42);
+    k.box(yellow, x, 0.78, 0, 0.024, 0.28, o.L - 0.32);
+    for (let i = 0; i < 18; i++)
+      k.box(stripe, x + s * 0.014, 0.78 + (i % 2) * 0.14, (i - 8.5) * 0.28, 0.012, 0.14, 0.28);
+    for (const turn of [-1, 0, 1])
+      k.add(star, new BoxGeometry(0.024, 0.76, 0.21).rotateX((turn * Math.PI) / 3), at(x, 1.6, -1.81));
+    k.box(PLATE_F, x + s * 0.014, 1.33, -1.81, 0.012, 0.54, 0.05);
+    k.box(yellow, s * 0.38, 0.68, -o.L / 2 - 0.02, 0.68, 0.22, 0.024);
+  }
 }
 /** What only a tram has: window posts across both ends, one round headlight, a trolley pole and a bogie. */
 function tramFittings(k: GeometryBuilder, o: BoxSpec, low: number, paint: Style) {
@@ -334,6 +363,7 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
     for (const s of [-1, 1]) {
       const n = Math.round(o.L / 1.35);
       for (let i = 0; i < n; i++) {
+        if (o.service === 'ambulance' && i < n - 1) continue;
         const z = -h + 0.45 + ((o.L - 0.9) * (i + 0.5)) / n;
         k.box(GLASS, s * (o.W / 2 + 0.004), y, z, 0.03, wh, (o.L - 0.9) / n - 0.1);
         k.box(
@@ -352,8 +382,9 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
     k.box(body(o.band, 0.4), 0, low + deckH * d + (d ? 0.32 : 0.6), 0, o.W + 0.03, 0.16, o.L - 0.24);
   }
 
-  if (o.service === 'van') vanPanels(k, o);
+  if (o.service === 'van' || o.service === 'ambulance') vanPanels(k, o);
   else entrances(k, o, low);
+  if (o.service === 'ambulance') ambulance(k, o);
   if (!tram) {
     for (let j = 0; j < 4; j++) k.box(TRIM, 0, 0.69 + j * 0.059, h + 0.018, 0.96 - j * 0.04, 0.035, 0.025);
     for (const side of [-1, 1]) k.box(TRIM, side * (o.W / 2 + 0.05), o.H * 0.55 + 0.28, h - 0.1, 0.39, 0.042, 0.06);
@@ -542,6 +573,28 @@ export function createVehicleModels(lite: boolean): Record<Kind, VehicleModel & 
       power: 9800,
       top: 44,
       grip: 2.4,
+    }),
+    ambulance: light({
+      tyres: 'lorry',
+      ...coach({
+        L: 5.4,
+        W: 2,
+        H: 2.48,
+        paint: '#f8f6e9',
+        band: '#e32619',
+        axle: [1.74, -1.6],
+        wheel: 0.36,
+        decks: 1,
+        service: 'ambulance',
+      }),
+      ...box(5.4, 2, 2.48),
+      seat: [-0.45, 0.94, 1.36],
+      mass: 2500,
+      name: 'Ambulance',
+      zh: '救護車',
+      power: 13_500,
+      top: 38,
+      grip: 2.1,
     }),
     van: light({
       tyres: 'lorry',

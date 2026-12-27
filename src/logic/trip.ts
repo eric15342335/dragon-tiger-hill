@@ -8,5 +8,5 @@ export const COMEDOWN = 20;
 const RISE = 0.8;
 const FALL = 2;
 
-/** How hard the picture swims, 0 to 1, with so many seconds left. */
-export const tripStrength = (left: number) => Math.max(0, Math.min(1, (TRIP - left) / RISE, left / FALL));
+/** The picture fades in with the first pill and settles as the last one wears off. */
+export const tripStrength = (elapsed: number, left: number) => Math.max(0, Math.min(1, elapsed / RISE, left / FALL));

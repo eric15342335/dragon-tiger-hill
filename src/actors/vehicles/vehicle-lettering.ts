@@ -23,6 +23,7 @@ interface Sign {
   ground: string;
 }
 const SIGNS = {
+  ambulance: { text: '救護車 AMBULANCE', ink: '#cc2015', ground: '#fffdf2' },
   police: { text: '警察 POLICE', ink: '#163083', ground: '#ffffff' },
   minibus: { text: 'PUBLIC LIGHT BUS  19 SEATS  公共小型巴士十九座位', ink: '#ffffff', ground: '#177145' },
   kennedyTown: { text: '堅尼地城', ink: '#ffdd8b', ground: '#14130f' },
@@ -77,7 +78,10 @@ const TAXI_SIGNS = {
 type SignName = keyof typeof SIGNS | keyof typeof TAXI_SIGNS;
 const SIGN_CELLS: Record<string, Cell> = {
   ...Object.fromEntries(
-    Object.keys(SIGNS).map((name, i): [string, Cell] => [name, [(i % 4) * 256, 896 + Math.floor(i / 4) * 64, 256, 64]]),
+    Object.keys(SIGNS).map((name, i): [string, Cell] => [
+      name,
+      i < 4 ? [i * 256, 896, 256, 64] : [(i - 4) * 170, 960, 170, 64],
+    ]),
   ),
   taxiRoof: [512, 960, 256, 64],
   taxiDoor: [768, 960, 88, 64],
@@ -153,6 +157,7 @@ const PLATES: Record<Kind, readonly Board[]> = {
   patrol: plates([2.386, 0.37], [-2.346, 0.565]),
   coupe: plates([2.422, 0.414], [-1.945, 0.545]),
   van: plates([2.477, 0.46], [-2.477, 0.505]),
+  ambulance: plates([2.727, 0.46], [-2.727, 0.505]),
   minibus: plates([3.341, 0.46], [-3.332, 0.833]),
   bus: plates([5.427, 0.46], [-5.427, 0.505]),
   tram: [4.14, -4.14].map((out) => ({ out, y: 2.26, width: 0.42, height: 0.22 })),
@@ -170,6 +175,10 @@ const LETTERING: Partial<Record<Kind, readonly (readonly [SignName, Board])[]>> 
     ['taxiFlag', { out: 0.875, y: 1.12, width: 0.11, height: 0.069, shift: 0.13, lean: 1.27 }],
   ],
   patrol: both('police', { out: 0.884, y: 0.669, width: 0.76, height: 0.18, along: 0.35 }),
+  ambulance: [
+    ...both('ambulance', { out: 1.045, y: 1.6, width: 2.05, height: 0.45, along: -0.1 }),
+    ...both('ambulance', { out: 2.756, y: 1.16, width: 1.44, height: 0.28 }),
+  ],
   bus: [['saiYingPun', { out: 5.451, y: 2.37, width: 2.12, height: 0.46 }]],
   minibus: [
     ['university', { out: 3.291, y: 2.509, width: 1.298, height: 0.322 }],

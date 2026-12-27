@@ -40,8 +40,10 @@ interface Bay extends Front {
   invented?: number;
 }
 export const bays: Bay[] = [];
-/** Where the real shops ended up, for the large map. */
-export const fronts: { x: number; z: number; name: string; zh: string; opens: number; duration: number }[] = [];
+/** Where each branch ended up, for the map and pavement interactions. */
+type Shopfront = Pick<Bay, 'x' | 'y' | 'z' | 'ry'> &
+  Pick<Tenant, 'osm' | 'opens' | 'duration'> & { name: string; zh: string };
+export const fronts: Shopfront[] = [];
 const corners: Bay[] = [];
 /** Use the side wall of an existing corner building, just proud of the masonry. */
 function sideWindows(k: GeometryBuilder, w: number, d: number, ry: number, paint: string) {
@@ -335,8 +337,9 @@ export function dressShopfronts(k: GeometryBuilder) {
   for (const b of bays) {
     const shop = shops.get(b);
     if (shop && 'osm' in shop && views.get(b) !== SHUTTER) {
-      const { en, zh, opens, duration } = shop;
-      fronts.push({ x: b.x, z: b.z, name: en || zh, zh: zh || en, opens, duration });
+      const { osm, en, zh, opens, duration } = shop;
+      const { x, y, z, ry } = b;
+      fronts.push({ osm, x, y, z, ry, name: en || zh, zh: zh || en, opens, duration });
     }
     k.at(b.x, b.y, b.z, b.ry, () => dress(k, b, views.get(b) ?? INVENTED.get(b.invented ?? -1) ?? SHUTTER, shop));
   }

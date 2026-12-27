@@ -27,12 +27,15 @@ export const nameOf = (n: { readonly name: string; readonly zh: string }) => (ge
 export const gunName = (gun: Gun) =>
   ({
     pistol: m.gun_pistol,
+    tec9: m.gun_tec9,
     smg: m.gun_smg,
     shotgun: m.gun_shotgun,
     rifle: m.gun_rifle,
     sniper: m.gun_sniper,
     rpg: m.gun_rpg,
     grenade: m.gun_grenade,
+    smoke: m.gun_smoke,
+    flashbang: m.gun_flashbang,
   })[gun]();
 const format = (n: number, options: Intl.NumberFormatOptions) =>
   new Intl.NumberFormat(getLocale() === 'yue-HK' ? 'zh-HK' : 'en-HK', options).format(n);

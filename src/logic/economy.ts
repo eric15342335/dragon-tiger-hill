@@ -1,11 +1,13 @@
 /** Prices, what each invented counter will sell you, and how long a hold-up takes. No rendering. */
-import { type Arms, type Gun, GUNS, ORDER, room } from './arms';
+import { type Ammo, ammoFor, type Arms, CARRIED, type Gun, GUNS, isThrowable, ORDER, room } from './arms';
 import { clamp } from './math';
 import { ARMOUR } from './vitals';
 
 export type Trade = 'dealer' | 'clinic' | 'shop';
+/** One smoke grenade, sold over the gun dealer's counter. */
+export const SMOKE_GRENADE = 300;
 /** One lot of rounds, which is a magazine, and a gun, which comes with two of them. */
-const ROUNDS: Record<Gun, number> = {
+const ROUNDS: Record<Ammo, number> = {
   pistol: 80,
   smg: 150,
   shotgun: 150,
@@ -13,15 +15,20 @@ const ROUNDS: Record<Gun, number> = {
   sniper: 450,
   rpg: 600,
   grenade: 200,
+  smoke: SMOKE_GRENADE,
+  flashbang: 200,
 };
 const PIECE: Record<Gun, number> = {
   pistol: 600,
+  tec9: 700,
   smg: 2500,
   shotgun: 3000,
   rifle: 6000,
   sniper: 9000,
   rpg: 7500,
-  grenade: 200,
+  grenade: ROUNDS.grenade,
+  smoke: ROUNDS.smoke,
+  flashbang: ROUNDS.flashbang,
 };
 export const HEAL = 200;
 export const VEST = 800;
@@ -37,23 +44,26 @@ export type Offer = { price: number; ok: boolean } & (
   | { kind: 'pill' }
 );
 /** What a counter lists. `ok` is false for what you cannot pay for or have no use or room for. */
-export function offers(
-  trade: Trade,
-  how: { arms: Arms; health: number; armour: number; cash: number; trip?: number },
-): Offer[] {
-  const { arms, health, armour, cash, trip = 0 } = how;
+export function offers(trade: Trade, how: { arms: Arms; health: number; armour: number; cash: number }): Offer[] {
+  const { arms, health, armour, cash } = how;
   if (trade === 'clinic')
     return [
       { kind: 'heal', price: HEAL, ok: cash >= HEAL && health < 100 },
-      { kind: 'pill', price: PILL, ok: cash >= PILL && trip <= 0 },
+      { kind: 'pill', price: PILL, ok: cash >= PILL },
     ];
   if (trade === 'shop') return [];
-  const guns = ORDER.map((gun): Offer => {
-    // grenades are sold one at a time, whether or not you have had one before
-    const owned = gun === 'grenade' || arms.loaded[gun] !== undefined;
-    const price = owned ? ROUNDS[gun] : PIECE[gun];
-    const count = GUNS[gun].magazine * (owned ? 1 : 2);
-    const full = room(arms, gun) < count;
+  // Only one row for pistol rounds, even with both guns. Keep the gun to credit on the offer.
+  const both = arms.loaded.pistol !== undefined && arms.loaded.tec9 !== undefined;
+  const guns = CARRIED.filter((gun) => gun !== 'tec9' || !both).map((gun): Offer => {
+    // ordnance is sold one at a time, whether or not you have had one before
+    const owned = isThrowable(gun) || arms.loaded[gun] !== undefined;
+    const ammo = ammoFor(gun);
+    const price = owned ? ROUNDS[ammo] : PIECE[gun];
+    // A new gun is always loaded, even if the shared pocket has no room for the extra magazine.
+    const space = room(arms, gun);
+    const size = GUNS[gun].magazine;
+    const count = owned ? GUNS[ammo].magazine : size + Math.min(size, space);
+    const full = owned && space < count;
     return { kind: owned ? 'rounds' : 'gun', gun, count, price, full, ok: cash >= price && !full };
   });
   return [...guns, { kind: 'armour', price: VEST, ok: cash >= VEST && armour < ARMOUR }];
@@ -101,7 +111,7 @@ const SEIZED = {
  * the rounds for a dear one. What is loaded stays. `random` gives chances from 0 to 1.
  */
 export function search(arms: Arms, level: number, random: () => number) {
-  const own = ORDER.filter((g) => g !== 'grenade' && arms.loaded[g] !== undefined);
+  const own = ORDER.filter((g) => !isThrowable(g) && arms.loaded[g] !== undefined);
   const pick = (from: readonly Gun[]) => {
     let left = random() * from.reduce((sum, g) => sum + PIECE[g] ** -0.7, 0);
     return from.find((g) => (left -= PIECE[g] ** -0.7) < 0) ?? from[0];
@@ -111,23 +121,30 @@ export function search(arms: Arms, level: number, random: () => number) {
   const gun = own.length > 1 && random() < SEIZED.gun[level] ? pick(own) : null;
   if (gun) {
     delete loaded[gun];
-    delete spare[gun];
+    const ammo = ammoFor(gun);
+    if (!own.some((g) => g !== gun && ammoFor(g) === ammo)) delete spare[ammo];
   }
   const rounds: [Gun, number][] = [];
   for (const how of ['most', 'some'] as const) {
-    const left = own.filter((g) => spare[g] && rounds.every(([taken]) => taken !== g));
+    const left = own.filter(
+      (g) => g !== gun && spare[ammoFor(g)] && rounds.every(([taken]) => ammoFor(taken) !== ammoFor(g)),
+    );
     if (!left.length || random() >= SEIZED[how][level]) continue;
     const from = pick(left);
+    const ammo = ammoFor(from);
     const share = how === 'most' && PIECE[from] <= 3000 ? Math.min(1, 0.5 + random() * 0.6) : 0.2 + random() * 0.3;
-    const count = Math.ceil((spare[from] ?? 0) * share);
-    spare[from] = (spare[from] ?? 0) - count;
+    const count = Math.ceil((spare[ammo] ?? 0) * share);
+    spare[ammo] = (spare[ammo] ?? 0) - count;
     rounds.push([from, count]);
   }
   if (!gun && !rounds.length) return null;
   return { gun, rounds, arms: { ...arms, loaded, spare, held: arms.held === gun ? null : arms.held, reloading: 0 } };
 }
 /** What rounds are worth that you have no gun or no room for: half of what the dealer asks. */
-export const scrap = (gun: Gun, count: number) => Math.round((ROUNDS[gun] / GUNS[gun].magazine) * count * 0.5);
+export const scrap = (gun: Gun, count: number) => {
+  const ammo = ammoFor(gun);
+  return Math.round((ROUNDS[ammo] / GUNS[ammo].magazine) * count * 0.5);
+};
 /** What each kind of robbery is worth on a calm day. The names are also its crimes: more money, more trouble. */
 const HAULS = { till: 800, safe: 1300, vault: 2000 } as const;
 export type Haul = keyof typeof HAULS;

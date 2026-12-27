@@ -21,7 +21,7 @@ export interface Gunman extends Fighter {
   health: number;
   most: number;
   heading: number;
-  /** Whether they have you in view now, which is also whether no wall is between you. */
+  /** Whether they have you in view now, which is also whether no wall or smoke is between you. */
   sighted: boolean;
   /** Seconds until they look for you again. */
   glance: number;
@@ -169,7 +169,7 @@ export class Gunmen {
   private sees(g: Gunman, mark: Mark) {
     const eye = g.person.root.position.clone();
     eye.y += EYES;
-    return eye.distanceTo(mark.position) < 75 && this.ballistics.showing(eye, mark).length > 0;
+    return eye.distanceTo(mark.position) < 75 && this.ballistics.seen(eye, mark).length > 0;
   }
   /** Tries a handful of nearby spots and keeps the one that suits the plan best. */
   private reposition(g: Gunman, mark: Mark) {
@@ -180,7 +180,7 @@ export class Gunmen {
       const q = this.navigation.wander(p, g.plan === 'press' ? 11 : 8);
       if (!q) continue;
       const d = mark.position.distanceTo(q);
-      const open = this.ballistics.showing(new Vector3(q.x, q.y + 1.2, q.z), mark).length > 1;
+      const open = this.ballistics.seen(new Vector3(q.x, q.y + 1.2, q.z), mark).length > 1;
       const range = -Math.abs(d - (g.gun === 'shotgun' ? 8 : 15)) * 0.08;
       const crowded = this.standing.some(
         (o) => o !== g && Math.hypot(o.agent.position().x - q.x, o.agent.position().z - q.z) < 2.4,
@@ -208,7 +208,10 @@ export class Gunmen {
         }
         continue;
       }
-      this.step(g, dt, you, foes);
+      if (g.stunned) {
+        g.person.play('crouch', 1, 0.1);
+        g.person.update(dt);
+      } else this.step(g, dt, you, foes);
     }
   }
   private step(g: Gunman, dt: number, you: Mark, foes: readonly Mark[]) {

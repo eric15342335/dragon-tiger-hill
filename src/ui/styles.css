@@ -435,6 +435,30 @@
     background: var(--fill, var(--color-sodium));
   }
 }
+/* On a sideways phone with a full loadout, keep the throw buttons clear of the signal and weapon display. */
+@media (700px < width <= 940px) and (orientation: landscape) {
+  .strip:has(> :nth-child(7)) {
+    max-width: calc(5 * var(--key) + 2rem);
+    flex-wrap: wrap;
+  }
+  .touch:has(.strip > :nth-child(7)) .goal {
+    top: 8.5rem;
+  }
+  .touch:has(.strip > :nth-child(8)) .notice {
+    inset-inline: 12rem;
+  }
+}
+/* Seven keys on a narrow strip need a third row. The goal and news wait below it. */
+@media (max-width: 700px) {
+  .touch:has(.strip > :nth-child(7)) .goal {
+    top: 12rem;
+  }
+  @media (orientation: portrait) and (max-height: 700px) {
+    .touch:has(.strip > :nth-child(7)) .notice {
+      top: 12rem;
+    }
+  }
+}
 #stage,
 #stage canvas {
   position: fixed;

@@ -32,7 +32,17 @@ export const Objective = trait({
   metres: -1,
 });
 /** The weapon in hand. An empty name means bare hands. */
-export const Weapon = trait({ gun: '', owned: 0, loaded: 0, spare: 0, reloading: false, grenades: 0, scoped: false });
+export const Weapon = trait({
+  gun: '',
+  owned: 0,
+  loaded: 0,
+  spare: 0,
+  reloading: false,
+  grenades: 0,
+  smoke: 0,
+  flashbang: 0,
+  scoped: false,
+});
 /** On your feet, off the ground long enough to open the umbrella, or hanging from it. */
 export const Stance = trait<{ doing: 'stand' | 'air' | 'glide' }>({ doing: 'stand' });
 /** What a button would do here. It is the one for getting in and using things, unless `kick` says otherwise. */

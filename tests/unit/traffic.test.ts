@@ -4,14 +4,24 @@ import { beforeAll, expect, it, vi } from 'vitest';
 
 import { laneOf, LOCK, overlap, wayOver } from '../../src/actors/vehicles/crossings';
 import { NET, onRoad } from '../../src/actors/vehicles/road-network';
-import { type Driver, Traffic } from '../../src/actors/vehicles/traffic';
+import { type Driver, outsideStarSeafood, Traffic } from '../../src/actors/vehicles/traffic';
 import { VehicleRegistry } from '../../src/actors/vehicles/vehicle-registry';
 import { wrapPi } from '../../src/logic/math';
+import { cloudAt } from '../../src/logic/smoke';
 import { groundY, road, STEP } from '../../src/world/layout';
 import { prepareFleet } from './traffic-fleet';
 
 vi.mock('../../src/world/atmosphere/lightmap', () => ({ addLight: () => undefined }));
 beforeAll(prepareFleet);
+
+it('only calls from the Star Seafood pavement and near lane, below the flyover', () => {
+  expect(outsideStarSeafood(cloudAt(176, 4.56, -292.97))).toBe(true);
+  expect(outsideStarSeafood(cloudAt(179.65, 4.4, -286.14))).toBe(true);
+  expect(outsideStarSeafood(cloudAt(176, 12, -292.97))).toBe(false);
+  expect(outsideStarSeafood(cloudAt(174, 4.4, -296))).toBe(false);
+  expect(outsideStarSeafood(cloudAt(169, 4.4, -284))).toBe(false);
+  expect(outsideStarSeafood(cloudAt(185, 4.4, -277))).toBe(false);
+});
 
 it('stops a car at the western end of Third Street and only recycles it out of sight', () => {
   const world = new World({ x: 0, y: 0, z: 0 });

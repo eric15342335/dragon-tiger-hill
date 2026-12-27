@@ -1,7 +1,11 @@
-/** Grenades in flight, fireballs, and fire which burns on, spreads to people for a moment and dies sooner in rain. */
+/**
+ * Throwables in flight, fireballs, and fire which burns on, spreads to people for a moment and dies
+ * sooner in rain. A smoke canister leaves behind a cloud that hides people from each other for its own while.
+ */
 import { mix, oneMinus, smoothstep, uv, vec3 } from 'three/tsl';
 import {
   AdditiveBlending,
+  CylinderGeometry,
   Group,
   IcosahedronGeometry,
   InstancedMesh,
@@ -17,10 +21,13 @@ import {
 import { createWarhead } from '../../actors/people/firearm-factory';
 import type { Person } from '../../actors/people/person';
 import type { Vehicle } from '../../actors/vehicles/vehicle';
-import { rocketDrop, RPG } from '../../logic/arms';
+import { rocketDrop, RPG, type Throwable } from '../../logic/arms';
 import { burnt } from '../../logic/fire';
+import { Flashbang } from '../../logic/flashbang';
+import { SMOKE } from '../../logic/smoke';
 import { Blast } from '../presentation/blast';
 import type { Effects } from '../presentation/effects';
+import { SmokeScreen } from '../presentation/smoke-screen';
 import type { Ballistics } from './ballistics';
 
 const DOWN = new Vector3(0, -1, 0);
@@ -29,8 +36,8 @@ const FORWARD = new Vector3(0, 0, 1);
 const PATCHES = 10;
 const TONGUES = 10;
 const ALIGHT = 8;
-/** Seconds from the throw to the bang, and between two helpings of damage from a fire. */
-const FUSE = 1.7;
+/** Seconds from throwing a grenade to its bang, and between two helpings of damage from a fire. */
+const FUSE: Record<Throwable, number> = { grenade: 1.7, smoke: SMOKE.fuse, flashbang: 1.2 };
 const BEAT = 0.25;
 const ROCKET = { speed: 60, life: 3.5, trail: 0.02 };
 
@@ -53,6 +60,7 @@ interface Bomb {
   mesh: Mesh;
   v: Vector3;
   fuse: number;
+  kind: Throwable;
 }
 interface Rocket {
   mesh: Mesh;
@@ -65,17 +73,34 @@ interface Rocket {
 const additive = () =>
   new MeshBasicNodeMaterial({ transparent: true, depthWrite: false, blending: AdditiveBlending, fog: false });
 
+const tin = (flash: boolean) =>
+  Object.assign(new MeshBasicNodeMaterial(), {
+    colorNode: mix(
+      flash ? vec3(0.03, 0.05, 0.1) : vec3(0.4, 0.43, 0.46),
+      flash ? vec3(1, 1, 1) : vec3(0.95, 0.56, 0.1),
+      smoothstep(0.38, 0.43, uv().y).mul(oneMinus(smoothstep(0.58, 0.63, uv().y))),
+    ),
+  });
+
 export class Explosives {
   readonly group = new Group();
   readonly patches: Patch[] = [];
   readonly bombs: Bomb[] = [];
+  /** The clouds smoke canisters leave behind, drawn here and asked about by the ballistics. */
+  readonly smoke = new SmokeScreen();
+  readonly flash = new Flashbang();
   readonly rockets: Rocket[] = [];
   private readonly alight = new Map<Person, Alight>();
   private readonly flames: InstancedMesh;
   readonly blast = new Blast();
   private readonly body = new IcosahedronGeometry(0.11, 0);
+  private readonly canister = new CylinderGeometry(0.05, 0.05, 0.18, 10);
+  private readonly materials = {
+    grenade: Object.assign(new MeshBasicNodeMaterial(), { colorNode: vec3(0.03, 0.06, 0.03) }),
+    smoke: tin(false),
+    flashbang: tin(true),
+  };
   private readonly warhead = createWarhead();
-  private readonly iron = Object.assign(new MeshBasicNodeMaterial(), { colorNode: vec3(0.03, 0.06, 0.03) });
   private beat = 0;
   private time = 0;
   private readonly m = new Matrix4();
@@ -84,6 +109,9 @@ export class Explosives {
   private readonly dir = new Vector3();
 
   onBoom: (at: Vector3) => void = () => undefined;
+  /** A smoke canister has burnt down and burst into its cloud. No bang, no fire. */
+  onSmoke: (at: Vector3) => void = () => undefined;
+  onFlash: (at: Vector3) => void = () => undefined;
   /** Returns the distance to the first person along a rocket step, or null. */
   onRocketCheck: (from: Vector3, dir: Vector3, range: number) => number | null = () => null;
   onRocketBoom: (at: Vector3, car: Vehicle | null) => void = () => undefined;
@@ -107,11 +135,12 @@ export class Explosives {
     this.flames.frustumCulled = false;
     this.flames.visible = false;
     this.flames.renderOrder = 3;
-    this.group.add(this.flames, this.blast.group);
+    this.group.add(this.flames, this.blast.group, this.smoke.group);
   }
 
-  throw(from: Vector3, dir: Vector3) {
-    const mesh = new Mesh(this.body, this.iron);
+  /** All three follow the same arc and bounce off the same obstacles. */
+  throw(from: Vector3, dir: Vector3, kind: Throwable = 'grenade') {
+    const mesh = new Mesh(kind === 'grenade' ? this.body : this.canister, this.materials[kind]);
     mesh.position.copy(from);
     this.group.add(mesh);
     this.bombs.push({
@@ -120,7 +149,8 @@ export class Explosives {
         .clone()
         .multiplyScalar(13)
         .setY(dir.y * 13 + 3.5),
-      fuse: FUSE,
+      fuse: FUSE[kind],
+      kind,
     });
   }
   /** Fires a shaped-charge warhead along `dir` from `from`. */
@@ -132,8 +162,8 @@ export class Explosives {
     this.rockets.push({ mesh, v: dir.clone().multiplyScalar(ROCKET.speed), age: 0, trail: 0, flown: 0 });
   }
   /** Something going up. */
-  fireball(at: Vector3) {
-    this.blast.burst(at, this.ballistics.floor(at));
+  fireball(at: Vector3, dispersed: boolean) {
+    this.blast.burst(at, this.ballistics.floor(at), dispersed);
   }
   /** Sets the ground alight. The oldest fire goes out when there are too many. */
   ignite(at: Vector3, radius: number, seconds: number, mine: boolean, over = 0, source: 'grenade' | 'rpg' = 'grenade') {
@@ -145,14 +175,35 @@ export class Explosives {
   burn(person: Person, again: () => void) {
     if (this.alight.size < ALIGHT || this.alight.has(person)) this.alight.set(person, { left: 2.5, again });
   }
+  /** Clear projectiles, fires and smoke when starting again. */
+  clear() {
+    for (const { mesh } of [...this.bombs, ...this.rockets]) {
+      this.group.remove(mesh);
+      mesh.dispose();
+    }
+    this.bombs.length = 0;
+    this.rockets.length = 0;
+    this.patches.length = 0;
+    this.alight.clear();
+    this.smoke.clear();
+    this.flash.clear();
+    this.flames.count = 0;
+    this.flames.visible = false;
+  }
 
   private fly(dt: number, own: Vehicle | null) {
     for (let i = this.bombs.length - 1; i >= 0; i--) {
       const b = this.bombs[i];
       const at = b.mesh.position;
+      const full = FUSE[b.kind];
       b.fuse -= dt;
       // it leaves the hand as small as it was in there, and grows until it can be seen from afar
-      b.mesh.scale.setScalar(Math.min(1, 0.5 + (FUSE - b.fuse) * 2));
+      b.mesh.scale.setScalar(Math.min(1, 0.5 + (full - b.fuse) * 2));
+      // a thrown canister tumbles, so its band shows however it is seen
+      if (b.kind !== 'grenade') {
+        b.mesh.rotation.x += 5.5 * dt;
+        b.mesh.rotation.y += 3 * dt;
+      }
       b.v.y -= 9.8 * dt;
       const across = Math.hypot(b.v.x, b.v.z);
       // each ray reaches as far as this frame's movement, or a fast grenade is through the wall before it looks
@@ -182,7 +233,9 @@ export class Explosives {
       this.group.remove(b.mesh);
       b.mesh.dispose();
       this.bombs.splice(i, 1);
-      this.onBoom(at.clone());
+      if (b.kind === 'smoke') this.onSmoke(at.clone());
+      else if (b.kind === 'flashbang') this.onFlash(at.clone());
+      else this.onBoom(at.clone());
     }
   }
   private flyRockets(dt: number, own: Vehicle | null) {
@@ -234,6 +287,9 @@ export class Explosives {
 
   update(dt: number, storm: number, facing: Quaternion, ear: Vector3, own: Vehicle | null) {
     this.time += dt;
+    // before anything new is let off, so a cloud born this frame gets its whole life
+    this.smoke.update(dt, facing);
+    this.flash.update(dt);
     this.fly(dt, own);
     this.flyRockets(dt, own);
     this.beat -= dt;

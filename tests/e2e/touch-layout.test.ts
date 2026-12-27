@@ -69,11 +69,19 @@ for (const locale of ['yue-HK', 'en-HK'] as const) {
     await page.evaluate(() => {
       const { combat } = window.game;
       combat.give('grenade', 4);
+      combat.give('smoke', 1);
+      combat.give('flashbang', 1);
       combat.give('sniper', 10);
       combat.draw('sniper');
     });
     await play.run(0.2);
-    const keys = [say('開鏡', 'Scope'), say('掟錢', 'Bribe'), say('掟手榴彈', 'Throw grenade')];
+    const keys = [
+      say('開鏡', 'Scope'),
+      say('掟錢', 'Bribe'),
+      say('掟手榴彈', 'Throw grenade'),
+      say('掟煙霧彈', 'Throw smoke grenade'),
+      say('掟閃光彈', 'Throw flashbang'),
+    ];
     await look(page, play, 'every key at once', TOUCH, keys);
 
     await page.evaluate(() => {
@@ -123,6 +131,35 @@ for (const locale of ['yue-HK', 'en-HK'] as const) {
     await expect(page.getByRole('button', { name: say('跳', 'Jump') })).toBeVisible();
   });
 }
+
+test('a flashbang can be bought and thrown by touch', async ({ page, play }) => {
+  await play.speak('en-HK', 200);
+  await play.open();
+  await page.evaluate(() => window.game.begin());
+  await play.skipScenes();
+  await play.visit('dealer');
+  await play.press('enter');
+  const offer = page.getByRole('button', { name: /Flashbang × 1.*\$200/u });
+  await expect(offer).toBeInViewport();
+  await play.draw('Flashbang at the dealer on a phone');
+  await offer.tap();
+  await play.press('kick');
+  const button = page.getByRole('button', { name: 'Throw flashbang' });
+  await button.tap();
+  await play.run(0.4);
+  expect(await page.evaluate(() => window.game.combat.fire.bombs[0]?.kind)).toBe('flashbang');
+  await expect(button).toBeHidden();
+  await play.run(1.3);
+  const flash = page.locator('.flashbang');
+  await expect(flash).toHaveCSS('opacity', '1');
+  await page.getByRole('button', { name: 'Open the large map' }).tap();
+  await expect(flash).toBeHidden();
+  await page.getByRole('dialog').getByRole('button', { name: 'Close' }).tap();
+  await play.run(0.05);
+  await expect(flash).toHaveCSS('opacity', '1');
+  await play.run(1);
+  await expect(flash).toHaveCSS('opacity', '0');
+});
 
 test('an officer with hold of you leaves room for the way out', async ({ page, play }) => {
   await play.open();
