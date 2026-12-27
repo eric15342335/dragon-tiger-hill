@@ -31,7 +31,7 @@ test('unarmed officers catch someone jogging, and sprinting gets away', async ({
   const got = await page.evaluate(() => {
     const { game } = window;
     const read = game.input.read.bind(game.input);
-    /** Runs up and down the forecourt for 25 seconds at signal 1. @returns whether they made an arrest */
+    /** Runs up and down the forecourt at signal 1, for 25 seconds from when an officer first sees you. @returns whether they made an arrest */
     const caught = (sprint: boolean) => {
       game.police.clear();
       game.player.teleport(1.5, 55.3, -62, 0);
@@ -49,9 +49,11 @@ test('unarmed officers catch someone jogging, and sprinting gets away', async ({
         i.held.sprint = sprint;
         return i;
       };
-      for (let i = 0; i < 750 && game.stats().phase === 'playing'; i++) {
+      let left = 750;
+      for (let i = 0; i < 1500 && left > 0 && game.stats().phase === 'playing'; i++) {
         game['heat'](17);
         game.tick(1 / 30);
+        if (left < 750 || game.police.guards.some((g) => g.sees)) left--;
       }
       return game.stats().phase === 'down';
     };
