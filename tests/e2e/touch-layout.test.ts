@@ -149,7 +149,17 @@ test('a flashbang can be bought and thrown by touch', async ({ page, play }) => 
   await play.run(0.4);
   expect(await page.evaluate(() => window.game.combat.fire.bombs[0]?.kind)).toBe('flashbang');
   await expect(button).toBeHidden();
-  await play.run(1.3);
+  // follow it, as only somebody near sees white
+  await page.evaluate(() => {
+    const { game } = window;
+    const { bombs } = game.combat.fire;
+    for (let i = 0; i < 90 && bombs.length; i++) {
+      const { x, y, z } = bombs[0].mesh.position;
+      game.player.teleport(x, y, z, 0);
+      game.tick(1 / 30);
+    }
+  });
+  await play.run(0.2);
   const flash = page.locator('.flashbang');
   await expect(flash).toHaveCSS('opacity', '1');
   await page.getByRole('button', { name: 'Open the large map' }).tap();

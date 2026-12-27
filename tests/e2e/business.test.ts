@@ -335,7 +335,7 @@ test('each 7-Eleven and Circle K has a till of its own, and one that has been ro
   await play.visit(branches[0]);
   const once = await hold();
   expect(once).toBeGreaterThan(before);
-  await expect(page.getByText(/Till empty/u)).toBeVisible();
+  await expect(page.getByText(/Till's empty/u)).toBeVisible();
   expect(await hold()).toBe(once);
   await play.visit(branches[1]);
   expect(await hold()).toBeGreaterThan(once);
