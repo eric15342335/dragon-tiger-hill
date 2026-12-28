@@ -82,7 +82,8 @@ export const HORIZONTAL: SignDef[] = [
   { zh: '均益大廈第一期', c: '#f7ece8', bg: '#95655e' },
   { zh: '均益大廈第二期', c: '#f7ece8', bg: '#95655e' },
   { zh: '均益大廈第三期', en: 'KWAN YICK BUILDING PHASE III', c: '#ffeab3', bg: '#374e60' },
-  { zh: "KING'S COLLEGE", c: '#252427', bg: '#efe8d7' },
+  { zh: "KING'S COLLEGE", c: '#252427', bg: '#d8d1c2' },
+  { zh: '英皇書院', c: '#d8ceb6', bg: '#612720' },
   { zh: '西寶城', en: 'THE WESTWOOD', c: '#fff9df', bg: '#cc906b' },
   ...[
     'THE SHAW BUILDINGS',

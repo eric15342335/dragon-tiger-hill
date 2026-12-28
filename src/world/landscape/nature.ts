@@ -186,8 +186,8 @@ function plant(density: number) {
   }
   // The school trees stand on the planted strip, off the pavement.
   // A smaller crown leaves the college steps and the road visible.
-  put('street', 137.8, -55.8, 0.95);
-  put('street', 150.9, -54.4, 0.88);
+  put('street', 139.0, -53.2, 0.95);
+  put('street', 148.2, -52.0, 0.88);
   for (const [x, z, s] of [
     [-39, 98, 0.85],
     [38, 78, 0.8],
@@ -216,7 +216,7 @@ function plant(density: number) {
   plants.shrub = plants.shrub.filter(
     ({ x, z }) =>
       !(x > 220 && x < 234 && z > -271 && z < -242) &&
-      !(x > 158 && x < 168 && z > -62 && z < -53) &&
+      !(x > 126 && x < 172 && z > -101 && z < -53) &&
       !(x > 141 && x < 169 && z > -30 && z < -3) &&
       !(x > 168 && x < 194 && z > -39 && z < -8) &&
       !(x > -157 && x < -55 && z > 7 && z < 43) &&
