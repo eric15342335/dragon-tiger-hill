@@ -10,7 +10,7 @@ import { CylinderGeometry, Matrix4, TorusGeometry } from 'three/webgpu';
 import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING } from './cabin';
 import { beam, body, CHROME, GLASS, HEAD, PANE, TAIL, TRIM } from './coachwork';
-import { capRing, floorRing, roundedRing, windowGrid, wrapRings } from './loft';
+import { floorRing, loftRings, roundedRing, windowGrid } from './loft';
 
 /** Metres. Narrow-gauge HK Tramways envelope (8.20 m L, 1.98 m W, 4.15 m roof height). */
 export const TRAM = { L: 8.2, W: 1.98, H: 4.15, axle: [1.1, -1.1], wheel: 0.38 } as const;
@@ -99,20 +99,22 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   const eave = roundedRing(3.96, HALF_W - 0.04, HALF_L - 0.06, HALF_L - 0.06, CORNER_R, 6);
   const crown = roundedRing(TRAM.H, HALF_W - 0.2, HALF_L - 0.18, HALF_L - 0.18, CORNER_R, 6);
 
-  // Lower apron in Pantone HK Tram Green.
-  wrapRings(k, TRAM_GREEN, skirt, lowSill);
-  // Lower deck glazing band (curved corners remain green; straight flanks/ends built explicitly below).
-  wrapRings(k, TRAM_GREEN, lowSill, lowTop, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
-  // Inter-deck waist band: cream lining strip + HK Tram Green deck panel + cream upper belt.
-  wrapRings(k, CREAM, lowTop, waistLow);
-  wrapRings(k, TRAM_GREEN, waistLow, waistHigh);
-  wrapRings(k, CREAM, waistHigh, upSill);
-  // Upper deck glazing band (curved corners remain green; straight flanks/ends built explicitly below).
-  wrapRings(k, TRAM_GREEN, upSill, upTop, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
-  // Cantrail & cambered cream roof dome (`capRing` now faces +Y).
-  wrapRings(k, TRAM_GREEN, upTop, eave);
-  wrapRings(k, CREAM, eave, crown);
-  capRing(k, CREAM, crown, TRAM.H + 0.04);
+  // Weld all vertical tram rings and cambered cream roof dome into one continuous smooth shell.
+  loftRings(
+    k,
+    [
+      { style: TRAM_GREEN, low: skirt, high: lowSill },
+      { style: TRAM_GREEN, low: lowSill, high: lowTop, skip: [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT] },
+      { style: CREAM, low: lowTop, high: waistLow },
+      { style: TRAM_GREEN, low: waistLow, high: waistHigh },
+      { style: CREAM, low: waistHigh, high: upSill },
+      { style: TRAM_GREEN, low: upSill, high: upTop, skip: [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT] },
+      { style: TRAM_GREEN, low: upTop, high: eave },
+      { style: CREAM, low: eave, high: crown },
+    ],
+    { style: CREAM, ring: crown, crownY: TRAM.H + 0.04 },
+    0.88,
+  );
   floorRing(k, TRIM, skirt);
 
   const target = glass ?? k;

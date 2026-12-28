@@ -13,14 +13,13 @@ import { beam, body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } f
 import {
   along,
   archStations,
-  capRing,
   coachWheelArches,
   curve,
   floorRing,
+  loftRings,
   loftSkin,
   roundedRing,
   type Skin,
-  wrapRings,
 } from './loft';
 
 /** Metres. Sprinter box ambulance proportions (5.42 m L, 2.00 m W, 2.48 m H). */
@@ -68,7 +67,8 @@ const CAB_LOWER: Skin = {
   },
   round: 0.08,
   crown: 0.028,
-  cornerSteps: 4,
+  cornerSteps: 5,
+  crease: 0.88,
 };
 
 function patientBox(k: GeometryBuilder) {
@@ -77,7 +77,16 @@ function patientBox(k: GeometryBuilder) {
   const eave = roundedRing(2.38, BOX_W - 0.02, BOX_FRONT - 0.02, REAR - 0.02, 0.12, 6);
   const crown = roundedRing(AMBULANCE.H, BOX_W - 0.14, BOX_FRONT - 0.14, REAR - 0.14, 0.14, 6);
 
-  wrapRings(k, WHITE, skirt, mid, [13, 27]);
+  loftRings(
+    k,
+    [
+      { style: WHITE, low: skirt, high: mid, skip: [13, 27] },
+      { style: WHITE, low: mid, high: eave },
+      { style: WHITE, low: eave, high: crown },
+    ],
+    { style: WHITE, ring: crown, crownY: AMBULANCE.H + 0.02 },
+    0.88,
+  );
   coachWheelArches(
     k,
     WHITE,
@@ -93,9 +102,6 @@ function patientBox(k: GeometryBuilder) {
     0.26,
     18,
   );
-  wrapRings(k, WHITE, mid, eave);
-  wrapRings(k, WHITE, eave, crown);
-  capRing(k, WHITE, crown, AMBULANCE.H + 0.02);
   floorRing(k, TRIM, skirt);
 }
 
@@ -107,8 +113,12 @@ function cab(k: GeometryBuilder, glass: GeometryBuilder | null) {
   k.box(WHITE, 0, 1.38, 0.68, CAB_W * 1.88, 0.74, 0.16);
   const fLow = roundedRing(2.08, CAB_W - 0.04, 1.48, -BOX_FRONT, 0.12, 5);
   const fHigh = roundedRing(AMBULANCE.H, BOX_W - 0.12, 0.86, -BOX_FRONT, 0.12, 5);
-  wrapRings(k, WHITE, fLow, fHigh);
-  capRing(k, WHITE, fHigh, AMBULANCE.H + 0.01);
+  loftRings(
+    k,
+    [{ style: WHITE, low: fLow, high: fHigh }],
+    { style: WHITE, ring: fHigh, crownY: AMBULANCE.H + 0.01 },
+    0.88,
+  );
   // Lower cab floor and step sills.
   k.box(TRIM, 0, LOW - 0.04, 0, 1.62, 0.1, AMBULANCE.L - 0.5);
 

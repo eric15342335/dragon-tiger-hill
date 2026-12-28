@@ -6,7 +6,7 @@
 import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING, steering } from './cabin';
 import { beam, body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } from './coachwork';
-import { capRing, coachWheelArches, floorRing, roundedRing, windowGrid, wrapRings } from './loft';
+import { coachWheelArches, floorRing, loftRings, roundedRing, windowGrid } from './loft';
 
 /** Metres. Standard-roof HK HiAce H200 proportions (4.86 m L, 1.84 m W, 2.08 m H). */
 export const VAN = { L: 4.86, W: 1.84, H: 2.08, axle: [1.54, -1.5], wheel: 0.33 } as const;
@@ -49,12 +49,19 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   const eave = roundedRing(EAVE, HALF_W - 0.08, FRONT - 0.44, REAR - 0.08, 0.14, 6);
   const crown = roundedRing(VAN.H, HALF_W - 0.2, FRONT - 0.54, REAR - 0.18, 0.16, 6);
 
-  // Lower sides have real circular wheel-arch cutouts.
-  wrapRings(k, WHITE, skirt, sill, [SEG_LEFT, SEG_RIGHT]);
+  // Weld all vertical coachwork rings and the crowned roof cap into one seamless smooth shell.
+  loftRings(
+    k,
+    [
+      { style: WHITE, low: skirt, high: sill, skip: [SEG_LEFT, SEG_RIGHT] },
+      { style: WHITE, low: sill, high: header, skip: [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT] },
+      { style: WHITE, low: header, high: eave },
+      { style: WHITE, low: eave, high: crown },
+    ],
+    { style: WHITE, ring: crown, crownY: VAN.H + 0.015 },
+    0.88,
+  );
   coachWheelArches(k, WHITE, TRIM, HALF_W, LOW, SILL, FRONT - 0.14, REAR - 0.14, VAN.axle, 0.4, 0.44, 0.24, 18);
-
-  // Window belt: transparent windscreen & cab doors when open; dark cargo glazing behind bulkhead.
-  wrapRings(k, WHITE, sill, header, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
 
   // Front windscreen framed with dark rubber gasket and subdivided for crisp far-LOD glazing.
   const target = glass ?? k;
@@ -121,9 +128,6 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
     }
   }
 
-  wrapRings(k, WHITE, header, eave);
-  wrapRings(k, WHITE, eave, crown);
-  capRing(k, WHITE, crown, VAN.H + 0.015);
   floorRing(k, TRIM, skirt);
 
   // Subtle longitudinal HiAce roof stiffening ribs resting flush on the solid crowned roof.

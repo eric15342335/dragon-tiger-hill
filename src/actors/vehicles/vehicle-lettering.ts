@@ -24,7 +24,7 @@ interface Sign {
 }
 const SIGNS = {
   ambulance: { text: '救護車 AMBULANCE', ink: '#cc2015', ground: '#fffdf2' },
-  police: { text: '警 POLICE 察', ink: '#ffffff', ground: '#163b8c' },
+  police: { text: '警 POLICE 察', ink: '#ffffff', ground: '#0f3b8c' },
   minibus: { text: 'PUBLIC LIGHT BUS  19 SEATS  公共小型巴士十九座位', ink: '#ffffff', ground: '#177145' },
   kennedyTown: { text: '堅尼地城', ink: '#ffdd8b', ground: '#14130f' },
   sheungWan: { text: '上環', ink: '#ffdd8b', ground: '#14130f' },
@@ -153,8 +153,8 @@ const plates = (front: Mount, rear: Mount): readonly Board[] =>
 /** The plate on the rear of anything but a tram is yellow. */
 const PLATES: Record<Kind, readonly Board[]> = {
   taxi: plates([2.423, 0.425], [-2.381, 0.725]),
-  sedan: plates([2.38, 0.37], [-2.356, 0.575]),
-  patrol: plates([2.378, 0.37], [-2.362, 0.565]),
+  sedan: plates([2.346, 0.37], [-2.346, 0.575]),
+  patrol: plates([2.386, 0.37], [-2.386, 0.565]),
   coupe: plates([2.422, 0.414], [-1.945, 0.545]),
   van: plates([2.502, 0.452], [-2.462, 0.505]),
   ambulance: plates([2.782, 0.462], [-2.742, 0.505]),
@@ -174,7 +174,10 @@ const LETTERING: Partial<Record<Kind, readonly (readonly [SignName, Board])[]>> 
     ['taxiSeats', { out: -2.337, y: 0.73, width: 0.25, height: 0.15, shift: 0.44 }],
     ['taxiFlag', { out: 0.875, y: 1.12, width: 0.11, height: 0.069, shift: 0.13, lean: 1.27 }],
   ],
-  patrol: both('police', { out: 0.926, y: 0.63, width: 0.8, height: 0.17, along: 0.35 }),
+  patrol: [
+    ...both('police', { out: 0.912, y: 0.845, width: 0.7, height: 0.125, along: 0.36 }),
+    ['police', { out: 1.72, y: 0.906, width: 0.76, height: 0.022, lean: 10 }],
+  ],
   ambulance: [
     ...both('ambulance', { out: 1.028, y: 1.62, width: 1.9, height: 0.42, along: -0.3 }),
     ['ambulance', { out: 1.2, y: 2.28, width: 1.38, height: 0.22, lean: 1.55 }],

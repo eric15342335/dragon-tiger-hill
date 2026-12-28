@@ -9,7 +9,7 @@ import { CylinderGeometry, Matrix4, TorusGeometry } from 'three/webgpu';
 import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING } from './cabin';
 import { beam, body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } from './coachwork';
-import { capRing, coachWheelArches, floorRing, roundedRing, windowGrid, wrapRings } from './loft';
+import { coachWheelArches, floorRing, loftRings, roundedRing, windowGrid } from './loft';
 
 /** Metres. HK-spec 2-axle Alexander Dennis Enviro400 proportions. */
 export const BUS = { L: 10.6, W: 2.5, H: 4.3, axle: [3.4, -3.05], wheel: 0.48 } as const;
@@ -39,6 +39,7 @@ const SEG_RIGHT = 27;
 function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   const open = glass !== null;
   const skirt = roundedRing(LOW, HALF_W, FRONT, REAR, 0.16, 6);
+  const band = roundedRing(0.68, HALF_W, FRONT, REAR, 0.16, 6);
   const lowSill = roundedRing(1.06, HALF_W, FRONT, REAR, 0.16, 6);
   const lowTop = roundedRing(2.14, HALF_W, FRONT - 0.02, REAR, 0.16, 6);
   const upSill = roundedRing(2.68, HALF_W, FRONT - 0.05, REAR, 0.16, 6);
@@ -46,22 +47,22 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   const brow = roundedRing(4.18, HALF_W - 0.08, FRONT - 0.18, REAR - 0.06, 0.18, 6);
   const crown = roundedRing(BUS.H, HALF_W - 0.24, FRONT - 0.34, REAR - 0.16, 0.2, 6);
 
-  // Lower skirt in Citybus blue below yellow flanks with circular wheel-arch cutouts.
-  wrapRings(k, CITY_BLUE, skirt, roundedRing(0.68, HALF_W, FRONT, REAR, 0.16, 6), [SEG_LEFT, SEG_RIGHT]);
-  wrapRings(k, CITY_YELLOW, roundedRing(0.68, HALF_W, FRONT, REAR, 0.16, 6), lowSill, [SEG_LEFT, SEG_RIGHT]);
+  // Weld all vertical coachwork rings and domed yellow roof cap into one seamless smooth Citybus shell.
+  loftRings(
+    k,
+    [
+      { style: CITY_BLUE, low: skirt, high: band, skip: [SEG_LEFT, SEG_RIGHT] },
+      { style: CITY_YELLOW, low: band, high: lowSill, skip: [SEG_LEFT, SEG_RIGHT] },
+      { style: CITY_YELLOW, low: lowSill, high: lowTop, skip: [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT] },
+      { style: CITY_YELLOW, low: lowTop, high: upSill },
+      { style: CITY_YELLOW, low: upSill, high: upTop, skip: [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT] },
+      { style: CITY_YELLOW, low: upTop, high: brow },
+      { style: CITY_YELLOW, low: brow, high: crown },
+    ],
+    { style: CITY_YELLOW, ring: crown, crownY: BUS.H + 0.02 },
+    0.88,
+  );
   coachWheelArches(k, CITY_YELLOW, TRIM, HALF_W, LOW, 1.06, FRONT - 0.16, REAR - 0.16, BUS.axle, 0.58, 0.62, 0.34, 18);
-
-  // Lower deck glass band.
-  wrapRings(k, CITY_YELLOW, lowSill, lowTop, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
-  // Inter-deck band in Citybus yellow with red & blue corporate waist stripes.
-  wrapRings(k, CITY_YELLOW, lowTop, upSill);
-  // Upper deck glass band.
-  wrapRings(k, CITY_YELLOW, upSill, upTop, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
-
-  // Smooth domed roof brow & crown in Citybus yellow.
-  wrapRings(k, CITY_YELLOW, upTop, brow);
-  wrapRings(k, CITY_YELLOW, brow, crown);
-  capRing(k, CITY_YELLOW, crown, BUS.H + 0.02);
   floorRing(k, TRIM, skirt);
 
   // Glazing quads shared identically between transparent `glass` and opaque `shut`,

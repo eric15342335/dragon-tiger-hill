@@ -153,4 +153,59 @@ describe('Hong Kong vehicle models', () => {
       expect(c.getZ(i), `${kind}.far blue at y=${y}`).toBeLessThan(0.15);
     }
   });
+
+  it('shows flush HKPF Battenburg flanks and rear safety chevrons from outward rays', () => {
+    const g = near.patrol.geometry;
+    const bvh = new MeshBVH(g);
+    const c = g.getAttribute('color');
+    let hitBlue = 0;
+    let hitYellow = 0;
+    for (const z of [-0.5, -0.18, 0.16, 0.5]) {
+      for (const y of [0.52, 0.65]) {
+        const hit = bvh.raycastFirst(new Ray(new Vector3(3, y, z), new Vector3(-1, 0, 0)), FrontSide);
+        if (!hit?.face) throw new Error(`Missing flank hit on patrol at y=${y}, z=${z}`);
+        const i = hit.face.a;
+        const [r, gr, b] = [c.getX(i), c.getY(i), c.getZ(i)];
+        if (b > 0.2 && b > r * 1.8) hitBlue++;
+        if (r > 0.6 && gr > 0.65 && b < 0.15) hitYellow++;
+      }
+    }
+    expect(hitBlue).toBeGreaterThan(0);
+    expect(hitYellow).toBeGreaterThan(0);
+
+    let rearRed = 0;
+    let rearYellow = 0;
+    for (const x of [-0.62, -0.46, 0.46, 0.62]) {
+      for (const y of [0.46, 0.58, 0.66]) {
+        const hit = bvh.raycastFirst(new Ray(new Vector3(x, y, -5), new Vector3(0, 0, 1)), FrontSide);
+        if (!hit?.face) continue;
+        const i = hit.face.a;
+        const [r, gr, b] = [c.getX(i), c.getY(i), c.getZ(i)];
+        if (r > 0.45 && r > gr * 2.2) rearRed++;
+        if (r > 0.72 && gr > 0.48 && b < 0.22) rearYellow++;
+      }
+    }
+    expect(rearRed).toBeGreaterThan(0);
+    expect(rearYellow).toBeGreaterThan(0);
+  });
+
+  it('keeps saloon driver windows clear and side body edges tightly flush without protruding slabs', () => {
+    for (const kind of ['sedan', 'patrol', 'taxi'] as const) {
+      const m = near[kind];
+      if (!m.glass) throw new Error(`Missing glass for ${kind}`);
+      const walls = new MeshBVH(m.geometry);
+      const panes = new MeshBVH(m.glass);
+      for (const ahead of [-0.08, 0.12, 0.35]) {
+        const ray = new Ray(new Vector3(m.seat[0], 1.12, m.seat[2] + ahead), new Vector3(-1, 0, 0));
+        expect(walls.raycastFirst(ray, DoubleSide), `${kind} driver window blocked at ahead=${ahead}`).toBeNull();
+        expect(panes.raycastFirst(ray, DoubleSide), `${kind} driver glass missing at ahead=${ahead}`).not.toBeNull();
+      }
+      m.geometry.computeBoundingBox();
+      const box = m.geometry.boundingBox;
+      if (!box) throw new Error(`Missing bounding box for ${kind}`);
+      expect(Math.max(Math.abs(box.min.x), Math.abs(box.max.x)), `${kind} width overflow`).toBeLessThanOrEqual(
+        m.half[0] + 0.18,
+      );
+    }
+  });
 });

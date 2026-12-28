@@ -8,7 +8,7 @@ import { Matrix4, TorusGeometry } from 'three/webgpu';
 import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING } from './cabin';
 import { body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } from './coachwork';
-import { capRing, coachWheelArches, floorRing, roundedRing, wrapRings } from './loft';
+import { coachWheelArches, floorRing, loftRings, roundedRing } from './loft';
 
 const ivory = body('#f4e8bf', 0.28, 0.13);
 const roof = body('#13804e', 0.27, 0.15);
@@ -35,9 +35,19 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   const fold = roundedRing(2.638, 0.973, 3.005, 3.175, 0.17, 6);
   const crown = roundedRing(2.68, 0.85, 2.874, 3.059, 0.16, 6);
 
-  wrapRings(k, ivory, skirt, sill, [SEG_LEFT, SEG_RIGHT]);
+  loftRings(
+    k,
+    [
+      { style: ivory, low: skirt, high: sill, skip: [SEG_LEFT, SEG_RIGHT] },
+      { style: ivory, low: sill, high: header, skip: [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT] },
+      { style: roof, low: header, high: eave },
+      { style: roof, low: eave, high: fold },
+      { style: roof, low: fold, high: crown },
+    ],
+    { style: roof, ring: crown, crownY: 2.695 },
+    0.88,
+  );
   coachWheelArches(k, ivory, TRIM, half, 0.275, 1.21, 3.13, 3.13, [-1.95, 2.05], 0.433, 0.522, 0.319, 18);
-  wrapRings(k, ivory, sill, header, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
 
   for (const i of [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]) {
     const a: V3 = sill[i];
@@ -47,10 +57,6 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
     if (glass) glass.quad(tinted, a, b, c, d);
     else k.quad(GLASS, a, b, c, d);
   }
-  wrapRings(k, roof, header, eave);
-  wrapRings(k, roof, eave, fold);
-  wrapRings(k, roof, fold, crown);
-  capRing(k, roof, crown, 2.695);
   floorRing(k, TRIM, skirt);
   k.box(TRIM, 0, 0.21, 0, 1.57, 0.12, 6.39);
   // Low-profile roof air-conditioning pod kept clear of test ray coordinates (-2.84 and 2.66).
