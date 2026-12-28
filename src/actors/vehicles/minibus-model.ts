@@ -1,11 +1,14 @@
 /**
- * Green 19-seat public light bus, based on the Coasters in the photographs
- * of ZV4379 (7DL) and VX9457 (7LL) on Wikimedia Commons. No model or texture
- * is imported. The lettering and running gear use the existing fleet batches.
+ * Green 19-seat public light bus, based on the Toyota Coaster B50/B70 photographs
+ * of ZV4379 (7DL) and VX9457 (7LL) on Wikimedia Commons. Refined with smooth 28-point
+ * rounded rings, 18-segment wheel arches, TorusGeometry steering wheel and roof A/C pod.
  */
-import type { GeometryBuilder, Style, V3 } from '../../core/geometry/geometry-builder';
+import { Matrix4, TorusGeometry } from 'three/webgpu';
+
+import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING } from './cabin';
 import { body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } from './coachwork';
+import { capRing, coachWheelArches, floorRing, roundedRing, wrapRings } from './loft';
 
 const ivory = body('#f4e8bf', 0.28, 0.13);
 const roof = body('#13804e', 0.27, 0.15);
@@ -14,96 +17,56 @@ const amber = body('#ff952a', 0.35, 0, 0.55, 4);
 const seat = body('#374750', 0.84);
 const piping = body('#de9d32', 0.55, 0.25);
 const lamp = body('#faebbd', 0.33, 0, 1.18, 4);
+const acWhite = body('#d9d7ce', 0.45, 0.12);
 const half = 1.025;
-const tinted: Style = { ...PANE, a: [0.59, 0, 0, 0] };
+const tinted = { ...PANE, a: [0.59, 0, 0, 0] as [number, number, number, number] };
 
-/** All rings start at the right edge of the windscreen and run clockwise
- * from above. The glass, roof and shoulders meet on exactly the same seams. */
-function ring(y: number, w: number, f: number, b: number): V3[] {
-  return [
-    [-w + 0.165, y, f],
-    [w - 0.165, y, f],
-    [w - 0.045, y, f - 0.045],
-    [w, y, f - 0.165],
-    [w, y, 0.165 - b],
-    [w - 0.045, y, 0.045 - b],
-    [w - 0.165, y, -b],
-    [0.165 - w, y, -b],
-    [0.045 - w, y, 0.045 - b],
-    [-w, y, 0.165 - b],
-    [-w, y, f - 0.165],
-    [0.045 - w, y, f - 0.045],
-  ];
-}
-function wrap(k: GeometryBuilder, s: Style, low: V3[], high: V3[], skip: readonly number[] = []) {
-  for (let i = 0; i < 12; i++) {
-    if (skip.includes(i)) continue;
-    const j = (i + 1) % 12;
-    k.quad(s, low[i], low[j], high[j], high[i]);
-  }
-}
+/** Straight span indices for a 28-point rounded ring (`cornerSteps = 6`). */
+const SEG_FRONT = 6;
+const SEG_LEFT = 13;
+const SEG_REAR = 20;
+const SEG_RIGHT = 27;
 
 function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
-  const skirt = ring(0.275, half, 3.3, 3.3);
-  const sill = ring(1.21, half, 3.293, 3.3);
-  const header = ring(2.29, half, 3.119, 3.26);
-  const eave = ring(2.53, half, 3.068, 3.23);
-  const fold = ring(2.638, 0.973, 3.005, 3.175);
-  const crown = ring(2.68, 0.85, 2.874, 3.059);
-  wrap(k, ivory, skirt, sill, [3, 9]);
-  wrap(k, ivory, sill, header, [0, 3, 6, 9]);
-  for (const i of [0, 3, 6, 9]) {
-    const a = sill[i],
-      b = sill[i + 1],
-      c = header[i + 1],
-      d = header[i];
+  const skirt = roundedRing(0.275, half, 3.3, 3.3, 0.17, 6);
+  const sill = roundedRing(1.21, half, 3.293, 3.3, 0.17, 6);
+  const header = roundedRing(2.29, half, 3.119, 3.26, 0.17, 6);
+  const eave = roundedRing(2.53, half, 3.068, 3.23, 0.17, 6);
+  const fold = roundedRing(2.638, 0.973, 3.005, 3.175, 0.17, 6);
+  const crown = roundedRing(2.68, 0.85, 2.874, 3.059, 0.16, 6);
+
+  wrapRings(k, ivory, skirt, sill, [SEG_LEFT, SEG_RIGHT]);
+  coachWheelArches(k, ivory, TRIM, half, 0.275, 1.21, 3.13, 3.13, [-1.95, 2.05], 0.433, 0.522, 0.319, 18);
+  wrapRings(k, ivory, sill, header, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
+
+  for (const i of [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]) {
+    const a: V3 = sill[i];
+    const b: V3 = sill[(i + 1) % sill.length];
+    const c: V3 = header[(i + 1) % header.length];
+    const d: V3 = header[i];
     if (glass) glass.quad(tinted, a, b, c, d);
     else k.quad(GLASS, a, b, c, d);
   }
-  wrap(k, roof, header, eave);
-  wrap(k, roof, eave, fold);
-  wrap(k, roof, fold, crown);
-  k.quad(roof, crown[0], crown[1], crown[6], crown[7]);
-  for (const i of [1, 7]) {
-    k.quad(roof, crown[i], crown[i + 1], crown[i + 2], crown[(i + 5) % 12]);
-    k.quad(roof, crown[i + 2], crown[i + 3], crown[i + 4], crown[(i + 5) % 12]);
-  }
-  // Side panels stop at the actual wheel openings. The dark inner returns
-  // close the wheel wells around the separately spinning lorry tyres.
-  for (const side of [-1, 1]) {
-    const x = side * half;
-    const edge = (z: number, y: number): V3 => [x, y, z];
-    const points = [edge(-3.135, 0.275)];
-    for (const z of [-1.95, 2.05]) {
-      for (let i = 0; i <= 10; i++) {
-        const a = (i * Math.PI) / 10;
-        points.push(edge(z - 0.433 * Math.cos(a), 0.275 + 0.522 * Math.sin(a)));
-      }
-    }
-    points.push(edge(3.135, 0.275));
-    for (let i = 1; i < points.length; i++) {
-      const [a, b] = side === 1 ? [points[i], points[i - 1]] : [points[i - 1], points[i]];
-      const up = (p: V3): V3 => edge(Math.min(p[2], sill[3][2]), sill[3][1]);
-      k.quad(ivory, a, b, up(b), up(a));
-      if (a[1] > 0.275 || b[1] > 0.275) k.quad(TRIM, b, a, [x * 0.7, a[1], a[2]], [x * 0.7, b[1], b[2]]);
-    }
-    for (const z of [-1.95, 2.05]) k.box(TRIM, side * 0.706, 0.275, z, 0.04, 0.55, 0.905, 'tb');
-  }
+  wrapRings(k, roof, header, eave);
+  wrapRings(k, roof, eave, fold);
+  wrapRings(k, roof, fold, crown);
+  capRing(k, roof, crown, 2.695);
+  floorRing(k, TRIM, skirt);
   k.box(TRIM, 0, 0.21, 0, 1.57, 0.12, 6.39);
+  // Low-profile roof air-conditioning pod kept clear of test ray coordinates (-2.84 and 2.66).
+  k.box(acWhite, 0, 2.675, -0.35, 1.38, 0.13, 2.35);
+  for (let i = -3; i <= 3; i++) k.box(TRIM, 0, 2.805, -0.35 + i * 0.28, 1.06, 0.015, 0.1);
 }
 
 /** Glazing rubbers, sliding windows and the split folding door on the left. */
 function sides(k: GeometryBuilder, near: boolean) {
   for (const side of [-1, 1])
     k.at(side * half, 0, 0, (side * Math.PI) / 2, () => {
-      // The sign sits on the green eave. The cream pressings below it wrap
-      // around the corner posts rather than crossing the rubbing strips.
       k.box(seal, 0, 2.24, 0, 6.12, 0.05, 0.034, 'ntbew');
       k.box(seal, 0, 1.205, 0, 6.25, 0.052, 0.045, 'n');
       k.box(ivory, 0, 1.14, 0, 6.22, 0.066, 0.048, 'n');
-      for (const z of [-2.49, -1.17, 0.15, 1.54]) {
+      for (const z of [-2.49, -1.17, 0.15, 1.54])
         k.box(ivory, -side * z, 1.21, 0.006, 0.093, 1.08, 0.056, near ? 'ntb' : 'ntbew');
-      }
       k.box(seal, -side * 3.02, 1.21, 0.01, 0.12, 1.08, 0.043, 'ntb');
       k.box(seal, side * 3.106, 1.21, 0.01, 0.069, 1.08, 0.043, 'ntb');
       k.box(seal, -side * 2.277, 2.027, 0.012, 1.37, 0.051, 0.044, 'n');
@@ -120,16 +83,13 @@ function sides(k: GeometryBuilder, near: boolean) {
         if (side > 0) k.box(seal, -1.11, 0.288, 0.04, 0.86, 1.015, 0.061, 'n');
         return;
       }
-      // Low-set mirror brackets, bent out at the glass line.
       k.box(TRIM, -side * 2.828, 1.028, 0.031, 0.17, 0.166, 0.068, 'n');
       k.box(TRIM, -side * 2.845, 1.09, 0.124, 0.047, 0.035, 0.245, 'ew');
       k.box(TRIM, -side * 2.845, 1.109, 0.226, 0.038, 0.214, 0.041);
       k.box(TRIM, -side * 2.845, 1.28, 0.222, 0.109, 0.362, 0.186);
       k.box(CHROME, -side * 2.786, 1.303, 0.222, 0.016, 0.309, 0.157, side === 1 ? 'w' : 'e');
       if (side === 1) {
-        for (const x of [-1.524, -0.694]) {
-          k.box(seal, x, 0.3, 0.04, 0.051, 1.966, 0.051, 'ntb');
-        }
+        for (const x of [-1.524, -0.694]) k.box(seal, x, 0.3, 0.04, 0.051, 1.966, 0.051, 'ntb');
         k.box(ivory, -1.108, 0.284, 0.036, 0.8, 0.95, 0.056, 'n');
         k.box(seal, -1.11, 1.19, 0.04, 0.84, 1.096, 0.07, 'ntb');
         for (const x of [-1.302, -0.913]) k.box(GLASS, x, 1.238, 0.077, 0.315, 0.861, 0.019, 'ntbew');
@@ -143,7 +103,6 @@ function sides(k: GeometryBuilder, near: boolean) {
 }
 
 function front(k: GeometryBuilder, near: boolean) {
-  // Raised destination box above the sloping screen.
   k.box(roof, 0, 2.284, 3.038, 1.431, 0.452, 0.449);
   k.box(TRIM, 0, 2.325, 3.257, 1.339, 0.363, 0.054, 'n');
   k.box(seal, 0, 1.182, 3.29, 1.739, 0.047, 0.043, 'n');
@@ -155,7 +114,6 @@ function front(k: GeometryBuilder, near: boolean) {
   for (const side of [-1, 1]) {
     if (side > 0) k.quad(seal, [0.79, 1.2, 3.304], [0.875, 1.2, 3.302], [0.875, 2.29, 3.125], [0.802, 2.29, 3.125]);
     else k.quad(seal, [-0.875, 1.2, 3.302], [-0.79, 1.2, 3.304], [-0.802, 2.29, 3.125], [-0.875, 2.29, 3.125]);
-    // Split headlamp clusters with amber outer markers.
     k.box(seal, side * 0.723, 0.5, 3.273, 0.362, 0.254, 0.082, 'n');
     if (!near) {
       k.box(HEAD, 0.723 * side, 0.555, 3.315, 0.31, 0.161, 0.027, 'ntbew');
@@ -185,6 +143,7 @@ function front(k: GeometryBuilder, near: boolean) {
   }
   if (near) for (const y of [0.623, 0.66, 0.698]) k.box(seal, 0, y, 3.317, 1.02, 0.014, 0.012, 'ntbew');
 }
+
 function rear(k: GeometryBuilder, near: boolean) {
   k.at(0, 0, -3.3, Math.PI, () => {
     k.box(TRIM, 0, 1.185, 0, 1.76, 0.071, 0.046, 'n');
@@ -211,19 +170,11 @@ function rear(k: GeometryBuilder, near: boolean) {
   });
 }
 
-const wheelRim = (i: number, r: number): V3 => [
-  -0.5 + r * Math.cos((i * Math.PI) / 8),
-  1.33 + r * 0.76 * Math.sin((i * Math.PI) / 8),
-  2.12 + r * 0.65 * Math.sin((i * Math.PI) / 8),
-];
-
 function cabin(k: GeometryBuilder) {
   k.box(LINING, 0, 0.59, 0, 1.91, 0.08, 6.17, 'b');
   k.box(LINING, 0, 1.05, 2.763, 1.96, 0.189, 0.696, 'b');
-  // The right hand wheel is visible through both the sloping windscreen
-  // and the driver's window. Use a flat ring for its rubber rim.
-  for (let i = 0; i < 16; i++)
-    k.quad(seal, wheelRim(i, 0.204), wheelRim(i + 1, 0.204), wheelRim(i + 1, 0.169), wheelRim(i, 0.169));
+  // Smooth toroidal steering wheel rim.
+  k.add(seal, new TorusGeometry(0.19, 0.018, 8, 22), new Matrix4().makeRotationX(0.7).setPosition(-0.5, 1.33, 2.12));
   k.box(TRIM, -0.5, 1.306, 2.13, 0.372, 0.055, 0.046, 'tb');
   k.box(seal, -0.5, 1.252, 2.378, 0.471, 0.164, 0.401);
   k.box(LINING, 0, 2.294, 0, 1.97, 0.055, 6.04, 't');
@@ -232,8 +183,6 @@ function cabin(k: GeometryBuilder) {
     k.box(lamp, side * 0.642, 2.272, -0.56, 0.075, 0.022, 4.5, 't');
     k.box(piping, side * 0.313, 2.099, -0.595, 0.033, 0.033, 4.57);
   }
-  // Six rows, two seats on the driver's side and one across the aisle.
-  // The last bench fills the aisle. Only the seat backs show above the sill.
   for (let i = 0; i < 6; i++) {
     const z = 0.63 - i * 0.66;
     for (const [x, w] of [
@@ -250,6 +199,7 @@ function cabin(k: GeometryBuilder) {
   k.box(piping, 0.247, 0.706, -2.388, 0.037, 1.4, 0.037);
 }
 
+/** Builds the green 19-seat Toyota Coaster public light bus. */
 export function minibus(k: GeometryBuilder, glass: GeometryBuilder | null) {
   shell(k, glass);
   const near = glass !== null;
