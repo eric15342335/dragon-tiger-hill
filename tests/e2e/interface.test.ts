@@ -65,8 +65,13 @@ test('Escape opens and closes the pause menu, and M closes it', async ({ page, p
   await press(page, play, 'Escape');
   // the arrow keys belong to the page, not to the game
   await page.getByRole('tab', { name: '操作' }).click();
-  await page.keyboard.press('ArrowDown');
-  await expect.poll(() => page.getByRole('dialog').evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  // Safari now and then takes no notice of a key that comes right after the click
+  await expect(async () => {
+    await page.keyboard.press('ArrowDown');
+    await expect
+      .poll(() => page.getByRole('dialog').evaluate((el) => el.scrollTop), { timeout: 1000 })
+      .toBeGreaterThan(0);
+  }).toPass();
   await press(page, play, 'KeyM');
   expect(await play.run(0.1)).toMatchObject({ phase: 'playing' });
 });

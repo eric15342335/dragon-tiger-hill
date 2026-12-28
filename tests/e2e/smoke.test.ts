@@ -470,24 +470,24 @@ test('smoke only hides: the canister bursts without a bang, a fire or a scratch'
   expect(got.heat).toBe(0);
 });
 
-test('the signal waits while you stand in smoke, and falls once you have slipped away', async ({ page, play }) => {
+test('the signal falls at half speed while you stand in smoke', async ({ page, play }) => {
   await ready(play);
-  const heat = await page.evaluate(() => {
+  const fallen = await page.evaluate(() => {
     const { game } = window;
     const { player, combat, police } = game;
     // nobody ever sees you, so that only the smoke counts
     police['sight'] = () => false;
     police['spots'] = () => false;
-    game['heat'](60);
     const wait = () => {
+      game['heat'](60);
       for (let i = 0; i < 18 * 30; i++) game.tick(1 / 30);
-      return game.stats().heat;
+      return 60 - game.stats().heat;
     };
     combat.fire.smoke.add(player.position);
     const inside = wait();
     combat.fire.clear();
     return { inside, outside: wait() };
   });
-  expect(heat.inside).toBe(60);
-  expect(heat.outside).toBeLessThan(60);
+  expect(fallen.outside).toBeGreaterThan(20);
+  expect(fallen.inside / fallen.outside).toBeCloseTo(0.5, 1);
 });

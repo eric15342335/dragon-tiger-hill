@@ -366,6 +366,8 @@ function coach(o: BoxSpec): { geometry: BufferGeometry; wheels: Wheel[] } {
         if (o.service === 'ambulance' && i < n - 1) continue;
         const z = -h + 0.45 + ((o.L - 0.9) * (i + 0.5)) / n;
         k.box(GLASS, s * (o.W / 2 + 0.004), y, z, 0.03, wh, (o.L - 0.9) / n - 0.1);
+        // only a bus or a tram has its lights on inside
+        if (o.service === 'van') continue;
         k.box(
           body('#ffe2b0', 0.5, 0, 1.15, 0),
           s * (o.W / 2 + 0.012),

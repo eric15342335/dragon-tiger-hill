@@ -556,11 +556,11 @@ function streetAndPond(k: GeometryBuilder) {
 
 function battery(k: GeometryBuilder) {
   const old: Style = { mat: 'concrete', c: hex('#8f8a72') };
+  // the last fight is here on the darkest night
+  for (const x of [-106, -90]) globeLamp(k, x, 162.08, 380.5);
   k.at(-95, 162, 385, 0, () => {
     k.box({ mat: 'walk', c: [0.9, 0.88, 0.8] }, -4, 0.02, -12, 34, 0.06, 18, 'b');
     solid(k, -4, -0.5, -12, 34, 0.58, 18);
-    // the last fight is here on the darkest night
-    for (const x of [-11, 5]) globeLamp(k, k.m.elements[12] + x, 162.08, k.m.elements[14] - 4.5);
     for (const [x, z] of [
       [-24, 8],
       [2, 10],
@@ -620,7 +620,7 @@ function battery(k: GeometryBuilder) {
       );
       for (const s of [-1, 1])
         k.add(
-          paint('#1f6a50', 0.25, 0.1, 0.25),
+          paint('#1f6a50', 0.25, 0.1, 0.65),
           new TorusGeometry(0.24, 0.05, 8, 20),
           new Matrix4().makeRotationX(Math.PI / 2).setPosition(s * 1.05, 0.04, 0.7),
         );

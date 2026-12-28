@@ -40,7 +40,8 @@ export const puddleMask = (a: Nd, b: Nd, wet: Nd) =>
 export const swayed = (weight: Nd) => {
   const push = sin(
     U.t
-      .mul(U.gust.mul(2.4).add(1.1))
+      // a beat that followed the gusts would jump by more with every minute played
+      .mul(1.7)
       .add(positionLocal.x.mul(0.4))
       .add(positionLocal.y.mul(0.5))
       // where the leaf stands, not the tree's place in the list of near trees, which changes as you walk

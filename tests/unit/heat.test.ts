@@ -76,10 +76,10 @@ describe('offending and cooling', () => {
     expect(cool({ points: 30, unseen: 0 }, 12, false).points).toBe(30);
     expect(cool({ points: 30, unseen: 12 }, 1, false)).toEqual({ points: 25.5, unseen: 13 });
   });
-  it('starts to fall later the higher the signal', () => {
+  it('starts to fall later the higher the signal, and at 10 as soon as at 9', () => {
     const waits = [10, 30, 60, 75, 95].map((p) => forceFor(p).search);
     expect(waits).toEqual(waits.toSorted((a, b) => a - b));
-    expect(waits.slice(2)).toEqual([...new Set(waits.slice(2))]);
+    expect(waits.slice(2)).toEqual([12, 18, 18]);
     for (const p of [10, 30, 60, 75, 95]) {
       const { search } = forceFor(p);
       expect(cool({ points: p, unseen: search - 1 }, 1, false).points).toBe(p);
@@ -90,6 +90,11 @@ describe('offending and cooling', () => {
     expect(cool({ points: 30, unseen: 20 }, 0.5, false).points).toBeCloseTo(27.75);
     // the frame in which the wait ends only counts from there
     expect(cool({ points: 30, unseen: 11.6 }, 0.5, false).points).toBeCloseTo(29.55);
+  });
+  it('falls at the pace it is given, after the same wait', () => {
+    expect(cool({ points: 30, unseen: 12 }, 1, false, 0.5)).toEqual({ points: 27.75, unseen: 13 });
+    expect(cool({ points: 30, unseen: 0 }, 12, false, 0.5).points).toBe(30);
+    expect(cool({ points: 30, unseen: 20 }, 1, true, 0.5)).toEqual({ points: 30, unseen: 0 });
   });
   it('returns to cold and stays there', () => {
     expect(cool({ points: 1, unseen: 20 }, 1, false).points).toBe(0);

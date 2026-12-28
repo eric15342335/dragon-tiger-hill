@@ -28,8 +28,8 @@ describe('health', () => {
 
 describe('armour', () => {
   it('stops four fifths of a wound until it is worn out', () => {
-    expect(absorb(ARMOUR, 100, 10)).toEqual({ armour: 67, health: 98 });
-    expect(absorb(ARMOUR, 100, 100)).toEqual({ armour: 0, health: 75 });
+    expect(absorb(ARMOUR, 100, 10)).toEqual({ armour: 92, health: 98 });
+    expect(absorb(ARMOUR, 100, 100)).toEqual({ armour: 20, health: 80 });
     expect(absorb(5, 80, 9)).toEqual({ armour: 0, health: 76 });
   });
   it('leaves everything to health when there is none, which stops at nothing', () => {

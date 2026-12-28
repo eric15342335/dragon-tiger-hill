@@ -161,6 +161,9 @@ export async function createStandardMaterials(o: MatOptions) {
     shops = await shopTexture(),
     leaves = foliageAtlas(),
     streaks = neonStreaks(o.reflectSamples);
+  // the graphics chip gets the only copy
+  const none = new Uint8Array(4);
+  for (const s of Object.values(S)) Object.assign(s, { colour: none, bumps: none });
   const wp = positionWorld,
     vc = attribute('color', 'vec3'),
     aux = attribute('aux', 'vec4'),
@@ -477,7 +480,12 @@ export async function createStandardMaterials(o: MatOptions) {
     slots.emissiveNode = col
       .mul(cityGlow(wp, vec3(0, 1, 0), 0.6))
       .mul(0.6)
-      .add(col.mul(U.sunCol).mul(back));
+      .add(
+        col
+          .mul(U.sunCol)
+          .mul(back)
+          .mul(oneMinus(U.overcast.mul(0.92))),
+      );
     return Object.assign(m, slots);
   };
 

@@ -64,16 +64,16 @@ describe('counters', () => {
     expect(offers('dealer', { arms, health: 100, armour: 0, cash: rounds.price })[0].ok).toBe(true);
     expect(offers('dealer', { arms, health: 100, armour: 0, cash: rounds.price - 1 })[0].ok).toBe(false);
   });
-  it('sell the Tec-9 for $700 and refill it with the same packs as the pistol', () => {
-    expect(stock(UNARMED, 699)[1]).toMatchObject({ gun: 'tec9', ok: false });
-    expect(stock(UNARMED, 700)[1]).toMatchObject({ kind: 'gun', gun: 'tec9', price: 700, count: 36, ok: true });
+  it('sell the Tec-9 for $450 and refill it with the same packs as the pistol', () => {
+    expect(stock(UNARMED, 449)[1]).toMatchObject({ gun: 'tec9', ok: false });
+    expect(stock(UNARMED, 450)[1]).toMatchObject({ kind: 'gun', gun: 'tec9', price: 450, count: 36, ok: true });
     const tec = take(UNARMED, 'tec9', 36);
-    expect(stock(tec, 80)[1]).toMatchObject({ kind: 'rounds', gun: 'tec9', count: 12, price: 80, ok: true });
-    const both = stock(take(tec, 'pistol', 24), 80);
-    expect(both[0]).toMatchObject({ kind: 'rounds', gun: 'pistol', count: 12, price: 80, ok: true });
-    expect(both).not.toContainEqual(expect.objectContaining({ gun: 'tec9' }));
-    expect(stock(take(arms, 'pistol', 96), 700)[1]).toMatchObject({ gun: 'tec9', count: 18, ok: true });
-    expect(stock(take(tec, 'tec9', 96), 80)[1]).toMatchObject({ kind: 'rounds', full: true, ok: false });
+    expect(stock(tec, 50)[1]).toMatchObject({ kind: 'rounds', gun: 'tec9', count: 12, price: 50, ok: true });
+    const both = stock(take(tec, 'pistol', 24), 50);
+    expect(both[0]).toMatchObject({ kind: 'rounds', gun: 'pistol', count: 12, price: 50, ok: true });
+    expect(both[1]).toMatchObject({ kind: 'rounds', gun: 'tec9', count: 12, price: 50, ok: true });
+    expect(stock(take(arms, 'pistol', 96), 450)[1]).toMatchObject({ gun: 'tec9', count: 18, ok: true });
+    expect(stock(take(tec, 'tec9', 96), 50)[1]).toMatchObject({ kind: 'rounds', full: true, ok: false });
   });
   it('sell one flashbang for $200, subject to cash and its own pocket limit', () => {
     expect(flash(UNARMED, 200)).toEqual({
@@ -165,19 +165,19 @@ describe('counters', () => {
     const ok = [2 * PILL, PILL, PILL - 1].map((cash) => offers('clinic', { arms, health: 100, armour: 0, cash })[1].ok);
     expect(ok).toEqual([true, true, false]);
   });
-  it('prices the RPG at 7,500 with two warheads and 600 per extra warhead until full', () => {
-    const fresh = offers('dealer', { arms: UNARMED, health: 100, armour: 0, cash: 7_500 }).find(
+  it('prices the RPG at 4,500 with two warheads and 400 per extra warhead until full', () => {
+    const fresh = offers('dealer', { arms: UNARMED, health: 100, armour: 0, cash: 4_500 }).find(
       (o) => 'gun' in o && o.gun === 'rpg',
     );
-    expect(fresh).toEqual({ kind: 'gun', gun: 'rpg', count: 2, price: 7_500, full: false, ok: true });
-    const owned = offers('dealer', { arms: take(UNARMED, 'rpg', 1), health: 100, armour: 0, cash: 600 }).find(
+    expect(fresh).toEqual({ kind: 'gun', gun: 'rpg', count: 2, price: 4_500, full: false, ok: true });
+    const owned = offers('dealer', { arms: take(UNARMED, 'rpg', 1), health: 100, armour: 0, cash: 400 }).find(
       (o) => 'gun' in o && o.gun === 'rpg',
     );
-    expect(owned).toEqual({ kind: 'rounds', gun: 'rpg', count: 1, price: 600, full: false, ok: true });
+    expect(owned).toEqual({ kind: 'rounds', gun: 'rpg', count: 1, price: 400, full: false, ok: true });
     const full = offers('dealer', { arms: take(UNARMED, 'rpg', 5), health: 100, armour: 0, cash: 20_000 }).find(
       (o) => 'gun' in o && o.gun === 'rpg',
     );
-    expect(full).toEqual({ kind: 'rounds', gun: 'rpg', count: 1, price: 600, full: true, ok: false });
+    expect(full).toEqual({ kind: 'rounds', gun: 'rpg', count: 1, price: 400, full: true, ok: false });
   });
   it('list nothing in a shop, which is only there to be robbed, and a cure and a pill in the clinic', () => {
     expect(offers('shop', { arms, health: 40, armour: 0, cash: 10_000 })).toEqual([]);
@@ -212,8 +212,8 @@ describe('counters', () => {
   it('sell one set of armour at a time, at the gun dealer only', () => {
     const vest = (armour: number, cash: number) =>
       offers('dealer', { arms, health: 100, armour, cash }).find((o) => o.kind === 'armour');
-    expect(vest(0, 800)).toEqual({ kind: 'armour', price: VEST, ok: true });
-    expect(vest(0, 799)?.ok).toBe(false);
+    expect(vest(0, 500)).toEqual({ kind: 'armour', price: VEST, ok: true });
+    expect(vest(0, 499)?.ok).toBe(false);
     expect(vest(ARMOUR, 10_000)?.ok).toBe(false);
     expect(vest(ARMOUR - 1, 10_000)?.ok).toBe(true);
     expect(offers('clinic', { arms, health: 40, armour: 0, cash: 10_000 })).toHaveLength(2);
@@ -250,9 +250,9 @@ describe('robberies', () => {
   });
 });
 
-describe('a pedestrian', () => {
-  it('has $5 to $30 on them, in fives', () => {
-    expect([purse(0), purse(0.5), purse(0.999)]).toEqual([5, 20, 30]);
+describe('the dead', () => {
+  it('have $20 to $100 on them, in tens', () => {
+    expect([purse(0), purse(0.5), purse(0.999)]).toEqual([20, 60, 100]);
   });
 });
 
@@ -383,8 +383,8 @@ describe('officers who search you', () => {
 });
 
 it('pays half the price for rounds of no use to you', () => {
-  expect(scrap('pistol', GUNS.pistol.magazine)).toBe(40);
-  expect(scrap('smg', GUNS.smg.magazine * 1.5)).toBe(113);
+  expect(scrap('pistol', GUNS.pistol.magazine)).toBe(25);
+  expect(scrap('smg', GUNS.smg.magazine * 1.5)).toBe(75);
   expect(scrap('rifle', 0)).toBe(0);
 });
 

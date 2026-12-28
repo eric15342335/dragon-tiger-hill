@@ -293,9 +293,9 @@ describe('SmokeScreen', () => {
       expect(fullSpan.top - at.y).toBeGreaterThan(SMOKE.height * 0.9);
       expect(opacity(early)).toBeLessThan(opacity(full));
       // mid-life density
-      const middle = advance(10 - 2.2);
+      const middle = advance(20 - 2.2);
       expect(opacity(middle)).toBeGreaterThan(opacity(early));
-      const before = advance(SMOKE.seconds - 1.4 - 10);
+      const before = advance(SMOKE.seconds - 1.4 - 20);
       const thinning = advance(0.8);
       const nearlyGone = advance(0.45);
       expect(screen.clouds).toHaveLength(1);

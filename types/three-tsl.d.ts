@@ -123,5 +123,16 @@ export function pass(
   scene: object,
   camera: object,
   options?: object,
-): Nd & { getTextureNode(name?: string): Nd; getLinearDepthNode(): Nd; setResolutionScale(v: number): void };
+): Nd & {
+  getTextureNode(name?: string): Nd;
+  getLinearDepthNode(): Nd;
+  setResolutionScale(v: number): void;
+  compileAsync(renderer: WebGPURenderer): Promise<void>;
+};
 export function renderOutput(color: Nd, toneMapping?: number, colorSpace?: string): Nd;
+export function rtt(
+  node: Nd,
+  width: number | null,
+  height: number | null,
+  options: { depthBuffer: boolean; type: number },
+): Nd;

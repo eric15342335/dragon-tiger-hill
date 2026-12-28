@@ -1,5 +1,6 @@
 /** Faults that players saw rather than ran into. Pictures are read back and measured, on both renderers. */
 import type { Page } from '@playwright/test';
+import type { DataArrayTexture } from 'three/webgpu';
 
 import { expect, type Play, test } from './play';
 
@@ -64,6 +65,41 @@ for (const tier of TIERS) {
     }, SCENES);
     expect(lit).toHaveLength(SCENES.length * 2);
     expect(lit.filter((l) => l.most > 5)).toEqual([]);
+  });
+
+  test(`lightning does not stay behind once it is over, nor under the pause menu, ${tier}`, async ({ page, play }) => {
+    await roam(page, play, tier);
+    const got = await page.evaluate(async () => {
+      const { game, flow } = window;
+      const { sky, weather } = game.world;
+      /** One frame of a storm at night, with lightning that has this many seconds left, in which the sky's light is stored. */
+      const frame = (left: number) => {
+        sky.minutes = 23 * 60;
+        sky.storm = 1;
+        weather['next'] = 99;
+        weather['life'] = left + 1 / 30;
+        sky['lastBake'].minutes = -99;
+        game.tick(1 / 30);
+      };
+      /** The brightest moment of a flash. */
+      const PEAK = (4.5 * Math.PI) / 38;
+      frame(-1);
+      const calm = await window.snap();
+      frame(PEAK);
+      const struck = await window.snap();
+      weather['life'] = 0;
+      game.tick(1 / 30);
+      const over = await window.snap();
+      frame(PEAK);
+      flow.send({ type: 'PAUSE' });
+      sky['lastBake'].minutes = sky.minutes;
+      game.tick(1 / 30);
+      return [calm, struck, over, await window.snap()].map((shot) => shot.reduce((sum, c) => sum + c, 0) / shot.length);
+    });
+    const [calm, struck, over, paused] = got;
+    expect(struck).toBeGreaterThan(calm * 1.05);
+    expect(over).toBeLessThan(calm * 1.03);
+    expect(paused).toBeLessThan(calm * 1.03);
   });
 
   test(`nobody burns out in front of a headlight, ${tier}`, async ({ page, play }) => {
@@ -381,29 +417,27 @@ test('lamps on a wet night do not burn the walls out, high', async ({ page, play
 test('everyone keeps the gaps in their own hair', async ({ page, play }) => {
   // the desktop material is the one whose picture can be reached from outside
   await roam(page, play, 'high');
-  const lowest = await page.evaluate(() => {
-    const material = window.game.cast.get('kit')?.material;
+  const lowest = await page.evaluate(async () => {
+    const { cast, gfx } = window.game;
+    const material = cast.get('kit')?.material;
     const colour: unknown = material && 'colorNode' in material ? material.colorNode : null;
-    let alphas: number[] = [];
-    if (!(colour instanceof Object) || !('traverse' in colour) || typeof colour.traverse !== 'function') return alphas;
+    if (!(colour instanceof Object) || !('traverse' in colour) || typeof colour.traverse !== 'function') return [255];
+    let picture: DataArrayTexture | null = null;
     colour.traverse((node: object) => {
-      const value: unknown = 'value' in node ? node.value : null;
-      if (!(value instanceof Object) || !('isDataArrayTexture' in value) || !('image' in value)) return;
-      const image: unknown = value.image;
-      if (!(image instanceof Object) || !('data' in image) || !(image.data instanceof Uint8Array)) return;
-      if (!('width' in image) || !('height' in image) || !('depth' in image)) return;
-      const { data } = image;
-      const [width, height, depth] = [Number(image.width), Number(image.height), Number(image.depth)];
-      // one layer to a person, and the cards sit in the right three eighths of it
-      alphas = Array.from({ length: depth }, (_, layer) => {
-        let low = 255;
-        for (let y = Math.ceil(height * 0.6); y < height; y++)
-          for (let x = Math.ceil(width * 0.625); x < width * 0.875; x++)
-            low = Math.min(low, data[((layer * height + y) * width + x) * 4 + 3] ?? 255);
-        return low;
-      });
+      const value: DataArrayTexture | undefined = Reflect.get(node, 'value');
+      if (value?.isDataArrayTexture) picture = value;
     });
-    return ['kit', 'dot'].map((name) => alphas[window.game.cast.get(name)?.layer ?? -1] ?? 255);
+    if (!picture) return [255];
+    const { width, height } = Reflect.get(picture, 'image');
+    // the graphics card has the only copy; one layer to a person, and the cards sit in the right three eighths of it
+    const [left, top] = [Math.ceil(width * 0.625), Math.ceil(height * 0.6)];
+    const read = Reflect.get(gfx.renderer.backend, 'copyTextureToBuffer').bind(gfx.renderer.backend);
+    return Promise.all(
+      ['kit', 'dot'].map(async (name) => {
+        const data: Uint8Array = await read(picture, left, top, width / 4, height - top, cast.get(name)?.layer);
+        return data.reduce((low, value, i) => (i % 4 === 3 ? Math.min(low, value) : low), 255);
+      }),
+    );
   });
   expect(Math.max(...lowest)).toBeLessThan(115);
 });

@@ -6,6 +6,9 @@
  *   bun run playthrough                         all five chapters, phone tier
  *   bun run playthrough --chapters 3 --verbose  only chapter 3, with a line every two seconds
  *
+ * After a chapter it plays the first seconds of the next one, where faults between the two show up. A fight that is won
+ * with nobody down is an error too.
+ *
  * Every chapter gets a browser and a sheet of its own, all at once with 8 cores or more and in a row on fewer.
  */
 import { availableParallelism } from 'node:os';
@@ -71,6 +74,8 @@ const bot = await game.page.evaluateHandle(() => {
     hide: 0,
     corners: [] as Spot[],
     plan: 0,
+    fought: false,
+    skipped: '',
   };
   const hidden = () => ![...g.police.guards, ...g.police.units].some((o) => o.sees);
   const beside = ({ x, z }: Spot) => Math.hypot(g.player.position.x - x, g.player.position.z - z) < 13;
@@ -254,7 +259,15 @@ const bot = await game.page.evaluateHandle(() => {
         if (phase === 'down') g.respawn();
         if (phase === 'choice') g.director.choose('court');
         if (phase === 'ending') break;
+        const { mission, run, step: before } = g.director;
         g.tick(1 / 30);
+        // whoever shot them
+        state.fought ||= g.gunmen.list.some((f) => f.down >= 0);
+        if (g.director.step === before) continue;
+        const onward = g.director.mission !== mission || (g.director.run?.step ?? 0) > (run?.step ?? 0);
+        if (before?.kind === 'clear' && onward && !state.fought)
+          state.skipped = `${mission?.id} step ${(run?.step ?? 0) + 1}`;
+        state.fought = false;
       }
       const { director, player } = g;
       const { step, target } = director;
@@ -275,6 +288,7 @@ const bot = await game.page.evaluateHandle(() => {
           .reduce((a, b) => a + b, 0),
         downs: state.downs,
         last: state.last,
+        skipped: state.skipped,
       };
     },
   };
@@ -309,7 +323,10 @@ const play = async (chapter: number, was: Progress): Promise<boolean> => {
     say(
       `${name} ${!over && now.step < was.step ? 'failed after' : 'done in'} ${spent} s, down ${now.downs - was.falls} times ${now.downs > was.falls ? now.last : ''}`,
     );
-    return over || play(chapter, { step: now.step, clock, since: clock, falls: now.downs });
+    if (!over) return play(chapter, { step: now.step, clock, since: clock, falls: now.downs });
+    const { skipped } = await bot.evaluate((b) => b.run(6));
+    if (skipped) say(`${skipped} was won with nobody down`);
+    return !skipped;
   }
   if (spent <= Number(values.patience)) return play(chapter, { ...was, clock });
   say(`${name} (${now.kind}) could not be finished in ${values.patience} s`);

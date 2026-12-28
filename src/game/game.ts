@@ -713,7 +713,7 @@ export class Game {
     if (mode !== 'paused') {
       this.ambient(dt);
       fadeNotice(dt);
-    }
+    } else U.flash.value = 0; // or lightning would stand still, at its brightest, behind the menu
     const v = this.player.vehicle;
     const rails = v?.kind === 'tram';
     const pace = v ? clamp(Math.abs(v.speed) / v.model.top) : 0;
@@ -1279,15 +1279,17 @@ export class Game {
     const near = root.position.distanceTo(player.position) < within;
     return { x, y, near, clear: seen ? clamp(1 - (away - 12) / 60, 0.7, 1) : 0 };
   }
-  /** Officers who have died drop rounds too. */
+  /** Officers who have died drop money and rounds too. */
   private frisk() {
     for (const g of this.police.guards) {
       if (g.dead < 0.6 || this.frisked.has(g) || this.player.vehicle) continue;
       if (g.person.root.position.distanceTo(this.player.position) > 1.9) continue;
       this.frisked.add(g);
       const what = this.gather('pistol', GUNS.pistol.magazine);
+      const cash = purse(Math.random());
+      earn(cash, 'loot');
       this.audio.cue('rack', 0.7);
-      notify(what, blank, 'good');
+      notify(() => m.picked_cash({ sum: money(cash) }), what, 'good');
       this.keepGuns();
     }
   }
@@ -1425,10 +1427,10 @@ export class Game {
     if (this.police.paid) notify(m.bribe_done, m.bribe_done_body, 'good');
     // read again: the police add to it too, as when you shove one of them
     const now = state.get(HeatState) ?? heat;
-    // whoever waits in a cloud is known to be in it
+    // whoever waits in a cloud is known to be in it, so the signal falls at half speed
     const chest = player.position.clone().setY(player.position.y + 1);
     const wrapped = this.combat.fire.smoke.clouds.some((c) => blocks(c, chest, chest));
-    const cooled = cool(this.police.paid ? eased(now) : now, dt, seen || wrapped);
+    const cooled = cool(this.police.paid ? eased(now) : now, dt, seen, wrapped ? 0.5 : 1);
     if (cooled.points === 0) this.killings = 0;
     const storm = stormFor(cooled.points, this.director.forecast);
     const nextHeat = { ...cooled, storm };

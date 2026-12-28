@@ -500,8 +500,8 @@ const WALKING: readonly (readonly [string, Text])[] = [
 const RIDING: readonly (readonly [string, Text])[] = [
   ['W S', m.do_drive],
   ['A D', m.do_move],
-  ['Space', m.do_jump],
-  ['E', m.do_enter],
+  ['Space', m.pad_brake],
+  ['E', m.pad_exit],
   ['H', m.do_horn],
   ['R', m.do_radio],
   ['T', m.do_recover],
@@ -510,12 +510,12 @@ const RIDING: readonly (readonly [string, Text])[] = [
 const COWBOY = RIDING.filter(([key]) => key !== 'R');
 const MOTORMAN: readonly (readonly [string, Text])[] = [
   ['W S', m.do_drive],
-  ['E', m.do_enter],
+  ['E', m.pad_exit],
   ['H', m.do_bell],
   ['R', m.do_radio],
 ];
 const PASSENGER: readonly (readonly [string, Text])[] = [
-  ['E', m.do_enter],
+  ['E', m.pad_exit],
   ['Q', m.tram_take],
   ['H', m.do_bell],
   ['R', m.do_radio],

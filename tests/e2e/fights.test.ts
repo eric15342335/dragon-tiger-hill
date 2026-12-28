@@ -476,8 +476,8 @@ test('rounds you have no gun or room for are worth half their price', async ({ p
   const got = [await paid('pistol'), await paid('smg')];
   // $80 on each of them, and 18 pistol or 45 submachine gun rounds
   expect(got).toEqual([
-    { paid: 140, smg: undefined },
-    { paid: 193, smg: undefined },
+    { paid: 118, smg: undefined },
+    { paid: 155, smg: undefined },
   ]);
 });
 

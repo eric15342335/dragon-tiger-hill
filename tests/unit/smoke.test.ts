@@ -8,12 +8,11 @@ describe('smoke clouds', () => {
   it('covers a ten-metre stretch', () => {
     const fresh = cloudAt(0, 0, 0);
     expect(SMOKE).toEqual({
-      seconds: 20,
+      seconds: 40,
       radius: 5,
       height: 4.6,
-      near: 4,
       fuse: 1.2,
-      limit: 20,
+      limit: 40,
       dispersal: 5,
       refill: 2,
     });
@@ -308,16 +307,6 @@ describe('smoke in the way', () => {
     expect(obscured(to, from, [elsewhere, later])).toBe(true);
     // A cloud on the line but beyond the end of the segment does not hide it.
     expect(obscured(from, to, [cloudAt(-30, 0, 0), cloudAt(30, 0, 0)])).toBe(false);
-  });
-
-  it('does not hide somebody within four metres, even when both stand in the thick of it', () => {
-    const cloud = [cloudAt(0, 0, 0)];
-    expect(obscured(at(-2, 1.6, 0), at(1.9, 1.6, 0), cloud)).toBe(false);
-    expect(obscured(at(-2, 1.6, 0), at(2, 1.6, 0), cloud)).toBe(true);
-    // up, down and across all count
-    expect(obscured(at(0, 0.2, 0), at(0, 3, 0), cloud)).toBe(false);
-    expect(obscured(at(0, 0.2, 0), at(0, 3, 3), cloud)).toBe(true);
-    expect(obscured(at(-3, 1, -3), at(0, 1, 0), cloud)).toBe(true);
   });
 
   it('works through the aged list: hidden while a cloud has time left, clear once it has gone', () => {

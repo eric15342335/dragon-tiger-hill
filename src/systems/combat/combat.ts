@@ -45,7 +45,7 @@ import { damp } from '../../logic/math';
 import type { Blow } from '../../logic/records';
 import { ENEMIES, type Side } from '../../logic/sides';
 import { announce } from '../../state/events';
-import { Vitals, Weapon, world as state } from '../../state/observable-traits';
+import { unchanged, Vitals, Weapon, world as state } from '../../state/observable-traits';
 import type { InputAdapter, Intent } from '../input/input-adapter';
 import type { Crowd, Walk } from '../navigation/crowd';
 import type { Cue, AudioFacade } from '../presentation/audio-facade';
@@ -774,7 +774,7 @@ export class Combat {
     const held = stowed && this.arms.held === 'umbrella' ? null : this.arms.held;
     // Count the same weapons that swap() cycles through. Canisters have their own buttons.
     const drawable = ORDER.filter((g) => loaded[g] !== undefined).length;
-    state.set(Weapon, {
+    const now = {
       gun: held ?? '',
       owned: drawable + (stowed ? 0 : 1),
       loaded: held ? (loaded[held] ?? 0) : 0,
@@ -784,6 +784,7 @@ export class Combat {
       smoke: rounds(this.arms, 'smoke'),
       flashbang: rounds(this.arms, 'flashbang'),
       scoped: this.scoped,
-    });
+    } as const;
+    if (!unchanged(state.get(Weapon), now)) state.set(Weapon, now);
   }
 }

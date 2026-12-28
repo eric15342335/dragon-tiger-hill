@@ -1,7 +1,7 @@
 name: Platforms
 # The same game on Windows and macOS. Kept apart from CI, so that it does not stop publishing until it has proved reliable.
 # docs/quality.md says what is left to Linux alone, and why. A push runs the two check jobs only: the browser jobs take up
-# to 15 hours of runners, so they wait for a pull request, a start by hand, or [platforms] in the last commit's message.
+# to 10 hours of runners, so they wait for a pull request, a start by hand, or [platforms] in the last commit's message.
 on:
   push: { branches-ignore: ['dependabot/**'] }
   pull_request:

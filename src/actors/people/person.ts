@@ -252,7 +252,7 @@ export async function loadCharacterFlyweights(
     lite ? new Texture() : pictures(leads, 'normal', 1280),
     simplifierReady,
   ]);
-  if (lite) for (const t of [map, colour]) once(t);
+  for (const t of lite ? [map, colour] : [map, normal, colour, bumps]) once(t);
   const flyweights = CAST_NAMES.map((name): [string, CharacterFlyweight][] => {
     const lead = leads.includes(name);
     const layer = (lead ? leads : street).indexOf(name);

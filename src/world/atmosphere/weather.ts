@@ -98,6 +98,7 @@ function rain(count: number) {
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
+    forceSinglePass: true,
     blending: AdditiveBlending,
   });
   const visible = step(rnd(6), U.rain.mul(1.25)).mul(exposed(at.xz, at.y));
@@ -148,6 +149,7 @@ function splashes(count: number) {
     transparent: true,
     depthWrite: false,
     side: DoubleSide,
+    forceSinglePass: true,
     blending: AdditiveBlending,
   });
   // a low burst of spray at the foot, and a few faint beads thrown up out of it, different every time

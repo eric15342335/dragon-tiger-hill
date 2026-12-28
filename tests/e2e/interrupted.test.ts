@@ -412,6 +412,27 @@ test('landing with only the last glide ring left starts the flight again', async
   expect(await page.evaluate(() => window.game.director.run?.reason)).toBe('early');
 });
 
+test('the last glide ring leads to the fight at the pier, with everybody still there', async ({ page, play }) => {
+  await ready(play);
+  await play.chapter(3);
+  await page.evaluate(() => {
+    const { director, player } = window.game;
+    const step = director.mission?.steps.findIndex((s) => s.kind === 'rings') ?? -1;
+    if (director.run) director.run = { ...director.run, step, progress: 5 };
+    // twenty metres over the last ring, clear of its reach until the umbrella is open
+    player.teleport(-261, 67, -292);
+  });
+  await play.run(0.3);
+  await press(play, 'jump');
+  expect((await play.run(0)).mode).toBe('glide');
+  await play.run(8);
+  await play.skipScenes();
+  await play.run(4);
+  const { mission, step } = await play.run(0);
+  expect([mission, step]).toEqual(['m5', 0]);
+  expect(await page.evaluate(() => window.game.gunmen.standing.length)).toBe(8);
+});
+
 test('a reload after the chase leaves the fight where the van stopped', async ({ page, play }) => {
   await ready(play);
   await play.chapter(1);

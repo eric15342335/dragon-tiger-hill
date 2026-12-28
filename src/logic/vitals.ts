@@ -15,7 +15,7 @@ export const mend = (health: number, unhurt: number, dt: number, fighting: boole
     : health;
 
 /** What new body armour stops before it is worn out. */
-export const ARMOUR = 75;
+export const ARMOUR = 100;
 /** The share of a wound that armour stops. The rest goes through. */
 const STOPS = 0.8;
 /** What a bullet or a blast leaves of the armour and of the health behind it. */

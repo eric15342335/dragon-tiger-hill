@@ -456,7 +456,8 @@ export class Director {
         this.signal({ type: 'ring', index: this.run.progress });
       else if (step.by === 'glide' && player.mode === 'foot' && player.grounded && p.y < 60)
         this.signal({ type: 'fail', reason: 'early' });
-      if (step.swarm) this.swarmed(step.swarm, dt);
+      // the last ring starts the next chapter, whose fight is none of this one's business
+      if (step.swarm && this.step === step) this.swarmed(step.swarm, dt);
     } else if (step.kind === 'clear') {
       this.crew(step);
       const { standing } = this.s.gunmen;

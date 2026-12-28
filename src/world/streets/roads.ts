@@ -120,7 +120,10 @@ function ease(p: V3, limits: readonly Limit[], high: number) {
   }
   return p;
 }
-/** Lays one two-metre length of a road, cut exactly along the edges of whatever it has to give way to. */
+/**
+ * Lays one two-metre length of a road, cut exactly along the edges of whatever it has to give way to. Returns the row of
+ * corners at its far end, which the next length starts from.
+ */
 function surface(
   k: GeometryBuilder,
   r: Road,
@@ -132,7 +135,8 @@ function surface(
   allowed: Room,
   clear: readonly number[],
   edge?: Edge,
-): void {
+  before: readonly Corner[] = [],
+): Corner[] {
   const strips = Math.ceil(to - from);
   function corner(ii: number, off: number): Corner {
     const p = at(r, ii, off, high);
@@ -141,13 +145,15 @@ function surface(
   }
   // Adjacent strips share the same eased edge. Clipping creates new
   // corners, so both strips can use the original pair and its road queries.
-  let start = corner(i, from),
+  let start = before.at(0) ?? corner(i, from),
     end = corner(i + 1, from);
+  const row = [end];
   for (let q = 0; q < strips; q++) {
     const off = from + ((to - from) * (q + 1)) / strips;
-    const corners = [start, corner(i, off), corner(i + 1, off), end];
+    const corners = [start, before.at(q + 1) ?? corner(i, off), corner(i + 1, off), end];
     start = corners[1];
     end = corners[2];
+    row.push(end);
     // Sutherland and Hodgman's clip, one edge at a time, so that two edges meet in a true corner
     let kept = corners;
     for (const of of new Set(corners.flatMap((c) => c.limits.map((l) => l.of)))) {
@@ -211,6 +217,7 @@ function surface(
       else if (both((c) => c.along === r.s[i + 1])) edge(a.p, b.p, 'end');
     }
   }
+  return row;
 }
 
 /** Paint on a road, bent over every change of slope. `z` runs along the road from sample `c`. */
@@ -574,9 +581,11 @@ export function buildRoads(k: GeometryBuilder) {
           if (n.road !== r) c = Math.min(c, Math.max(0, Math.min(1, (n.d - n.road.hw - 3.4) / 0.6)));
       return c;
     });
+    let middle: Corner[] | undefined;
+    const paths = new Map<number, Corner[]>();
     for (let i = 0; i < r.n - 1; i++) {
       const j = i + 1;
-      surface(k, r, i, 'road', -hw, hw, 0, street, clear);
+      middle = surface(k, r, i, 'road', -hw, hw, 0, street, clear, undefined, middle);
       for (const s of [-1, 1]) {
         const quad = (st: Style, a: V3, b: V3, c: V3, d: V3, uv?: V4) =>
           s > 0 ? k.quad(st, a, b, c, d, uv) : k.quad(st, d, c, b, a, uv ? [uv[0], uv[3], uv[2], uv[1]] : undefined);
@@ -627,7 +636,7 @@ export function buildRoads(k: GeometryBuilder) {
           triQuad(at(r, j, s * hw), at(r, i, s * hw), at(r, i, s * hw, -1.6), at(r, j, s * hw, -1.6));
         }
         if (r.walk) {
-          surface(
+          const row = surface(
             k,
             r,
             i,
@@ -647,7 +656,9 @@ export function buildRoads(k: GeometryBuilder) {
               skirt(k, c, d, kerb ? 0.5 : 2, kerb);
               if (side === 'near') triQuad(lift(a, -KERB), lift(b, -KERB), b, a);
             },
+            paths.get(s),
           );
+          paths.set(s, row);
         }
       }
     }

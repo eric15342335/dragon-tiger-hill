@@ -562,7 +562,6 @@ export class Police {
     const shooting = armed && sees && willing && !home && d < 34 && g.blocked <= 0;
     // a passenger sits nowhere near the driver's door
     const doors = player.driving && !foe ? this.doors(player.driving, at) : [];
-    const door = doors.find((q) => this.navigation.open(q));
     if (!busy) this.giveWay(g, dt, d < 1 ? [dx / (d || 1), dz / (d || 1)] : null);
     g.replan -= dt;
     if (g.replan < 0) {
@@ -573,8 +572,10 @@ export class Police {
       if (home) g.agent.requestMoveTarget(this.skirt(at, home, null));
       else if (!busy) this.patrol(g);
       else if (!close) {
-        if (sees) g.agent.requestMoveTarget(door ? this.skirt(at, door, null) : this.skirt(at, p, player.vehicle));
-        else {
+        if (sees) {
+          const door = doors.find((q) => this.navigation.open(q));
+          g.agent.requestMoveTarget(door ? this.skirt(at, door, null) : this.skirt(at, p, player.vehicle));
+        } else {
           // to the last place you were seen, then spread out and search around it
           const fresh = this.lost < 3;
           if (!fresh) g.replan = this.r.range(1.2, 2.6);

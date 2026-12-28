@@ -20,7 +20,7 @@ const FORCE = [
   { foot: 3, cars: 2, skill: 0.39, search: 12, tips: Infinity, rest: 12 },
   { foot: 4, cars: 4, skill: 0.5, search: 12, tips: Infinity, rest: 18 },
   { foot: 5, cars: 5, skill: 0.6, search: 18, tips: 22, rest: 14 },
-  { foot: 6, cars: 6, skill: 0.6, search: 28, tips: 16, rest: 10 },
+  { foot: 6, cars: 6, skill: 0.6, search: 18, tips: 22, rest: 10 },
 ] as const;
 
 export const CRIMES = {
@@ -68,12 +68,13 @@ export function offend(h: Heat, crime: Crime, risen = Infinity): Heat {
   const most = top + 1 < THRESHOLDS.length ? THRESHOLDS[top + 1] - 1 : 100;
   return { points: Math.max(h.points, Math.min(h.points + CRIMES[crime], most)), unseen: 0 };
 }
-export function cool(h: Heat, dt: number, seen: boolean): Heat {
+/** `pace` is how fast the signal falls once they have stopped looking: 1 as usual, 0.5 at half speed. */
+export function cool(h: Heat, dt: number, seen: boolean, pace = 1): Heat {
   if (h.points <= 0) return COLD;
   if (seen) return { points: h.points, unseen: 0 };
   const unseen = h.unseen + dt;
   const { search } = FORCE[heatLevel(h.points)];
-  return { unseen, points: Math.max(0, h.points - COOL_RATE * clamp(unseen - search, 0, dt)) };
+  return { unseen, points: Math.max(0, h.points - COOL_RATE * pace * clamp(unseen - search, 0, dt)) };
 }
 /** The signal one notch lower, as when the officers have been paid. */
 export const eased = (h: Heat): Heat => ({ points: THRESHOLDS[Math.max(0, heatLevel(h.points) - 1)], unseen: 0 });

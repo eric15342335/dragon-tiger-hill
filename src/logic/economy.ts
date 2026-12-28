@@ -8,30 +8,30 @@ export type Trade = 'dealer' | 'clinic' | 'shop';
 export const SMOKE_GRENADE = 300;
 /** One lot of rounds, which is a magazine, and a gun, which comes with two of them. */
 const ROUNDS: Record<Ammo, number> = {
-  pistol: 80,
-  smg: 150,
-  shotgun: 150,
-  rifle: 360,
-  sniper: 450,
-  rpg: 600,
+  pistol: 50,
+  smg: 100,
+  shotgun: 100,
+  rifle: 220,
+  sniper: 280,
+  rpg: 400,
   grenade: 200,
   smoke: SMOKE_GRENADE,
   flashbang: 200,
 };
 const PIECE: Record<Gun, number> = {
-  pistol: 600,
-  tec9: 700,
-  smg: 2500,
-  shotgun: 3000,
-  rifle: 6000,
-  sniper: 9000,
-  rpg: 7500,
+  pistol: 400,
+  tec9: 450,
+  smg: 1500,
+  shotgun: 1800,
+  rifle: 3600,
+  sniper: 5500,
+  rpg: 4500,
   grenade: ROUNDS.grenade,
   smoke: ROUNDS.smoke,
   flashbang: ROUNDS.flashbang,
 };
-export const HEAL = 200;
-export const VEST = 800;
+export const HEAL = 120;
+export const VEST = 500;
 /** What a ride on a tram costs, however far. */
 export const FARE = 5;
 /** One ecstasy pill, sold over the counter at the night clinic. */
@@ -52,9 +52,7 @@ export function offers(trade: Trade, how: { arms: Arms; health: number; armour: 
       { kind: 'pill', price: PILL, ok: cash >= PILL },
     ];
   if (trade === 'shop') return [];
-  // Only one row for pistol rounds, even with both guns. Keep the gun to credit on the offer.
-  const both = arms.loaded.pistol !== undefined && arms.loaded.tec9 !== undefined;
-  const guns = CARRIED.filter((gun) => gun !== 'tec9' || !both).map((gun): Offer => {
+  const guns = CARRIED.map((gun): Offer => {
     // ordnance is sold one at a time, whether or not you have had one before
     const owned = isThrowable(gun) || arms.loaded[gun] !== undefined;
     const ammo = ammoFor(gun);
@@ -73,8 +71,8 @@ export function offers(trade: Trade, how: { arms: Arms; health: number; armour: 
 export const HOLDUP = 3;
 /** Real seconds a robbed shop stays shut: six hours on the game's clock. */
 export const SHUT = (6 * 60) / 0.42;
-/** What a pedestrian has on them, $5 to $30 for a chance from 0 to 1: even without a miss, killing pays less than a side job. */
-export const purse = (chance: number) => 5 + Math.floor(chance * 6) * 5;
+/** What a dead pedestrian or officer has on them, $20 to $100 for a chance from 0 to 1. One pays less than a side job. */
+export const purse = (chance: number) => 20 + Math.floor(chance * 9) * 10;
 /** Who leads a crew. */
 export const LEADERS = ['sung', 'wat'] as const;
 export type Boss = (typeof LEADERS)[number];

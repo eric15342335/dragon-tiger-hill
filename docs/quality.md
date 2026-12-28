@@ -29,11 +29,11 @@ CodeQL also runs on pushes to any branch (Dependabot's through their pull reques
 
 `.github/workflows/platforms.yml` is a workflow of its own, so a fault there does not stop the site or a release. On every push, each system runs `bun run check`, `bun run package`, the build for web hosts and its test, which on macOS means in Safari's engine.
 
-The tests in this table take up to 15 hours of runners. They run on pull requests, when started by hand, and on a push whose last commit message contains `[platforms]`. Their jobs are in `platforms-long.yml`, so that any other push shows one skipped line for all of them.
+The tests in this table take up to 10 hours of runners. They run on pull requests, when started by hand, and on a push whose last commit message contains `[platforms]`. Their jobs are in `platforms-long.yml`, so that any other push shows one skipped line for all of them.
 
 | System  | Also runs                                                                                                                                 |
 | ------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Windows | Every browser test (Chromium desktop and phone, Firefox), the playthrough and Lighthouse                                                  |
+| Windows | Chromium and Firefox for sound, keys, clipboard, fonts, layout and drawing; the playthrough and Lighthouse                                |
 | macOS   | Every test in Safari's engine (desktop, and an iPhone in landscape) and in Firefox; Chromium for sound, keys, clipboard, fonts and layout |
 
 The Safari projects run only with `WEBKIT=1`, as in `WEBKIT=1 bun run test:e2e --project webkit`.
@@ -51,16 +51,17 @@ Where a system or engine cannot do a thing, its test checks what the game asked 
 
 Left to Linux:
 
-| Left out                             | Why the result cannot differ                                                              |
-| ------------------------------------ | ----------------------------------------------------------------------------------------- |
-| Workflow lint, CodeQL, commit checks | They read the files of the repository                                                     |
-| Mutation tests, coverage and site    | Pure calculation in `src/logic`, and one site is published                                |
-| Docker build                         | It builds a Linux image                                                                   |
-| Clipping, crowd, poses               | Positions and angles worked out by the same Chromium engine, whatever it draws on         |
-| Bench                                | A build server has no graphics card, so its times say nothing about these systems         |
-| Playthrough and Lighthouse on macOS  | The same Chromium and software renderer as on Windows, which runs both                    |
-| The web build in Chromium on macOS   | The same engine, service worker and software drawing as on Linux and Windows              |
-| Some Chromium tests on macOS         | Rules, story, driving and pictures drawn on the processor, the same on both other systems |
+| Left out                             | Why the result cannot differ                                                            |
+| ------------------------------------ | --------------------------------------------------------------------------------------- |
+| Workflow lint, CodeQL, commit checks | They read the files of the repository                                                   |
+| Mutation tests, coverage and site    | Pure calculation in `src/logic`, and one site is published                              |
+| Docker build                         | It builds a Linux image                                                                 |
+| Clipping, crowd, poses               | Positions and angles worked out by the same Chromium engine, whatever it draws on       |
+| Bench                                | A build server has no graphics card, so its times say nothing about these systems       |
+| Playthrough and Lighthouse on macOS  | The same Chromium and software renderer as on Windows, which runs both                  |
+| The web build in Chromium on macOS   | The same engine, service worker and software drawing as on Linux and Windows            |
+| Rules and driving, Windows and macOS | The same Chromium engine as on Linux; the playthrough finishes the story on Windows too |
+| Pictures in Chromium on macOS        | The same drawing on the processor as on Linux                                           |
 
 ## Numbers
 

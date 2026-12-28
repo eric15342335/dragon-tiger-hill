@@ -67,6 +67,8 @@ Never edit these by hand:
 
 ## Finishing
 
+Asked to merge or review a pull request? Follow [CONTRIBUTING.md](CONTRIBUTING.md), all eight parts, without being asked for each.
+
 Show evidence. For a change to rules, that is a test that failed before and passes now. For anything visible, take a shot at desktop size and at 844x390 and look at both.
 
 More: [changing the map](docs/map-changes.md), [performance](docs/performance.md), [architecture](docs/architecture.md), [library decisions](docs/decisions.md), [quality gates](docs/quality.md), [interface design](DESIGN.md), [product](PRODUCT.md).

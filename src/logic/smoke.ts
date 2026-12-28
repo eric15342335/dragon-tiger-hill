@@ -16,13 +16,11 @@ export interface SmokeCloud {
   recovery: number;
 }
 
-const seconds = 20;
+const seconds = 40;
 export const SMOKE = {
   seconds,
   radius: 5,
   height: 4.6,
-  /** Metres from which somebody can be made out even in the thick of it. */
-  near: 4,
   fuse: 1.2,
   dispersal: 5,
   refill: 2,
@@ -97,8 +95,7 @@ export function blocks(cloud: SmokeCloud, from: Point, to: Point): boolean {
   return density(cloud) >= 0.5 && intersects(cloud, from, to);
 }
 
-/** Whether any of the clouds hides the straight line from `from` to `to`. Nothing hides somebody who is close. */
+/** Whether any of the clouds hides the straight line from `from` to `to`. */
 export function obscured(from: Point, to: Point, clouds: readonly SmokeCloud[]): boolean {
-  if (Math.hypot(to.x - from.x, to.y - from.y, to.z - from.z) < SMOKE.near) return false;
   return clouds.some((cloud) => blocks(cloud, from, to));
 }

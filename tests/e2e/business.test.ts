@@ -27,9 +27,9 @@ test('the dealer sells rounds from a menu', async ({ page, play }) => {
   await expect(page.getByRole('heading', { name: /Uncle Ha/u })).toBeVisible();
   await play.press('enter');
   const after = await purse(page);
-  expect(after.cash).toBe(920);
+  expect(after.cash).toBe(950);
   await page.getByRole('button', { name: 'Pistol rounds' }).click();
-  expect((await purse(page)).cash).toBe(840);
+  expect((await purse(page)).cash).toBe(900);
   await expect(page.getByText(/Picked up \d+ rounds/u)).toBeVisible();
   await play.press('kick');
   await expect(page.getByRole('heading', { name: /Uncle Ha/u })).toBeHidden();
@@ -40,11 +40,11 @@ test('the Tec-9 takes pistol rounds and shoots once per press', async ({ page, p
   await play.visit('dealer');
   await play.press('enter');
   const menu = page.getByRole('region', { name: /Uncle Ha/u });
-  await menu.getByRole('button', { name: /Tec-9.*\$700/u }).click();
-  expect((await purse(page)).cash).toBe(300);
-  await menu.getByRole('button', { name: /Pistol rounds.*12.*\$80/u }).click();
+  await menu.getByRole('button', { name: /Tec-9.*\$450/u }).click();
+  expect((await purse(page)).cash).toBe(550);
+  await menu.getByRole('button', { name: /Tec-9 rounds.*12.*\$50/u }).click();
   await play.press('kick');
-  expect(await purse(page)).toMatchObject({ cash: 220, gun: 'tec9', loaded: 18 });
+  expect(await purse(page)).toMatchObject({ cash: 500, gun: 'tec9', loaded: 18 });
   await expect(page.getByText('Tec-9', { exact: true })).toBeVisible();
   await page.keyboard.down('KeyJ');
   expect((await play.run(0.6)).loaded).toBe(17);
@@ -100,7 +100,7 @@ test('the clinic heals for money', async ({ page, play }) => {
   });
   await play.press('enter');
   await play.press('enter');
-  expect(await purse(page)).toMatchObject({ cash: 800, health: 100 });
+  expect(await purse(page)).toMatchObject({ cash: 880, health: 100 });
 });
 
 test('clinic pills extend the same effect, pause with play, and cost health once at the end', async ({
@@ -207,7 +207,7 @@ test('rest mends you only so far, and the clinic or a new chapter does the rest'
   expect((await play.run(70)).health).toBe(80);
   await play.press('enter');
   await play.press('enter');
-  expect(await purse(page)).toMatchObject({ cash: 800, health: 100 });
+  expect(await purse(page)).toMatchObject({ cash: 880, health: 100 });
   await play.press('kick');
   await page.evaluate(() => {
     window.game['harm'](5);
@@ -246,7 +246,8 @@ test('each counter lists its own goods, and greys out what you can no longer pay
   const pistol = goods.first().getByRole('button');
   await pistol.click();
   await expect(pistol).toHaveText(/rounds/u);
-  await expect(goods.nth(1).getByRole('button')).toHaveAttribute('aria-disabled', 'true');
+  await goods.nth(1).getByRole('button').click();
+  await expect(goods.last().getByRole('button')).toHaveAttribute('aria-disabled', 'true');
 });
 
 test('armour from the dealer takes most of a bullet, but not a fall', async ({ page, play }) => {
@@ -257,7 +258,7 @@ test('armour from the dealer takes most of a bullet, but not a fall', async ({ p
   await vest.click();
   await expect(vest).toHaveAttribute('aria-disabled', 'true');
   await expect(page.getByText('Body armour 100%')).toBeAttached();
-  expect((await purse(page)).cash).toBe(200);
+  expect((await purse(page)).cash).toBe(500);
   await play.press('kick');
   const hurt = (amount: number, worn?: number) =>
     page.evaluate(
@@ -268,13 +269,13 @@ test('armour from the dealer takes most of a bullet, but not a fall', async ({ p
     );
   await hurt(30);
   expect((await purse(page)).health).toBe(94);
-  await expect(page.getByText('Body armour 68%')).toBeAttached();
+  await expect(page.getByText('Body armour 76%')).toBeAttached();
   await hurt(7, 0);
   expect((await purse(page)).health).toBe(87);
   const kept = await page.evaluate(() => localStorage.getItem('dragon-tiger-hill'));
-  expect(kept, 'what is left goes into the save').toContain('"armour":51');
-  await hurt(70);
-  expect((await purse(page)).health).toBe(68);
+  expect(kept, 'what is left goes into the save').toContain('"armour":76');
+  await hurt(100);
+  expect((await purse(page)).health).toBe(63);
   await expect(page.getByText(/Body armour \d/u)).toHaveCount(0);
 });
 

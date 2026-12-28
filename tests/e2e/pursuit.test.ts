@@ -34,7 +34,7 @@ test('the courtyard of King’s College is a safe place to hide, even at signal 
   expect(got.heat).toBeGreaterThanOrEqual(95);
   expect(got.seen).toBe(false);
   // but you have to stay there for a while
-  expect(got.t).toBeGreaterThan(45);
+  expect(got.t).toBeGreaterThan(30);
   expect(got.t).toBeLessThan(110);
 });
 

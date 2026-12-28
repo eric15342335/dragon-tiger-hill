@@ -42,6 +42,7 @@ const block = (k: GeometryBuilder, [x0, x1, z0, z1]: Rect, y0: number, y1: numbe
   solid(k, cx, y0, cz, w, y1 - y0, d);
 };
 
+/** Round once the building is squeezed to its plan, so drawn that much flatter here. */
 function oculus(k: GeometryBuilder, x: number, y: number, z: number) {
   for (const [r, offset, style] of [
     [0.58, 0, PLASTER],
@@ -50,10 +51,14 @@ function oculus(k: GeometryBuilder, x: number, y: number, z: number) {
     k.add(
       style,
       new CylinderGeometry(r, r, 0.13, 16),
-      new Matrix4().makeRotationX(Math.PI / 2).setPosition(x, y, z + offset),
+      new Matrix4()
+        .makeScale(1, MAIN_PLAN, 1)
+        .multiply(new Matrix4().makeRotationX(Math.PI / 2))
+        .setPosition(x, y, z + offset),
     );
   }
-  for (const dx of [-0.17, 0, 0.17]) k.box(PLASTER, x + dx, y - 0.38, z + 0.13, 0.04, 0.76, 0.04);
+  for (const dx of [-0.17, 0, 0.17])
+    k.box(PLASTER, x + dx, y - 0.38 * MAIN_PLAN, z + 0.13, 0.04, 0.76 * MAIN_PLAN, 0.04);
 }
 
 function courtyard(k: GeometryBuilder, [x0, x1, z0, z1]: Rect, seed: number) {

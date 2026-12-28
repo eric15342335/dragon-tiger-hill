@@ -128,7 +128,8 @@ const PLANE = { far: FAR_Z, span: SPAN, tall: TALL };
 function waterMaterial(noise: Texture, sky: Texture) {
   const m = new MeshStandardNodeMaterial({ metalness: 0 });
   const p = positionWorld.xz;
-  const flow = U.wind.mul(U.t.mul(0.012));
+  // how far the wind has pushed the water: it turns steadily, so this is its sum over time without keeping one
+  const flow = U.wind.yx.mul(vec2(-1.2, 1.2));
   const a = texture(noise, p.mul(0.0065).add(flow.mul(0.6))).rg.sub(0.5);
   const b = texture(noise, p.mul(0.027).add(flow)).rg.sub(0.5);
   const c = texture(noise, p.mul(0.11).add(flow.mul(2.1))).rg.sub(0.5);

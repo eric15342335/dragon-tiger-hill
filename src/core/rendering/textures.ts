@@ -26,7 +26,7 @@ function data(size: number, px: Uint8Array<ArrayBuffer>, srgb: boolean) {
   t.anisotropy = 8;
   t.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
   t.needsUpdate = true;
-  return t;
+  return once(t);
 }
 
 /** Tileable value-noise fBm lattice. */

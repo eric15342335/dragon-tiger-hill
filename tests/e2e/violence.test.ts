@@ -88,8 +88,8 @@ test('a bystander you killed has a little cash on them, once, and one you did no
     return { theirs: earned(false), yours: earned(true) };
   });
   expect(got.theirs).toEqual([0, 0]);
-  expect(got.yours[0]).toBeGreaterThanOrEqual(5);
-  expect(got.yours[0]).toBeLessThanOrEqual(30);
+  expect(got.yours[0]).toBeGreaterThanOrEqual(20);
+  expect(got.yours[0]).toBeLessThanOrEqual(100);
   expect(got.yours[1]).toBe(got.yours[0]);
 });
 
@@ -270,9 +270,17 @@ test('an officer who dies stays down', async ({ page, play }) => {
     const [g] = police.guards;
     const killed = police.wound(g, 100);
     for (let i = 0; i < 600; i++) game.tick(1 / 30);
-    return { killed, down: g.down > 100, there: police.guards.includes(g), again: police.wound(g, 100) };
+    const before = game.businesses.cash;
+    const { x, y, z } = g.person.root.position;
+    game.player.teleport(x, y + 0.3, z, 0);
+    for (let i = 0; i < 40; i++) game.tick(1 / 30);
+    const paid = game.businesses.cash - before;
+    return { killed, down: g.down > 100, there: police.guards.includes(g), again: police.wound(g, 100), paid };
   });
-  expect(got).toEqual({ killed: true, down: true, there: true, again: false });
+  expect(got).toMatchObject({ killed: true, down: true, there: true, again: false });
+  // $20 to $100, and up to $25 for rounds of no use to you
+  expect(got.paid).toBeGreaterThanOrEqual(20);
+  expect(got.paid).toBeLessThanOrEqual(125);
 });
 
 test('blood lies on the ground, and rain washes it away', async ({ page, play }) => {

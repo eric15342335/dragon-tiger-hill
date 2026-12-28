@@ -11,6 +11,7 @@ import {
   type Nd,
   pass,
   renderOutput,
+  rtt,
   saturate,
   screenUV,
   smoothstep,
@@ -23,12 +24,12 @@ import {
   LinearSRGBColorSpace,
   Mesh,
   NoToneMapping,
-  type Object3D,
   PCFShadowMap,
   type PerspectiveCamera,
   RenderPipeline,
   type Scene,
   SRGBColorSpace,
+  UnsignedByteType,
   WebGPURenderer,
 } from 'three/webgpu';
 
@@ -39,6 +40,7 @@ import { U } from './shared-uniforms';
 
 export class Graphics {
   private pipeline: RenderPipeline | null = null;
+  private compile: (() => Promise<void>) | null = null;
   private direct: (() => void) | null = null;
   private load = FRESH;
   private window = { frames: 0, seconds: 0, worst: 0, busy: 0 };
@@ -94,6 +96,7 @@ export class Graphics {
       this.direct = () => {
         this.renderer.render(scene, camera);
       };
+      this.compile = () => this.renderer.compileAsync(scene, camera);
       return;
     }
     const main = pass(scene, camera, {
@@ -103,6 +106,7 @@ export class Graphics {
       storeMultisampledDepthBuffer: false,
       resolveDepthBuffer: this.quality.ao,
     });
+    this.compile = () => main.compileAsync(this.renderer);
     let color: Nd = main.getTextureNode('output').rgb;
     if (this.quality.ao) {
       const gtao = ao(main.getTextureNode('depth'), null, camera);
@@ -127,7 +131,9 @@ export class Graphics {
         .mul(smoothstep(0.2, 0.75, edge));
       return saturate(sat.mul(vignette).add(grain).add(hurt));
     })();
-    const out = this.quality.msaa ? grade : fxaa(grade);
+    const out = this.quality.msaa
+      ? grade
+      : fxaa(rtt(grade, null, null, { depthBuffer: false, type: UnsignedByteType }));
     this.pipeline = Object.assign(new RenderPipeline(this.renderer), { outputNode: out, outputColorTransform: false });
   }
 
@@ -153,12 +159,11 @@ export class Graphics {
    * Draws everything once, wherever it is, while the loading screen is still up. Shaders are compiled and geometry is
    * uploaded then, instead of in the middle of a ride. A handful of pixels is enough, so it is quick on any machine.
    *
-   * Shaders are slow to compile on some chips, so they are drawn one material at a time, with a `breathe` between.
-   * `redraw` asks for the kept shadow maps again, which would otherwise hold the casters of one slice only.
+   * Shaders are slow to compile on some chips, so they compile side by side first, which leaves the page free.
+   * `redraw` asks for the kept shadow maps again.
    */
   async warm(scene: Scene, camera: PerspectiveCamera, redraw: () => void, breathe: () => Promise<void>) {
     const undo: (() => void)[] = [];
-    const slices = new Map<unknown, Object3D[]>();
     scene.traverse((o) => {
       const { visible, frustumCulled } = o;
       const count = o instanceof InstancedMesh ? o.count : 0;
@@ -169,42 +174,17 @@ export class Graphics {
         if (range === 0 && o instanceof Mesh) o.geometry.setDrawRange(0, 0);
       });
       Object.assign(o, { visible: true, frustumCulled: false });
-      if ('material' in o) {
-        const slice = slices.get(o.material);
-        if (slice) slice.push(o);
-        else slices.set(o.material, [o]);
-      }
       if (o instanceof InstancedMesh) o.count = Math.max(1, count);
       if (range === 0 && o instanceof Mesh) o.geometry.setDrawRange(0, 6);
     });
-    const draw = async () => {
-      // every time, as turning the phone between two slices sets the full size again
-      this.renderer.setSize(64, 36, false);
-      if (this.direct) await this.renderer.compileAsync(scene, camera);
-      redraw();
-      this.render();
-    };
-    // not `visible`, which would hide the children too. The shadow cameras go by layer as well.
-    const layers = [...slices.values()].flat().map((o) => [o, o.layers.mask] as const);
-    for (const [o] of layers) o.layers.mask = 0;
-    let since = performance.now();
-    // first with nothing in it, for the sky and the shaders that finish the picture
-    const each = async (slice: Object3D[]) => {
-      for (const [o, mask] of layers) o.layers.mask = slice.includes(o) ? mask : 0;
-      await draw();
-      // most are done in no time, and waiting a frame after each would add up
-      if (performance.now() - since < 50) return;
-      await breathe();
-      since = performance.now();
-    };
-    // `compileAsync` leaves the page free by itself, and asking it once for every material takes longer
-    const parts = this.direct ? [] : [[], ...slices.values()];
-    await parts.reduce((before, slice) => before.then(() => each(slice)), Promise.resolve());
-    // all of it at once, for whatever only shows up in company
-    for (const [o, mask] of layers) o.layers.mask = mask;
+    this.renderer.setSize(64, 36, false);
+    await this.compile?.();
     // the scene and the shadow maps are drawn once for every frame of the page: without a new one nothing is drawn here
     await breathe();
-    await draw();
+    // again, as turning the phone in the meantime sets the full size
+    this.renderer.setSize(64, 36, false);
+    redraw();
+    this.render();
     for (const back of undo) back();
     await breathe();
     redraw();
