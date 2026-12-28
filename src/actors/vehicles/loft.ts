@@ -200,7 +200,7 @@ export function capRing(k: GeometryBuilder, style: Style, ring: readonly V3[], c
     const a = 1 + i;
     const b = 1 + ((i + 1) % n);
     // Outward +Y winding for rings running clockwise from above (-X,+Z -> +X,+Z).
-    idx.push(0, b, a);
+    idx.push(0, a, b);
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
@@ -225,7 +225,8 @@ export function floorRing(k: GeometryBuilder, style: Style, ring: readonly V3[])
   for (let i = 0; i < n; i++) {
     const a = 1 + i;
     const b = 1 + ((i + 1) % n);
-    idx.push(0, a, b);
+    // Outward -Y winding for rings running clockwise from above (-X,+Z -> +X,+Z).
+    idx.push(0, b, a);
   }
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
@@ -331,6 +332,28 @@ export function coachWheelArches(
     }
     for (const az of ordered)
       k.box(liner, side * (halfW - innerDepth), lowY, az, 0.04, archRy + 0.04, archRx * 2 + 0.04, 'tb');
+  }
+}
+
+/** Subdivides a flat window quad into a grid so far-LOD simplification preserves dark glass colour. */
+export function windowGrid(k: GeometryBuilder, style: Style, a: V3, b: V3, c: V3, d: V3, cols = 4, rows = 2) {
+  const bilerp = (u: number, v: number): V3 => {
+    const lx = a[0] + (b[0] - a[0]) * u;
+    const ly = a[1] + (b[1] - a[1]) * u;
+    const lz = a[2] + (b[2] - a[2]) * u;
+    const rx = d[0] + (c[0] - d[0]) * u;
+    const ry = d[1] + (c[1] - d[1]) * u;
+    const rz = d[2] + (c[2] - d[2]) * u;
+    return [lx + (rx - lx) * v, ly + (ry - ly) * v, lz + (rz - lz) * v];
+  };
+  for (let r = 0; r < rows; r++) {
+    const v0 = r / rows;
+    const v1 = (r + 1) / rows;
+    for (let col = 0; col < cols; col++) {
+      const u0 = col / cols;
+      const u1 = (col + 1) / cols;
+      k.quad(style, bilerp(u0, v0), bilerp(u1, v0), bilerp(u1, v1), bilerp(u0, v1));
+    }
   }
 }
 

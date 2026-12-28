@@ -6,10 +6,10 @@
  */
 import { CylinderGeometry, Matrix4, TorusGeometry } from 'three/webgpu';
 
-import type { GeometryBuilder } from '../../core/geometry/geometry-builder';
+import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING } from './cabin';
 import { beam, body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } from './coachwork';
-import { capRing, coachWheelArches, floorRing, roundedRing, wrapRings } from './loft';
+import { capRing, coachWheelArches, floorRing, roundedRing, windowGrid, wrapRings } from './loft';
 
 /** Metres. HK-spec 2-axle Alexander Dennis Enviro400 proportions. */
 export const BUS = { L: 10.6, W: 2.5, H: 4.3, axle: [3.4, -3.05], wheel: 0.48 } as const;
@@ -64,19 +64,51 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   capRing(k, CITY_YELLOW, crown, BUS.H + 0.02);
   floorRing(k, TRIM, skirt);
 
-  // Glazing quads shared identically between transparent `glass` and opaque `shut`.
+  // Glazing quads shared identically between transparent `glass` and opaque `shut`,
+  // surrounded by dark rubber gasket trim and subdivided so far-LOD simplification never bleeds yellow over windscreens.
   const target = glass ?? k;
   const winStyle = open ? tinted : GLASS;
+  const putWindow = (a: V3, b: V3, c: V3, d: V3, cols: number, rows: number, frontOrRear: boolean) => {
+    if (frontOrRear) {
+      const zOut = a[2] > 0 ? 0.008 : -0.008;
+      // Dark rubber gasket perimeter frames the opening and buffers glass from neighbouring yellow paint.
+      if (!open) k.quad(SEAL, a, b, c, d);
+      const inset = (p: V3, sx: number, sy: number): V3 => [p[0] + sx, p[1] + sy, p[2] + (open ? 0 : zOut)];
+      const [dx, dy] = [0.025, 0.025];
+      const [xa, xb] = a[0] < b[0] ? [dx, -dx] : [-dx, dx];
+      windowGrid(
+        target,
+        winStyle,
+        inset(a, xa, dy),
+        inset(b, xb, dy),
+        inset(c, xb, -dy),
+        inset(d, xa, -dy),
+        cols,
+        rows,
+      );
+    } else {
+      windowGrid(target, winStyle, a, b, c, d, cols, rows);
+    }
+  };
   for (const [b, t] of [
     [lowSill, lowTop],
     [upSill, upTop],
   ] as const) {
-    for (const seg of [SEG_FRONT, SEG_LEFT, SEG_RIGHT]) {
-      target.quad(winStyle, b[seg], b[(seg + 1) % b.length], t[(seg + 1) % t.length], t[seg]);
+    putWindow(b[SEG_FRONT], b[SEG_FRONT + 1], t[SEG_FRONT + 1], t[SEG_FRONT], 4, 2, true);
+    for (const seg of [SEG_LEFT, SEG_RIGHT]) {
+      putWindow(b[seg], b[(seg + 1) % b.length], t[(seg + 1) % t.length], t[seg], 6, 2, false);
     }
     // Lower rear is the engine bay; upper rear has the classic wide Enviro400 window.
-    if (b === upSill) target.quad(winStyle, b[SEG_REAR], b[SEG_REAR + 1], t[SEG_REAR + 1], t[SEG_REAR]);
+    if (b === upSill) putWindow(b[SEG_REAR], b[SEG_REAR + 1], t[SEG_REAR + 1], t[SEG_REAR], 4, 2, true);
     else k.quad(CITY_YELLOW, b[SEG_REAR], b[SEG_REAR + 1], t[SEG_REAR + 1], t[SEG_REAR]);
+  }
+  // Thin dark gasket borders around both front windscreens on the open mesh too.
+  for (const [y0, y1, z0, z1] of [
+    [1.06, 2.14, FRONT, FRONT - 0.02],
+    [2.68, 3.96, FRONT - 0.05, FRONT - 0.1],
+  ]) {
+    k.box(SEAL, 0, y0, z0 - 0.01, BUS.W - 0.3, 0.04, 0.05);
+    k.box(SEAL, 0, y1 - 0.04, z1 - 0.01, BUS.W - 0.3, 0.04, 0.05);
   }
 
   // Citybus corporate roof A/C unit with radiator grilles.

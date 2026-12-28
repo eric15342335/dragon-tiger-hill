@@ -6,7 +6,7 @@
 import type { GeometryBuilder, V3 } from '../../core/geometry/geometry-builder';
 import { LINING, steering } from './cabin';
 import { beam, body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, TAIL, TRIM } from './coachwork';
-import { capRing, coachWheelArches, floorRing, roundedRing, wrapRings } from './loft';
+import { capRing, coachWheelArches, floorRing, roundedRing, windowGrid, wrapRings } from './loft';
 
 /** Metres. Standard-roof HK HiAce H200 proportions (4.86 m L, 1.84 m W, 2.08 m H). */
 export const VAN = { L: 4.86, W: 1.84, H: 2.08, axle: [1.54, -1.5], wheel: 0.33 } as const;
@@ -39,6 +39,8 @@ const mixP = (a: V3, b: V3, t: number): V3 => [
   a[2] + (b[2] - a[2]) * t,
 ];
 
+const fOff = (p: V3, dx: number, dy: number, dz: number): V3 => [p[0] + dx, p[1] + dy, p[2] + dz];
+
 function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   const open = glass !== null;
   const skirt = roundedRing(LOW, HALF_W, FRONT, REAR, 0.14, 6);
@@ -54,12 +56,39 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   // Window belt: transparent windscreen & cab doors when open; dark cargo glazing behind bulkhead.
   wrapRings(k, WHITE, sill, header, [SEG_FRONT, SEG_LEFT, SEG_REAR, SEG_RIGHT]);
 
-  // Front windscreen.
+  // Front windscreen framed with dark rubber gasket and subdivided for crisp far-LOD glazing.
   const target = glass ?? k;
   const winStyle = open ? tinted : GLASS;
-  target.quad(winStyle, sill[SEG_FRONT], sill[SEG_FRONT + 1], header[SEG_FRONT + 1], header[SEG_FRONT]);
+  const [f0, f1, f2, f3] = [sill[SEG_FRONT], sill[SEG_FRONT + 1], header[SEG_FRONT + 1], header[SEG_FRONT]];
+  if (!open) k.quad(SEAL, f0, f1, f2, f3);
+  if (open) {
+    // Frame-only border around the open front windscreen using thin gasket strips.
+    k.box(SEAL, 0, SILL, FRONT - 0.025, 1.56, 0.035, 0.045);
+    k.box(SEAL, 0, HEADER - 0.03, FRONT - 0.375, 1.46, 0.035, 0.045);
+    windowGrid(
+      target,
+      winStyle,
+      fOff(f0, 0.02, 0.02, 0.008),
+      fOff(f1, -0.02, 0.02, 0.008),
+      fOff(f2, -0.02, -0.02, 0.008),
+      fOff(f3, 0.02, -0.02, 0.008),
+      4,
+      2,
+    );
+  } else {
+    windowGrid(
+      k,
+      GLASS,
+      fOff(f0, 0.02, 0.02, 0.012),
+      fOff(f1, -0.02, 0.02, 0.012),
+      fOff(f2, -0.02, -0.02, 0.012),
+      fOff(f3, 0.02, -0.02, 0.012),
+      4,
+      2,
+    );
+  }
   // Rear tailgate window stays dark-tinted cargo glazing.
-  k.quad(GLASS, sill[SEG_REAR], sill[SEG_REAR + 1], header[SEG_REAR + 1], header[SEG_REAR]);
+  windowGrid(k, GLASS, sill[SEG_REAR], sill[SEG_REAR + 1], header[SEG_REAR + 1], header[SEG_REAR], 4, 2);
   k.quad(
     SEAL,
     [0.76, SILL, -REAR - 0.004],
@@ -84,11 +113,11 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
     const hm = mixP(h0, h1, t);
     if (isLeft) {
       // Front half is open cab door glass, rear half is dark cargo side panel.
-      target.quad(winStyle, s0, sm, hm, h0);
-      k.quad(GLASS, sm, s1, h1, hm);
+      windowGrid(target, winStyle, s0, sm, hm, h0, 3, 2);
+      windowGrid(k, GLASS, sm, s1, h1, hm, 4, 2);
     } else {
-      k.quad(GLASS, s0, sm, hm, h0);
-      target.quad(winStyle, sm, s1, h1, hm);
+      windowGrid(k, GLASS, s0, sm, hm, h0, 4, 2);
+      windowGrid(target, winStyle, sm, s1, h1, hm, 3, 2);
     }
   }
 
@@ -97,8 +126,8 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   capRing(k, WHITE, crown, VAN.H + 0.015);
   floorRing(k, TRIM, skirt);
 
-  // Longitudinal HiAce roof ribs.
-  for (const x of [-0.42, -0.14, 0.14, 0.42]) k.box(WHITE, x, VAN.H - 0.01, -0.36, 0.07, 0.032, 3.25);
+  // Subtle longitudinal HiAce roof stiffening ribs resting flush on the solid crowned roof.
+  for (const x of [-0.42, -0.14, 0.14, 0.42]) k.box(WHITE, x, VAN.H + 0.004, -0.36, 0.055, 0.016, 3.15);
 
   // Watertight cab interior visible through front windscreen and cab door glass.
   if (open) {

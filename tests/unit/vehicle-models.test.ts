@@ -1,4 +1,4 @@
-import { DoubleSide, Ray, Vector3 } from 'three';
+import { DoubleSide, FrontSide, Ray, Vector3 } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import type { BufferGeometry } from 'three/webgpu';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -113,5 +113,44 @@ describe('Hong Kong vehicle models', () => {
     expect(panes.raycastFirst(ray, DoubleSide)).not.toBeNull();
     const stats = sampleColours(m.geometry);
     expect(stats.white).toBeGreaterThan(200);
+  });
+
+  it('gives every rounded coach roof outward-facing (+Y) normals so it never turns transparent from above', () => {
+    const expected: readonly [Kind, number, number][] = [
+      ['van', 0, 2.0],
+      ['ambulance', -0.6, 2.4],
+      ['minibus', 0, 2.6],
+      ['bus', 1.5, 4.2],
+      ['tram', 0.2, 4.1],
+    ];
+    for (const [kind, z, minY] of expected) {
+      const bvh = new MeshBVH(near[kind].geometry);
+      const hit = bvh.raycastFirst(new Ray(new Vector3(0, 6.5, z), new Vector3(0, -1, 0)), FrontSide);
+      if (!hit?.face) throw new Error(`Missing outward roof hit on ${kind}`);
+      expect(hit.point.y, `${kind} roof hit height`).toBeGreaterThan(minY);
+      expect(hit.face.normal.y, `${kind} roof normal`).toBeGreaterThan(0.5);
+    }
+  });
+
+  it('keeps dark glazed front windscreens on far LODs instead of bleeding body paint', () => {
+    const checks: readonly [Kind, number, number][] = [
+      ['bus', 0, 1.6],
+      ['bus', 0, 3.3],
+      ['van', 0, 1.55],
+      ['tram', 0, 1.55],
+      ['tram', 0, 3.05],
+      ['minibus', 0, 1.75],
+    ];
+    for (const [kind, x, y] of checks) {
+      const far = near[kind].far;
+      const bvh = new MeshBVH(far);
+      const hit = bvh.raycastFirst(new Ray(new Vector3(x, y, 8), new Vector3(0, 0, -1)), FrontSide);
+      if (!hit?.face) throw new Error(`Missing front windscreen hit on ${kind}.far y=${y}`);
+      const c = far.getAttribute('color');
+      const i = hit.face.a;
+      expect(c.getX(i), `${kind}.far red at y=${y}`).toBeLessThan(0.15);
+      expect(c.getY(i), `${kind}.far green at y=${y}`).toBeLessThan(0.15);
+      expect(c.getZ(i), `${kind}.far blue at y=${y}`).toBeLessThan(0.15);
+    }
   });
 });
