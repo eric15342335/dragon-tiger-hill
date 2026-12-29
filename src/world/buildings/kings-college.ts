@@ -22,7 +22,7 @@ import { hex } from '../../core/geometry/geometry-builder';
 import { barrier, railing, ramp, roundPost, solid, triFan, triQuad } from '../colliders';
 import { groundY, road } from '../layout';
 import { arcade, BRICK, CONCRETE, IRON, move, paint, PLASTER, STONE } from './arch';
-import { HORIZONTAL, signUV } from './signs';
+import { HORIZONTAL, PLATES, signUV } from './signs';
 
 const OX = 148;
 const OY = 41;
@@ -57,9 +57,11 @@ const benchWood = paint('#a97b3f', 0.72, 0.04);
 const hkRail = paint('#a6adb0', 0.45, 0.62);
 const poleGrey = paint('#7a8084', 0.48, 0.45);
 const signalBlack = paint('#1e2226', 0.55, 0.35);
-const redLens = paint('#d93025', 0.3, 0.05, 1.8);
-const amberLens = paint('#f2a900', 0.3, 0.05, 0.6);
+const redLens = paint('#4a1a17', 0.3, 0.05);
+const amberLens = paint('#54400f', 0.3, 0.05);
 const greenLens = paint('#28a745', 0.3, 0.05, 0.6);
+const redMan = paint('#d93025', 0.3, 0.05, 1.8);
+const greenMan = paint('#173f20', 0.3, 0.05);
 const signRed = paint('#c72c24', 0.45, 0.15);
 const yellowBox = { mat: 'decal', c: hex('#e0a315'), a: [0, 0, 0, 0] as [number, number, number, number] };
 const bollardYellow = paint('#e4a821', 0.4, 0.1, 0.35);
@@ -632,6 +634,7 @@ function gardenWing(k: GeometryBuilder) {
       k.box(rail, x, G_Y + 0.05, 1.08, 0.09, 2.75, 0.09, 'tb');
       k.box(rail, x, G_Y + 0.95, 1.08, bay, 0.06, 0.06, 'tb');
       k.box(rail, x, G_Y + 1.85, 1.08, bay, 0.06, 0.06, 'tb');
+      railing(k.world(x - bay / 2, G_Y, 1.08), k.world(x + bay / 2, G_Y, 1.08));
     }
   });
 }
@@ -682,8 +685,22 @@ function garden(k: GeometryBuilder) {
 
   // Thick solid granite retaining wall along Bonham Rd (y = -12..0.15) sealing the 3.4 m deep sunken garden!
   block(k, STONE, -12, 5, 16.5, 17.12, BASE_Y, 0.15);
-  // Subtle sidewalk-level apron sealing slope just outside the retaining wall (z ∈ [17.12, 18.0])
-  block(k, STONE, -12, 5, 17.12, 17.95, BASE_Y, 0.22);
+  // The ground is a coarse grid, so the cut for the garden also pulls it down between this wall and the pavement.
+  // A lawn on either side of the steps covers that ditch.
+  for (const [l, r, inner, outerL, outerR] of [
+    [-12, 2.42, 0.22, 1.35, 0.95],
+    [4.73, 8.3, 0, 0.55, 0.33],
+  ]) {
+    const lawn: [V3, V3, V3, V3] = [
+      [l, inner, 17.12],
+      [l, outerL, 20.9],
+      [r, outerR, 20.9],
+      [r, inner, 17.12],
+    ];
+    k.quad({ mat: 'terrain' }, ...lawn);
+    const [a, b, c, d] = lawn.map((p) => k.world(...p));
+    triQuad(a, b, c, d);
+  }
   // Low red-brick boundary parapet wall on top of retaining wall, leaving open gateway x ∈ [2.43, 4.69] flush with east return wall
   for (const [l, r] of [
     [-12, 2.4],
@@ -1217,7 +1234,10 @@ function sportsCourt(k: GeometryBuilder) {
       for (const z of [-2.0, 2.0]) line(side * 7.1, z, 4.6, 0.08);
 
       k.at(side * 9.3, 0, 0, (-side * Math.PI) / 2, () => {
-        for (const px of [-0.45, 0.45]) k.box(IRON, px, 0, -0.55, 0.1, 3.05, 0.1, 'tb');
+        for (const px of [-0.45, 0.45]) {
+          k.box(IRON, px, 0, -0.55, 0.1, 3.05, 0.1, 'tb');
+          roundPost(k, px, 0, -0.55, 0.07, 3.05, true);
+        }
         k.box(IRON, 0, 2.95, -0.35, 1.0, 0.1, 0.65, 'tb');
         k.box(IRON, 0, 2.55, -0.1, 1.0, 0.08, 0.9, 'tb');
         k.box(PLASTER, 0, 2.55, 0.1, 1.5, 1.0, 0.05);
@@ -1265,8 +1285,8 @@ function trafficSignal(k: GeometryBuilder, wx: number, wz: number, yaw: number, 
     );
     if (withPed) {
       k.box(signalBlack, 0.19, 2.15, 0.02, 0.22, 0.52, 0.22, 'tb');
-      k.box(redLens, 0.31, 2.45, 0.02, 0.02, 0.14, 0.14, 'tb');
-      k.box(greenLens, 0.31, 2.24, 0.02, 0.02, 0.14, 0.14, 'tb');
+      k.box(redMan, 0.31, 2.45, 0.02, 0.02, 0.14, 0.14, 'tb');
+      k.box(greenMan, 0.31, 2.24, 0.02, 0.02, 0.14, 0.14, 'tb');
       k.box(bollardYellow, 0.11, 1.05, 0.0, 0.1, 0.26, 0.14, 'tb');
     }
   });
@@ -1414,10 +1434,25 @@ function streetSurroundings(k: GeometryBuilder) {
   const spX = 167.2;
   const spZ = -58.8;
   k.at(spX - OX, groundY(spX, spZ) - OY, spZ - OZ, 0.0, () => {
-    for (const dx of [-0.36, 0.36]) k.box(poleGrey, dx, 0, 0, 0.055, 2.35, 0.055, 'tb');
+    for (const dx of [-0.36, 0.36]) {
+      k.box(poleGrey, dx, 0, 0, 0.055, 2.35, 0.055, 'tb');
+      roundPost(k, dx, 0, 0, 0.04, 2.35, true);
+    }
+    solid(k, 0, 2.1, 0, 0.96, 0.34, 0.04);
     k.box(PLASTER, 0, 2.1, 0, 0.96, 0.34, 0.04, 'tb');
-    k.box(signalBlack, 0, 2.14, 0.025, 0.86, 0.26, 0.015, 'tb');
-    k.box(signalBlack, 0, 2.14, -0.025, 0.86, 0.26, 0.015, 'tb');
+    const plate = signUV(
+      'p',
+      PLATES.findIndex((s) => s.zh === '西邊街'),
+    );
+    for (const s of [-1, 1])
+      k.quad(
+        { mat: 'sign', a: [0, 0, 0.1, 0] },
+        [-0.46 * s, 2.13, 0.025 * s],
+        [0.46 * s, 2.13, 0.025 * s],
+        [0.46 * s, 2.41, 0.025 * s],
+        [-0.46 * s, 2.41, 0.025 * s],
+        plate,
+      );
   });
 
   // 7. Orange HK litter bin & small red-brick utility pillar outside SW pavilions
@@ -1428,9 +1463,11 @@ function streetSurroundings(k: GeometryBuilder) {
     k.box(IRON, 0, 0.72, 0, 0.56, 0.12, 0.2);
     roundPost(k, 0, 0, 0, 0.28, 0.98);
   });
-  k.box(BRICK, -17.3, -0.5, 14.3, 0.9, 2.15, 0.65, 'n');
-  k.box(graniteDark, -17.3, 1.65, 14.3, 1.0, 0.14, 0.75, 'tb');
-  solid(k, -17.3, -0.5, 14.3, 0.9, 2.25, 0.65);
+  k.at(-17.3, groundY(OX - 17.3, OZ + 14.3) - OY, 14.3, 0, () => {
+    k.box(BRICK, 0, -0.3, 0, 0.9, 2.15, 0.65, 'n');
+    k.box(graniteDark, 0, 1.85, 0, 1.0, 0.14, 0.75, 'tb');
+    solid(k, 0, -0.3, 0, 0.9, 2.29, 0.65);
+  });
 
   // 8. HK Type 2 galvanized steel pedestrian guardrails hugging exact Bonham Rd & Western St kerbs
   const pfl = road('PFL');
