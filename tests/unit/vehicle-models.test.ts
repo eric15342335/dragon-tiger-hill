@@ -195,7 +195,7 @@ describe('Hong Kong vehicle models', () => {
   });
 
   it('keeps saloon driver windows clear and side body edges tightly flush without protruding slabs', () => {
-    for (const kind of ['sedan', 'patrol', 'taxi'] as const) {
+    for (const kind of ['sedan', 'bmw', 'patrol', 'taxi'] as const) {
       const m = near[kind];
       if (!m.glass) throw new Error(`Missing glass for ${kind}`);
       const walls = new MeshBVH(m.geometry);
@@ -336,5 +336,21 @@ describe('Hong Kong vehicle models', () => {
         }
       }
     }
+  });
+
+  it("models the President's BMW i7 xDrive60 in black with +15% health and sedan-like performance", () => {
+    const m = near.bmw;
+    const sedan = near.sedan;
+    expect(m.health).toBe(115);
+    expect(m.top).toBe(sedan.top);
+    expect(m.power / m.mass).toBeCloseTo(sedan.power / sedan.mass, 2);
+    const stats = sampleColours(m.geometry);
+    expect(stats.headlamps).toBeGreaterThan(0);
+    // Outward side panel ray hits glossy black obsidian bodywork.
+    const bvh = new MeshBVH(m.geometry);
+    const c = m.geometry.getAttribute('color');
+    const hit = bvh.raycastFirst(new Ray(new Vector3(3, 0.65, 0), new Vector3(-1, 0, 0)), FrontSide);
+    if (!hit?.face) throw new Error('Missing flank hit on bmw');
+    expect(isDark(c, hit.face.a)).toBe(true);
   });
 });

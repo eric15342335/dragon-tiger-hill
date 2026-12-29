@@ -64,6 +64,15 @@ import {
 import { clamp, damp, ease } from '../logic/math';
 import { STATIONS } from '../logic/music';
 import type { Stretch } from '../logic/network';
+import {
+  INITIAL_PRESIDENT_BMW,
+  isOnHkuPremise,
+  onPresidentBmwBoarded,
+  onPresidentBmwDestroyed,
+  onPresidentBmwSpawned,
+  type PresidentBmwState,
+  shouldSpawnPresidentBmw,
+} from '../logic/president-bmw';
 import { gap } from '../logic/ram';
 import { collect, restock, saveArms } from '../logic/save';
 import { exposure } from '../logic/shelter';
@@ -159,6 +168,8 @@ const STOPS = [
   { at: SPOTS.mtrSaiYingPun, name: 'Sai Ying Pun', zh: '西營盤' },
   { at: SPOTS.mtrPier, name: 'Harbourfront', zh: '西環海旁' },
 ];
+/** Parked directly outside the HKU Main Building entrance, facing +Z towards the portico. */
+const PRESIDENT_BMW_SPOT = { x: SPOTS.forecourt.x + 10.5, z: SPOTS.forecourt.z - 2, heading: 0 } as const;
 export type Progress = (label: Label, amount: number) => void;
 
 /** Every copy of an instanced mesh, where it stands, as one geometry. */
@@ -193,6 +204,11 @@ export class Game {
   private tock = 0;
   /** Black-out amount for transitions, 0–1. */
   veil = 0;
+  /** Persistent state for the President's BMW spawn, first-board T8 trigger and 2-hour cooldown. */
+  presidentBmw: PresidentBmwState = INITIAL_PRESIDENT_BMW;
+  presidentCar: Vehicle | null = null;
+  /** Pending HKU-premise ambulance call triggered by hitting a pedestrian with the President's BMW. */
+  private hkuCall: Vector3 | null = null;
 
   private constructor(
     readonly scene: Scene,
@@ -505,6 +521,24 @@ export class Game {
     this.audio.scream(person, flyweight.female, near, hurt, pan);
   }
 
+  /** Whether a pedestrian hit by the player's President's BMW happened on HKU premises. */
+  private presidentHkuHit(w: { person: Person }) {
+    if (this.player.driving?.kind !== 'bmw') return false;
+    const { x, y, z } = w.person.root.position;
+    return isOnHkuPremise(x, y, z, placeAt(x, z)?.id ?? null);
+  }
+
+  /** Spawns the single President's BMW outside the HKU Main Building main entrance. */
+  spawnPresidentBmw() {
+    const { x, z, heading } = PRESIDENT_BMW_SPOT;
+    const y = Math.max(groundY(x, z), SPOTS.forecourt.y + 0.05) + 0.15;
+    const v = this.vehicleRegistry.spawn('bmw', x, y, z, heading, true);
+    v.pinned = true;
+    this.presidentCar = v;
+    this.presidentBmw = onPresidentBmwSpawned();
+    return v;
+  }
+
   private populate(body: Parameters<typeof tigerMesh>[0], flyweight: (n: string) => CharacterFlyweight) {
     this.world.weather.onThunder = (p) => {
       this.audio.thunder(p);
@@ -513,9 +547,10 @@ export class Game {
       const d = at.distanceTo(this.player.position);
       if (d < 110) this.audio.dingDing(1 - d / 120);
     };
-    this.crowd.onBump = () => {
+    this.crowd.onBump = (w) => {
       announce({ type: 'knocked', victim: 'bystander' });
-      this.crime('bump');
+      if (this.presidentHkuHit(w)) this.hkuCall = w.person.root.position.clone();
+      else this.crime('bump');
       this.thump();
     };
     this.crowd.onCry = ({ person }, hurt) => {
@@ -530,7 +565,8 @@ export class Game {
     this.crowd.onKill = (w) => {
       w.purse = true;
       announce({ type: 'killed', victim: 'bystander', weapon: 'vehicle', cause: 'impact' });
-      this.crime('murder');
+      if (this.presidentHkuHit(w)) this.hkuCall = w.person.root.position.clone();
+      else this.crime('murder');
       this.thump();
       this.maim(w.person, this.player.vehicle);
     };
@@ -579,6 +615,7 @@ export class Game {
       const v = this.vehicleRegistry.spawn(kind, x, groundY(x, z) + 0.2, z, a, true);
       v.pinned = true;
     }
+    this.spawnPresidentBmw();
     this.player.teleport(cafe.x + 0.2, cafe.y, cafe.z + 0.2, Math.PI / 2);
     this.rig.snap(this.player.position, 0.6);
     this.player.person.play('idle');
@@ -703,6 +740,7 @@ export class Game {
     else if (mode === 'down') this.aftermath(dt, intent);
     if (smoky && !clouds.some(outsideStarSeafood)) this.called = true;
     if (this.called) this.called = !this.traffic.dispatchAmbulance(this.player.position);
+    if (this.hkuCall && this.traffic.dispatchAmbulanceNear(this.hkuCall, this.player.position)) this.hkuCall = null;
     if (mode === 'scene' && (intent.pressed.enter || intent.confirm)) flow.send({ type: 'NEXT' });
     if (mode === 'scene' && intent.pressed.swap) flow.send({ type: 'SKIP' });
     if (mode !== 'playing' && mode !== 'loading' && mode !== 'scene') pressButton(intent);
@@ -909,6 +947,17 @@ export class Game {
     }
     this.wearOff(dt);
     this.businesses.update(dt, intent);
+    if (this.presidentCar && !this.vehicleRegistry.has(this.presidentCar)) {
+      this.presidentCar = null;
+      this.presidentBmw = onPresidentBmwDestroyed(this.presidentBmw, this.world.sky.minutes);
+    }
+    if (shouldSpawnPresidentBmw(this.presidentBmw, this.world.sky.minutes)) {
+      const { x, z } = PRESIDENT_BMW_SPOT;
+      const blocked =
+        Math.hypot(player.position.x - x, player.position.z - z) < 4 ||
+        this.vehicleRegistry.all.some((c) => Math.hypot(c.position.x - x, c.position.z - z) < 4);
+      if (!blocked) this.spawnPresidentBmw();
+    }
     if (intent.pressed.guide) useStore.getState().set({ guide: !settings.guide });
     // the scope magnifies about four times, so the view turns that much slower
     const zoom = this.combat.scoped ? 0.22 : 1;
@@ -1391,6 +1440,11 @@ export class Game {
         continue;
       }
       c.burnt = true;
+      if (c === this.presidentCar) {
+        c.pinned = false;
+        this.presidentCar = null;
+        this.presidentBmw = onPresidentBmwDestroyed(this.presidentBmw, this.world.sky.minutes);
+      }
       if (c.kind === 'patrol') {
         this.police.surrender(c);
         this.traffic.adopt(c);
@@ -1745,6 +1799,11 @@ export class Game {
     if (!tram) this.traffic.adopt(car);
     else if (!this.player.vehicle) this.rig.snap(car.position, car.heading);
     this.player.board(car);
+    if (car.kind === 'bmw' && car === this.presidentCar) {
+      const result = onPresidentBmwBoarded(this.presidentBmw, state.get(HeatState)?.points ?? 0);
+      this.presidentBmw = result.state;
+      if (result.nextPoints !== null) this.heat(result.nextPoints);
+    }
     notify(() => nameOf(car.model));
   }
   private honk(v: Vehicle) {

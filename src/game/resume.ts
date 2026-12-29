@@ -93,6 +93,14 @@ const schema = z.object({
     .prefault({ stage: 'due', left: 0 }),
   /** What fallen bosses have left lying about. */
   bundles: z.array(spot.extend({ who: z.enum(LEADERS) })).default([]),
+  /** President's BMW spawn, first-board T8 trigger, and respawn cooldown. */
+  bmw: z
+    .object({
+      spawned: z.boolean(),
+      triggered: z.boolean(),
+      respawnAt: z.number().nullable(),
+    })
+    .prefault({ spawned: true, triggered: false, respawnAt: null }),
 });
 export type Snapshot = z.infer<typeof schema>;
 
@@ -156,6 +164,7 @@ function snapshot(game: Game): Snapshot {
     bundles: [...game.bundles]
       .filter(([, b]) => b.mesh.visible)
       .map(([who, b]) => ({ who, x: b.mesh.position.x, y: b.mesh.position.y, z: b.mesh.position.z })),
+    bmw: game.presidentBmw,
   });
 }
 
@@ -271,6 +280,7 @@ function restore(game: Game, kept: Snapshot) {
   const again = story !== null && (step?.kind === 'chase' || kept.aloft || built);
   const at = again ? clear(story.checkpoint) : (kept.aloft && game.navigation.rescue(kept.at)) || clear(kept.at);
   player.teleport(at.x, at.y, at.z, kept.heading);
+  game.presidentBmw = { ...kept.bmw };
   if (car && !again && !built) {
     if (car.kind === 'tram') {
       const tram = game.traffic.restoreTram(car, car.heading);
@@ -284,11 +294,23 @@ function restore(game: Game, kept: Snapshot) {
         if (safe) player.teleport(safe.x, safe.y, safe.z, kept.heading);
       }
     } else {
+      if (car.kind === 'bmw' && game.presidentCar) {
+        game.vehicleRegistry.remove(game.presidentCar);
+        game.presidentCar = null;
+      }
       const v = game.vehicleRegistry.spawn(car.kind, car.x, car.y, car.z, car.heading, true);
       v.health = car.health;
+      if (car.kind === 'bmw') {
+        v.pinned = true;
+        game.presidentCar = v;
+        game.presidentBmw = { ...kept.bmw, spawned: true };
+      }
       if (car.prop) director.props.set(car.prop, v);
       game.board(v);
     }
+  } else if (!kept.bmw.spawned && kept.bmw.respawnAt !== null && game.presidentCar) {
+    game.vehicleRegistry.remove(game.presidentCar);
+    game.presidentCar = null;
   }
   // a newer release may have shortened the chapter
   if (story && step) {

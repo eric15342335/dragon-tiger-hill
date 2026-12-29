@@ -148,7 +148,7 @@ const ELSEWHERE = 30;
 export class Crowd {
   readonly walks: Walk[] = [];
   /** Fires when the player's vehicle knocks someone over. */
-  onBump: () => void = () => undefined;
+  onBump: (w: Walk) => void = () => undefined;
   /** Fires when the player's vehicle runs somebody down hard enough to kill them. */
   onKill: (w: Walk) => void = () => undefined;
   /** Fires when somebody leaps for their life from your vehicle, or is knocked over and lives. */
@@ -534,7 +534,7 @@ export class Crowd {
         // whoever saw it runs, and so does the victim once back up
         this.scare(c.position.x, c.position.y, c.position.z, 12);
         this.onCry(w, true);
-        if (c === driven) this.onBump();
+        if (c === driven) this.onBump(w);
       } else if (!w.stunned && met && w.scared < 1.5 && !this.hidden(p, c.position)) {
         // jump sideways, out of the car's path
         if (c === driven && dreads(across, c.speed, c.model.half)) this.onCry(w, false);

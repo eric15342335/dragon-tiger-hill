@@ -40,8 +40,10 @@ export interface Driver extends FlashTarget {
   want: number;
   tram: boolean;
   bell: number;
-  /** Seconds to stay outside Star Seafood once the ambulance gets there. */
+  /** Seconds to stay outside Star Seafood (or at an HKU call target) once the ambulance gets there. */
   call?: number;
+  /** Optional target stop for an HKU-premise ambulance call (leaves Star Seafood `dispatchAmbulance` untouched). */
+  callTarget?: { edge: string; s: number; dir: 1 | -1 };
   /** Seconds spent standing behind a vehicle, or at the end of the line. */
   waited?: number;
   /** The way round a vehicle that will not move: which lane, past which sample, and what is being passed. */
@@ -370,7 +372,7 @@ export class Traffic {
       const { from, to } = NET.getEdgeAttributes(e);
       return from < STAR && STAR < to;
     });
-    if (!edge || this.drivers.some((d) => d.call !== undefined)) return false;
+    if (!edge || this.drivers.some((d) => d.call !== undefined && d.callTarget === undefined)) return false;
     const lane = laneOf(edge);
     for (let s = STAR - 16; s > NET.getEdgeAttribute(edge, 'from') + 10; s -= 4) {
       const p = onRoad('DVR', s, lane);
@@ -385,6 +387,52 @@ export class Traffic {
       return true;
     }
     return false;
+  }
+
+  /**
+   * Sends an ambulance along the nearest HKU perimeter road (Bonham/Pok Fu Lam Rd or University Drive)
+   * without touching the existing Star Seafood `dispatchAmbulance` mechanism.
+   */
+  dispatchAmbulanceNear(target: { x: number; y: number; z: number }, focus: Vector3) {
+    if (this.drivers.some((d) => d.callTarget !== undefined)) return true;
+    type Candidate = { edge: string; road: string; from: number; s: number; dir: 1 | -1; dist: number };
+    let best: Candidate | null = null;
+    let fallback: Candidate | null = null;
+    for (const edge of this.edges) {
+      const { road: rId, from, to } = NET.getEdgeAttributes(edge);
+      if (rId !== 'PFL' && rId !== 'UD') continue;
+      const dir: 1 | -1 = to > from ? 1 : -1;
+      for (let s = from; (to - s) * dir >= 0; s += dir * 2) {
+        const p = onRoad(rId, s, 0);
+        const dist = Math.hypot(p.x - target.x, p.z - target.z);
+        const cand: Candidate = { edge, road: rId, from, s, dir, dist };
+        if (!fallback || dist < fallback.dist) fallback = cand;
+        if ((s - from) * dir >= 12 && (!best || dist < best.dist)) best = cand;
+      }
+    }
+    const chosen = best ?? fallback;
+    if (!chosen) return false;
+    const lane = laneOf(chosen.edge);
+    const trySpawn = (startOff: number, minEdgeOff: number) => {
+      for (
+        let s = chosen.s - chosen.dir * startOff;
+        (s - chosen.from) * chosen.dir >= minEdgeOff;
+        s -= chosen.dir * 4
+      ) {
+        const p = onRoad(chosen.road, s, lane);
+        if (Math.hypot(focus.x - p.x, focus.z - p.z) < 8) continue;
+        if (
+          this.vehicleRegistry.all.some((v) => Math.hypot(v.position.x - p.x, v.position.z - p.z) < v.model.half[2] + 5)
+        )
+          continue;
+        const driver = this.join('ambulance', chosen.edge, s, chosen.dir, lane, p);
+        driver.call = 15;
+        driver.callTarget = { edge: chosen.edge, s: chosen.s, dir: chosen.dir };
+        return true;
+      }
+      return false;
+    };
+    return trySpawn(16, 4) || trySpawn(8, 2);
   }
 
   private join(kind: Kind, edge: string, s: number, dir: 1 | -1, lane: number, p: ReturnType<typeof onRoad>) {
@@ -650,13 +698,27 @@ export class Traffic {
     const toStop = stop ? (stop.s - d.s) * d.dir : Infinity;
     if (stop) v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, toStop) * STEP));
     if (d.call !== undefined) {
-      // Pull up just before the crossing, then rejoin the traffic after the call.
-      const metres = (STAR - 1 - d.s) * STEP;
-      v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, metres)));
-      if (metres <= 0.1) {
-        d.v = v = 0;
-        d.call -= dt;
-        if (d.call <= 0) d.call = undefined;
+      if (d.callTarget) {
+        const onEdge = d.edge === d.callTarget.edge;
+        const metres = onEdge ? (d.callTarget.s - d.s) * d.callTarget.dir * STEP : Infinity;
+        if (onEdge) v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, metres)));
+        if (onEdge && metres <= 0.1) {
+          d.v = v = 0;
+          d.call -= dt;
+          if (d.call <= 0) {
+            d.call = undefined;
+            d.callTarget = undefined;
+          }
+        }
+      } else {
+        // Pull up just before the crossing, then rejoin the traffic after the call.
+        const metres = (STAR - 1 - d.s) * STEP;
+        v = Math.min(v, Math.sqrt(2 * TRAM_BRAKE * Math.max(0, metres)));
+        if (metres <= 0.1) {
+          d.v = v = 0;
+          d.call -= dt;
+          if (d.call <= 0) d.call = undefined;
+        }
       }
     }
     if (d.stunned) v = 0;

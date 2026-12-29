@@ -91,6 +91,7 @@ export class Vehicle {
     readonly plateIndex = 0,
   ) {
     this.plate = registration(kind, plateIndex);
+    this.health = model.health ?? 100;
     this.mesh = new Mesh(model.geometry, material);
     const axles = model.wheels.map((w) => w.z);
     this.wheelbase = Math.max(...axles) - Math.min(...axles);

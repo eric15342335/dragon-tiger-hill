@@ -6,8 +6,10 @@ import carAsset from '../../assets/car.json';
 import { unpack } from '../../core/geometry/baked';
 import { GeometryBuilder, hex, type V3 } from '../../core/geometry/geometry-builder';
 import { simplify } from '../../core/geometry/lod';
+import { PRESIDENT_BMW_HEALTH } from '../../logic/president-bmw';
 import { RIDES } from '../../logic/records';
 import { AMBULANCE, ambulance } from './ambulance-model';
+import { BMW, bmw } from './bmw-model';
 import { BUS, bus } from './bus-model';
 import { steering } from './cabin';
 import { DRIVER_SEAT } from './coachwork';
@@ -46,6 +48,8 @@ export interface VehicleModel {
   name: string;
   zh: string;
   mass: number;
+  /** Starting health when different from the default 100. */
+  health?: number;
   /** Engine force, top speed (m/s) and tyre grip. */
   power: number;
   top: number;
@@ -129,6 +133,21 @@ export function createVehicleModels(lite: boolean): Record<Kind, VehicleModel & 
       power: 8200,
       top: 39,
       grip: 2.2,
+    }),
+    bmw: light({
+      ...windowed(bmw),
+      wheels: axles(BMW.axle, BMW.W / 2 - 0.13, BMW.wheel, 0.22),
+      ...saloon,
+      tyres: 'sport',
+      half: [0.95, 0.51, 2.59],
+      centre: 0.79,
+      health: PRESIDENT_BMW_HEALTH,
+      mass: 1580,
+      name: "President's BMW",
+      zh: '校長的寶馬',
+      power: 9520,
+      top: 39,
+      grip: 2.25,
     }),
     coupe: light({
       tyres: 'sport',

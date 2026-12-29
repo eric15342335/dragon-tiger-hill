@@ -67,7 +67,7 @@ describe('a car with fewer triangles', () => {
     }
   });
 
-  it.each(['taxi', 'sedan', 'coupe', 'patrol', 'van', 'ambulance', 'minibus', 'bus', 'tram'] as const)(
+  it.each(['taxi', 'sedan', 'bmw', 'coupe', 'patrol', 'van', 'ambulance', 'minibus', 'bus', 'tram'] as const)(
     'has the windows of the %s painted where the glass was',
     (kind) => {
       const { glass, far } = near[kind];

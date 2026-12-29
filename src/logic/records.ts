@@ -8,6 +8,7 @@ export const RIDES = [
   'scooter',
   'taxi',
   'sedan',
+  'bmw',
   'coupe',
   'patrol',
   'ambulance',

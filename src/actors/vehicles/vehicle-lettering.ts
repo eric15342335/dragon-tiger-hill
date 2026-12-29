@@ -77,11 +77,12 @@ const TAXI_SIGNS = {
   },
 } satisfies Record<string, (g: CanvasRenderingContext2D) => void>;
 type SignName = keyof typeof SIGNS | keyof typeof TAXI_SIGNS;
+const BMW_PLATE_CELL: Cell = [384, 960, 128, 32];
 const SIGN_CELLS: Record<string, Cell> = {
   ...Object.fromEntries(
     Object.keys(SIGNS).map((name, i): [string, Cell] => [
       name,
-      i < 4 ? [i * 256, 896, 256, 64] : [(i - 4) * 170, 960, 170, 64],
+      i < 4 ? [i * 256, 896, 256, 64] : [(i - 4) * 128, 960, 128, 64],
     ]),
   ),
   taxiRoof: [512, 960, 256, 64],
@@ -90,6 +91,7 @@ const SIGN_CELLS: Record<string, Cell> = {
   taxiFlag: [960, 960, 62, 64],
 };
 function plateCell(kind: Kind, slot: number): Cell {
+  if (kind === 'bmw') return BMW_PLATE_CELL;
   const grid = (columns: number, top: number, w: number, h: number): Cell => [
     (slot % columns) * w,
     top + Math.floor(slot / columns) * h,
@@ -117,6 +119,8 @@ const atlas = () =>
         for (const [row, line] of registration(kind, slot).split('\n').entries())
           g.fillText(line, x + w / 2, y + 16 + row * 32, w - 8);
       }
+    const [bx, by, bw] = BMW_PLATE_CELL;
+    g.fillText(registration('bmw', 0), bx + bw / 2, by + 16, bw - 8);
     for (const [name, { text, ink, ground }] of Object.entries(SIGNS)) {
       const [x, y, w, h] = SIGN_CELLS[name];
       g.fillStyle = ground;
@@ -156,6 +160,7 @@ const plates = (front: Mount, rear: Mount): readonly Board[] =>
 const PLATES: Record<Kind, readonly Board[]> = {
   taxi: plates([2.423, 0.425], [-2.381, 0.725]),
   sedan: plates([2.346, 0.37], [-2.346, 0.575]),
+  bmw: plates([2.616, 0.36], [-2.616, 0.585]),
   patrol: plates([2.386, 0.37], [-2.386, 0.565]),
   coupe: plates([2.422, 0.414], [-1.945, 0.545]),
   van: plates([2.502, 0.452], [-2.462, 0.505]),

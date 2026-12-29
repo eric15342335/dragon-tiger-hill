@@ -13,6 +13,7 @@ const RESERVED_PREFIXES = new Set(['AM', 'LC', 'ZG', 'FU', 'FV']);
  * the range they wrap around in, so neighbouring slots look unrelated and no two are the same.
  */
 export function registration(kind: Kind, slot: number): string {
+  if (kind === 'bmw') return 'HKU1';
   if (kind === 'tram') return `${11 + ((slot * 47) % 151)}`;
   if (kind === 'ambulance') return `A ${1 + ((slot * 13 + 7) % 599)}`;
   const digits = 1 + ((slot * 7919 + 173) % 9999);

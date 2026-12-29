@@ -54,6 +54,7 @@ const COOL_RATE = 4.5;
 
 export const heatLevel = (points: number): number => THRESHOLDS.findLastIndex((t) => points >= t);
 export const signalFor = (points: number): Signal => SIGNALS[heatLevel(points)];
+export const pointsFor = (signal: Signal): number => THRESHOLDS[SIGNALS.indexOf(signal)];
 export const forceFor = (points: number) => {
   const level = heatLevel(points);
   return { ...FORCE[level], armed: level >= ARMED_FROM };
