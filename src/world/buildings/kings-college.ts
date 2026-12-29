@@ -945,6 +945,9 @@ function eastWingAndHall(k: GeometryBuilder) {
   block(k, STONE, 8.1, 10.1, -19.5, 6.4, BASE_Y, G_Y);
   block(k, PLASTER, 8.1, 10.1, -19.5, 6.4, 1.25, 1.55);
   block(k, CONCRETE, 8.1, 10.1, -8.8, 6.4, 5.05, 5.35);
+  // the two storeys over the galleries, or the court wall would stand on its own
+  block(k, BRICK, 8.1, 10.1, -8.8, 6.4, 5.35, 11.75);
+  block(k, CONCRETE, 8.1, 10.1, -8.8, 6.4, 11.75, 12.0);
   // Fill narrow strip between courtyard arcade and SE-East Pavilion (z ∈ [1.2, 6.4])
   block(k, STONE, 10.1, 11.2, 1.2, 6.4, BASE_Y, -0.15);
   block(k, BRICK, 10.1, 11.2, 1.2, 6.4, -0.15, 12.35);
@@ -1258,7 +1261,7 @@ function sportsCourt(k: GeometryBuilder) {
 }
 
 /** Real-world HK traffic signal pole with 3-aspect vehicle head, pedestrian man box & push-button. */
-function trafficSignal(k: GeometryBuilder, wx: number, wz: number, yaw: number, withPed = true) {
+function trafficSignal(k: GeometryBuilder, wx: number, wz: number, yaw: number, lights: 'cars' | 'people') {
   const lx = wx - OX;
   const lz = wz - OZ;
   const ly = groundY(wx, wz) - OY;
@@ -1266,6 +1269,13 @@ function trafficSignal(k: GeometryBuilder, wx: number, wz: number, yaw: number, 
     k.add(poleGrey, new CylinderGeometry(0.065, 0.075, 4.1, 10), move(0, 2.05, 0));
     k.add(PLASTER, new CylinderGeometry(0.078, 0.078, 0.38, 10), move(0, 1.2, 0));
     roundPost(k, 0, 0, 0, 0.09, 4.1, true);
+    if (lights === 'people') {
+      k.box(signalBlack, 0.19, 2.15, 0.02, 0.22, 0.52, 0.22, 'tb');
+      k.box(redMan, 0.31, 2.45, 0.02, 0.02, 0.14, 0.14, 'tb');
+      k.box(greenMan, 0.31, 2.24, 0.02, 0.02, 0.14, 0.14, 'tb');
+      k.box(bollardYellow, 0.11, 1.05, 0.0, 0.1, 0.26, 0.14, 'tb');
+      return;
+    }
     // 3-aspect black traffic head
     k.box(signalBlack, 0, 3.15, 0.14, 0.32, 0.92, 0.2, 'tb');
     k.add(
@@ -1283,12 +1293,6 @@ function trafficSignal(k: GeometryBuilder, wx: number, wz: number, yaw: number, 
       new CylinderGeometry(0.1, 0.1, 0.04, 10),
       new Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 3.36, 0.25),
     );
-    if (withPed) {
-      k.box(signalBlack, 0.19, 2.15, 0.02, 0.22, 0.52, 0.22, 'tb');
-      k.box(redMan, 0.31, 2.45, 0.02, 0.02, 0.14, 0.14, 'tb');
-      k.box(greenMan, 0.31, 2.24, 0.02, 0.02, 0.14, 0.14, 'tb');
-      k.box(bollardYellow, 0.11, 1.05, 0.0, 0.1, 0.26, 0.14, 'tb');
-    }
   });
 }
 
@@ -1404,10 +1408,10 @@ function streetSurroundings(k: GeometryBuilder) {
   }
 
   // 2. Traffic light poles at the 4 junction corners (strictly on pavement/kerb, clear of carriageways!)
-  trafficSignal(k, 166.9, -54.0, 0.8); // KC SE curved portico kerb
-  trafficSignal(k, 168.9, -58.5, 1.55); // KC Western St west kerb
-  trafficSignal(k, 179.9, -57.5, -1.55); // Opposite east kerb of Western St
-  trafficSignal(k, 181.8, -57.2, -2.1); // NE corner east of Western St kerb
+  trafficSignal(k, 166.4, -49.6, -1.14, 'cars'); // at the kerb, for cars coming up Bonham Road
+  trafficSignal(k, 168.9, -58.5, 0, 'people'); // the crossing of Western Street, seen from the other side
+  trafficSignal(k, 179.9, -57.5, Math.PI, 'people');
+  trafficSignal(k, 181.8, -57.2, 2.06, 'cars'); // for cars coming down Bonham Road
 
   // 3. Two red circular "No Entry" signs flanking Western Street mouth
   noEntrySign(k, 169.1, -60.2, 0.05);
@@ -1426,10 +1430,10 @@ function streetSurroundings(k: GeometryBuilder) {
     });
   }
 
-  // 5. Grey steel traffic signal controller cabinet outside curved portico
-  const cabX = 165.4;
-  const cabZ = -54.7;
-  k.at(cabX - OX, groundY(cabX, cabZ) - OY, cabZ - OZ, 0.82, () => {
+  // 5. Grey steel traffic signal controller cabinet at the kerb, east of the signal
+  const cabX = 167.7;
+  const cabZ = -50.2;
+  k.at(cabX - OX, groundY(cabX, cabZ) - OY, cabZ - OZ, 0.42, () => {
     k.box(poleGrey, 0, 0, 0, 0.78, 1.28, 0.42, 'tb');
     k.box(graniteDark, 0, 0, 0, 0.84, 0.14, 0.48, 'tb');
     solid(k, 0, 0, 0, 0.82, 1.3, 0.44);
