@@ -137,6 +137,7 @@ describe('Hong Kong vehicle models', () => {
       ['bus', 0, 1.6],
       ['bus', 0, 3.3],
       ['van', 0, 1.55],
+      ['ambulance', 0, 1.72],
       ['tram', 0, 1.55],
       ['tram', 0, 3.05],
       ['minibus', 0, 1.75],
@@ -206,6 +207,64 @@ describe('Hong Kong vehicle models', () => {
       expect(Math.max(Math.abs(box.min.x), Math.abs(box.max.x)), `${kind} width overflow`).toBeLessThanOrEqual(
         m.half[0] + 0.18,
       );
+    }
+  });
+
+  it('shows flush HKFSD ambulance Battenburg flanks, rear chevrons, open cab glass and clean nose height', () => {
+    const m = near.ambulance;
+    if (!m.glass) throw new Error('Missing ambulance glass');
+    const walls = new MeshBVH(m.geometry);
+    const panes = new MeshBVH(m.glass);
+    const c = m.geometry.getAttribute('color');
+
+    let sideYellow = 0;
+    let sideRed = 0;
+    for (const z of [-0.7, -0.42, -0.14, 0.14]) {
+      for (const y of [0.76, 0.96]) {
+        const hit = walls.raycastFirst(new Ray(new Vector3(3, y, z), new Vector3(-1, 0, 0)), FrontSide);
+        if (!hit?.face) throw new Error(`Missing flank hit on ambulance at y=${y}, z=${z}`);
+        const i = hit.face.a;
+        const [r, gr, b] = [c.getX(i), c.getY(i), c.getZ(i)];
+        if (r > 0.72 && gr > 0.48 && b < 0.22) sideYellow++;
+        if (r > 0.45 && r > gr * 2.2) sideRed++;
+      }
+    }
+    expect(sideYellow).toBeGreaterThan(0);
+    expect(sideRed).toBeGreaterThan(0);
+    const cantrail = walls.raycastFirst(new Ray(new Vector3(3, 2.17, -0.5), new Vector3(-1, 0, 0)), FrontSide);
+    if (!cantrail?.face) throw new Error('Missing cantrail hit on ambulance');
+    expect(c.getX(cantrail.face.a)).toBeGreaterThan(0.45);
+    expect(c.getX(cantrail.face.a)).toBeGreaterThan(c.getY(cantrail.face.a) * 2.2);
+
+    let rearRed = 0;
+    let rearYellow = 0;
+    for (const x of [-0.62, -0.38, 0.38, 0.62]) {
+      for (const y of [0.72, 0.98, 1.22]) {
+        const hit = walls.raycastFirst(new Ray(new Vector3(x, y, -5), new Vector3(0, 0, 1)), FrontSide);
+        if (!hit?.face) continue;
+        const i = hit.face.a;
+        const [r, gr, b] = [c.getX(i), c.getY(i), c.getZ(i)];
+        if (r > 0.45 && r > gr * 2.2) rearRed++;
+        if (r > 0.72 && gr > 0.48 && b < 0.22) rearYellow++;
+      }
+    }
+    expect(rearRed).toBeGreaterThan(0);
+    expect(rearYellow).toBeGreaterThan(0);
+
+    for (const dir of [new Vector3(0, 0, 1), new Vector3(-1, 0, 0)]) {
+      const ray = new Ray(new Vector3(-0.45, 1.58, 1.36), dir);
+      expect(walls.raycastFirst(ray, DoubleSide)).toBeNull();
+      expect(panes.raycastFirst(ray, DoubleSide)).not.toBeNull();
+    }
+
+    // Above the headlamps (top at 0.88 m), outward nose rays hit only the white bonnet (never floating boxes).
+    for (const x of [-0.62, 0.62]) {
+      const hit = walls.raycastFirst(new Ray(new Vector3(x, 1.06, 5), new Vector3(0, 0, -1)), FrontSide);
+      if (!hit?.face) throw new Error(`Missing bonnet hit on ambulance at x=${x}`);
+      const i = hit.face.a;
+      expect(c.getX(i), `ambulance bonnet red at x=${x}`).toBeGreaterThan(0.75);
+      expect(c.getY(i), `ambulance bonnet green at x=${x}`).toBeGreaterThan(0.75);
+      expect(c.getZ(i), `ambulance bonnet blue at x=${x}`).toBeGreaterThan(0.75);
     }
   });
 });

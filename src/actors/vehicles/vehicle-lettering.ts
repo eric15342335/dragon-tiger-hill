@@ -157,7 +157,7 @@ const PLATES: Record<Kind, readonly Board[]> = {
   patrol: plates([2.386, 0.37], [-2.386, 0.565]),
   coupe: plates([2.422, 0.414], [-1.945, 0.545]),
   van: plates([2.502, 0.452], [-2.462, 0.505]),
-  ambulance: plates([2.782, 0.462], [-2.742, 0.505]),
+  ambulance: plates([2.736, 0.452], [-2.736, 0.505]),
   minibus: plates([3.341, 0.46], [-3.332, 0.833]),
   bus: plates([5.336, 0.462], [-5.334, 0.505]),
   tram: [4.142, -4.142].map((out) => ({ out, y: 2.26, width: 0.42, height: 0.22 })),
@@ -179,9 +179,9 @@ const LETTERING: Partial<Record<Kind, readonly (readonly [SignName, Board])[]>> 
     ['police', { out: 1.72, y: 0.906, width: 0.76, height: 0.022, lean: 10 }],
   ],
   ambulance: [
-    ...both('ambulance', { out: 1.028, y: 1.62, width: 1.9, height: 0.42, along: -0.3 }),
-    ['ambulance', { out: 1.2, y: 2.28, width: 1.38, height: 0.22, lean: 1.55 }],
-    ['ambulance', { out: -2.728, y: 1.6, width: 1.44, height: 0.28 }],
+    ...both('ambulance', { out: 1.012, y: 1.38, width: 1.56, height: 0.24, along: -0.56 }),
+    ['ambulance', { out: 1.282, y: 2.29, width: 1.12, height: 0.17, lean: 1.18 }],
+    ['ambulance', { out: -2.724, y: 1.55, width: 1.44, height: 0.2 }],
   ],
   bus: [['saiYingPun', { out: 5.358, y: 2.4, width: 2.08, height: 0.42 }]],
   minibus: [
