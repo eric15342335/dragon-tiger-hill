@@ -292,4 +292,49 @@ describe('Hong Kong vehicle models', () => {
       }
     }
   });
+
+  it('keeps interior bulkheads, floors and seams from puncturing the van or ambulance exterior', () => {
+    // Van roof and eaves above cargo bulkhead (z = 0.22) must be clean white bodywork.
+    const vanBvh = new MeshBVH(near.van.geometry);
+    const vanC = near.van.geometry.getAttribute('color');
+    for (const x of [-0.82, -0.76, -0.6, 0, 0.6, 0.76, 0.82]) {
+      const hit = vanBvh.raycastFirst(new Ray(new Vector3(x, 4, 0.22), new Vector3(0, -1, 0)), FrontSide);
+      if (!hit?.face) throw new Error(`Missing van roof hit at x=${x}`);
+      expect(isLight(vanC, hit.face.a), `van roof dark puncture at x=${x}`).toBe(true);
+    }
+    for (const y of [1.94, 2.02]) {
+      for (const side of [-1, 1]) {
+        const hit = vanBvh.raycastFirst(new Ray(new Vector3(side * 3, y, 0.22), new Vector3(-side, 0, 0)), FrontSide);
+        if (!hit?.face) throw new Error(`Missing van eave hit at y=${y}, side=${side}`);
+        expect(isLight(vanC, hit.face.a), `van eave dark puncture at y=${y}, side=${side}`).toBe(true);
+      }
+    }
+    // Van front wheel arch must show only the recessed wheel-well liner (|x| <= 0.72), not a protruding cab floor.
+    for (const side of [-1, 1]) {
+      const hit = vanBvh.raycastFirst(new Ray(new Vector3(side * 3, 0.56, 1.54), new Vector3(-side, 0, 0)), FrontSide);
+      if (!hit?.face) throw new Error(`Missing van wheel arch hit on side=${side}`);
+      expect(Math.abs(hit.point.x), `van floor protruding into wheel arch side=${side}`).toBeLessThanOrEqual(0.72);
+    }
+
+    // Ambulance cab roof/B-pillar at rear bulkhead (z = 0.66) must be clean white bodywork.
+    const ambBvh = new MeshBVH(near.ambulance.geometry);
+    const ambC = near.ambulance.geometry.getAttribute('color');
+    for (const y of [1.94, 2.04]) {
+      for (const side of [-1, 1]) {
+        const hit = ambBvh.raycastFirst(new Ray(new Vector3(side * 3, y, 0.66), new Vector3(-side, 0, 0)), FrontSide);
+        if (!hit?.face) throw new Error(`Missing ambulance cab upper hit at y=${y}, side=${side}`);
+        expect(isLight(ambC, hit.face.a), `ambulance bulkhead puncture at y=${y}, side=${side}`).toBe(true);
+      }
+    }
+    // Ambulance front wheel arch must show only the recessed wheel-well liner (|x| <= 0.80), never floor or door seam.
+    for (const z of [1.74, 1.76]) {
+      for (const y of [0.56, 0.68]) {
+        for (const side of [-1, 1]) {
+          const hit = ambBvh.raycastFirst(new Ray(new Vector3(side * 3, y, z), new Vector3(-side, 0, 0)), FrontSide);
+          if (!hit?.face) throw new Error(`Missing ambulance front arch hit at y=${y}, z=${z}, side=${side}`);
+          expect(Math.abs(hit.point.x), `ambulance protrusion in wheel arch z=${z}, y=${y}`).toBeLessThanOrEqual(0.8);
+        }
+      }
+    }
+  });
 });

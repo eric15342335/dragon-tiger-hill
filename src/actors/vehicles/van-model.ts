@@ -133,14 +133,17 @@ function shell(k: GeometryBuilder, glass: GeometryBuilder | null) {
   // Subtle longitudinal HiAce roof stiffening ribs resting flush on the solid crowned roof.
   for (const x of [-0.42, -0.14, 0.14, 0.42]) k.box(WHITE, x, VAN.H + 0.004, -0.36, 0.055, 0.016, 3.15);
 
-  // Watertight cab interior visible through front windscreen and cab door glass.
+  // Watertight cab interior kept strictly inside curved roof, eaves and front wheel wells (±0.68).
   if (open) {
-    k.box(LINING, 0, 0.52, 1.15, 1.72, 0.08, 2.05, 'b');
-    // Cargo bulkhead behind front seats seals all -Z rays.
-    k.box(LINING, 0, 0.55, 0.22, 1.76, 1.48, 0.08, 'tb');
-    k.box(LINING, 0, 1.88, 1.1, 1.66, 0.06, 1.65, 't');
+    // Front footwell between front wheel wells, plus wider rear cab floor behind the front arch.
+    k.box(LINING, 0, 0.52, 1.16, 1.32, 0.08, 1.88, 'b');
+    k.box(LINING, 0, 0.52, 0.67, 1.72, 0.08, 0.9, 'b');
+    // Stepped cargo bulkhead stopping cleanly below the curved van eaves (HEADER = 1.90, x = ±0.87).
+    k.box(LINING, 0, 0.52, 0.22, 1.72, 0.68, 0.08, 'tb');
+    k.box(LINING, 0, 1.2, 0.22, 1.6, 0.66, 0.08, 'tb');
+    k.box(LINING, 0, 1.85, 1.05, 1.54, 0.05, 1.64, 't');
     // Dashboard & steering wheel.
-    k.box(LINING, 0, 0.96, 1.92, 1.72, 0.24, 0.52, 'b');
+    k.box(LINING, 0, 0.96, 1.92, 1.66, 0.22, 0.48, 'b');
     steering(k, [-0.42, 1.24, 1.56], 0.65);
     // Front twin seats.
     for (const sx of [-0.42, 0.42]) {
@@ -194,19 +197,26 @@ function rear(k: GeometryBuilder) {
 function sides(k: GeometryBuilder) {
   for (const side of [-1, 1]) {
     const x = side * HALF_W;
-    // Black window pillars & lower beltline rubbing trim.
-    for (const z of [0.22, -0.95]) k.box(SEAL, x + side * 0.006, SILL, z, 0.025, HEADER - SILL, 0.085);
+    // Sloped flush black window pillars matching exact sill (±0.92) to header (±0.87) taper.
+    for (const z of [0.22, -0.95]) {
+      const a: V3 = [side * (HALF_W + 0.005), SILL, z - 0.042];
+      const b: V3 = [side * (HALF_W + 0.005), SILL, z + 0.042];
+      const c: V3 = [side * (HALF_W - 0.045), HEADER, z + 0.042];
+      const d: V3 = [side * (HALF_W - 0.045), HEADER, z - 0.042];
+      if (side > 0) k.quad(SEAL, b, a, d, c);
+      else k.quad(SEAL, a, b, c, d);
+    }
     k.box(SEAL, x + side * 0.006, 1.15, -0.1, 0.02, 0.045, 4.18);
     // Boxy HiAce wing mirrors on cab door brackets.
     k.box(SEAL, x + side * 0.06, 1.32, 1.9, 0.14, 0.04, 0.045);
     k.box(SEAL, x + side * 0.15, 1.26, 1.9, 0.11, 0.28, 0.14);
     k.box(CHROME, x + side * 0.19, 1.28, 1.835, 0.014, 0.24, 0.08);
-    // Front door vertical seams & handles.
-    k.box(SEAL, x + side * 0.004, 0.36, 0.82, 0.016, 0.82, 0.018);
+    // Front door vertical seam (stopping cleanly at SILL) & handle.
+    k.box(SEAL, x + side * 0.004, 0.36, 0.82, 0.012, 0.8, 0.014);
     k.box(SEAL, x + side * 0.016, 0.94, 0.98, 0.026, 0.042, 0.17);
     if (side > 0) {
-      // Nearside sliding cargo door seam & horizontal runner groove.
-      k.box(SEAL, x + 0.006, 0.38, -0.96, 0.018, 1.48, 0.02);
+      // Nearside sliding cargo door seam (stopping cleanly at SILL) & horizontal runner groove.
+      k.box(SEAL, x + 0.004, 0.36, -0.96, 0.012, 0.8, 0.014);
       k.box(SEAL, x + 0.008, 1.1, -1.62, 0.022, 0.036, 1.32);
       k.box(SEAL, x + 0.016, 0.96, -0.02, 0.028, 0.042, 0.18);
     }

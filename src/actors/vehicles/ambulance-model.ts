@@ -235,10 +235,11 @@ function cab(k: GeometryBuilder, glass: GeometryBuilder | null) {
   k.box(SIREN_RED, -0.68, 2.16, 1.26, 0.22, 0.08, 0.06);
   k.box(SIREN_BLUE, 0.68, 2.16, 1.26, 0.22, 0.08, 0.06);
 
-  // Cab door shut lines, handles and anchored dual-arm Sprinter commercial wing mirrors.
+  // Cab door shut lines (strictly clear of the front wheel arch), handles and anchored dual-arm wing mirrors.
   for (const side of [-1, 1] as const) {
-    doorSeam(k, SEAL, side, 1.76, [0.42, 1.28], cabFlank, swept, 0.007, 0.003, 6);
-    doorSeam(k, SEAL, side, 0.74, [0.42, 1.32], cabFlank, swept, 0.007, 0.003, 6);
+    doorSeam(k, SEAL, side, 1.76, [0.86, 1.28], cabFlank, swept, 0.007, 0.003, 4);
+    doorSeam(k, SEAL, side, 1.28, [0.42, 0.84], cabFlank, swept, 0.007, 0.003, 4);
+    doorSeam(k, SEAL, side, 0.74, [0.42, 1.3], cabFlank, swept, 0.007, 0.003, 6);
     const hx = side * (cabFlank(0.95, 0.92) + 0.006);
     k.box(SEAL, hx, 0.95, 0.92, 0.02, 0.04, 0.16);
     const mx = side * (cabFlank(1.24, 1.64) + 0.005);
@@ -252,10 +253,14 @@ function cab(k: GeometryBuilder, glass: GeometryBuilder | null) {
   k.box(SEAL, 0.32, 1.328, 1.92, 0.44, 0.016, 0.024);
 
   if (open) {
-    // Watertight cab interior enclosure behind the windscreen and doors.
-    k.box(LINING, 0, 0.54, 1.32, 1.82, 0.06, 1.44, 'b');
-    k.box(LINING, 0, 0.54, 0.66, 1.86, 1.54, 0.1, 'tb');
-    k.box(LINING, 0, 0.54, 1.98, 1.72, 0.78, 0.16, 'b');
+    // Watertight cab interior kept strictly inside wheel wells (±0.78), side walls and tapered cab roof.
+    k.box(LINING, 0, 0.54, 1.32, 1.52, 0.06, 1.34, 'b');
+    // Lower rear bulkhead below beltline and tapered upper bulkhead inside CAB_UPPER roof.
+    k.box(LINING, 0, 0.54, 0.66, 1.76, 0.8, 0.08, 'tb');
+    k.sheet(LINING, [-0.86, 1.34, 0.67], [0.86, 1.34, 0.67], [0.7, 2.02, 0.67], [-0.7, 2.02, 0.67]);
+    // Lower firewall between front wheel wells and wider dashboard above the arches.
+    k.box(LINING, 0, 0.54, 1.96, 1.52, 0.32, 0.14, 'b');
+    k.box(LINING, 0, 0.86, 1.94, 1.64, 0.44, 0.24, 'b');
     steering(k, [-0.45, 1.28, 1.66], 0.62);
     for (const sx of [-0.45, 0.45]) {
       k.box(SEAT, sx, 0.76, 1.26, 0.48, 0.16, 0.48);

@@ -119,7 +119,7 @@ const TUB: Cabin = {
   floor: 0.28,
   sill: 0.97,
   front: 0.98,
-  rear: -1.04,
+  rear: -0.93,
   dash: 0.9,
   shelf: -1.52,
   seat: DRIVER_SEAT,
