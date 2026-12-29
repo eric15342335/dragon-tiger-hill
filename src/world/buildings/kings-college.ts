@@ -1304,7 +1304,12 @@ function noEntrySign(k: GeometryBuilder, wx: number, wz: number, yaw: number) {
       new Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 2.55, 0),
     );
     k.box(PLASTER, 0, 2.49, 0.028, 0.44, 0.11, 0.02, 'tb');
-    k.box(PLASTER, 0, 2.49, -0.028, 0.44, 0.11, 0.02, 'tb');
+    // the back is plain
+    k.add(
+      poleGrey,
+      new CylinderGeometry(0.32, 0.32, 0.01, 16),
+      new Matrix4().makeRotationX(Math.PI / 2).setPosition(0, 2.55, -0.025),
+    );
   });
 }
 
@@ -1430,30 +1435,33 @@ function streetSurroundings(k: GeometryBuilder) {
     solid(k, 0, 0, 0, 0.82, 1.3, 0.44);
   });
 
-  // 6. Twin-post HK street name plate at KC SE corner (Western Street / Bonham Road)
-  const spX = 167.2;
-  const spZ = -58.8;
-  k.at(spX - OX, groundY(spX, spZ) - OY, spZ - OZ, 0.0, () => {
-    for (const dx of [-0.36, 0.36]) {
-      k.box(poleGrey, dx, 0, 0, 0.055, 2.35, 0.055, 'tb');
-      roundPost(k, dx, 0, 0, 0.04, 2.35, true);
-    }
-    solid(k, 0, 2.1, 0, 0.96, 0.34, 0.04);
-    k.box(PLASTER, 0, 2.1, 0, 0.96, 0.34, 0.04, 'tb');
-    const plate = signUV(
-      'p',
-      PLATES.findIndex((s) => s.zh === '西邊街'),
-    );
-    for (const s of [-1, 1])
-      k.quad(
-        { mat: 'sign', a: [0, 0, 0.1, 0] },
-        [-0.46 * s, 2.13, 0.025 * s],
-        [0.46 * s, 2.13, 0.025 * s],
-        [0.46 * s, 2.41, 0.025 * s],
-        [-0.46 * s, 2.41, 0.025 * s],
-        plate,
-      );
-  });
+  // 6. Street name plates along Western Street, one on each side, as in photographs of 2019 and 2022: one post by the
+  // school's east wing, two posts across the road, and none on the curved corner
+  const plate = signUV(
+    'p',
+    PLATES.findIndex((p) => p.zh === '西邊街'),
+  );
+  for (const [px, pz, posts] of [
+    [169.4, -73.5, [0]],
+    [179.7, -61.5, [-0.36, 0.36]],
+  ] as const)
+    k.at(px - OX, groundY(px, pz) - OY, pz - OZ, 1.54, () => {
+      for (const dx of posts) {
+        k.box(poleGrey, dx, 0, 0, 0.055, 2.35, 0.055, 'tb');
+        roundPost(k, dx, 0, 0, 0.04, 2.35, true);
+      }
+      solid(k, 0, 2.1, 0, 0.96, 0.34, 0.07);
+      k.box(PLASTER, 0, 2.1, 0, 0.96, 0.34, 0.07, 'tb');
+      for (const s of [-1, 1])
+        k.quad(
+          { mat: 'sign', a: [0, 0, 0.1, 0] },
+          [-0.46 * s, 2.13, 0.04 * s],
+          [0.46 * s, 2.13, 0.04 * s],
+          [0.46 * s, 2.41, 0.04 * s],
+          [-0.46 * s, 2.41, 0.04 * s],
+          plate,
+        );
+    });
 
   // 7. Orange HK litter bin & small red-brick utility pillar outside SW pavilions
   const bX = 132.4;
