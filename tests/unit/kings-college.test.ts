@@ -24,29 +24,23 @@ beforeAll(() => {
 });
 
 it('keeps outer walls and pavilions clear of Bonham Road, Western Street, High Street and the west neighbour', () => {
-  const perimeter: [string, number, number][] = [
-    ['SW pavilion west-south corner', OX - 21.4, OZ + 12.6],
-    ['SW tall pavilion corner', OX - 16.6, OZ + 14.0],
-    ['Garden boundary wall SW', OX - 12.0, OZ + 17.12],
-    ['Garden boundary wall SE', OX + 5.0, OZ + 17.12],
-    ['SE-South pavilion corner', OX + 10.4, OZ + 13.8],
-    ['SE-East pavilion corner', OX + 16.0, OZ + 7.8],
-    ['Mid-East classroom east wall', OX + 15.4, OZ - 3.8],
-    ['East Hall NE corner', OX + 15.8, OZ - 25.0],
-    ['North Wing mid-north wall', OX - 5.7, OZ - 25.0],
-    ['North Wing NW corner', OX - 19.5, OZ - 25.0],
-    ['West Wing mid-west wall', OX - 19.5, OZ - 6.5],
-  ];
-  for (const [label, x, z] of perimeter) {
-    const blocking = roadsNear(x, z, 25).filter(
-      (n) => n.road.id === 'PFL' || n.road.id === 'WES' || n.road.id === 'HIG',
-    );
-    for (const hit of blocking) {
-      expect(hit.d, `${label} (${x.toFixed(1)}, ${z.toFixed(1)}) vs ${hit.road.id}`).toBeGreaterThan(verge(hit.road));
+  // street furniture and railings are lower than any wall
+  const walls = boxes.filter((b) => b.y + b.hy > OY + 5);
+  expect(walls.length).toBeGreaterThan(20);
+  for (const { x, z, hx, hz, ry } of walls)
+    for (const [i, j] of [
+      [-1, -1],
+      [-1, 1],
+      [1, -1],
+      [1, 1],
+    ]) {
+      const wx = x + i * hx * Math.cos(ry) + j * hz * Math.sin(ry);
+      const wz = z - i * hx * Math.sin(ry) + j * hz * Math.cos(ry);
+      for (const { d, road } of roadsNear(wx, wz, 25))
+        expect(d, `wall at ${wx.toFixed(1)}, ${wz.toFixed(1)} and ${road.id}`).toBeGreaterThan(verge(road));
+      // the block to the west, 3244616201T20131118, ends at x 124.2
+      expect(wx).toBeGreaterThan(126);
     }
-  }
-  // West neighbour block 3244616201T20131118 centered at (118.5, -76.8) w=11.4 -> east edge 124.2
-  expect(OX - 21.4).toBeGreaterThan(124.2 + 2.0);
 });
 
 it('carves sunken G/F garden and court below floor level while keeping wings solid to authentic 5-floor heights', () => {
