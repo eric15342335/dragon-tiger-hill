@@ -44,7 +44,7 @@ export interface Gunman extends Fighter {
 }
 const THUGS = ['p2', 'p4', 'p6', 'p8'];
 /** How much each boss takes. */
-const BOSSES: Record<Boss, number> = { sung: 420, wat: 600 };
+export const BOSSES: Record<Boss, number> = { sung: 420, wat: 600 };
 const EYES = 1.55;
 /** Seconds between two looks at whether you are in view. */
 const GLANCE = 0.1;

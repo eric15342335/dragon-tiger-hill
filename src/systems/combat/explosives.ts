@@ -18,7 +18,7 @@ import {
   Vector3,
 } from 'three/webgpu';
 
-import { createWarhead } from '../../actors/people/firearm-factory';
+import { createClayPot, createWarhead } from '../../actors/people/firearm-factory';
 import type { Person } from '../../actors/people/person';
 import type { Vehicle } from '../../actors/vehicles/vehicle';
 import { rocketDrop, RPG, type Throwable } from '../../logic/arms';
@@ -35,10 +35,10 @@ const UP = new Vector3(0, 1, 0);
 const FORWARD = new Vector3(0, 0, 1);
 const PATCHES = 10;
 const TONGUES = 10;
-const ALIGHT = 8;
+const ALIGHT = 16;
 /** Seconds from throwing a grenade to its bang, and between two helpings of damage from a fire. */
-const FUSE: Record<Throwable, number> = { grenade: 1.7, smoke: SMOKE.fuse, flashbang: 1.2 };
-const BEAT = 0.25;
+const FUSE: Record<Throwable, number> = { grenade: 1.7, smoke: SMOKE.fuse, flashbang: 1.2, claypot: 4 };
+export const BEAT = 0.25;
 const ROCKET = { speed: 60, life: 3.5, trail: 0.02 };
 
 export interface Patch {
@@ -50,11 +50,15 @@ export interface Patch {
   /** Height of a wreck that is burning, so that flames stand on top of it, or 0 on open ground. */
   over: number;
   /** What started the fire, for kill records. */
-  source?: 'grenade' | 'rpg';
+  source?: 'grenade' | 'rpg' | 'claypot';
 }
 interface Alight {
   left: number;
   again: () => void;
+  /** Oil fire from a clay pot burns its full 10s regardless of rain. */
+  oil: boolean;
+  /** Already ticked by a patch on this beat so alight does not double-hit. */
+  ticked: boolean;
 }
 interface Bomb {
   mesh: Mesh;
@@ -100,6 +104,7 @@ export class Explosives {
     smoke: tin(false),
     flashbang: tin(true),
   };
+  private readonly claypot = createClayPot().geometry;
   private readonly warhead = createWarhead();
   private beat = 0;
   private time = 0;
@@ -112,6 +117,10 @@ export class Explosives {
   /** A smoke canister has burnt down and burst into its cloud. No bang, no fire. */
   onSmoke: (at: Vector3) => void = () => undefined;
   onFlash: (at: Vector3) => void = () => undefined;
+  /** A takeaway clay pot rice has shattered into a burning patch. */
+  onMolotov: (at: Vector3) => void = () => undefined;
+  /** Returns the distance to the first person along a thrown projectile step, or null. */
+  onThrowHit: (from: Vector3, dir: Vector3, range: number) => number | null = () => null;
   /** Returns the distance to the first person along a rocket step, or null. */
   onRocketCheck: (from: Vector3, dir: Vector3, range: number) => number | null = () => null;
   onRocketBoom: (at: Vector3, car: Vehicle | null) => void = () => undefined;
@@ -138,9 +147,12 @@ export class Explosives {
     this.group.add(this.flames, this.blast.group, this.smoke.group);
   }
 
-  /** All three follow the same arc and bounce off the same obstacles. */
+  /** All four follow the same arc; clay pots shatter on contact instead of waiting for a fuse. */
   throw(from: Vector3, dir: Vector3, kind: Throwable = 'grenade') {
-    const mesh = new Mesh(kind === 'grenade' ? this.body : this.canister, this.materials[kind]);
+    const mesh = new Mesh(
+      kind === 'grenade' ? this.body : kind === 'claypot' ? this.claypot : this.canister,
+      kind === 'claypot' ? this.material : this.materials[kind],
+    );
     mesh.position.copy(from);
     this.group.add(mesh);
     this.bombs.push({
@@ -166,14 +178,22 @@ export class Explosives {
     this.blast.burst(at, this.ballistics.floor(at), dispersed);
   }
   /** Sets the ground alight. The oldest fire goes out when there are too many. */
-  ignite(at: Vector3, radius: number, seconds: number, mine: boolean, over = 0, source: 'grenade' | 'rpg' = 'grenade') {
+  ignite(
+    at: Vector3,
+    radius: number,
+    seconds: number,
+    mine: boolean,
+    over = 0,
+    source: 'grenade' | 'rpg' | 'claypot' = 'grenade',
+  ) {
     const p = at.clone().setY(this.ballistics.floor(at));
     this.patches.push({ p, radius, left: seconds, mine, over, source });
     if (this.patches.length > PATCHES) this.patches.shift();
   }
   /** Someone walks away burning. `again` hurts them once more. */
-  burn(person: Person, again: () => void) {
-    if (this.alight.size < ALIGHT || this.alight.has(person)) this.alight.set(person, { left: 2.5, again });
+  burn(person: Person, again: () => void, seconds = 2.5, oil = false, ticked = false) {
+    if (this.alight.size < ALIGHT || this.alight.has(person))
+      this.alight.set(person, { left: seconds, again, oil, ticked });
   }
   /** Clear projectiles, fires and smoke when starting again. */
   clear() {
@@ -204,8 +224,21 @@ export class Explosives {
         b.mesh.rotation.x += 5.5 * dt;
         b.mesh.rotation.y += 3 * dt;
       }
+      if (b.kind === 'claypot') {
+        if (Math.random() < dt * 18) this.effects.puff(at, 0.22);
+        this.effects.blaze(at, 10);
+      }
       b.v.y -= 9.8 * dt;
       const across = Math.hypot(b.v.x, b.v.z);
+      const speed = Math.hypot(b.v.x, b.v.y, b.v.z);
+      const person =
+        b.kind === 'claypot' && speed > 0.1
+          ? this.onThrowHit(
+              at,
+              this.dir.set(b.v.x / speed, b.v.y / speed, b.v.z / speed),
+              Math.max(0.25, speed * dt + 0.14),
+            )
+          : null;
       // each ray reaches as far as this frame's movement, or a fast grenade is through the wall before it looks
       const wall =
         across > 0.1
@@ -220,21 +253,25 @@ export class Explosives {
         at.addScaledVector(this.s, Math.max(0, wall.distance - 0.11));
         b.v.multiply(this.s.set(-0.3, 1, -0.3));
       }
-      at.x += b.v.x * dt;
-      at.z += b.v.z * dt;
+      if (b.kind !== 'claypot' || (!wall && person === null)) {
+        at.x += b.v.x * dt;
+        at.z += b.v.z * dt;
+      }
       const up = b.v.y > 0;
       const floor = this.ballistics.obstacle(at, up ? UP : DOWN, 0.12 + Math.abs(b.v.y) * dt, own);
       if (floor) {
         at.y += (up ? 1 : -1) * (floor.distance - 0.11);
         b.v.set(b.v.x * 0.6, -b.v.y * 0.3, b.v.z * 0.6);
       }
-      at.y += b.v.y * dt;
-      if (b.fuse > 0) continue;
+      if (b.kind !== 'claypot' || (!floor && person === null)) at.y += b.v.y * dt;
+      const shattered = b.kind === 'claypot' && (wall !== null || floor !== null || person !== null);
+      if (b.fuse > 0 && !shattered) continue;
       this.group.remove(b.mesh);
       b.mesh.dispose();
       this.bombs.splice(i, 1);
       if (b.kind === 'smoke') this.onSmoke(at.clone());
       else if (b.kind === 'flashbang') this.onFlash(at.clone());
+      else if (b.kind === 'claypot') this.onMolotov(at.clone());
       else this.onBoom(at.clone());
     }
   }
@@ -294,12 +331,12 @@ export class Explosives {
     this.flyRockets(dt, own);
     this.beat -= dt;
     const beat = this.beat <= 0;
-    if (beat) this.beat = BEAT;
+    if (beat) this.beat = this.beat + BEAT <= 0 ? BEAT : this.beat + BEAT;
     let n = 0;
     let near = 0;
     for (let i = this.patches.length - 1; i >= 0; i--) {
       const patch = this.patches[i];
-      patch.left = burnt(patch.left, dt, storm);
+      patch.left = burnt(patch.left, dt, patch.source === 'claypot' ? 0 : storm);
       if (patch.left <= 0) {
         this.patches.splice(i, 1);
         continue;
@@ -324,12 +361,15 @@ export class Explosives {
       }
     }
     for (const [person, a] of this.alight) {
-      a.left = burnt(a.left, dt, storm);
+      a.left = burnt(a.left, dt, a.oil ? 0 : storm);
       if (a.left <= 0 || person.gone) {
         this.alight.delete(person);
         continue;
       }
-      if (beat) a.again();
+      if (beat) {
+        if (a.ticked) a.ticked = false;
+        else a.again();
+      }
       for (let t = 0; t < 3; t++) {
         this.p.copy(person.root.position);
         this.p.y += 0.3 + t * 0.45;

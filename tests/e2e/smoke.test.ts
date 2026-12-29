@@ -29,7 +29,7 @@ const tapSmoke = async (play: Play) => {
   await play.page.keyboard.up('KeyN');
 };
 
-test('the gamepad keeps sprint, the map and the three throws separate', async ({ page, play }) => {
+test('the gamepad keeps sprint, the map, the guide and the four throws separate', async ({ page, play }) => {
   await page.addInitScript(() => {
     const pad = {
       id: 'pad',
@@ -51,17 +51,26 @@ test('the gamepad keeps sprint, the map and the three throws separate', async ({
       await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
       const { held, pressed } = window.game.input.read(false);
       Object.assign(pad.buttons[index], { pressed: false, value: 0 });
-      const { chart, smoke, grenade, flashbang } = pressed;
-      return Object.entries({ sprint: held.sprint, chart, smoke, grenade, flashbang }).flatMap(([name, on]) =>
-        on ? name : [],
+      const { chart, guide, smoke, grenade, flashbang, claypot } = pressed;
+      return Object.entries({ sprint: held.sprint, chart, guide, smoke, grenade, flashbang, claypot }).flatMap(
+        ([name, on]) => (on ? name : []),
       );
     };
-    const plain = [await press(5), await press(10), await press(14), await press(15)];
+    const plain = [await press(5), await press(10), await press(13), await press(14), await press(15)];
     await press(6);
     Object.assign(pad.buttons[6], { pressed: true, value: 1 });
-    return [...plain, await press(14), await press(15)];
+    return [...plain, await press(13), await press(14), await press(15)];
   });
-  expect(buttons).toEqual([['sprint'], ['sprint'], ['chart'], ['grenade'], ['smoke'], ['flashbang']]);
+  expect(buttons).toEqual([
+    ['sprint'],
+    ['sprint'],
+    ['guide'],
+    ['chart'],
+    ['grenade'],
+    ['claypot'],
+    ['smoke'],
+    ['flashbang'],
+  ]);
 });
 
 test('the dealer sells one smoke grenade for $300, and the pick-up names it', async ({ page, play }) => {

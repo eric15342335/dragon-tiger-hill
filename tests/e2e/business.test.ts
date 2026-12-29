@@ -12,7 +12,7 @@ const purse = (page: Play['page']) =>
 
 test('every counter stands on a pavement that can be walked to', async ({ play }) => {
   await ready(play);
-  await inOrder(['dealer', 'clinic', 'exchange', 'mahjong', 'pawn'], async (id) => {
+  await inOrder(['dealer', 'clinic', 'claypot', 'exchange', 'mahjong', 'pawn'], async (id) => {
     expect(await play.visit(id), id).toBe(true);
   });
 });

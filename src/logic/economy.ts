@@ -3,9 +3,11 @@ import { type Ammo, ammoFor, type Arms, CARRIED, type Gun, GUNS, isThrowable, OR
 import { clamp } from './math';
 import { ARMOUR } from './vitals';
 
-export type Trade = 'dealer' | 'clinic' | 'shop';
+export type Trade = 'dealer' | 'clinic' | 'shop' | 'claypot';
 /** One smoke grenade, sold over the gun dealer's counter. */
 export const SMOKE_GRENADE = 300;
+/** One takeaway clay pot rice, sold outside Fairwood at Whitty Street. */
+export const CLAYPOT = 400;
 /** One lot of rounds, which is a magazine, and a gun, which comes with two of them. */
 const ROUNDS: Record<Ammo, number> = {
   pistol: 50,
@@ -17,6 +19,7 @@ const ROUNDS: Record<Ammo, number> = {
   grenade: 200,
   smoke: SMOKE_GRENADE,
   flashbang: 200,
+  claypot: CLAYPOT,
 };
 const PIECE: Record<Gun, number> = {
   pistol: 400,
@@ -29,6 +32,7 @@ const PIECE: Record<Gun, number> = {
   grenade: ROUNDS.grenade,
   smoke: ROUNDS.smoke,
   flashbang: ROUNDS.flashbang,
+  claypot: ROUNDS.claypot,
 };
 export const HEAL = 120;
 export const VEST = 500;
@@ -52,7 +56,11 @@ export function offers(trade: Trade, how: { arms: Arms; health: number; armour: 
       { kind: 'pill', price: PILL, ok: cash >= PILL },
     ];
   if (trade === 'shop') return [];
-  const guns = CARRIED.map((gun): Offer => {
+  if (trade === 'claypot') {
+    const full = room(arms, 'claypot') < 1;
+    return [{ kind: 'rounds', gun: 'claypot', count: 1, price: CLAYPOT, full, ok: cash >= CLAYPOT && !full }];
+  }
+  const guns = CARRIED.filter((gun) => gun !== 'claypot').map((gun): Offer => {
     // ordnance is sold one at a time, whether or not you have had one before
     const owned = isThrowable(gun) || arms.loaded[gun] !== undefined;
     const ammo = ammoFor(gun);

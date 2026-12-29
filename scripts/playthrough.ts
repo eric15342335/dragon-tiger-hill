@@ -229,7 +229,15 @@ const bot = await game.page.evaluateHandle(() => {
         const pull = Math.max(0.12, Math.min(1, spare * 4 + 0.1));
         [i.x, i.y] = [i.x * pull, i.y * pull];
       }
-      if (me.mode === 'foot') {
+      // round the sheds on the roof to the open strip before the first ring, and only then straight at it
+      if (
+        me.mode === 'foot' &&
+        me.grounded &&
+        me.position.y > 60 &&
+        (Math.abs(me.position.x + 213) > 4 || me.position.z > 0)
+      ) {
+        walk(i, { x: -213, y: me.position.y, z: -4 }, true);
+      } else if (me.mode === 'foot') {
         i.held.sprint = true;
         i.pressed.jump = !me.grounded ? tapped : me.speed > 5 && me.position.y > 60 && state.ticks % 45 === 0;
       }

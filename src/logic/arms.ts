@@ -105,6 +105,7 @@ export const GUNS = {
   grenade: thrown,
   smoke: thrown,
   flashbang: thrown,
+  claypot: thrown,
 } as const;
 export type Gun = keyof typeof GUNS;
 export const ORDER = [
@@ -118,7 +119,7 @@ export const ORDER = [
   'grenade',
 ] as const satisfies readonly Gun[];
 /** These canisters have dedicated throw buttons and stay out of the weapon cycle. */
-export const CANISTERS = ['smoke', 'flashbang'] as const satisfies readonly Gun[];
+export const CANISTERS = ['smoke', 'flashbang', 'claypot'] as const satisfies readonly Gun[];
 export const CARRIED = [...ORDER, ...CANISTERS] as const;
 export const THROWABLES = ['grenade', ...CANISTERS] as const;
 export type Throwable = (typeof THROWABLES)[number];
@@ -139,6 +140,7 @@ const POCKETS: Record<Ammo, number> = {
   grenade: 8,
   smoke: 8,
   flashbang: 8,
+  claypot: 8,
 };
 
 export interface Arms {
@@ -269,6 +271,7 @@ export const GRAZE: Record<Gun, number> = {
   grenade: 0,
   smoke: 0,
   flashbang: 0,
+  claypot: 0,
 };
 /** Seconds someone needs to get you in their sights. Whatever they fire before that goes wide. */
 const SETTLE = 0.9;

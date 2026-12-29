@@ -342,11 +342,11 @@ export async function counters(page: Page, play: Play, locale: Locale, sizes: re
   await page.evaluate(() => {
     window.game.combat.give('pistol', 12);
   });
-  await inOrder(['dealer', 'clinic', 'exchange', 'mahjong', 'pawn'], async (id) => {
+  await inOrder(['dealer', 'clinic', 'claypot', 'exchange', 'mahjong', 'pawn'], async (id) => {
     await play.visit(id);
     await look(page, play, `outside the ${id}`, sizes);
     // the other three have nothing to sell: there you can only rob
-    if (id !== 'dealer' && id !== 'clinic') return;
+    if (id !== 'dealer' && id !== 'clinic' && id !== 'claypot') return;
     await play.press('enter');
     await look(page, play, `at the ${id} counter`, sizes, [say('走人', 'Leave')]);
     await play.press('kick');

@@ -41,6 +41,7 @@ export const Weapon = trait({
   grenades: 0,
   smoke: 0,
   flashbang: 0,
+  claypot: 0,
   scoped: false,
 });
 /** On your feet, off the ground long enough to open the umbrella, or hanging from it. */

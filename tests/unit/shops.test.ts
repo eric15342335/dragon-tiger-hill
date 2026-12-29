@@ -112,6 +112,14 @@ it('keeps neon, fascia, transport and road lettering in separate atlas cells', (
   }
 });
 
+it('keeps the large board for The Westwood, however many signs are added', () => {
+  const [left, , right] = signUV(
+    'h',
+    HORIZONTAL.findIndex((s) => s.zh === '西寶城'),
+  );
+  expect((right - left) * 2048).toBeGreaterThan(300);
+});
+
 it('installs the right signs on the built streets and retains the two fictional boards', () => {
   const signs = new Set<number>();
   const blades = new Set<number>();

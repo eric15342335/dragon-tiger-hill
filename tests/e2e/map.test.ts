@@ -16,12 +16,13 @@ test('the pause map explains every mark, each with a shape of its own', async ({
     window.flow.send({ type: 'PAUSE' });
   });
   const key = page.getByRole('region', { name: '圖例' });
-  await expect(key.getByRole('listitem')).toHaveCount(11);
+  await expect(key.getByRole('listitem')).toHaveCount(12);
   await expect(key).toContainText('黑市槍檔');
   await expect(key).toContainText('通宵診所');
+  await expect(key).toContainText('煲仔飯檔');
   await expect(key).toContainText('有收銀機嘅舖');
   const shapes = await key.locator('[data-mark] path').evaluateAll((paths) => paths.map((p) => p.getAttribute('d')));
-  expect(new Set(shapes).size).toBe(11);
+  expect(new Set(shapes).size).toBe(12);
   expect(await audit(page)).toEqual([]);
 });
 
@@ -41,7 +42,7 @@ test('M opens a large map over the running game, and M or Escape puts it away', 
   await expect.poll(() => page.evaluate(() => document.pointerLockElement !== null)).toBe(true);
   await press('KeyM');
   await expect(map).toBeVisible();
-  await expect(map.getByRole('listitem')).toHaveCount(11);
+  await expect(map.getByRole('listitem')).toHaveCount(12);
   await expect(page.getByLabel('按鍵', { exact: true })).toBeHidden();
   expect(await audit(page)).toEqual([]);
   // the world carries on, keys and all, and the mouse is free for the close button

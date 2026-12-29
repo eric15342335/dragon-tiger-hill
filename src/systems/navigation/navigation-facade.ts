@@ -84,8 +84,10 @@ export class NavigationFacade {
     const rise = (dx: number, dz: number) => {
       const ahead = this.floor({ x: x + dx, y: ground, z: z + dz });
       const behind = this.floor({ x: x - dx, y: ground, z: z - dz });
-      even &&= Math.abs(ahead + behind - 2 * ground) < 0.02;
-      return Math.abs(ahead - behind) < 0.4 ? (ahead - behind) / 0.6 : 0;
+      const straight = Math.abs(ahead + behind - 2 * ground) < 0.02;
+      even &&= straight;
+      // a big difference is a step, unless it is a steep bank
+      return straight || Math.abs(ahead - behind) < 0.4 ? (ahead - behind) / 0.6 : 0;
     };
     const [alongX, alongZ] = [rise(0.3, 0), rise(0, 0.3)];
     const fresh = { x, y: ground, z, alongX, alongZ, even };

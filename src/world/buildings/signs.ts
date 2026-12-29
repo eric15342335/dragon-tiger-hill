@@ -82,7 +82,7 @@ export const HORIZONTAL: SignDef[] = [
   { zh: '均益大廈第一期', c: '#f7ece8', bg: '#95655e' },
   { zh: '均益大廈第二期', c: '#f7ece8', bg: '#95655e' },
   { zh: '均益大廈第三期', en: 'KWAN YICK BUILDING PHASE III', c: '#ffeab3', bg: '#374e60' },
-  { zh: "KING'S COLLEGE", c: '#252427', bg: '#efe8d7' },
+  { zh: "KING'S COLLEGE", c: '#252427', bg: '#d8d1c2' },
   { zh: '西寶城', en: 'THE WESTWOOD', c: '#fff9df', bg: '#cc906b' },
   ...[
     'THE SHAW BUILDINGS',
@@ -131,6 +131,7 @@ export const HORIZONTAL: SignDef[] = [
   { zh: '西區軍營', en: 'WESTERN BARRACKS', c: '#fff6e0', bg: '#263830' },
   { zh: '禮賢會堂', c: '#f2d272', bg: '#182538' },
   { zh: '禮賢會香港堂', en: 'CHINESE RHENISH CHURCH', c: '#f2d272', bg: '#5a2120' },
+  { zh: '英皇書院', c: '#d8ceb6', bg: '#612720' },
 ];
 const HAN = /[\u3400-\u9fff]/u;
 /** A name that reads well from top to bottom: Chinese throughout, and neither one character nor a whole sentence. */
@@ -171,6 +172,7 @@ export const PLATES: SignDef[] = [
   { zh: '圖書館', en: 'MAIN LIBRARY', c: '#242626', bg: '#f5f1eb' },
   { zh: 'THINK TANK', c: '#172437', bg: '#fcfaf4' },
   { zh: '屈地街', en: 'Whitty Street', c: '#111', bg: '#f3f3ee' },
+  { zh: '西邊街', en: 'Western Street', c: '#111', bg: '#f3f3ee' },
 ];
 const WIDTH = 2048;
 const HEIGHT = 4096;
