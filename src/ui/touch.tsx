@@ -14,6 +14,7 @@ import {
   CloudFog,
   Crosshair,
   DoorOpen,
+  Flame,
   Footprints,
   type LucideIcon,
   Maximize,
@@ -254,6 +255,7 @@ function Strip() {
   const grenades = useTrait(world, Weapon)?.grenades;
   const smoke = useTrait(world, Weapon)?.smoke;
   const flashbang = useTrait(world, Weapon)?.flashbang;
+  const claypot = useTrait(world, Weapon)?.claypot;
   const sniping = useTrait(world, Weapon)?.gun === 'sniper';
   const hunted = heatLevel(useTrait(world, HeatState)?.points ?? 0) > 0;
   return (
@@ -272,6 +274,9 @@ function Strip() {
       )}
       {!photo && !ride?.kind && !!flashbang && (
         <PadKey name="flashbang" label={m.pad_flashbang()} tag={m.tag_flashbang()} icon={Sun} />
+      )}
+      {!photo && !ride?.kind && !!claypot && (
+        <PadKey name="claypot" label={m.pad_claypot()} tag={m.tag_claypot()} icon={Flame} />
       )}
       {ride?.kind && ride.kind !== 'cow' && (
         <PadKey name="radio" label={m.pad_radio()} tag={m.tag_radio()} icon={Radio} />

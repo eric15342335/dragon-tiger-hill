@@ -65,7 +65,7 @@ reserve(-72, -49, -80, -64);
 reserve(395, 415, -246, -228);
 reserve(139, 174, -248, -223);
 reserve(326, 342, -87, -75);
-reserve(126, 172, -95, -52);
+reserve(126, 172, -101, -52);
 reserve(141, 193, -39, -3);
 reserve(121, 170, -301, -267);
 reserve(-239, -176, -233, -186);
@@ -556,7 +556,7 @@ export function buildCity(k: GeometryBuilder, detail: number, expand = fillBlock
     ['3252816597T20050430', 9.2, 0, 18.4, 20.7, 79.7],
   ]);
   k.at(148, 41, -73, 0, () => kingsCollege(k));
-  FOOTPRINTS.push({ x: 148, z: -73, ry: 0, w: 38, d: 34, h: 25, surveyId: '3249416152T20050430' });
+  FOOTPRINTS.push({ x: 148, z: -77, ry: 0, w: 39, d: 43, h: 25, surveyId: '3249416152T20050430' });
   westernBarracks(k, FOOTPRINTS);
   rhenishChurch(k, FOOTPRINTS);
   // The station entrance faces the tramway. Its return runs up Western

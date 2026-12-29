@@ -447,6 +447,10 @@
   .touch:has(.strip > :nth-child(8)) .notice {
     inset-inline: 12rem;
   }
+  .touch:has(.strip > :nth-child(9)) .notice {
+    left: calc(4 * var(--key) + 3rem);
+    right: 9rem;
+  }
 }
 /* Seven keys on a narrow strip need a third row. The goal and news wait below it. */
 @media (max-width: 700px) {

@@ -29,6 +29,7 @@ const ON: Record<Expense, Text> = {
   arms: m.rec_on_arms,
   doctor: m.rec_on_doctor,
   drugs: m.rec_on_drugs,
+  food: m.rec_on_food,
   bribe: m.rec_on_bribe,
   fine: m.rec_on_fine,
   claim: m.rec_on_claim,
@@ -64,6 +65,7 @@ const killed = (r: Records): Row[] => [
 ];
 const weapons = (r: Records): Row[] => [
   ...ORDER.flatMap((gun) => some(gunName(gun), r[`weapon.${gun}`])),
+  ...some(gunName('claypot'), r['weapon.claypot']),
   ...some(m.rec_vehicle(), r['weapon.vehicle']),
   ...some(m.rec_kick(), r['weapon.kick']),
   ...some(m.gun_umbrella(), r['weapon.umbrella']),

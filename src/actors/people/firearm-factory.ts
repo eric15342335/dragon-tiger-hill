@@ -232,6 +232,24 @@ export function createCanister(kind: 'smoke' | 'flashbang'): Club {
   );
   return { geometry: k.geo('body', 0, 0).build(), grip: PALM, stance: null };
 }
+/** Takeaway clay pot rice with wire binding and a lit oil-soaked wick on top. */
+export function createClayPot(): Club {
+  const k = new GeometryBuilder(0);
+  const soot: Style = { mat: 'body', c: hex('#2b211b'), a: [0.75, 0, 0, 0] };
+  const clay: Style = { mat: 'body', c: hex('#a85c38'), a: [0.7, 0, 0, 0] };
+  const lid: Style = { mat: 'body', c: hex('#b86840'), a: [0.68, 0, 0, 0] };
+  const wire: Style = { mat: 'body', c: hex('#9aa3a6'), a: [0.4, 0.7, 0, 0] };
+  const flame: Style = { mat: 'body', c: hex('#ff6a14'), a: [0.5, 0, 0.9, 0] };
+  const disc = (style: Style, top: number, bottom: number, height: number, y: number) =>
+    k.add(style, new CylinderGeometry(top, bottom, height, 10), new Matrix4().makeTranslation(0, y, 0));
+  disc(soot, 0.068, 0.056, 0.02, -0.03);
+  disc(clay, 0.075, 0.068, 0.05, 0.005);
+  disc(wire, 0.078, 0.078, 0.01, 0.015);
+  disc(lid, 0.072, 0.078, 0.018, 0.039);
+  disc(lid, 0.02, 0.024, 0.016, 0.055);
+  disc(flame, 0.014, 0.026, 0.048, 0.078);
+  return { geometry: k.geo('body', 0, 0).build(), grip: PALM, stance: null };
+}
 export const createFirearms = (): ReadonlyMap<Gun, Firearm> =>
   new Map([
     [

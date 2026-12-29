@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { rng } from '../../src/core/rng';
 import { ammoFor, type Arms, GUNS, room, rounds as ammo, take, UNARMED } from '../../src/logic/arms';
 import {
+  CLAYPOT,
   expected,
   HEAL,
   loss,
@@ -368,15 +369,29 @@ describe('officers who search you', () => {
       arms: { spare: { pistol: 9 } },
     });
   });
+  it('sells takeaway clay pot rice exclusively at the clay pot stall for $400', () => {
+    expect(CLAYPOT).toBe(400);
+    expect(stock(UNARMED, 10_000).find((o) => 'gun' in o && o.gun === 'claypot')).toBeUndefined();
+    expect(offers('claypot', { arms: UNARMED, health: 100, armour: 0, cash: 400 })).toEqual([
+      { kind: 'rounds', gun: 'claypot', count: 1, price: 400, full: false, ok: true },
+    ]);
+    expect(offers('claypot', { arms: UNARMED, health: 100, armour: 0, cash: 399 })).toEqual([
+      { kind: 'rounds', gun: 'claypot', count: 1, price: 400, full: false, ok: false },
+    ]);
+    expect(offers('claypot', { arms: take(UNARMED, 'claypot', 99), health: 100, armour: 0, cash: 10_000 })).toEqual([
+      { kind: 'rounds', gun: 'claypot', count: 1, price: 400, full: true, ok: false },
+    ]);
+  });
   it('never seize throwables, including smoke and flashbangs', () => {
-    const ordnance = take(take(take(UNARMED, 'smoke', 8), 'grenade', 4), 'flashbang', 2);
+    const ordnance = take(take(take(take(UNARMED, 'smoke', 8), 'grenade', 4), 'flashbang', 2), 'claypot', 2);
     expect(search(ordnance, 5, () => 0)).toBeNull();
     const carrying = take(ordnance, 'pistol', 24);
     const seized = search(carrying, 5, () => 0);
     if (seized === null) throw new Error('expected rounds to be seized from the pistol');
     expect(seized).toMatchObject({ gun: null, rounds: [['pistol', 6]] });
-    expect(seized.arms.spare).toEqual({ smoke: 7, grenade: 3, flashbang: 1, pistol: 6 });
+    expect(seized.arms.spare).toEqual({ smoke: 7, grenade: 3, flashbang: 1, claypot: 1, pistol: 6 });
     expect(ammo(seized.arms, 'flashbang')).toBe(2);
+    expect(ammo(seized.arms, 'claypot')).toBe(2);
     expect(ammo(seized.arms, 'smoke')).toBe(8);
     expect(ammo(seized.arms, 'grenade')).toBe(4);
   });

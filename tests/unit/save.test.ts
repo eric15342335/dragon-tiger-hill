@@ -37,9 +37,11 @@ describe('saves', () => {
   it('saves flashbangs separately and gives old saves none', () => {
     const old = parseSave('{"version":2,"cash":5,"chapter":1,"smoke":2}');
     expect(restock(old, 'flashbang')).toBe(0);
-    const arms = take(take(UNARMED, 'smoke', 2), 'flashbang', 3);
+    expect(restock(old, 'claypot')).toBe(0);
+    const arms = take(take(take(UNARMED, 'smoke', 2), 'flashbang', 3), 'claypot', 2);
     const back = parseSave(JSON.stringify({ ...old, ...saveArms(arms) }));
     expect(restock(back, 'flashbang')).toBe(3);
+    expect(restock(back, 'claypot')).toBe(2);
     expect(restock(back, 'smoke')).toBe(2);
     expect(back.guns).toEqual([]);
   });

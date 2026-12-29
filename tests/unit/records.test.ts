@@ -12,6 +12,10 @@ describe('records', () => {
       { 'killed.wat': 1, 'weapon.sniper': 1 },
     ],
     [
+      { type: 'killed', victim: 'crew', weapon: 'claypot', cause: 'fire' },
+      { 'killed.crew': 1, 'weapon.claypot': 1 },
+    ],
+    [
       { type: 'fired', gun: 'smg', hit: true, head: true },
       { fired: 1, hit: 1, head: 1 },
     ],
@@ -31,6 +35,7 @@ describe('records', () => {
     [{ type: 'earned', from: 'tiger', amount: 150 }, { 'earned.tiger': 150 }],
     [{ type: 'spent', on: 'doctor', amount: 300 }, { 'spent.doctor': 300 }],
     [{ type: 'spent', on: 'drugs', amount: 300 }, { 'spent.drugs': 300 }],
+    [{ type: 'spent', on: 'food', amount: 400 }, { 'spent.food': 400 }],
     [{ type: 'bought', what: 'heal' }, { bought: 1 }],
     [{ type: 'robbed', shop: 'pawn', haul: 'safe' }, { robbed: 1 }],
     [{ type: 'bribed', taken: true }, { 'bribe.taken': 1 }],

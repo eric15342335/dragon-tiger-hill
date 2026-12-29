@@ -71,6 +71,7 @@ for (const locale of ['yue-HK', 'en-HK'] as const) {
       combat.give('grenade', 4);
       combat.give('smoke', 1);
       combat.give('flashbang', 1);
+      combat.give('claypot', 1);
       combat.give('sniper', 10);
       combat.draw('sniper');
     });
@@ -81,6 +82,7 @@ for (const locale of ['yue-HK', 'en-HK'] as const) {
       say('掟手榴彈', 'Throw grenade'),
       say('掟煙霧彈', 'Throw smoke grenade'),
       say('掟閃光彈', 'Throw flashbang'),
+      say('掟煲仔飯', 'Throw clay pot rice'),
     ];
     await look(page, play, 'every key at once', TOUCH, keys);
 

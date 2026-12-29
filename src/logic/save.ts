@@ -22,6 +22,7 @@ const schema = z.object({
   /** Canisters left in the pockets. Older saves get none. */
   smoke: z.int().min(0).default(0),
   flashbang: z.int().min(0).default(0),
+  claypot: z.int().min(0).default(0),
   /** What is left of your body armour. */
   armour: z.number().min(0).max(ARMOUR).catch(0),
   ending: z.enum(['court', 'harbour']).nullable().default(null),
@@ -44,6 +45,7 @@ export const FRESH: Save = {
   grenades: 4,
   smoke: 0,
   flashbang: 0,
+  claypot: 0,
   armour: 0,
   ending: null,
   trial: null,
@@ -75,6 +77,7 @@ export function saveArms(arms: Arms) {
     grenades: rounds(arms, 'grenade'),
     smoke: rounds(arms, 'smoke'),
     flashbang: rounds(arms, 'flashbang'),
+    claypot: rounds(arms, 'claypot'),
   };
 }
 /** Whether there is anything to carry on with. The records alone are not, because they outlive the story. */
@@ -83,7 +86,7 @@ export const begun = (s: Save) =>
 /** What a gun comes with when you carry on: what you had left. A save from before rounds were kept gets a fresh supply. */
 export const restock = (s: Save, gun: Gun): number => {
   if (gun === 'grenade') return s.grenades;
-  if (gun === 'smoke' || gun === 'flashbang') return s[gun];
+  if (gun === 'smoke' || gun === 'flashbang' || gun === 'claypot') return s[gun];
   return s.rounds[gun] ?? GUNS[gun].magazine * 4;
 };
 /** Adds an item to a collection once. */

@@ -1,5 +1,14 @@
 /** Pavement counters and the tills of the convenience stores. */
-import { Group, Mesh, MeshBasicNodeMaterial, PlaneGeometry, type Material, Vector3 } from 'three/webgpu';
+import {
+  CylinderGeometry,
+  Group,
+  Matrix4,
+  Mesh,
+  MeshBasicNodeMaterial,
+  PlaneGeometry,
+  type Material,
+  Vector3,
+} from 'three/webgpu';
 
 import { GeometryBuilder, hex, type Style } from '../../core/geometry/geometry-builder';
 import { canvas } from '../../core/rendering/textures';
@@ -54,6 +63,17 @@ export const BUSINESSES: readonly Business[] = [
     ry: 0,
   },
   {
+    id: 'claypot',
+    trade: 'claypot',
+    name: m.biz_claypot,
+    zh: '蕭活煲仔飯',
+    en: 'SIUWOO CLAY POT RICE',
+    x: -63.87,
+    y: 4.56,
+    z: -208.32,
+    ry: -2.76,
+  },
+  {
     id: 'exchange',
     trade: 'shop',
     haul: 'vault',
@@ -95,7 +115,7 @@ const REACH = 2.6;
 const NEAR = 60;
 
 const paint = (c: string): Style => ({ mat: 'body', c: hex(c), a: [0.7, 0, 0, 0] });
-const CANOPY: Record<Trade, string> = { dealer: '#3a3f2c', clinic: '#e8efe9', shop: '#8e2a1f' };
+const CANOPY: Record<Trade, string> = { dealer: '#3a3f2c', clinic: '#e8efe9', claypot: '#b85020', shop: '#8e2a1f' };
 
 function stall(b: Business, body: Material) {
   const k = new GeometryBuilder(0);
@@ -108,6 +128,17 @@ function stall(b: Business, body: Material) {
   for (const s of [-0.9, 0.9]) k.box(paint('#23262a'), s, -drop, -0.2, 0.07, drop, 0.07);
   k.box(paint('#5a4332'), 0, 0, 0, 1.8, 0.95, 0.45);
   k.box(paint('#d8cdb4'), 0, 0.95, 0, 1.9, 0.07, 0.55);
+  if (b.trade === 'claypot') {
+    const soot = paint('#2b211b');
+    const clay = paint('#a85c38');
+    const lid = paint('#b86840');
+    for (const px of [-0.52, 0, 0.52]) {
+      k.add(soot, new CylinderGeometry(0.11, 0.095, 0.04, 10), new Matrix4().makeTranslation(px, 1.04, 0.02));
+      k.add(clay, new CylinderGeometry(0.125, 0.11, 0.09, 10), new Matrix4().makeTranslation(px, 1.105, 0.02));
+      k.add(lid, new CylinderGeometry(0.12, 0.13, 0.03, 10), new Matrix4().makeTranslation(px, 1.165, 0.02));
+      k.add(lid, new CylinderGeometry(0.03, 0.035, 0.025, 8), new Matrix4().makeTranslation(px, 1.19, 0.02));
+    }
+  }
   for (const s of [-0.9, 0.9]) k.box(paint('#23262a'), s, 0, -0.2, 0.07, 2.35, 0.07);
   k.box(paint(CANOPY[b.trade]), 0, 2.35, 0.05, 2.05, 0.1, 0.75);
   const group = new Group();
@@ -213,7 +244,15 @@ export class Businesses {
   buy(at: number) {
     const offer = this.list().at(at);
     if (!offer?.ok) return;
-    spend(offer.price, offer.kind === 'heal' ? 'doctor' : offer.kind === 'pill' ? 'drugs' : 'arms');
+    const expense =
+      offer.kind === 'heal'
+        ? 'doctor'
+        : offer.kind === 'pill'
+          ? 'drugs'
+          : 'gun' in offer && offer.gun === 'claypot'
+            ? 'food'
+            : 'arms';
+    spend(offer.price, expense);
     announce({ type: 'bought', what: offer.kind });
     if (offer.kind === 'heal') this.customer.heal();
     else if (offer.kind === 'armour') this.customer.protect();
@@ -295,7 +334,7 @@ export class Businesses {
     const b = this.near();
     if (!b || state.get(Counter)?.id) return null;
     const { haul } = b;
-    if (!haul) return b.trade === 'clinic' ? m.see_doctor : m.deal;
+    if (!haul) return b.trade === 'clinic' ? m.see_doctor : b.trade === 'claypot' ? m.order_claypot : m.deal;
     if (this.shut.has(b.id)) return null;
     if (this.meter <= 0) return () => m.rob({ sum: money(expected(haul, this.customer.level())) });
     const left = Math.ceil(HOLDUP - this.meter);

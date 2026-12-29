@@ -36,6 +36,7 @@ export const gunName = (gun: Gun) =>
     grenade: m.gun_grenade,
     smoke: m.gun_smoke,
     flashbang: m.gun_flashbang,
+    claypot: m.gun_claypot,
   })[gun]();
 const format = (n: number, options: Intl.NumberFormatOptions) =>
   new Intl.NumberFormat(getLocale() === 'yue-HK' ? 'zh-HK' : 'en-HK', options).format(n);

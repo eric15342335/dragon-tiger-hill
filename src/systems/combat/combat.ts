@@ -1,7 +1,13 @@
 /** The player's side of a gunfight: aiming, shooting, what each shot meets, and what it does there. */
 import { type Material, type PerspectiveCamera, Vector3 } from 'three/webgpu';
 
-import { createCanister, createGrenade, createUmbrella, type Firearm } from '../../actors/people/firearm-factory';
+import {
+  createCanister,
+  createClayPot,
+  createGrenade,
+  createUmbrella,
+  type Firearm,
+} from '../../actors/people/firearm-factory';
 import type { Person } from '../../actors/people/person';
 import type { Player } from '../../actors/people/player';
 import type { Traffic } from '../../actors/vehicles/traffic';
@@ -40,6 +46,7 @@ import {
   UMBRELLA,
   UNARMED,
 } from '../../logic/arms';
+import { MOLOTOV, molotovDamage } from '../../logic/fire';
 import type { Crime } from '../../logic/heat';
 import { damp } from '../../logic/math';
 import type { Blow } from '../../logic/records';
@@ -53,7 +60,7 @@ import type { CameraRig } from '../presentation/camera';
 import type { Effects } from '../presentation/effects';
 import type { Gore } from '../presentation/gore';
 import { type Ballistics, BODY, type Mark, type Shot } from './ballistics';
-import { Explosives, type Patch } from './explosives';
+import { BEAT, Explosives, type Patch } from './explosives';
 import type { Gunman, Gunmen } from './gunmen';
 import type { Guard, Police } from './police';
 
@@ -68,6 +75,7 @@ const SOUNDS: Record<Gun, readonly Cue[]> = {
   grenade: ['rack'],
   smoke: ['rack'],
   flashbang: ['rack'],
+  claypot: ['rack'],
 };
 export function gunshot(gun: Gun): Cue {
   const [a, b] = SOUNDS[gun];
@@ -149,6 +157,8 @@ export class Combat {
       this.f.audio.cue('metal-2', 0.3);
     };
     this.fire.onFlash = (at) => this.flashbang(at);
+    this.fire.onThrowHit = (from, dir, range) => this.person(from, dir, range)?.distance ?? null;
+    this.fire.onMolotov = (at) => this.molotov(at);
     this.fire.onBoom = (at) => {
       this.explode(at);
       this.fire.ignite(at, 1.8, 7, true);
@@ -181,6 +191,7 @@ export class Combat {
     grenade: createGrenade(),
     smoke: createCanister('smoke'),
     flashbang: createCanister('flashbang'),
+    claypot: createClayPot(),
   };
 
   private foes(): Foe[] {
@@ -719,6 +730,20 @@ export class Combat {
     if (pain > 0 && reached(player.position, 1.1)) this.f.hurt(pain);
   }
 
+  /** A takeaway clay pot rice shatters into an oil fire burning for 10s at 20% max HP/s. */
+  private molotov(at: Vector3) {
+    const { audio, ballistics, crowd, effects, gore } = this.f;
+    audio.cue('metal-2', 0.7);
+    audio.cue('blast', 0.45, 1.6);
+    crowd.scare(at.x, at.y, at.z, 45);
+    const floor = at.clone().setY(ballistics.floor(at) + 0.2);
+    gore.scorch(floor, 4.5);
+    this.fire.blast.plume(floor, 0, 1.8);
+    effects.blaze(at, 28);
+    this.fire.ignite(at, MOLOTOV.radius, MOLOTOV.seconds, true, 0, 'claypot');
+    this.f.crime('gunfire');
+  }
+
   /** What a patch of fire does to everything standing in it. */
   private scorch({ p, radius, mine, over, source }: Patch) {
     const { gunmen, police, player, crowd } = this.f;
@@ -727,6 +752,7 @@ export class Combat {
     const heart = p.clone().setY(p.y + 0.5);
     const reached = (to: Vector3, up: number) => this.f.ballistics.open(heart, to.clone().setY(to.y + up));
     const weapon = over ? 'vehicle' : (source ?? 'grenade');
+    const molotov = source === 'claypot' && over === 0;
     const murder = (killed: boolean, whom: 'officer' | 'bystander') => {
       if (!killed || !mine) return;
       announce({ type: 'killed', victim: whom, weapon, cause: 'fire' });
@@ -735,26 +761,38 @@ export class Combat {
     const catches = (person: Person, hurt: () => void) => {
       if (!inside(person.root.position) || !reached(person.root.position, 1.1)) return;
       hurt();
-      this.fire.burn(person, hurt);
+      this.fire.burn(person, hurt, molotov ? MOLOTOV.seconds : 2.5, molotov, molotov);
     };
-    for (const g of gunmen.standing)
+    for (const g of gunmen.standing) {
+      const pain = molotov ? molotovDamage(g.most, BEAT) : 6;
       catches(g.person, () => {
-        if (gunmen.wound(g, 6) && mine) announce({ type: 'killed', victim: g.boss ?? 'crew', weapon, cause: 'fire' });
+        if (gunmen.wound(g, pain) && mine)
+          announce({ type: 'killed', victim: g.boss ?? 'crew', weapon, cause: 'fire' });
       });
-    for (const g of police.guards)
+    }
+    for (const g of police.guards) {
+      const pain = molotov ? molotovDamage(100, BEAT) : 6;
       catches(g.person, () => {
-        murder(police.wound(g, 6), 'officer');
+        murder(police.wound(g, pain), 'officer');
       });
-    for (const w of crowd.walks)
+    }
+    for (const w of crowd.walks) {
+      const pain = molotov ? molotovDamage(60, BEAT) : 6;
       catches(w.person, () => {
-        const killed = crowd.wound(w, 6, false);
+        const killed = crowd.wound(w, pain, false);
         if (killed && mine) w.purse = true;
         murder(killed, 'bystander');
       });
-    for (const v of this.f.cars.all)
-      if (v.simulated && inside(v.position, radius + v.model.half[2] * 0.5) && reached(v.position, v.model.centre))
-        v.health = Math.max(0, v.health - 2);
-    if (!player.vehicle && inside(player.position) && reached(player.position, 1.1)) this.f.hurt(5);
+    }
+    for (const v of this.f.cars.all) {
+      const pain = molotov ? molotovDamage(100, BEAT) : 2;
+      if (v.simulated && inside(v.position, radius + v.model.half[2] * 0.5) && reached(v.position, v.model.centre)) {
+        if (molotov && mine) this.holed.add(v);
+        v.health = Math.max(0, v.health - pain);
+      }
+    }
+    const playerPain = molotov ? molotovDamage(100, BEAT) : 5;
+    if (!player.vehicle && inside(player.position) && reached(player.position, 1.1)) this.f.hurt(playerPain);
   }
 
   private frame(gun: Gun, at: Vector3, camera: PerspectiveCamera) {
@@ -783,6 +821,7 @@ export class Combat {
       grenades: rounds(this.arms, 'grenade'),
       smoke: rounds(this.arms, 'smoke'),
       flashbang: rounds(this.arms, 'flashbang'),
+      claypot: rounds(this.arms, 'claypot'),
       scoped: this.scoped,
     } as const;
     if (!unchanged(state.get(Weapon), now)) state.set(Weapon, now);

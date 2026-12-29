@@ -30,12 +30,22 @@ async function wait(page: Page, play: Play, at: [number, number, number], most: 
 }
 
 test('the courtyard of King’s College is a safe place to hide, even at signal 10', async ({ page, play }) => {
-  const got = await wait(page, play, [150, 42.2, -72], 120);
+  const got = await wait(page, play, [147, 37.8, -80], 120);
   expect(got.heat).toBeGreaterThanOrEqual(95);
   expect(got.seen).toBe(false);
   // but you have to stay there for a while
   expect(got.t).toBeGreaterThan(30);
   expect(got.t).toBeLessThan(110);
+  // officers on foot keep to the walking map, which has no way in
+  const nearest = await page.evaluate(() => {
+    const map = window.game.navigation;
+    const yard = map.stand({ x: 147, y: 37.8, z: -80 });
+    const street = map.stand({ x: 169, y: 38, z: -65 });
+    if (!yard || !street) return null;
+    const end = map.path(street, yard).at(-1);
+    return end ? Math.hypot(end.x - yard.x, end.z - yard.z) : Infinity;
+  });
+  expect(nearest).toBeGreaterThan(8);
 });
 
 for (const [name, at] of [

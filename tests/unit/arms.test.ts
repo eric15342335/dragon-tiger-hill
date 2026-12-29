@@ -399,15 +399,18 @@ describe('throwables', () => {
       bloom: 0,
       climb: 0,
     });
-    expect([...THROWABLES]).toEqual(['grenade', 'smoke', 'flashbang']);
+    expect([...THROWABLES]).toEqual(['grenade', 'smoke', 'flashbang', 'claypot']);
     expect(THROWABLES.every((gun) => isThrowable(gun))).toBe(true);
     expect(isThrowable('smoke')).toBe(true);
     expect(isThrowable('grenade')).toBe(true);
+    expect(isThrowable('claypot')).toBe(true);
     expect(isThrowable('pistol')).toBe(false);
     expect(ORDER).not.toContain('smoke');
     expect(ORDER).not.toContain('flashbang');
+    expect(ORDER).not.toContain('claypot');
     expect(GRAZE.flashbang).toBe(0);
     expect(GRAZE.smoke).toBe(0);
+    expect(GRAZE.claypot).toBe(0);
   });
   it('never draws a throwable, even into empty hands, but still draws a firearm', () => {
     expect(take(UNARMED, 'smoke', 2)).toMatchObject({ held: null, loaded: { smoke: 1 }, spare: { smoke: 1 } });
@@ -422,6 +425,20 @@ describe('throwables', () => {
     const thrown = lob(armed, 'flashbang');
     expect(thrown).toMatchObject({ held: 'pistol', loaded: { pistol: 12, flashbang: 0, grenade: 1, smoke: 1 } });
     expect(thrown && lob(settle(thrown, 1), 'flashbang')).toBeNull();
+  });
+  it('throws takeaway clay pot rice independently with its own pocket of eight', () => {
+    const armed = take(take(take(UNARMED, 'pistol', 12), 'grenade', 1), 'claypot', 2);
+    expect(room(armed, 'claypot')).toBe(7);
+    expect(room(take(armed, 'claypot', 7), 'claypot')).toBe(0);
+    const thrown = lob(armed, 'claypot');
+    expect(thrown).toMatchObject({
+      held: 'pistol',
+      loaded: { pistol: 12, grenade: 1, claypot: 1 },
+      spare: { claypot: 0 },
+    });
+    expect(thrown && rounds(thrown, 'claypot')).toBe(1);
+    expect(thrown && rounds(thrown, 'grenade')).toBe(1);
+    expect(thrown && lob(thrown, 'claypot')).toBeNull();
   });
   it('keeps smoke and grenades in separate pockets, and lobs each separately', () => {
     const armed = take(take(take(UNARMED, 'pistol', 24), 'grenade', 2), 'smoke', 2);
