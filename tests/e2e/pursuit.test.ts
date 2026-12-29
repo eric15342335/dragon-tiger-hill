@@ -36,6 +36,16 @@ test('the courtyard of King’s College is a safe place to hide, even at signal 
   // but you have to stay there for a while
   expect(got.t).toBeGreaterThan(30);
   expect(got.t).toBeLessThan(110);
+  // officers on foot keep to the walking map, which has no way in
+  const nearest = await page.evaluate(() => {
+    const map = window.game.navigation;
+    const yard = map.stand({ x: 147, y: 37.8, z: -80 });
+    const street = map.stand({ x: 169, y: 38, z: -65 });
+    if (!yard || !street) return null;
+    const end = map.path(street, yard).at(-1);
+    return end ? Math.hypot(end.x - yard.x, end.z - yard.z) : Infinity;
+  });
+  expect(nearest).toBeGreaterThan(8);
 });
 
 for (const [name, at] of [
