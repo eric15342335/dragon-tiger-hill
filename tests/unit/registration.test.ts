@@ -14,16 +14,21 @@ beforeAll(async () => {
   await Promise.all([init(), simplifierReady]);
 });
 
-const ORDINARY = /^(?!AM)[A-HJ-NPR-Z]{2} [1-9]\d{0,3}$/;
+const ORDINARY = /^(?!AM|LC|ZG|FU|FV|A[A-Z])[A-HJ-NPR-Z]{2} [1-9]\d{0,3}$/;
 const FORMATS: Partial<Record<Kind, RegExp>> = {
   tram: /^[1-9]\d{0,2}$/,
   patrol: /^AM [1-9]\d{0,3}$/,
-  scooter: /^(?!AM)[A-HJ-NPR-Z]{2}\n[1-9]\d{0,3}$/,
+  ambulance: /^A [1-9]\d{0,2}$/,
+  scooter: /^(?!AM|LC|ZG|FU|FV|A[A-Z])[A-HJ-NPR-Z]{2}\n[1-9]\d{0,3}$/,
 };
 it.each(KINDS)('assigns distinct Hong Kong numbers to the %s', (kind) => {
   const numbers = Array.from({ length: PLATE_COUNT }, (_, i) => registration(kind, i));
   expect(new Set(numbers).size).toBe(PLATE_COUNT);
   for (const n of numbers) expect(n).toMatch(FORMATS[kind] ?? ORDINARY);
+});
+
+it('withholds reserved official prefixes from civilian plates across all letter pairs', () => {
+  for (let i = 0; i < 506; i++) expect(registration('sedan', i)).toMatch(ORDINARY);
 });
 
 it('recycles traffic without changing or duplicating a registration on the road', () => {

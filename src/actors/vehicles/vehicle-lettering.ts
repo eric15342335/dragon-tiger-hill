@@ -14,8 +14,9 @@ import { PLATE_COUNT, registration } from './registration';
 import type { Vehicle } from './vehicle';
 import type { Kind } from './vehicle-model-factory';
 
-/** Pixels along each side of the atlas. The top holds the plates, and the signs share two rows at the bottom. */
-const SIZE = 1024;
+/** Pixels across and down the atlas. Plates occupy rows 0–895 and 1024–1279; signs share two rows between them. */
+const ATLAS_W = 1024;
+const ATLAS_H = 1280;
 type Cell = readonly [x: number, y: number, w: number, h: number];
 interface Sign {
   text: string;
@@ -97,19 +98,20 @@ function plateCell(kind: Kind, slot: number): Cell {
   ];
   if (kind === 'tram') return grid(16, 512, 64, 32);
   if (kind === 'scooter') return grid(16, 640, 64, 64);
+  if (kind === 'ambulance') return grid(8, 1024, 128, 32);
   return grid(8, kind === 'patrol' ? 256 : 0, 128, 32);
 }
 
 const atlas = () =>
-  canvas(SIZE, SIZE, (g) => {
+  canvas(ATLAS_W, ATLAS_H, (g) => {
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillStyle = '#fff';
-    g.fillRect(0, 0, SIZE, SIZE);
+    g.fillRect(0, 0, ATLAS_W, ATLAS_H);
     g.fillStyle = '#111';
     g.font = '700 32px "Barlow Semi Condensed"';
     // a taxi stands for every kind with ordinary plates
-    for (const kind of ['taxi', 'patrol', 'scooter', 'tram'] as const)
+    for (const kind of ['taxi', 'patrol', 'ambulance', 'scooter', 'tram'] as const)
       for (let slot = 0; slot < PLATE_COUNT; slot++) {
         const [x, y, w] = plateCell(kind, slot);
         for (const [row, line] of registration(kind, slot).split('\n').entries())
@@ -250,7 +252,11 @@ export class VehicleLettering {
       corner.applyQuaternion(car.rotation).add(car.mesh.position);
       const at = this.count * 4 + i;
       this.pos.setXYZ(at, corner.x, corner.y, corner.z);
-      this.uv.setXY(at, (u + (across > 0 ? w - MARGIN : MARGIN)) / SIZE, (v + (up > 0 ? MARGIN : h - MARGIN)) / SIZE);
+      this.uv.setXY(
+        at,
+        (u + (across > 0 ? w - MARGIN : MARGIN)) / ATLAS_W,
+        (v + (up > 0 ? MARGIN : h - MARGIN)) / ATLAS_H,
+      );
       this.tint.setXYZ(at, ...tint);
     }
     this.count++;

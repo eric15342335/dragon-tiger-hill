@@ -5,6 +5,8 @@ import type { Kind } from './vehicle-model-factory';
 export const PLATE_COUNT = 64;
 /** Hong Kong uses neither I, O nor Q. */
 const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
+/** Official prefixes withheld from ordinary civilian plates. */
+const RESERVED_PREFIXES = new Set(['AM', 'LC', 'ZG', 'FU', 'FV']);
 
 /**
  * What a vehicle's plate says, with a line break where a scooter's has one. The multipliers have no factor in common with
@@ -12,11 +14,14 @@ const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ';
  */
 export function registration(kind: Kind, slot: number): string {
   if (kind === 'tram') return `${11 + ((slot * 47) % 151)}`;
+  if (kind === 'ambulance') return `A ${1 + ((slot * 13 + 7) % 599)}`;
   const digits = 1 + ((slot * 7919 + 173) % 9999);
   if (kind === 'patrol') return `AM ${digits}`;
-  // never an A in front, because AM belongs to the police
+  // never an A in front, because A belongs to ambulances and AM to the government and police
   const first = LETTERS[1 + ((slot * 13 + 5) % (LETTERS.length - 1))];
-  const second = LETTERS[(slot * 17 + 9) % LETTERS.length];
+  let secondIndex = (slot * 17 + 9) % LETTERS.length;
+  while (RESERVED_PREFIXES.has(`${first}${LETTERS[secondIndex]}`)) secondIndex = (secondIndex + 1) % LETTERS.length;
+  const second = LETTERS[secondIndex];
   return `${first}${second}${kind === 'scooter' ? '\n' : ' '}${digits}`;
 }
 
