@@ -30,7 +30,7 @@ async function wait(page: Page, play: Play, at: [number, number, number], most: 
 }
 
 test('the courtyard of King’s College is a safe place to hide, even at signal 10', async ({ page, play }) => {
-  const got = await wait(page, play, [150, 42.2, -72], 120);
+  const got = await wait(page, play, [147, 37.8, -80], 120);
   expect(got.heat).toBeGreaterThanOrEqual(95);
   expect(got.seen).toBe(false);
   // but you have to stay there for a while
