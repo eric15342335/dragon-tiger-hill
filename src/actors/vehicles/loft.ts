@@ -7,7 +7,7 @@ import { BoxGeometry, BufferAttribute, BufferGeometry } from 'three/webgpu';
 
 import type { GeometryBuilder, Style, V3 } from '../../core/geometry/geometry-builder';
 import { clamp, lerp } from '../../logic/math';
-import { cut } from './cabin';
+import type { cut } from './cabin';
 
 type Point2 = readonly [z: number, y: number];
 export type Span = readonly [from: number, to: number];
@@ -36,6 +36,8 @@ function sortStations(stations: readonly number[], eps = 1e-4): number[] {
   return out;
 }
 
+export type SkinZone = 'side' | 'top' | 'front' | 'rear';
+
 /** One lofted bodywork skin defined by longitudinal stations and cross-section functions. */
 export interface Skin {
   stations: readonly number[];
@@ -47,6 +49,10 @@ export interface Skin {
   crown: number;
   /** Optional window sill height dividing lower belt wall from window glazing zone. */
   sill?: number;
+  /** Optional fixed world-Y horizontal grid lines clamped to `[low, topWall]` for straight colour bands. */
+  yLevels?: readonly number[];
+  /** Optional normalized horizontal split positions in `[-1, 1]` for front/rear end caps. */
+  capXs?: readonly number[];
   /** Plan-view corner pullback mapping `(x, z) -> z`. */
   sweep?: (x: number, z: number) => number;
   /** Crease threshold in radians for smooth vs sharp shading. */
@@ -57,7 +63,9 @@ export interface Skin {
   cornerSteps?: number;
 }
 
-export type SkinStyle = Style | ((x: number, y: number, z: number, nx: number, ny: number, nz: number) => Style);
+export type SkinStyle =
+  | Style
+  | ((x: number, y: number, z: number, nx: number, ny: number, nz: number, zone: SkinZone) => Style);
 
 export interface GreenhouseConfig {
   skin: Skin;
@@ -122,6 +130,12 @@ function skinSection(s: Skin, z: number): { pts: [x: number, y: number][]; zones
       const y = lerp(sillY, topWall, i / wallSteps);
       pts.push([s.side(y, z), y]);
       if (i < wallSteps) zones.push('sideWin');
+    }
+  } else if (s.yLevels !== undefined) {
+    const ys = [low, ...s.yLevels.map((yl) => clamp(yl, low, topWall)), topWall];
+    for (const [i, y] of ys.entries()) {
+      pts.push([s.side(y, z), y]);
+      if (i + 1 < ys.length) zones.push('belt');
     }
   } else {
     const rungs = s.rungs ?? DEFAULT_RUNGS;
@@ -188,22 +202,52 @@ function emitByStyle(
   }
 }
 
-/** Lofts a closed multi-station shell into `k`, with optional per-triangle style callback and cabin cutout. */
+type Vec3Attr = { getX(i: number): number; getY(i: number): number; getZ(i: number): number };
+
+/** Returns true when triangle `(i0, i1, i2)` in position attribute `p` has non-zero area. */
+function isValidTri(p: Vec3Attr, i0: number, i1: number, i2: number): boolean {
+  const ax = p.getX(i1) - p.getX(i0);
+  const ay = p.getY(i1) - p.getY(i0);
+  const az = p.getZ(i1) - p.getZ(i0);
+  const bx = p.getX(i2) - p.getX(i0);
+  const by = p.getY(i2) - p.getY(i0);
+  const bz = p.getZ(i2) - p.getZ(i0);
+  const cx = ay * bz - az * by;
+  const cy = az * bx - ax * bz;
+  const cz = ax * by - ay * bx;
+  return cx * cx + cy * cy + cz * cz > 1e-18;
+}
+
+/** Lofts a closed multi-station shell into `k`, with quad-aligned per-zone styling and cabin cutout. */
 export function loftSkin(k: GeometryBuilder, style: SkinStyle, s: Skin, gone?: Parameters<typeof cut>[1], capCols = 6) {
   const stations = sortStations(s.stations);
   const sweep = s.sweep ?? ((_x, z) => z);
   const position: number[] = [];
   const index: number[] = [];
-  const grid = (rows: V3[][]) => {
+  const triQuad: number[] = [];
+  const quadZone: SkinZone[] = [];
+  let nextQuad = 0;
+
+  const grid = (rows: V3[][], zoneForCol: (col: number) => SkinZone) => {
     const from = position.length / 3;
     const across = rows[0].length;
     for (const [x, y, z] of rows.flat()) position.push(x, y, sweep(x, z));
     for (let i = 0; i + 1 < rows.length; i++)
       for (let j = 0; j + 1 < across; j++) {
         const a = from + i * across + j;
+        const q = nextQuad++;
+        quadZone.push(zoneForCol(j));
         index.push(a, a + across, a + 1, a + 1, a + across, a + across + 1);
+        triQuad.push(q, q);
       }
   };
+
+  const firstSec = skinSection(s, stations[0]);
+  const fullZones: SkinZone[] = [
+    ...firstSec.zones.map((z): SkinZone => (z === 'belt' || z === 'sideWin' ? 'side' : 'top')),
+    ...firstSec.zones.toReversed().map((z): SkinZone => (z === 'belt' || z === 'sideWin' ? 'side' : 'top')),
+  ];
+
   const ring = (z: number) => {
     const { pts } = skinSection(s, z);
     return [
@@ -214,20 +258,111 @@ export function loftSkin(k: GeometryBuilder, style: SkinStyle, s: Skin, gone?: P
         .map(([x, y]): [number, number] => [-x, y]),
     ].map(([x, y]): V3 => [x, y, z]);
   };
-  grid(stations.map(ring));
-  const cap = (z: number, face: number) => {
-    const ts = Array.from({ length: capCols }, (_, i) => -1 + (2 * i) / (capCols - 1));
-    grid(skinSection(s, z).pts.map(([x, y]) => ts.map((t): V3 => [-t * face * x, y, z])));
+  grid(stations.map(ring), (col) => fullZones[col] ?? 'side');
+
+  const cap = (z: number, face: 1 | -1) => {
+    const ts = s.capXs ?? Array.from({ length: capCols }, (_, i) => -1 + (2 * i) / (capCols - 1));
+    const zone: SkinZone = face > 0 ? 'front' : 'rear';
+    grid(
+      skinSection(s, z).pts.map(([x, y]) => ts.map((t): V3 => [-t * face * x, y, z])),
+      () => zone,
+    );
   };
   cap(stations[0], 1);
   cap(stations[stations.length - 1], -1);
+
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(position), 3));
   g.setIndex(index);
   const smooth = toCreasedNormals(g, s.crease ?? 0.88);
-  const finalGeo = gone ? cut(smooth, gone) : smooth;
-  if (typeof style === 'function') emitByStyle(k, finalGeo, style);
-  else k.add(style, finalGeo);
+  const whole = smooth.index ? smooth.toNonIndexed() : smooth;
+  const p = whole.getAttribute('position');
+  const n = whole.getAttribute('normal');
+  const triCount = p.count / 3;
+
+  if (typeof style !== 'function') {
+    const kept: number[] = [];
+    for (let t = 0; t < triCount; t++) {
+      const i0 = t * 3;
+      const i1 = i0 + 1;
+      const i2 = i0 + 2;
+      if (!isValidTri(p, i0, i1, i2)) continue;
+      if (gone) {
+        const cx = (p.getX(i0) + p.getX(i1) + p.getX(i2)) / 3;
+        const cy = (p.getY(i0) + p.getY(i1) + p.getY(i2)) / 3;
+        const cz = (p.getZ(i0) + p.getZ(i1) + p.getZ(i2)) / 3;
+        if (gone(cx, cy, cz)) continue;
+      }
+      kept.push(i0, i1, i2);
+    }
+    whole.setIndex(kept);
+    k.add(style, whole);
+    return;
+  }
+
+  // Group valid triangles by quad so both triangles of a quad always receive one unified Style.
+  const quadTris = new Map<number, number[]>();
+  for (let t = 0; t < triCount; t++) {
+    const i0 = t * 3;
+    const i1 = i0 + 1;
+    const i2 = i0 + 2;
+    if (!isValidTri(p, i0, i1, i2)) continue;
+    if (gone) {
+      const cx = (p.getX(i0) + p.getX(i1) + p.getX(i2)) / 3;
+      const cy = (p.getY(i0) + p.getY(i1) + p.getY(i2)) / 3;
+      const cz = (p.getZ(i0) + p.getZ(i1) + p.getZ(i2)) / 3;
+      if (gone(cx, cy, cz)) continue;
+    }
+    const q = triQuad[t];
+    let list = quadTris.get(q);
+    if (!list) {
+      list = [];
+      quadTris.set(q, list);
+    }
+    list.push(t);
+  }
+
+  const buckets = new Map<Style, { pos: number[]; norm: number[] }>();
+  for (const [q, tris] of quadTris) {
+    let cx = 0;
+    let cy = 0;
+    let cz = 0;
+    let nx = 0;
+    let ny = 0;
+    let nz = 0;
+    const count = tris.length * 3;
+    for (const t of tris) {
+      for (let c = 0; c < 3; c++) {
+        const vi = t * 3 + c;
+        cx += p.getX(vi);
+        cy += p.getY(vi);
+        cz += p.getZ(vi);
+        nx += n.getX(vi);
+        ny += n.getY(vi);
+        nz += n.getZ(vi);
+      }
+    }
+    const st = style(cx / count, cy / count, cz / count, nx / count, ny / count, nz / count, quadZone[q]);
+    let bucket = buckets.get(st);
+    if (!bucket) {
+      bucket = { pos: [], norm: [] };
+      buckets.set(st, bucket);
+    }
+    for (const t of tris) {
+      for (let c = 0; c < 3; c++) {
+        const vi = t * 3 + c;
+        bucket.pos.push(p.getX(vi), p.getY(vi), p.getZ(vi));
+        bucket.norm.push(n.getX(vi), n.getY(vi), n.getZ(vi));
+      }
+    }
+  }
+
+  for (const [st, { pos, norm }] of buckets) {
+    const sub = new BufferGeometry();
+    sub.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    sub.setAttribute('normal', new BufferAttribute(new Float32Array(norm), 3));
+    k.add(st, sub);
+  }
 }
 
 const inSpan = (z: number, [a, b]: Span) => z < a && z > b;
@@ -306,7 +441,7 @@ export function loftGreenhouse(k: GeometryBuilder, glass: GeometryBuilder | null
     const zMid = triZ[t];
     const wallTop = skin.top(zMid) - skin.round;
     const isEndScreen = zone === 'roof' && (inSpan(zMid, frontScreen) || inSpan(zMid, rearScreen));
-    const isSideGlass = zone === 'sideWin' && wallTop > sillY + 0.035 && sideWindows.some((span) => inSpan(zMid, span));
+    const isSideGlass = zone === 'sideWin' && wallTop > sillY + 0.015 && sideWindows.some((span) => inSpan(zMid, span));
 
     if (isEndScreen || isSideGlass) {
       const tint =
@@ -551,4 +686,238 @@ export function windowGrid(k: GeometryBuilder, style: Style, a: V3, b: V3, c: V3
       k.quad(style, bilerp(u0, v0), bilerp(u1, v0), bilerp(u1, v1), bilerp(u0, v1));
     }
   }
+}
+
+type P2 = readonly [u: number, v: number];
+
+/** Builds a CCW rounded-rectangle loop in `(u, v)`. */
+function roundedLoop([u0, u1]: Span, [v0, v1]: Span, radius: number, cornerSteps: number): P2[] {
+  const r = clamp(radius, 0.002, Math.min((u1 - u0) / 2 - 0.002, (v1 - v0) / 2 - 0.002));
+  const corners: readonly [cu: number, cv: number, a0: number, a1: number][] = [
+    [u1 - r, v0 + r, -Math.PI / 2, 0],
+    [u1 - r, v1 - r, 0, Math.PI / 2],
+    [u0 + r, v1 - r, Math.PI / 2, Math.PI],
+    [u0 + r, v0 + r, Math.PI, Math.PI * 1.5],
+  ];
+  const pts: P2[] = [];
+  for (const [cu, cv, a0, a1] of corners)
+    for (let i = 0; i <= cornerSteps; i++) {
+      const a = lerp(a0, a1, i / cornerSteps);
+      pts.push([cu + r * Math.cos(a), cv + r * Math.sin(a)]);
+    }
+  return pts;
+}
+
+/** Appends triangles to `pos`/`norm`, orienting each triangle outward along `outN`. */
+function pushOrientedTri(pos: number[], norm: number[], a: V3, b: V3, c: V3, outN: V3) {
+  const abx = b[0] - a[0];
+  const aby = b[1] - a[1];
+  const abz = b[2] - a[2];
+  const acx = c[0] - a[0];
+  const acy = c[1] - a[1];
+  const acz = c[2] - a[2];
+  const nx = aby * acz - abz * acy;
+  const ny = abz * acx - abx * acz;
+  const nz = abx * acy - aby * acx;
+  const lenSq = nx * nx + ny * ny + nz * nz;
+  if (lenSq < 1e-18) return;
+  const flip = nx * outN[0] + ny * outN[1] + nz * outN[2] < 0;
+  const p1 = flip ? c : b;
+  const p2 = flip ? b : c;
+  pos.push(...a, ...p1, ...p2);
+  norm.push(...outN, ...outN, ...outN);
+}
+
+/**
+ * Flush rounded-corner privacy window with smooth rubber gasket frame and optional sliding-pane mullion.
+ * Works on flat coach flanks (`axis = 'x'`, `u = z, v = y`) and rear doors (`axis = 'z'`, `u = x, v = y`).
+ */
+export function roundedWindow(
+  k: GeometryBuilder,
+  glassStyle: Style,
+  frameStyle: Style,
+  axis: 'x' | 'z',
+  coord: number,
+  sign: 1 | -1,
+  [u0, u1]: Span,
+  [v0, v1]: Span,
+  radius: number,
+  border = 0.024,
+  cornerSteps = 4,
+  mullionU?: number,
+) {
+  const outN: V3 = axis === 'x' ? [sign, 0, 0] : [0, 0, sign];
+  const toV3 = ([u, v]: P2, offset: number): V3 =>
+    axis === 'x' ? [coord + sign * offset, v, u] : [u, v, coord + sign * offset];
+
+  const outer = roundedLoop([u0, u1], [v0, v1], radius, cornerSteps);
+  const inner = roundedLoop(
+    [u0 + border, u1 - border],
+    [v0 + border, v1 - border],
+    Math.max(0.008, radius - border),
+    cornerSteps,
+  );
+  const n = outer.length;
+
+  // Rubber gasket ring sitting cleanly proud of the body panel.
+  const fPos: number[] = [];
+  const fNorm: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    const o0 = toV3(outer[i], 0.003);
+    const o1 = toV3(outer[j], 0.003);
+    const i0 = toV3(inner[i], 0.003);
+    const i1 = toV3(inner[j], 0.003);
+    pushOrientedTri(fPos, fNorm, o0, o1, i1, outN);
+    pushOrientedTri(fPos, fNorm, o0, i1, i0, outN);
+  }
+
+  // Optional vertical sliding-window mullion sitting slightly proud of the glass.
+  if (mullionU !== undefined) {
+    const mw = border * 0.65;
+    const m0 = toV3([mullionU - mw, v0 + border * 0.5], 0.007);
+    const m1 = toV3([mullionU + mw, v0 + border * 0.5], 0.007);
+    const m2 = toV3([mullionU + mw, v1 - border * 0.5], 0.007);
+    const m3 = toV3([mullionU - mw, v1 - border * 0.5], 0.007);
+    pushOrientedTri(fPos, fNorm, m0, m1, m2, outN);
+    pushOrientedTri(fPos, fNorm, m0, m2, m3, outN);
+  }
+
+  const fg = new BufferGeometry();
+  fg.setAttribute('position', new BufferAttribute(new Float32Array(fPos), 3));
+  fg.setAttribute('normal', new BufferAttribute(new Float32Array(fNorm), 3));
+  k.add(frameStyle, fg);
+
+  // Dark rounded glass pane subdivided as a fan around centre so far-LOD simplification preserves glazing.
+  const gPos: number[] = [];
+  const gNorm: number[] = [];
+  const mid = toV3([(u0 + u1) / 2, (v0 + v1) / 2], 0.005);
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    pushOrientedTri(gPos, gNorm, mid, toV3(inner[i], 0.005), toV3(inner[j], 0.005), outN);
+  }
+  const gg = new BufferGeometry();
+  gg.setAttribute('position', new BufferAttribute(new Float32Array(gPos), 3));
+  gg.setAttribute('normal', new BufferAttribute(new Float32Array(gNorm), 3));
+  k.add(glassStyle, gg);
+}
+
+/** Clips a 2D convex polygon against half-plane `a*x + b*y + c >= 0`. */
+function clipHalfPlane(poly: readonly P2[], a: number, b: number, c: number): P2[] {
+  const out: P2[] = [];
+  const len = poly.length;
+  for (let i = 0; i < len; i++) {
+    const p1 = poly[i];
+    const p2 = poly[(i + 1) % len];
+    const d1 = a * p1[0] + b * p1[1] + c;
+    const d2 = a * p2[0] + b * p2[1] + c;
+    if (d1 >= 0) out.push(p1);
+    if ((d1 >= 0 && d2 < 0) || (d1 < 0 && d2 >= 0)) {
+      const t = d1 / (d1 - d2);
+      out.push([lerp(p1[0], p2[0], t), lerp(p1[1], p2[1], t)]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Flush diagonal V-chevron safety stripe panel conforming tightly to curved or flat end fascias.
+ * Clips each stripe exactly against `[x0, x1] × [y0, y1]` so diagonal edges are razor-smooth.
+ */
+export function chevronPanel(
+  k: GeometryBuilder,
+  styleA: Style,
+  styleB: Style,
+  face: 1 | -1,
+  [x0, x1]: Span,
+  [y0, y1]: Span,
+  stripeW: number,
+  slope: number,
+  out: number,
+  endFn: (x: number) => number,
+) {
+  const side = x0 + x1 >= 0 ? 1 : -1;
+  const sVal = (x: number, y: number) => side * x + slope * y;
+  const sVals = [sVal(x0, y0), sVal(x1, y0), sVal(x0, y1), sVal(x1, y1)];
+  const bandMin = Math.floor(Math.min(...sVals) / stripeW);
+  const bandMax = Math.floor(Math.max(...sVals) / stripeW);
+  const strips = Math.max(1, Math.ceil((x1 - x0) / 0.14));
+  const outN: V3 = [0, 0, face];
+
+  const buckets = new Map<Style, { pos: number[]; norm: number[] }>([
+    [styleA, { pos: [], norm: [] }],
+    [styleB, { pos: [], norm: [] }],
+  ]);
+
+  for (let sIdx = 0; sIdx < strips; sIdx++) {
+    const sx0 = lerp(x0, x1, sIdx / strips);
+    const sx1 = lerp(x0, x1, (sIdx + 1) / strips);
+    const baseRect: P2[] = [
+      [sx0, y0],
+      [sx1, y0],
+      [sx1, y1],
+      [sx0, y1],
+    ];
+    for (let band = bandMin; band <= bandMax; band++) {
+      const lo = band * stripeW;
+      const hi = (band + 1) * stripeW;
+      let poly = clipHalfPlane(baseRect, side, slope, -lo);
+      poly = clipHalfPlane(poly, -side, -slope, hi);
+      if (poly.length < 3) continue;
+      const st = ((band % 2) + 2) % 2 === 0 ? styleA : styleB;
+      const bucket = buckets.get(st);
+      if (!bucket) continue;
+      const v0: V3 = [poly[0][0], poly[0][1], face * (endFn(poly[0][0]) + out)];
+      for (let i = 1; i + 1 < poly.length; i++) {
+        const v1: V3 = [poly[i][0], poly[i][1], face * (endFn(poly[i][0]) + out)];
+        const v2: V3 = [poly[i + 1][0], poly[i + 1][1], face * (endFn(poly[i + 1][0]) + out)];
+        pushOrientedTri(bucket.pos, bucket.norm, v0, v1, v2, outN);
+      }
+    }
+  }
+
+  for (const [st, { pos, norm }] of buckets) {
+    if (!pos.length) continue;
+    const g = new BufferGeometry();
+    g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+    g.setAttribute('normal', new BufferAttribute(new Float32Array(norm), 3));
+    k.add(st, g);
+  }
+}
+
+/** Ultra-thin flush vertical door shut line conforming to a curved body flank. */
+export function doorSeam(
+  k: GeometryBuilder,
+  style: Style,
+  side: 1 | -1,
+  z: number,
+  [y0, y1]: Span,
+  sideFn: (y: number, z: number) => number,
+  sweepFn: (x: number, z: number) => number = (_x, zz) => zz,
+  width = 0.008,
+  out = 0.003,
+  segs = 6,
+) {
+  const halfW = width / 2;
+  const outN: V3 = [side, 0, 0];
+  const pos: number[] = [];
+  const norm: number[] = [];
+  const pt = (yy: number, dz: number): V3 => {
+    const x = side * (sideFn(yy, z + dz) + out);
+    return [x, yy, sweepFn(x, z + dz)];
+  };
+  for (let i = 0; i < segs; i++) {
+    const ya = lerp(y0, y1, i / segs);
+    const yb = lerp(y0, y1, (i + 1) / segs);
+    const a = pt(ya, -halfW);
+    const b = pt(ya, halfW);
+    const c = pt(yb, halfW);
+    const d = pt(yb, -halfW);
+    pushOrientedTri(pos, norm, a, b, c, outN);
+    pushOrientedTri(pos, norm, a, c, d, outN);
+  }
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('normal', new BufferAttribute(new Float32Array(norm), 3));
+  k.add(style, g);
 }

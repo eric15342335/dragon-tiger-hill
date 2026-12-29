@@ -9,7 +9,18 @@ import type { GeometryBuilder, Style } from '../../core/geometry/geometry-builde
 import { clamp } from '../../logic/math';
 import { cabin, type Cabin, lid, LINING } from './cabin';
 import { body, CHROME, DRIVER_SEAT, GLASS, HEAD, PANE, PLATE_F, PLATE_R, sweep, TAIL, TRIM } from './coachwork';
-import { along, archStations, bentPlate, curve, loftGreenhouse, loftSkin, planSweep, type Skin } from './loft';
+import {
+  along,
+  archStations,
+  bentPlate,
+  curve,
+  doorSeam,
+  loftGreenhouse,
+  loftSkin,
+  planSweep,
+  type Skin,
+  type SkinZone,
+} from './loft';
 
 /** Metres. Dimensions match the E210 Corolla sedan (4.64 m L, 1.78 m W, 2.70 m wheelbase). */
 export const SEDAN = { L: 4.64, W: 1.78, axle: [1.36, -1.34], wheel: 0.32 } as const;
@@ -43,6 +54,7 @@ const LOWER: Skin = {
     H - 0.14,
     H - 0.24,
     ...along(H - 0.3, -H + 0.3, 26),
+    -H + 0.25,
     -H + 0.24,
     -H + 0.14,
     -H + 0.04,
@@ -70,14 +82,16 @@ const LOWER: Skin = {
   round: 0.068,
   crown: 0.028,
   sweep: swept,
-  rungs: [0, 0.1, 0.28, 0.5, 0.74, 1],
+  yLevels: [0.295, 0.38, 0.52, 0.72, 0.83],
+  capXs: [-1, -0.88, -0.71, -0.45, -0.22, 0, 0.22, 0.45, 0.71, 0.88, 1],
   cornerSteps: 5,
   crease: 0.9,
 };
 
 const UPPER: Skin = {
   stations: [
-    1.08, 0.95, 0.86, 0.72, 0.56, 0.4, 0.22, 0.02, -0.18, -0.27, -0.55, -0.84, -0.95, -1.0, -1.16, -1.33, -1.5, -1.66,
+    1.08, 1.0, 0.92, 0.84, 0.76, 0.68, 0.6, 0.52, 0.42, 0.22, 0.02, -0.18, -0.27, -0.55, -0.84, -0.95, -1.0, -1.08,
+    -1.16, -1.24, -1.33, -1.42, -1.54, -1.66,
   ],
   bottom: () => BELT - 0.04,
   top: curve([
@@ -111,17 +125,13 @@ const TUB: Cabin = {
   seat: DRIVER_SEAT,
 };
 
-/** Flush per-triangle Corolla E210 lower trim, trapezoidal grille, rear diffuser & tail-lamp corners. */
-function sedanPaint(x: number, y: number, z: number, nx: number, _ny: number, nz: number): Style {
-  if (nz > 0.55 && z > H - 0.28) {
-    if (y >= 0.27 && y < 0.52 && Math.abs(x) < 0.58) return GLOSS_BLACK;
-  }
-  if (nz < -0.55 && z < -H + 0.28) {
-    if (y < 0.38 && Math.abs(x) < 0.72) return GLOSS_BLACK;
-  }
-  if (Math.abs(nx) > 0.55 && z > -H + 0.14 && z < H - 0.14) {
+/** Quad-aligned Corolla E210 lower trim, trapezoidal grille, rear diffuser & tail-lamp corners. */
+function sedanPaint(x: number, y: number, z: number, _nx: number, _ny: number, _nz: number, zone: SkinZone): Style {
+  if (zone === 'front' && y > 0.27 && y < 0.52 && Math.abs(x) < 0.58) return GLOSS_BLACK;
+  if (zone === 'rear' && y < 0.38 && Math.abs(x) < 0.72) return GLOSS_BLACK;
+  if (zone === 'side' && z > -H + 0.14 && z < H - 0.14) {
     if (y < 0.295) return GLOSS_BLACK;
-    if (z < -H + 0.25 && y >= 0.72 && y < 0.83) return TAIL;
+    if (z < -H + 0.25 && y > 0.72 && y < 0.83) return TAIL;
   }
   return PEARL;
 }
@@ -137,7 +147,7 @@ function greenhouse(k: GeometryBuilder, glass: GeometryBuilder | null) {
     frontScreen: [1.08, 0.42],
     rearScreen: [-1.08, -1.66],
     sideWindows: [
-      [0.86, -0.18],
+      [0.92, -0.18],
       [-0.27, -0.95],
       [-1.0, -1.33],
     ],
@@ -185,7 +195,14 @@ function ends(k: GeometryBuilder) {
 
 function sides(k: GeometryBuilder) {
   const [front, rear] = SEDAN.axle;
-  for (const side of [-1, 1]) {
+  for (const side of [-1, 1] as const) {
+    // Crisp flush door shut lines following the curved flank.
+    for (const [z, y0] of [
+      [0.92, 0.3],
+      [-0.22, 0.3],
+      [-1.18, 0.72],
+    ])
+      doorSeam(k, GLOSS_BLACK, side, z, [y0, 0.88], flank, swept, 0.007, 0.003, 6);
     // Slim flush door handles.
     for (const z of [-0.08, -0.96]) {
       const hx = side * (flank(0.81, z) + 0.006);

@@ -1,9 +1,9 @@
 /**
  * Hong Kong Fire Services Department (HKFSD) Mercedes-Benz Sprinter 516/519CDI box ambulance.
  * Welded sculpted Sprinter forward cab with continuous loftGreenhouse glazing and seamless over-cab
- * luton fairing joined to a bevelled patient module with flush-painted yellow/red Battenburg checks,
- * diagonal rear V-chevrons, blue Star of Life emblems, Sprinter 3-bar grille with pursuit strobes,
- * firmly seated aerodynamic roof LED lightbar and watertight cab interior.
+ * luton fairing joined to a bevelled patient module with quad-aligned yellow/red Battenburg checks,
+ * smooth rounded-corner medical windows, razor-sharp diagonal rear V-chevrons, blue Star of Life
+ * emblems, Sprinter 3-bar grille with pursuit strobes, firmly seated LED lightbar and watertight cab.
  */
 import { BoxGeometry, CylinderGeometry, Matrix4, SphereGeometry } from 'three/webgpu';
 
@@ -11,7 +11,20 @@ import type { GeometryBuilder, Style } from '../../core/geometry/geometry-builde
 import { clamp, lerp } from '../../logic/math';
 import { LINING, steering } from './cabin';
 import { body, CHROME, GLASS, HEAD, PANE, PLATE_F, PLATE_R, sweep, TAIL, TRIM } from './coachwork';
-import { along, archStations, bentPlate, curve, loftGreenhouse, loftSkin, planSweep, type Skin } from './loft';
+import {
+  along,
+  archStations,
+  bentPlate,
+  chevronPanel,
+  curve,
+  doorSeam,
+  loftGreenhouse,
+  loftSkin,
+  planSweep,
+  roundedWindow,
+  type Skin,
+  type SkinZone,
+} from './loft';
 
 /** Metres. Sprinter box ambulance proportions (5.42 m L, 2.00 m W, 2.48 m H). */
 export const AMBULANCE = { L: 5.42, W: 2.0, H: 2.48, axle: [1.74, -1.6], wheel: 0.36 } as const;
@@ -54,7 +67,8 @@ const CAB_LOWER: Skin = {
     FRONT - 0.03,
     FRONT - 0.1,
     FRONT - 0.22,
-    ...along(FRONT - 0.3, BOX_FRONT - 0.06, 14),
+    FRONT - 0.32,
+    ...along(FRONT - 0.34, BOX_FRONT - 0.06, 14),
     1.24,
     0.96,
     BOX_FRONT,
@@ -78,13 +92,13 @@ const CAB_LOWER: Skin = {
   round: 0.07,
   crown: 0.025,
   sweep: swept,
-  rungs: [0, 0.1, 0.38, 0.58, 0.77, 1],
+  yLevels: [0.42, 0.62, 0.69, 0.88, 1.06],
   cornerSteps: 5,
   crease: 0.9,
 };
 
 const CAB_UPPER: Skin = {
-  stations: [1.94, 1.82, 1.74, 1.6, 1.44, 1.24, 1.0, 0.78, 0.64],
+  stations: [1.94, 1.88, 1.82, 1.76, 1.68, 1.6, 1.52, 1.44, 1.26, 1.04, 0.82, 0.76, 0.64],
   bottom: () => 1.29,
   sill: 1.35,
   top: curve([
@@ -119,16 +133,14 @@ const FAIRING: Skin = {
   crease: 0.9,
 };
 
-/** Exact longitudinal stations aligned with HKFSD side Battenburg checks and medical windows. */
+/** Exact longitudinal stations aligned with HKFSD side Battenburg checks. */
 const BATTEN_Z = [0.56, 0.28, 0.0, -0.28, -0.56, -0.84, -1.12, -1.4, -1.68, -1.96, -2.24, -2.52];
-const BOX_WINDOW_Z = [0.44, -0.14, -0.34, -1.32];
 
 const BOX_SKIN: Skin = {
   stations: [
     BOX_FRONT,
     BOX_FRONT - 0.04,
     ...BATTEN_Z,
-    ...BOX_WINDOW_Z,
     -REAR + 0.12,
     -REAR + 0.04,
     -REAR,
@@ -148,17 +160,18 @@ const BOX_SKIN: Skin = {
   side: (_y, z) => BOX_W - 0.04 * clamp((Math.abs(z - (BOX_FRONT - REAR) / 2) - 1.58) / 0.12) ** 2,
   round: 0.09,
   crown: 0.02,
-  rungs: [0, 0.05, 0.18, 0.27, 0.36, 0.54, 0.65, 0.87, 0.92, 1],
+  yLevels: [0.42, 0.69, 0.88, 1.06, 2.12, 2.22],
   cornerSteps: 5,
   crease: 0.9,
 };
 
-/** Flush per-triangle Sprinter cab paint: bumper, rocker skirt and door Battenburg continuation. */
-function cabPaint(_x: number, y: number, z: number, nx: number, _ny: number, nz: number): Style {
-  if (nz > 0.5 && z > FRONT - 0.24 && y < 0.62) return BUMPER;
-  if (Math.abs(nx) > 0.55) {
+/** Quad-aligned Sprinter cab paint: straight horizontal bumper wrap, rocker skirt and door Battenburg. */
+function cabPaint(_x: number, y: number, z: number, _nx: number, _ny: number, _nz: number, zone: SkinZone): Style {
+  if (zone === 'front' && y < 0.62) return BUMPER;
+  if (zone === 'side') {
+    if (z > FRONT - 0.32 && y < 0.62) return BUMPER;
     if (y < 0.42) return BUMPER;
-    if (z > BOX_FRONT && z < 1.26 && y >= 0.69 && y < 1.06) {
+    if (z > BOX_FRONT && z < 1.24 && y > 0.69 && y < 1.06) {
       const row = y < 0.88 ? 0 : 1;
       const col = Math.floor((z + 2.52) / 0.28);
       return (((row + col) % 2) + 2) % 2 === 0 ? HKFSD_YELLOW : HKFSD_RED;
@@ -167,35 +180,30 @@ function cabPaint(_x: number, y: number, z: number, nx: number, _ny: number, nz:
   return WHITE;
 }
 
-/** Flush per-triangle patient module paint: HKFSD Battenburg flanks, cantrail, privacy glass & rear V-chevrons. */
-function boxPaint(x: number, y: number, z: number, nx: number, _ny: number, nz: number): Style {
-  if (nz < -0.55 && z < -REAR + 0.14) {
+/** Quad-aligned patient module paint: straight horizontal rub rail, Battenburg flanks and red cantrail. */
+function boxPaint(_x: number, y: number, z: number, _nx: number, _ny: number, _nz: number, zone: SkinZone): Style {
+  if (zone === 'rear') {
     if (y < 0.42) return BUMPER;
-    if (y >= 0.42 && y < 1.44 && Math.abs(x) < 0.84) {
-      const band = Math.floor((Math.abs(x) * 3.0 + y * 2.6) * 1.4);
-      return ((band % 2) + 2) % 2 === 0 ? HKFSD_RED : HKFSD_YELLOW;
-    }
-    if (y >= 1.66 && y < 2.12 && Math.abs(x) >= 0.08 && Math.abs(x) < 0.72) return GLASS;
-    if (y >= 2.12 && y < 2.22) return HKFSD_RED;
+    if (y > 2.12 && y < 2.22) return HKFSD_RED;
   }
-  if (Math.abs(nx) > 0.55 && z > -REAR + 0.1 && z < BOX_FRONT - 0.06) {
+  if (zone === 'side' && z > -REAR + 0.08 && z < BOX_FRONT - 0.06) {
     if (y < 0.42) return BUMPER;
-    if (y >= 0.69 && y < 1.06 && Math.abs(z - AMBULANCE.axle[1]) > ARCH + 0.01) {
+    if (y > 0.69 && y < 1.06 && Math.abs(z - AMBULANCE.axle[1]) > ARCH + 0.01) {
       const row = y < 0.88 ? 0 : 1;
       const col = Math.floor((z + 2.52) / 0.28);
       return (((row + col) % 2) + 2) % 2 === 0 ? HKFSD_YELLOW : HKFSD_RED;
     }
-    if (y >= 1.66 && y < 2.12) {
-      if (x < 0 && z > -1.32 && z < 0.28) return GLASS;
-      if (x > 0 && ((z > -0.14 && z < 0.44) || (z > -1.32 && z < -0.34))) return GLASS;
-    }
-    if (y >= 2.12 && y < 2.22) return HKFSD_RED;
+    if (y > 2.12 && y < 2.22) return HKFSD_RED;
   }
   return WHITE;
 }
 
 function patientBox(k: GeometryBuilder) {
-  loftSkin(k, boxPaint, BOX_SKIN, undefined, 14);
+  loftSkin(k, boxPaint, BOX_SKIN, undefined, 10);
+  // Smooth rounded-corner medical windows framed in flush rubber gaskets with sliding-pane mullions.
+  roundedWindow(k, GLASS, SEAL, 'x', -BOX_W, -1, [-1.32, 0.28], [1.66, 2.1], 0.065, 0.026, 4, -0.52);
+  roundedWindow(k, GLASS, SEAL, 'x', BOX_W, 1, [-0.14, 0.44], [1.66, 2.1], 0.06, 0.024, 4);
+  roundedWindow(k, GLASS, SEAL, 'x', BOX_W, 1, [-1.32, -0.34], [1.66, 2.1], 0.065, 0.026, 4, -0.83);
   // Chassis undertray and dark inner wheel wells for both axles.
   k.box(TRIM, 0, LOW - 0.04, 0, 1.62, 0.08, AMBULANCE.L - 0.48);
   for (const z of AMBULANCE.axle) k.box(TRIM, 0, LOW, z, 1.56, 0.54, ARCH * 2 + 0.1);
@@ -219,7 +227,7 @@ function cab(k: GeometryBuilder, glass: GeometryBuilder | null) {
     lining: LINING,
     frontScreen: [1.94, 1.44],
     rearScreen: [-99, -99],
-    sideWindows: [[1.74, 0.78]],
+    sideWindows: [[1.84, 0.76]],
   });
   // Seamless over-cab aerodynamic luton fairing overlapping both cab roof and patient box front.
   loftSkin(k, WHITE, FAIRING);
@@ -227,8 +235,10 @@ function cab(k: GeometryBuilder, glass: GeometryBuilder | null) {
   k.box(SIREN_RED, -0.68, 2.16, 1.26, 0.22, 0.08, 0.06);
   k.box(SIREN_BLUE, 0.68, 2.16, 1.26, 0.22, 0.08, 0.06);
 
-  // Cab door handles and anchored dual-arm Sprinter commercial wing mirrors.
-  for (const side of [-1, 1]) {
+  // Cab door shut lines, handles and anchored dual-arm Sprinter commercial wing mirrors.
+  for (const side of [-1, 1] as const) {
+    doorSeam(k, SEAL, side, 1.76, [0.42, 1.28], cabFlank, swept, 0.007, 0.003, 6);
+    doorSeam(k, SEAL, side, 0.74, [0.42, 1.32], cabFlank, swept, 0.007, 0.003, 6);
     const hx = side * (cabFlank(0.95, 0.92) + 0.006);
     k.box(SEAL, hx, 0.95, 0.92, 0.02, 0.04, 0.16);
     const mx = side * (cabFlank(1.24, 1.64) + 0.005);
@@ -286,15 +296,16 @@ function faceAndRear(k: GeometryBuilder) {
   // Rear loading step bumper with chrome top tread.
   k.box(BUMPER, 0, 0.28, -REAR - 0.032, 1.82, 0.12, 0.085);
   k.box(CHROME, 0, 0.4, -REAR - 0.036, 1.72, 0.016, 0.07);
+  // Razor-smooth symmetrical upward-pointing HKFSD V-chevrons on rear barn doors.
+  chevronPanel(k, HKFSD_RED, HKFSD_YELLOW, -1, [-0.82, -0.03], [0.43, 1.43], 0.14, 0.85, 0.005, () => REAR);
+  chevronPanel(k, HKFSD_RED, HKFSD_YELLOW, -1, [0.03, 0.82], [0.43, 1.43], 0.14, 0.85, 0.005, () => REAR);
+  // Smooth rounded twin upper rear barn-door windows.
+  roundedWindow(k, GLASS, SEAL, 'z', -REAR, -1, [-0.72, -0.09], [1.66, 2.1], 0.06, 0.024, 4);
+  roundedWindow(k, GLASS, SEAL, 'z', -REAR, -1, [0.09, 0.72], [1.66, 2.1], 0.06, 0.024, 4);
   // Thin centre barn-door seal and door handles.
-  k.box(SEAL, 0, 0.42, -REAR - 0.004, 0.026, 1.8, 0.016);
+  k.box(SEAL, 0, 0.42, -REAR - 0.006, 0.022, 1.8, 0.014);
   for (const s of [-1, 1]) {
     k.box(SEAL, s * 0.08, 1.16, -REAR - 0.008, 0.04, 0.15, 0.02);
-    // Slim dark rubber gaskets framing twin upper rear windows.
-    k.box(SEAL, s * 0.4, 1.655, -REAR - 0.004, 0.66, 0.024, 0.014);
-    k.box(SEAL, s * 0.4, 2.11, -REAR - 0.004, 0.66, 0.024, 0.014);
-    k.box(SEAL, s * 0.075, 1.66, -REAR - 0.004, 0.024, 0.47, 0.014);
-    k.box(SEAL, s * 0.725, 1.66, -REAR - 0.004, 0.024, 0.47, 0.014);
     // Tall recessed vertical rear LED lamp clusters.
     k.box(SEAL, s * 0.88, 0.72, -REAR - 0.006, 0.11, 0.52, 0.02);
     k.box(TAIL, s * 0.88, 0.99, -REAR - 0.012, 0.082, 0.23, 0.016);
@@ -341,11 +352,14 @@ function liveryAndLights(k: GeometryBuilder) {
     k.box(SIREN_BLUE, x + s * 0.004, 2.24, -2.32, 0.022, 0.1, 0.28);
   }
 
-  // Nearside (+X) patient side-entry door seams, handle and lower entry step cutout.
-  const nx = BOX_W + 0.004;
-  for (const dz of [0.5, -0.22]) k.box(SEAL, nx, 0.44, dz, 0.012, 1.68, 0.018);
-  k.box(SEAL, nx + 0.006, 1.12, -0.1, 0.016, 0.042, 0.14);
+  // Nearside (+X) patient side-entry door outline, handle and lower entry step cutout.
+  const nx = BOX_W + 0.003;
+  for (const dz of [0.5, -0.22]) k.box(SEAL, nx, 0.44, dz, 0.006, 1.68, 0.008);
+  for (const dy of [0.44, 2.115]) k.box(SEAL, nx, dy, 0.14, 0.006, 0.008, 0.728);
+  k.box(SEAL, nx + 0.005, 1.12, -0.1, 0.014, 0.04, 0.14);
   k.box(TRIM, BOX_W - 0.02, LOW + 0.02, 0.14, 0.08, 0.1, 0.68);
+  // Offside (-X) external medical equipment locker seams.
+  for (const dz of [-0.98, -2.28]) k.box(SEAL, -nx, 0.44, dz, 0.006, 0.62, 0.008);
 }
 
 /** Builds the HKFSD Mercedes-Benz Sprinter 516/519CDI box ambulance. */

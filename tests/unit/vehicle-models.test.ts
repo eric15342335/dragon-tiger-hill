@@ -8,6 +8,10 @@ import { simplifierReady } from '../../src/core/geometry/lod';
 
 const triangles = (g: BufferGeometry) => (g.index?.count ?? 0) / 3;
 
+type ColorAttr = { getX(i: number): number; getY(i: number): number; getZ(i: number): number };
+const isDark = (c: ColorAttr, i: number) => c.getX(i) < 0.08 && c.getY(i) < 0.08 && c.getZ(i) < 0.08;
+const isLight = (c: ColorAttr, i: number) => c.getX(i) > 0.7 && c.getY(i) > 0.7 && c.getZ(i) > 0.68;
+
 function sampleColours(g: BufferGeometry) {
   const c = g.getAttribute('color');
   const a = g.getAttribute('aux');
@@ -265,6 +269,27 @@ describe('Hong Kong vehicle models', () => {
       expect(c.getX(i), `ambulance bonnet red at x=${x}`).toBeGreaterThan(0.75);
       expect(c.getY(i), `ambulance bonnet green at x=${x}`).toBeGreaterThan(0.75);
       expect(c.getZ(i), `ambulance bonnet blue at x=${x}`).toBeGreaterThan(0.75);
+    }
+  });
+
+  it('keeps horizontal dark/white colour-block edges straight with zero diagonal sawtooth splits', () => {
+    const checks: readonly [Kind, readonly number[], number, number][] = [
+      ['ambulance', [-0.8, -0.4, 0.0, 0.4, 0.9, 1.15], 0.38, 0.46],
+      ['ambulance', [2.46, 2.52, 2.58], 0.56, 0.66],
+      ['patrol', [-0.8, -0.4, 0.0, 0.4, 0.8], 0.27, 0.34],
+      ['sedan', [-0.8, -0.4, 0.0, 0.4, 0.8], 0.27, 0.34],
+    ];
+    for (const [kind, zs, darkY, lightY] of checks) {
+      const g = near[kind].geometry;
+      const bvh = new MeshBVH(g);
+      const c = g.getAttribute('color');
+      for (const z of zs) {
+        const low = bvh.raycastFirst(new Ray(new Vector3(3, darkY, z), new Vector3(-1, 0, 0)), FrontSide);
+        const high = bvh.raycastFirst(new Ray(new Vector3(3, lightY, z), new Vector3(-1, 0, 0)), FrontSide);
+        if (!low?.face || !high?.face) throw new Error(`Missing flank ray on ${kind} at z=${z}`);
+        expect(isDark(c, low.face.a), `${kind} dark edge at y=${darkY}, z=${z}`).toBe(true);
+        expect(isLight(c, high.face.a), `${kind} light edge at y=${lightY}, z=${z}`).toBe(true);
+      }
     }
   });
 });

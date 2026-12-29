@@ -1,7 +1,7 @@
 /**
  * Hong Kong Police Force (HKPF) Traffic Branch marked patrol saloon based on the BMW 5 Series (G30).
- * Built as one welded, smoothly contoured executive saloon with flush-painted royal-blue and
- * fluorescent lime-yellow Battenburg flanks, HKPF red accent stripe, rear high-visibility diagonal
+ * Built as one welded, smoothly contoured executive saloon with quad-aligned royal-blue and
+ * fluorescent lime-yellow Battenburg flanks, HKPF red accent stripe, razor-smooth diagonal rear
  * safety chevrons, iconic twin kidney grilles with red/blue pursuit strobes, twin-halo LED headlamps,
  * L-shaped LED tail lamps, sculpted aerodynamic roof LED lightbar, shark-fin aerial and police whip.
  */
@@ -11,7 +11,19 @@ import type { GeometryBuilder, Style } from '../../core/geometry/geometry-builde
 import { clamp } from '../../logic/math';
 import { cabin, type Cabin, lid, LINING } from './cabin';
 import { body, CHROME, DRIVER_SEAT, GLASS, HEAD, PANE, PLATE_F, PLATE_R, sweep, TAIL, TRIM } from './coachwork';
-import { along, archStations, bentPlate, curve, loftGreenhouse, loftSkin, planSweep, type Skin } from './loft';
+import {
+  along,
+  archStations,
+  bentPlate,
+  chevronPanel,
+  curve,
+  doorSeam,
+  loftGreenhouse,
+  loftSkin,
+  planSweep,
+  type Skin,
+  type SkinZone,
+} from './loft';
 
 /** Metres. Executive saloon proportions matching BMW 5 Series G30 (4.72 m L, 1.82 m W, 2.76 m wheelbase). */
 export const PATROL = { L: 4.72, W: 1.82, axle: [1.4, -1.36], wheel: 0.33 } as const;
@@ -56,6 +68,7 @@ const LOWER: Skin = {
     H - 0.2,
     ...along(H - 0.3, -H + 0.3, 28),
     ...BATTEN_STATIONS,
+    -H + 0.28,
     -H + 0.2,
     -H + 0.09,
     -H + 0.03,
@@ -83,15 +96,16 @@ const LOWER: Skin = {
   round: 0.06,
   crown: 0.026,
   sweep: swept,
-  rungs: [0, 0.09, 0.34, 0.54, 0.74, 0.82, 1],
+  yLevels: [0.3, 0.36, 0.455, 0.59, 0.72, 0.77, 0.84],
+  capXs: [-1, -0.92, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 0.92, 1],
   cornerSteps: 5,
   crease: 0.9,
 };
 
 const UPPER: Skin = {
   stations: [
-    1.06, 0.95, 0.84, 0.74, 0.62, 0.52, 0.42, 0.22, 0.02, -0.18, -0.27, -0.52, -0.8, -1.0, -1.08, -1.12, -1.24, -1.34,
-    -1.46, -1.62,
+    1.06, 0.98, 0.9, 0.82, 0.74, 0.66, 0.58, 0.5, 0.42, 0.22, 0.02, -0.18, -0.27, -0.52, -0.8, -1.0, -1.08, -1.12, -1.2,
+    -1.28, -1.36, -1.44, -1.52, -1.62,
   ],
   bottom: () => BELT - 0.04,
   top: curve([
@@ -125,33 +139,24 @@ const TUB: Cabin = {
   seat: DRIVER_SEAT,
 };
 
-/** Flush per-triangle livery callback so HKPF stripes & Battenburg never bury inside body swell. */
-function patrolPaint(x: number, y: number, z: number, nx: number, _ny: number, nz: number): Style {
-  // Rear fascia: gloss-black diffuser and diagonal red/yellow high-visibility safety chevrons.
-  if (nz < -0.55 && z < -H + 0.28) {
-    if (y < 0.36) return GLOSS_BLACK;
-    if (y >= 0.36 && y < 0.72 && Math.abs(x) > 0.28) {
-      const band = Math.floor((Math.abs(x) * 3.4 - y * 2.8) * 1.45);
-      return ((band % 2) + 2) % 2 === 0 ? HKPF_RED : CHEV_YELLOW;
-    }
+/** Quad-aligned HKPF livery callback so rocker skirts, air dams & Battenburg have crisp straight edges. */
+function patrolPaint(x: number, y: number, z: number, _nx: number, _ny: number, _nz: number, zone: SkinZone): Style {
+  if (zone === 'front') {
+    if (y < 0.455 && Math.abs(x) < 0.64) return GLOSS_BLACK;
+    if (y > 0.3 && y < 0.455 && Math.abs(x) >= 0.64 && Math.abs(x) < 0.78) return GLOSS_BLACK;
   }
-  // Front fascia: M-Sport gloss-black lower air dam and outer brake-duct intakes.
-  if (nz > 0.55 && z > H - 0.26) {
-    if (y < 0.44 && Math.abs(x) < 0.64) return GLOSS_BLACK;
-    if (y >= 0.32 && y < 0.48 && Math.abs(x) >= 0.64 && Math.abs(x) < 0.8) return GLOSS_BLACK;
-  }
-  // Side flanks: rocker skirt, 2-row HKPF Traffic Battenburg checkerboard, red accent stripe & corner tail lamps.
-  if (Math.abs(nx) > 0.55 && z > -H + 0.14 && z < H - 0.14) {
+  if (zone === 'rear' && y < 0.36) return GLOSS_BLACK;
+  if (zone === 'side' && z > -H + 0.14 && z < H - 0.14) {
     if (y < 0.3) return GLOSS_BLACK;
-    if (z < -H + 0.28 && y >= 0.72 && y < 0.84) return TAIL;
+    if (z < -H + 0.28 && y > 0.72 && y < 0.84) return TAIL;
     const away = Math.min(...PATROL.axle.map((axle) => Math.abs(z - axle)));
     if (away > ARCH + 0.01 && z > -2.06 && z < 2.02) {
-      if (y >= 0.455 && y < 0.72) {
+      if (y > 0.455 && y < 0.72) {
         const row = y < 0.59 ? 0 : 1;
         const col = Math.floor((z + 2.06) / 0.34);
         return (((row + col) % 2) + 2) % 2 === 0 ? HKPF_BLUE : BATTEN_YELLOW;
       }
-      if (y >= 0.72 && y < 0.77) return HKPF_RED;
+      if (y > 0.72 && y < 0.77) return HKPF_RED;
     }
   }
   return WHITE;
@@ -168,7 +173,7 @@ function greenhouse(k: GeometryBuilder, glass: GeometryBuilder | null) {
     frontScreen: [1.06, 0.42],
     rearScreen: [-1.08, -1.62],
     sideWindows: [
-      [0.84, -0.18],
+      [0.9, -0.18],
       [-0.27, -1.08],
       [-1.12, -1.34],
     ],
@@ -232,6 +237,9 @@ function ends(k: GeometryBuilder) {
     // Dual chrome exhaust tips tucked inside the rear diffuser.
     k.box(CHROME, side * 0.52, 0.275, -H - 0.006, 0.088, 0.042, 0.06);
   }
+  // Razor-smooth diagonal red/yellow HKPF safety chevrons hugging the curved rear fascia.
+  chevronPanel(k, HKPF_RED, CHEV_YELLOW, -1, [-0.74, -0.29], [0.37, 0.7], 0.11, 0.85, 0.005, end);
+  chevronPanel(k, HKPF_RED, CHEV_YELLOW, -1, [0.29, 0.74], [0.37, 0.7], 0.11, 0.85, 0.005, end);
   // Twin grille emergency strobes.
   bentPlate(k, SIREN_RED, 1, [-0.2, 0.615], [0.12, 0.048], 0.016, end, 0.012);
   bentPlate(k, SIREN_BLUE, 1, [0.2, 0.615], [0.12, 0.048], 0.016, end, 0.012);
@@ -244,7 +252,14 @@ function ends(k: GeometryBuilder) {
 
 function sides(k: GeometryBuilder) {
   const [front, rear] = PATROL.axle;
-  for (const side of [-1, 1]) {
+  for (const side of [-1, 1] as const) {
+    // Crisp flush door shut seams following the curved flank.
+    for (const [z, y0] of [
+      [0.92, 0.3],
+      [-0.22, 0.3],
+      [-1.16, 0.72],
+    ])
+      doorSeam(k, GLOSS_BLACK, side, z, [y0, 0.88], flank, swept, 0.007, 0.003, 6);
     // Slim flush body-coloured door handles.
     for (const z of [-0.08, -0.96]) {
       const hx = side * (flank(0.84, z) + 0.006);

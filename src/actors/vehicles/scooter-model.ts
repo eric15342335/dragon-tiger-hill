@@ -41,7 +41,8 @@ const FRONT_FAIRING: Skin = {
   },
   round: 0.06,
   crown: 0.025,
-  cornerSteps: 4,
+  cornerSteps: 5,
+  crease: 0.9,
 };
 
 /** Smooth sculpted upswept rear side fairing enclosing under-seat storage & fuel tank. */
@@ -65,7 +66,8 @@ const REAR_FAIRING: Skin = {
   },
   round: 0.065,
   crown: 0.02,
-  cornerSteps: 4,
+  cornerSteps: 5,
+  crease: 0.9,
 };
 
 /** Curved front mudguard swept over the front tyre. */
