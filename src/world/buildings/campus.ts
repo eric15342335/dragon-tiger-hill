@@ -669,6 +669,7 @@ function battery(k: GeometryBuilder) {
         k.box(paint('#6b4a2a', 0.8), 0, 0.72, 0, 1.9, 0.08, 0.9);
         for (const s of [-0.75, 0.75]) {
           k.box(paint('#6b4a2a', 0.8), 0, 0.42, s, 1.9, 0.07, 0.3);
+          solid(k, 0, 0, s, 1.9, 0.49, 0.3);
           k.box(paint('#6b4a2a', 0.8), s, 0, 0, 0.1, 0.72, 1.6);
         }
         solid(k, 0, 0, 0, 1.9, 0.8, 1);
