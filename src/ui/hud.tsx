@@ -21,6 +21,7 @@ import {
   Prompt,
   Release,
   Ride,
+  Transit,
   Vitals,
   Weapon,
   Whereabouts,
@@ -555,7 +556,8 @@ function Guide() {
   const atlas = useTrait(world, Atlas)?.open;
   // on a short screen the news reaches the two-column guide, so the guide folds into one column beside it until it has gone
   const news = Boolean(useTrait(world, Notice)?.title());
-  if (useTrait(world, Counter)?.id || weapon?.scoped || lens || atlas) return null;
+  const mtr = useTrait(world, Transit)?.open;
+  if (useTrait(world, Counter)?.id || mtr || weapon?.scoped || lens || atlas) return null;
   const list = open
     ? role
       ? [

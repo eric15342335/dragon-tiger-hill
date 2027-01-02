@@ -63,6 +63,7 @@ import {
   stormFor,
 } from '../logic/heat';
 import { clamp, damp, ease } from '../logic/math';
+import { canBoard, findExit } from '../logic/mtr';
 import { STATIONS } from '../logic/music';
 import type { Stretch } from '../logic/network';
 import {
@@ -95,6 +96,7 @@ import {
   Prompt,
   Ride,
   Stance,
+  Transit,
   unchanged,
   Vitals,
   Whereabouts,
@@ -109,7 +111,7 @@ import { type Gunman, Gunmen } from '../systems/combat/gunmen';
 import { Police } from '../systems/combat/police';
 import { BUSINESSES, Businesses } from '../systems/economy/businesses';
 import { atlas, closeAtlas } from '../systems/input/atlas';
-import { InputAdapter, type Intent } from '../systems/input/input-adapter';
+import { BUTTONS, InputAdapter, type Intent } from '../systems/input/input-adapter';
 import { pressButton } from '../systems/input/press-button';
 import { Crowd } from '../systems/navigation/crowd';
 import { NavigationFacade, type Spot } from '../systems/navigation/navigation-facade';
@@ -137,12 +139,12 @@ import { blastFences, shootFences, stepFences } from '../world/streets/fences';
 import { JUNCTIONS } from '../world/streets/junctions';
 import { stepLamps } from '../world/streets/lamps';
 import { lanes } from '../world/streets/roads';
-import { HKU_EXITS } from '../world/streets/stations';
 import { breathe, buildWorld, type World } from '../world/world';
 import { Accidents } from './accidents';
 import { Director } from './director';
 import { Herd } from './herd';
 import { Jobs, JOB_STARTS } from './jobs';
+import { exitSpot, nearestMtrStation } from './mtr';
 import { Odometer } from './odometer';
 import { COURSES, LANDMARKS, SCENES, syncTargets, TARGETS, TIGERS } from './story';
 import { Wat } from './wat';
@@ -165,18 +167,6 @@ const LIFTS = [
   // you step out on the roof facing the farm
   { at: SPOTS.liftBase, to: { ...SPOTS.liftRoof, y: SPOTS.liftRoof.y + 0.2 }, heading: SHAW.ry, text: m.lift_up },
   { at: SPOTS.liftRoof, to: SPOTS.liftApproach, text: m.lift_down },
-];
-const STOPS = [
-  {
-    at: SPOTS.mtr,
-    name: 'HKU',
-    zh: '香港大學',
-    train: true,
-    entrances: [HKU_EXITS.A1, HKU_EXITS.A2],
-  },
-  { at: SPOTS.mtrSaiYingPun, name: 'Sai Ying Pun', zh: '西營盤', train: false },
-  { at: SPOTS.mtrPier, name: 'Harbourfront', zh: '西環海旁', train: false },
-  { at: KET_EXITS.A, name: 'Kennedy Town', zh: '堅尼地城', train: true, entrances: [KET_EXITS.B, KET_EXITS.C] },
 ];
 /** Parked directly outside the HKU Main Building entrance, facing +Z towards the portico. */
 const PRESIDENT_BMW_SPOT = { x: SPOTS.forecourt.x + 10.5, z: SPOTS.forecourt.z - 2, heading: 0 } as const;
@@ -479,6 +469,9 @@ export class Game {
     state.onChange(Atlas, () => {
       game.holdMouse();
     });
+    state.onChange(Transit, () => {
+      game.holdMouse();
+    });
     game.input.onLost = () => {
       flow.send({ type: 'PAUSE' });
     };
@@ -687,6 +680,7 @@ export class Game {
     const { settings, save } = useStore.getState();
     this.audio.levels(settings.music, settings.effects);
     state.set(Vitals, { health: 100, arrest: 0 });
+    this.closeMtr();
     this.combat.arms = UNARMED;
     // a new go starts with no old smoke, fire or bombs hanging about
     this.combat.fire.clear();
@@ -950,8 +944,8 @@ export class Game {
   private play(dt: number, intent: Intent) {
     const { player, rig, director } = this;
     const { settings } = useStore.getState();
-    // a counter's menu takes Esc for itself, to close
-    if (intent.pressed.map && !state.get(Counter)?.id) {
+    // a counter's menu or the MTR map takes Esc for itself, to close
+    if (intent.pressed.map && !state.get(Counter)?.id && !state.get(Transit)?.open) {
       flow.send({ type: 'PAUSE' });
       return;
     }
@@ -964,6 +958,7 @@ export class Game {
       if (player.grounded) intent.pressed.jump = false;
     }
     this.wearOff(dt);
+    this.steerMtr(intent);
     this.businesses.update(dt, intent);
     if (this.presidentCar && !this.vehicleRegistry.has(this.presidentCar)) {
       this.presidentCar = null;
@@ -1103,6 +1098,7 @@ export class Game {
     this.unhurt = 0;
     // whoever is being hurt needs to see what by
     closeAtlas();
+    if (health <= 0) this.closeMtr();
     this.audio.cue('hit', clamp(0.4 + amount / 30));
     this.rig.jolt(clamp(amount / 40));
   }
@@ -1593,6 +1589,7 @@ export class Game {
   respawn() {
     const { how } = flow.getSnapshot().context;
     this.businesses.close();
+    this.closeMtr();
     this.combat.fumble();
     this.jobs.drop();
     this.accidents.drop();
@@ -1718,9 +1715,9 @@ export class Game {
     }
     const car = this.boardable(p);
     const door = LIFTS.find((l) => Math.hypot(p.x - l.at.x, p.z - l.at.z) < 4 && Math.abs(p.y - l.at.y) < 3);
-    const atExit = (at: { x: number; y: number; z: number }) =>
-      Math.hypot(p.x - at.x, p.z - at.z) < 4.5 && Math.abs(p.y - at.y) < 4;
-    const stop = STOPS.findIndex((s) => atExit(s.at) || s.entrances?.some(atExit));
+    const mtr = nearestMtrStation(p);
+    const atPier =
+      Math.hypot(p.x - SPOTS.mtrPier.x, p.z - SPOTS.mtrPier.z) < 4.5 && Math.abs(p.y - SPOTS.mtrPier.y) < 4;
     if (tram && player.mode === 'foot') {
       const destination = tram.next;
       const price = money(FARE);
@@ -1746,16 +1743,19 @@ export class Game {
         this.fade(() => {
           player.teleport(door.to.x, door.to.y, door.to.z, door.heading);
         });
-    } else if (stop >= 0) {
-      const next = STOPS[(stop + 1) % STOPS.length];
-      prompt = () => (STOPS[stop].train ? m.train_to : m.shuttle_to)({ station: nameOf(next) });
+    } else if (mtr) {
+      prompt = m.mtr_open;
+      if (intent.pressed.enter) this.openMtr(mtr);
+    } else if (atPier) {
+      prompt = () => m.shuttle_to({ station: nameOf({ name: 'Kennedy Town', zh: '堅尼地城' }) });
       if (intent.pressed.enter)
         this.fade(() => {
-          player.teleport(next.at.x, next.at.y + 0.3, next.at.z);
+          player.teleport(KET_EXITS.A.x, KET_EXITS.A.y + 0.3, KET_EXITS.A.z);
           this.police.outrun(8);
         });
     }
     prompt = this.accidents.prompt() ?? this.jobs.prompt() ?? this.businesses.prompt() ?? prompt;
+    if (state.get(Transit)?.open) prompt = blank;
     const unarmed = dry(this.combat.arms);
     const first = held
       ? { text: m.kick_free, kick: true }
@@ -1850,9 +1850,53 @@ export class Game {
     this.traffic.honk(v);
   }
   private holdMouse() {
-    if (flow.getSnapshot().value === 'playing' && !state.get(Counter)?.id && !state.get(Atlas)?.open)
+    if (
+      flow.getSnapshot().value === 'playing' &&
+      !state.get(Counter)?.id &&
+      !state.get(Atlas)?.open &&
+      !state.get(Transit)?.open
+    )
       this.input.capture();
     else this.input.release();
+  }
+  /** Opens the interactive MTR system map from the station the player is standing at. */
+  openMtr(from: string) {
+    closeAtlas();
+    state.set(Transit, { open: true, from, station: '' });
+    this.holdMouse();
+  }
+  /** Selects a built station on the MTR map, or clears the selection to return to the map view. */
+  selectMtrStation(id: string) {
+    if (id === '') state.set(Transit, { station: '' });
+    else if (canBoard(id)) state.set(Transit, { station: id });
+  }
+  /** Closes the MTR system map and restores mouse look when playing. */
+  closeMtr() {
+    if (!state.get(Transit)?.open) return;
+    state.set(Transit, { open: false, from: '', station: '' });
+    this.holdMouse();
+  }
+  /** Travels to a built station exit and clears police pursuit briefly. */
+  travelMtr(stationId: string, exitCode: string) {
+    if (!findExit(stationId, exitCode)) return;
+    const at = exitSpot(stationId, exitCode);
+    if (!at) return;
+    this.closeMtr();
+    this.fade(() => {
+      this.player.teleport(at.x, at.y + 0.3, at.z);
+      this.police.outrun(8);
+    });
+  }
+  private steerMtr(intent: Intent) {
+    const t = state.get(Transit);
+    if (!t?.open) return;
+    const { pressed } = intent;
+    if (pressed.kick || pressed.radio || pressed.map) {
+      if (t.station) this.selectMtrStation('');
+      else this.closeMtr();
+    }
+    Object.assign(intent, { x: 0, y: 0, lookX: 0, lookY: 0, gas: 0 });
+    for (const key of BUTTONS) intent.held[key] = intent.pressed[key] = false;
   }
   /** Puts a stranded vehicle back on the nearest street. */
   private recover(v: Vehicle) {

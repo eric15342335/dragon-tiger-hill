@@ -3,7 +3,7 @@
  * Opened by a tap, the world waits, because the map covers the keys you would need to defend yourself.
  */
 import type { Phase } from '../../state/flow-machine';
-import { Atlas, world } from '../../state/observable-traits';
+import { Atlas, Transit, world } from '../../state/observable-traits';
 import type { Intent } from './input-adapter';
 
 export function closeAtlas(): boolean {
@@ -14,7 +14,7 @@ export function closeAtlas(): boolean {
 
 /** Acts on the map keys, and takes from the intent what must not reach a game behind a map. True if the world waits. */
 export function atlas(mode: Phase, intent: Intent): boolean {
-  if (mode !== 'playing') {
+  if (mode !== 'playing' || world.get(Transit)?.open) {
     closeAtlas();
     return false;
   }

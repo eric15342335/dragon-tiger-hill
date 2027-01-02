@@ -640,6 +640,8 @@ test('the police take a while to turn up after a train ride', async ({ page, pla
   await play.run(6);
   expect(await force()).toBeGreaterThan(0);
   await play.press('enter');
+  await page.locator('[data-station="SYP"]').click();
+  await page.locator('[data-exit="A"]').click();
   await play.run(6);
   expect(await force()).toBe(0);
   await play.run(6);

@@ -100,6 +100,7 @@ The posters on them show Salt from maimai DX. Salt and maimai DX © SEGA. `scrip
 | Trees                                                      | [EZ-Tree](https://github.com/dgreenheck/ez-tree) by Daniel Greenheck                                                       | MIT         | Baked and simplified                         |
 | Dela Gothic One, Chiron Hei HK, Barlow Semi Condensed      | [Google Fonts](https://github.com/google/fonts)                                                                            | SIL OFL 1.1 | Subset                                       |
 | GitHub and Cloudflare marks on the credits screen          | [Simple Icons](https://simple-icons.org); the marks are trademarks of their owners                                         | CC0 1.0     | None                                         |
+| Official MTR System Map (`src/ui/mtr/system-map.webp`)     | [MTR Corporation Limited](https://www.mtr.com.hk/en/customer/services/system_map.html)                                     | © MTR       | Converted to WebP                            |
 
 ## Music
 

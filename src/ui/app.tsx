@@ -13,6 +13,7 @@ import { GameContext, useGame } from './context';
 import { CounterMenu } from './counter';
 import { isTouch } from './fullscreen';
 import { DesktopHud } from './hud';
+import { MtrMap } from './mtr-map';
 import { PauseMenu } from './pause';
 import { Choice, Down, Ending, Loading, Lost, Scene, Stopped, Title } from './screens';
 import { TouchPlay } from './touch';
@@ -62,6 +63,7 @@ function Playing({ starting }: { readonly starting: Promise<Game> }) {
       )}
       {/* a counter's menu waits behind the pause page, which switching to another app opens */}
       {phase === 'playing' && <CounterMenu key={`counter-${locale}`} />}
+      {phase === 'playing' && <MtrMap key={`mtr-${locale}`} />}
     </GameContext>
   );
 }

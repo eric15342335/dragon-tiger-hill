@@ -51,6 +51,8 @@ export const Stance = trait<{ doing: 'stand' | 'air' | 'glide' }>({ doing: 'stan
 export const Prompt = trait({ text: () => blank, kick: false, take: () => blank });
 /** The large map over the game. `waits` holds the world still under it. */
 export const Atlas = trait({ open: false, waits: false });
+/** The interactive MTR system map and exit picker. */
+export const Transit = trait({ open: false, from: '', station: '' });
 export const Camera35 = trait({ active: false, hint: () => blank });
 /** The open menu of a business. An empty id means none. `sold` changes with every purchase, to redraw it. */
 export const Counter = trait({ id: '', at: 0, sold: 0 });
@@ -73,6 +75,7 @@ export const world = createWorld(
   Stance,
   Camera35,
   Atlas,
+  Transit,
   Counter,
   Notice,
   Release,

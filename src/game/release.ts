@@ -1,7 +1,7 @@
 /** Notices that a newer version has been released while the game is open. vite.release.ts writes the versions. */
 import { heatLevel } from '../logic/heat';
 import { phase } from '../state/flow-machine';
-import { Atlas, Camera35, Counter, HeatState, Notice, Release, world } from '../state/observable-traits';
+import { Atlas, Camera35, Counter, HeatState, Notice, Release, Transit, world } from '../state/observable-traits';
 import { useStore } from '../state/settings';
 import type { Game } from './game';
 
@@ -13,6 +13,7 @@ const calm = ({ combat, director, gunmen }: Game) =>
   phase() === 'playing' &&
   !world.get(Notice)?.title() &&
   !world.get(Atlas)?.open &&
+  !world.get(Transit)?.open &&
   !world.get(Camera35)?.active &&
   !world.get(Counter)?.id &&
   heatLevel(world.get(HeatState)?.points ?? 0) === 0 &&

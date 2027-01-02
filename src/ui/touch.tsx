@@ -38,7 +38,18 @@ import type { MouseEvent, PointerEvent } from 'react';
 import { m } from '../i18n';
 import { GUNS, ORDER } from '../logic/arms';
 import { heatLevel } from '../logic/heat';
-import { HeatState, Atlas, Camera35, Counter, Prompt, Ride, Stance, Weapon, world } from '../state/observable-traits';
+import {
+  HeatState,
+  Atlas,
+  Camera35,
+  Counter,
+  Prompt,
+  Ride,
+  Stance,
+  Transit,
+  Weapon,
+  world,
+} from '../state/observable-traits';
 import { useStore } from '../state/settings';
 import { type Button, touch, travel } from '../systems/input/input-adapter';
 import { canFill, fill, useFullscreen } from './fullscreen';
@@ -460,9 +471,10 @@ export function TouchPlay() {
   const photo = useTrait(world, Camera35)?.active;
   // a counter's menu covers the keys and has its own way out
   const shopping = useTrait(world, Counter)?.id;
+  const mtr = useTrait(world, Transit)?.open;
   // the keys under the map are taken away, which also lifts any that a thumb is still on
   if (useTrait(world, Atlas)?.open) return <QuickMap />;
-  if (shopping) return null;
+  if (shopping || mtr) return null;
   return (
     <div className="touch">
       <div ref={stick} className="stick pointer-events-auto absolute bottom-0 left-0 h-[52%] w-[44%] touch-none">
