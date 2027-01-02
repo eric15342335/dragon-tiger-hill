@@ -31,6 +31,8 @@ test('unarmed officers catch someone jogging, and sprinting gets away', async ({
   const got = await page.evaluate(() => {
     const { game } = window;
     const read = game.input.read.bind(game.input);
+    // the President's car stands in the way of this run, which is about who is faster
+    if (game.presidentCar) game.vehicleRegistry.remove(game.presidentCar);
     /** Runs up and down the forecourt at signal 1, for 25 seconds from when an officer first sees you. @returns whether they made an arrest */
     const caught = (sprint: boolean) => {
       game.police.clear();
