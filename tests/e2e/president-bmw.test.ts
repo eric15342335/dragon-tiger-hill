@@ -1,7 +1,7 @@
 /** The President's car outside the Main Building: what taking it and driving it into people brings. */
 import { expect, test } from './play';
 
-test("the President's car brings signal 8 once, and running somebody down in it on campus is still murder", async ({
+test("the President's car brings signal 8 once, and running somebody over in it is a crime only off campus", async ({
   page,
   play,
 }) => {
@@ -38,11 +38,19 @@ test("the President's car brings signal 8 once, and running somebody down in it 
       }
       return { dead: who.dead >= 0, down: who.down > 0, level: game.stats().level };
     };
-    return { first, again, bump: hit(6, 4), kill: hit(13, 12) };
+    const [bump, kill] = [hit(6, 4), hit(13, 12)];
+    const [victim] = crowd.walks;
+    if (!victim) throw new Error('Nobody in the street');
+    game['heat'](0);
+    // Queen's Road West
+    victim.person.root.position.set(-280, 12, -190);
+    crowd.onKill(victim);
+    game.tick(1 / 30);
+    return { first, again, bump, kill, street: game.stats().level };
   });
   expect(got.first).toBe(3);
   expect(got.again).toBe(0);
   expect(got.bump).toEqual({ dead: false, down: true, level: 0 });
-  expect(got.kill.dead).toBe(true);
-  expect(got.kill.level).toBeGreaterThan(0);
+  expect(got.kill).toMatchObject({ dead: true, level: 0 });
+  expect(got.street).toBeGreaterThan(0);
 });
