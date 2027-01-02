@@ -51,6 +51,9 @@ describe("President's BMW rules", () => {
     expect(shouldSpawnPresidentBmw(state, 629.9)).toBe(false);
     expect(shouldSpawnPresidentBmw(state, 630)).toBe(true);
 
+    // A chapter that sets the clock back does not keep it away for the rest of the day.
+    expect(shouldSpawnPresidentBmw(state, 394)).toBe(true);
+
     // New spawn resets first-board T8 trigger.
     state = onPresidentBmwSpawned();
     const nextSpawnBoard = onPresidentBmwBoarded(state, 0);

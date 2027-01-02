@@ -1,4 +1,4 @@
-/** Pure rules for the President's BMW (校長的寶馬, BMW i7 xDrive60, plate HKU1). */
+/** Pure rules for the President's BMW (校長嘅寶馬, BMW i7 xDrive60, plate HKU1). */
 import { pointsFor } from './heat';
 
 /** Two in-game hours (120 minutes on the world clock) before a destroyed BMW respawns. */
@@ -20,7 +20,9 @@ export const INITIAL_PRESIDENT_BMW: PresidentBmwState = {
 
 /** Whether the President's BMW should spawn now at the HKU Main Building forecourt. */
 export function shouldSpawnPresidentBmw(state: PresidentBmwState, minutes: number): boolean {
-  return !state.spawned && (state.respawnAt === null || minutes >= state.respawnAt);
+  if (state.spawned) return false;
+  // a new chapter can set the clock back to before the car was lost, and the wait ends there
+  return state.respawnAt === null || minutes >= state.respawnAt || minutes < state.respawnAt - PRESIDENT_BMW_COOLDOWN;
 }
 
 /** State immediately after spawning a fresh President's BMW. */
