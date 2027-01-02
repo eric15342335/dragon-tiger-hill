@@ -173,7 +173,7 @@ function doorsAndFittings(k: GeometryBuilder) {
   k.box(SEAL, HALF_W + 0.022, 1.72, FRONT - 1.9, 0.03, 0.34, 0.62);
 
   // HK upper-deck front tree-guard rail protecting the curved brow glass.
-  for (const x of [-0.95, 0, 0.95]) k.box(SEAL, x, 3.6, FRONT - 0.015, 0.052, 0.62, 0.085);
+  for (const x of [-0.95, 0, 0.95]) k.box(SEAL, x, 3.6, FRONT - 0.03, 0.052, 0.34, 0.12);
   beam(k, SEAL, [-1.06, 3.92, FRONT + 0.035], [1.06, 3.92, FRONT + 0.035], 0.055);
 
   // Extended bus wing mirrors.
