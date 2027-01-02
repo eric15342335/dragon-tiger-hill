@@ -1,6 +1,7 @@
 /** Getting in and out of vehicles, and what happens to people who are in their way. */
 import type { Page } from '@playwright/test';
 
+import { MINIBUS_ALARM } from '../../src/logic/minibus';
 import { expect, type Play, test } from './play';
 
 /** Free roam on the forecourt, with a parked minibus and scooter, and helpers on `window` to try things with. */
@@ -584,4 +585,45 @@ test('the camera stays out of a minibus you stand beside', async ({ page, play }
     return { past: game.camera.position.x - bus.position.x, half: bus.model.half[0] };
   });
   expect(seen.past).toBeLessThan(-seen.half);
+});
+
+test('a minibus sounds its speed alarm above 80 km/h, stops when slowing down, and other vehicles stay quiet', async ({
+  page,
+  play,
+}) => {
+  await forecourt(page, play);
+  const got = await page.evaluate((limitKmh) => {
+    const { game, lab } = window;
+    let beeps = 0;
+    game.audio.speedAlarm = () => {
+      beeps += 1;
+    };
+    const home = lab.bus.position.clone();
+    const holdSpeed = (car: typeof lab.bus, speedMs: number, frames: number) => {
+      const start = car.position.clone();
+      beeps = 0;
+      for (let i = 0; i < frames; i++) {
+        car.body.setTranslation({ x: start.x, y: start.y, z: start.z }, true);
+        car.body.setLinvel({ x: car.forward.x * speedMs, y: 0, z: car.forward.z * speedMs }, true);
+        game.tick(1 / 60);
+      }
+      return beeps;
+    };
+    try {
+      game.board(lab.bus);
+      const below = holdSpeed(lab.bus, (limitKmh - 1) / 3.6, 60);
+      const above = holdSpeed(lab.bus, (limitKmh + 10) / 3.6, 60);
+      const slowed = holdSpeed(lab.bus, (limitKmh - 5) / 3.6, 60);
+      const sedan = game.vehicleRegistry.spawn('sedan', home.x - 10, home.y, home.z, 0, true);
+      game.board(sedan);
+      const sedanFast = holdSpeed(sedan, (limitKmh + 20) / 3.6, 60);
+      return { below, above, slowed, sedanFast };
+    } finally {
+      Reflect.deleteProperty(game.audio, 'speedAlarm');
+    }
+  }, MINIBUS_ALARM.limitKmh);
+  expect(got.below).toBe(0);
+  expect(got.above).toBeGreaterThanOrEqual(2);
+  expect(got.slowed).toBe(0);
+  expect(got.sedanFast).toBe(0);
 });

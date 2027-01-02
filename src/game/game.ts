@@ -62,6 +62,7 @@ import {
   stormFor,
 } from '../logic/heat';
 import { clamp, damp, ease } from '../logic/math';
+import { overSpeed, stepAlarm } from '../logic/minibus';
 import { STATIONS } from '../logic/music';
 import type { Stretch } from '../logic/network';
 import {
@@ -202,6 +203,7 @@ export class Game {
   private readonly tigers: { mesh: Mesh; index: number }[] = [];
   private gpsTimer = 0;
   private tock = 0;
+  private speedBeep = 0;
   /** Black-out amount for transitions, 0–1. */
   veil = 0;
   /** Persistent state for the President's BMW spawn, first-board T8 trigger and 2-hour cooldown. */
@@ -2021,6 +2023,9 @@ export class Game {
       this.tock = 0.42;
       this.audio.crossing();
     }
+    const alarm = stepAlarm(this.speedBeep, dt, v !== null && v.kind === 'minibus' && !v.burnt && overSpeed(v.speed));
+    this.speedBeep = alarm.timer;
+    if (alarm.beep) this.audio.speedAlarm();
     this.lift = heatLevel(state.get(HeatState)?.points ?? 0);
     // nobody should get out or under the ground, but whoever does is put back once, on a street and not on the same spot
     if (beyond(p.x, p.z) < 3 && p.y > terrainY(p.x, p.z) - (v ? 5 : 6)) return;

@@ -231,6 +231,11 @@ export class AudioFacade {
     envelope: { attack: 0.001, decay: 0.03, sustain: 0 },
     volume: -22,
   }).connect(this.effects);
+  private readonly alarm = new Tone.Synth({
+    oscillator: { type: 'square' },
+    envelope: { attack: 0.004, decay: 0.01, sustain: 0.9, release: 0.015 },
+    volume: -24,
+  }).connect(this.effects);
   private readonly screams = new Screams();
   private readonly due = new Map<string, number>();
   private ready = false;
@@ -450,5 +455,10 @@ export class AudioFacade {
   crossing() {
     const at = this.slot('tick', 0.1);
     if (at !== null) this.tick.triggerAttackRelease('G5', '64n', at, 0.6);
+  }
+  /** The over-80 km/h warning beep fitted to every Hong Kong minibus. */
+  speedAlarm() {
+    const at = this.slot('alarm', 0.15);
+    if (at !== null) this.alarm.triggerAttackRelease(2700, 0.11, at, 0.7);
   }
 }
