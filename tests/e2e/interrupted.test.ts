@@ -91,6 +91,20 @@ test('changing graphics keeps the time spent out of police sight', async ({ page
   expect((await play.run(2)).heat).toBeLessThan(8);
 });
 
+test("changing graphics in another car does not bring the President's car back early", async ({ page, play }) => {
+  await ready(play);
+  await page.evaluate(() => {
+    const { game } = window;
+    if (game.presidentCar) game.vehicleRegistry.remove(game.presidentCar);
+    game.player.teleport(98, 55.3, -40, 0);
+    game.board(game.vehicleRegistry.spawn('taxi', 98, 55.6, -40, 0, true));
+  });
+  await play.run(1);
+  await reload(play);
+  expect((await play.run(1)).mode).not.toBe('foot');
+  expect(await page.evaluate(() => window.game.vehicleRegistry.all.some((c) => c.kind === 'bmw'))).toBe(false);
+});
+
 test('an update that has put a building where you stood puts you back in the open', async ({ page, play }) => {
   await ready(play);
   const inside = [6, 56, -45];

@@ -281,6 +281,10 @@ function restore(game: Game, kept: Snapshot) {
   const at = again ? clear(story.checkpoint) : (kept.aloft && game.navigation.rescue(kept.at)) || clear(kept.at);
   player.teleport(at.x, at.y, at.z, kept.heading);
   game.presidentBmw = { ...kept.bmw };
+  if (!kept.bmw.spawned && kept.bmw.respawnAt !== null && game.presidentCar) {
+    game.vehicleRegistry.remove(game.presidentCar);
+    game.presidentCar = null;
+  }
   if (car && !again && !built) {
     if (car.kind === 'tram') {
       const tram = game.traffic.restoreTram(car, car.heading);
@@ -308,9 +312,6 @@ function restore(game: Game, kept: Snapshot) {
       if (car.prop) director.props.set(car.prop, v);
       game.board(v);
     }
-  } else if (!kept.bmw.spawned && kept.bmw.respawnAt !== null && game.presidentCar) {
-    game.vehicleRegistry.remove(game.presidentCar);
-    game.presidentCar = null;
   }
   // a newer release may have shortened the chapter
   if (story && step) {
