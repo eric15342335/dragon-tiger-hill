@@ -566,7 +566,7 @@ export class Game {
       w.purse = true;
       announce({ type: 'killed', victim: 'bystander', weapon: 'vehicle', cause: 'impact' });
       if (this.presidentHkuHit(w)) this.hkuCall = w.person.root.position.clone();
-      else this.crime('murder');
+      this.crime('murder');
       this.thump();
       this.maim(w.person, this.player.vehicle);
     };
