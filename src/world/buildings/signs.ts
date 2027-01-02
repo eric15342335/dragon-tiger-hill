@@ -763,8 +763,10 @@ export async function signAtlas() {
         g.strokeRect(x + 3, y + 3, w - 6, h - 6);
       } else if (s.accent) {
         g.fillStyle = s.accent;
-        g.fillRect(x, y, w, 3);
-        g.fillRect(x, y + h - 3, w, 3);
+        // thinner on the small boards, where it would run through the second line
+        const edge = Math.min(3, h * 0.047);
+        g.fillRect(x, y, w, edge);
+        g.fillRect(x, y + h - edge, w, edge);
       }
       g.fillStyle = s.c;
       const face =
