@@ -54,3 +54,27 @@ test("the President's car brings signal 8 once, and running somebody over in it 
   expect(got.kill).toMatchObject({ dead: true, level: 0 });
   expect(got.street).toBeGreaterThan(0);
 });
+
+test("a President's car wrecked before anyone took it makes way for the next one", async ({ page, play }) => {
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const got = await page.evaluate(() => {
+    const { game } = window;
+    const { player, vehicleRegistry, world } = game;
+    const car = game.presidentCar;
+    if (!car) throw new Error("No President's car outside the Main Building");
+    const run = (seconds: number) => {
+      for (let t = 0; t < seconds; t += 1 / 30) game.tick(1 / 30);
+    };
+    player.teleport(60, 12.4, -199, 0);
+    car.health = 0;
+    car.release();
+    run(2);
+    const early = game.presidentCar !== null;
+    world.sky.minutes += 120;
+    run(2);
+    return { early, wreck: vehicleRegistry.has(car), next: game.presidentCar !== null && game.presidentCar !== car };
+  });
+  expect(got).toEqual({ early: false, wreck: false, next: true });
+});

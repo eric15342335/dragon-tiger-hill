@@ -1442,6 +1442,8 @@ export class Game {
       c.burnt = true;
       if (c === this.presidentCar) {
         c.pinned = false;
+        // nobody may ever have got in, and a wreck left on its spot would keep the next one away
+        this.traffic.adopt(c);
         this.presidentCar = null;
         this.presidentBmw = onPresidentBmwDestroyed(this.presidentBmw, this.world.sky.minutes);
       }
