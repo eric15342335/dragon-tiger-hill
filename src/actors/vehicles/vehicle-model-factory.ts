@@ -144,7 +144,7 @@ export function createVehicleModels(lite: boolean): Record<Kind, VehicleModel & 
       health: PRESIDENT_BMW_HEALTH,
       mass: 1580,
       name: "President's BMW",
-      zh: '校長的寶馬',
+      zh: '校長嘅寶馬',
       power: 9520,
       top: 39,
       grip: 2.25,

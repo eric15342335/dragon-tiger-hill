@@ -1,5 +1,5 @@
 /**
- * President's BMW (校長的寶馬) based on the BMW i7 xDrive60 (G70, 2023-present) in Black Sapphire Metallic.
+ * President's BMW (校長嘅寶馬) based on the BMW i7 xDrive60 (G70, 2023-present) in Black Sapphire Metallic.
  * Monolithic long-wheelbase executive saloon with quad-aligned flush piano-black lower trim,
  * upright blanked-off illuminated Iconic Glow twin kidney grille, two-tier split crystal DRL &
  * matrix headlamp layout, slim horizontal L-shaped rear LED tail lamps, zero exhaust tips,
