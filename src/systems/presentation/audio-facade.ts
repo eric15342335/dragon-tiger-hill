@@ -213,6 +213,12 @@ export class AudioFacade {
     envelope: { attack: 0.001, decay: 0.15, sustain: 0 },
     volume: -19,
   }).connect(this.effects);
+  private readonly steamTone = new Tone.Filter(2200, 'highpass').connect(this.effects);
+  private readonly steam = new Tone.NoiseSynth({
+    noise: { type: 'white' },
+    envelope: { attack: 0.02, decay: 0.55, sustain: 0 },
+    volume: -14,
+  }).connect(this.steamTone);
   private readonly horn = new Tone.PolySynth(Tone.Synth, {
     oscillator: { type: 'sawtooth' },
     envelope: { attack: 0.02, decay: 0.05, sustain: 0.8, release: 0.08 },
@@ -421,6 +427,12 @@ export class AudioFacade {
     if (at === null) return;
     this.thud.triggerAttackRelease('G1', '8n', at, clamp(power));
     this.crunch.triggerAttackRelease('8n', at, clamp(power));
+  }
+  /** Fire meeting smoke: a short burst of steam. */
+  hiss(near = 1) {
+    if (near < 0.02) return;
+    const at = this.slot('hiss', 0.15);
+    if (at !== null) this.steam.triggerAttackRelease(0.55, at, clamp(near));
   }
   /**
    * A recorded cry from `who`. `near` and `pan` are as for `cue`, and `hurt` tells being struck from being frightened.

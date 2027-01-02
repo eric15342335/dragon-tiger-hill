@@ -1,4 +1,6 @@
 /** 蕭活煲仔飯 (Siuwoo Clay Pot Rice): stall outside Fairwood at Whitty Street selling $400 molotov clay pot rice. */
+import { MOLOTOV } from '../../src/logic/fire';
+import { SMOKE } from '../../src/logic/smoke';
 import { expect, test } from './play';
 
 test('Siuwoo Clay Pot Rice stands outside Fairwood at Whitty Street and sells takeaway clay pot rice for $400', async ({
@@ -189,6 +191,146 @@ test('clay pot rice bursts on a person or a wall without waiting for a fuse, and
   expect(got.wall?.gone).toBeGreaterThan(1);
   expect(got.wall?.gone).toBeLessThan(2.5);
   expect(got.left).toEqual([0, 0]);
+});
+
+test('a smoke grenade pops on landing in a clay pot fire, putting out the fire and people burning from it', async ({
+  page,
+  play,
+}) => {
+  await play.speak('en-HK', 500);
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const got = await page.evaluate(
+    ({ molotovRadius, molotovSeconds }) => {
+      const { game } = window;
+      const { combat, gunmen, player } = game;
+      const { fire } = combat;
+      player.teleport(1.5, 55.3, -61, 0);
+      game.rig.snap(player.position, 0);
+      fire.clear();
+      gunmen.clear();
+      const at = player.position.clone().set(-10, 55.05, -61);
+      fire.ignite(at, molotovRadius, molotovSeconds, true, 0, 'claypot');
+      gunmen.post(at.clone().setX(at.x + 1.5), 1, 0.2, ['pistol'], true, 'wat');
+      gunmen.post(at.clone(), 1, 0.2, ['pistol'], true, 'wat');
+      const [inside, outside] = gunmen.list;
+      if (!inside || !outside) throw new Error('missing test targets');
+      inside.agent.teleport(at.clone().setX(at.x + 1.5));
+      inside.person.root.position.set(at.x + 1.5, at.y, at.z);
+      outside.agent.teleport(at);
+      outside.person.root.position.copy(at);
+      for (let i = 0; i < 15; i++) fire.update(1 / 30, 0, game.camera.quaternion, player.position, null);
+      const burningBefore = {
+        inside: fire['alight'].has(inside.person),
+        outside: fire['alight'].has(outside.person),
+      };
+      const away = player.position.clone().set(1.5, 55.05, -61);
+      outside.agent.teleport(away);
+      outside.person.root.position.copy(away);
+      // Regular grenade fire beside the clay pot patch should not be extinguished by smoke.
+      fire.ignite(at.clone().setX(at.x - 1.5), 1.8, 7, true, 0, 'grenade');
+      let extinguished = 0;
+      const prevExtinguish = fire.onExtinguish;
+      fire.onExtinguish = (p) => {
+        extinguished += 1;
+        prevExtinguish(p);
+      };
+      fire.throw(at.clone().setY(at.y + 1.5), at.clone().set(0, -1, 0), 'smoke');
+      let popFrames = 0;
+      while (fire.smoke.clouds.length === 0 && popFrames < 60) {
+        fire.update(1 / 30, 0, game.camera.quaternion, player.position, null);
+        popFrames += 1;
+      }
+      const sources = fire.patches.map((p) => p.source);
+      const afterPop = {
+        insideAlight: fire['alight'].has(inside.person),
+        outsideAlight: fire['alight'].has(outside.person),
+        insideHp: inside.health,
+        outsideHp: outside.health,
+      };
+      for (let i = 0; i < 30; i++) fire.update(1 / 30, 0, game.camera.quaternion, player.position, null);
+      fire.onExtinguish = prevExtinguish;
+      return {
+        burningBefore,
+        popFrames,
+        extinguished,
+        sources,
+        afterPop,
+        insideHpLater: inside.health,
+        outsideHpLater: outside.health,
+      };
+    },
+    { molotovRadius: MOLOTOV.radius, molotovSeconds: MOLOTOV.seconds },
+  );
+  expect(got.burningBefore).toEqual({ inside: true, outside: true });
+  expect(got.popFrames).toBeLessThan(SMOKE.fuse * 30 * 0.5);
+  expect(got.extinguished).toBeGreaterThanOrEqual(2);
+  expect(got.sources).toEqual(['grenade']);
+  expect(got.afterPop.insideAlight).toBe(false);
+  expect(got.afterPop.outsideAlight).toBe(true);
+  expect(got.insideHpLater).toBe(got.afterPop.insideHp);
+  expect(got.outsideHpLater).toBeLessThan(got.afterPop.outsideHp);
+});
+
+test('a clay pot thrown into dense smoke is snuffed out, lights in a gap, and goes out when smoke returns', async ({
+  page,
+  play,
+}) => {
+  await play.speak('en-HK', 500);
+  await play.open();
+  await play.start();
+  await play.skipScenes();
+  const got = await page.evaluate(
+    ({ dispersal, refill }) => {
+      const { game } = window;
+      const { combat, gunmen, player } = game;
+      const { fire } = combat;
+      player.teleport(1.5, 55.3, -61, 0);
+      game.rig.snap(player.position, 0);
+      fire.clear();
+      gunmen.clear();
+      game['heat'](0);
+      const at = player.position.clone().set(-10, 55.05, -61);
+      let extinguished = 0;
+      const prevExtinguish = fire.onExtinguish;
+      fire.onExtinguish = (p) => {
+        extinguished += 1;
+        prevExtinguish(p);
+      };
+      const toss = () => {
+        fire.throw(at.clone().setY(at.y + 1.5), at.clone().set(0, -1, 0), 'claypot');
+        for (let i = 0; i < 60 && fire.bombs.length > 0; i++) game.tick(1 / 30);
+      };
+      fire.smoke.add(at);
+      toss();
+      const inSmoke = {
+        patches: fire.patches.length,
+        extinguished,
+        heat: game.stats().heat,
+      };
+      fire.smoke.disperse(at, game.camera.quaternion);
+      toss();
+      const inGap = {
+        patches: fire.patches.length,
+        source: fire.patches[0]?.source ?? null,
+        radius: fire.patches[0]?.radius ?? 0,
+      };
+      const frames = Math.ceil((dispersal + refill * 0.6) * 30);
+      for (let i = 0; i < frames; i++) game.tick(1 / 30);
+      const returned = {
+        patches: fire.patches.length,
+        extinguished,
+        clouds: fire.smoke.clouds.length,
+      };
+      fire.onExtinguish = prevExtinguish;
+      return { inSmoke, inGap, returned };
+    },
+    { dispersal: SMOKE.dispersal, refill: SMOKE.refill },
+  );
+  expect(got.inSmoke).toEqual({ patches: 0, extinguished: 1, heat: 0 });
+  expect(got.inGap).toEqual({ patches: 1, source: 'claypot', radius: MOLOTOV.radius });
+  expect(got.returned).toEqual({ patches: 0, extinguished: 2, clouds: 1 });
 });
 
 test.describe('on a phone', () => {

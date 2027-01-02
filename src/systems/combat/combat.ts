@@ -46,7 +46,7 @@ import {
   UMBRELLA,
   UNARMED,
 } from '../../logic/arms';
-import { MOLOTOV, molotovDamage } from '../../logic/fire';
+import { MOLOTOV, molotovDamage, smothered } from '../../logic/fire';
 import type { Crime } from '../../logic/heat';
 import { damp } from '../../logic/math';
 import type { Blow } from '../../logic/records';
@@ -159,6 +159,10 @@ export class Combat {
     this.fire.onFlash = (at) => this.flashbang(at);
     this.fire.onThrowHit = (from, dir, range) => this.person(from, dir, range)?.distance ?? null;
     this.fire.onMolotov = (at) => this.molotov(at);
+    this.fire.onExtinguish = (at) => {
+      const d = f.player.position.distanceTo(at);
+      this.f.audio.hiss(1 - Math.min(1, d / 50));
+    };
     this.fire.onBoom = (at) => {
       this.explode(at);
       this.fire.ignite(at, 1.8, 7, true);
@@ -734,9 +738,14 @@ export class Combat {
   private molotov(at: Vector3) {
     const { audio, ballistics, crowd, effects, gore } = this.f;
     audio.cue('metal-2', 0.7);
+    const ground = at.clone().setY(ballistics.floor(at));
+    if (smothered(ground, MOLOTOV.radius, this.fire.smoke.clouds)) {
+      this.fire.douse(ground, MOLOTOV.radius);
+      return;
+    }
     audio.cue('blast', 0.45, 1.6);
     crowd.scare(at.x, at.y, at.z, 45);
-    const floor = at.clone().setY(ballistics.floor(at) + 0.2);
+    const floor = ground.clone().setY(ground.y + 0.2);
     gore.scorch(floor, 4.5);
     this.fire.blast.plume(floor, 0, 1.8);
     effects.blaze(at, 28);

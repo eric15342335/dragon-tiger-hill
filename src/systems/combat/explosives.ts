@@ -22,7 +22,7 @@ import { createClayPot, createWarhead } from '../../actors/people/firearm-factor
 import type { Person } from '../../actors/people/person';
 import type { Vehicle } from '../../actors/vehicles/vehicle';
 import { rocketDrop, RPG, type Throwable } from '../../logic/arms';
-import { burnt } from '../../logic/fire';
+import { burnt, inMolotov, smothered } from '../../logic/fire';
 import { Flashbang } from '../../logic/flashbang';
 import { SMOKE } from '../../logic/smoke';
 import { Blast } from '../presentation/blast';
@@ -119,6 +119,8 @@ export class Explosives {
   onFlash: (at: Vector3) => void = () => undefined;
   /** A takeaway clay pot rice has shattered into a burning patch. */
   onMolotov: (at: Vector3) => void = () => undefined;
+  /** Dense smoke has put out a clay pot fire or someone burning from one. */
+  onExtinguish: (at: Vector3) => void = () => undefined;
   /** Returns the distance to the first person along a thrown projectile step, or null. */
   onThrowHit: (from: Vector3, dir: Vector3, range: number) => number | null = () => null;
   /** Returns the distance to the first person along a rocket step, or null. */
@@ -195,6 +197,17 @@ export class Explosives {
     if (this.alight.size < ALIGHT || this.alight.has(person))
       this.alight.set(person, { left: seconds, again, oil, ticked });
   }
+  /** Steam puffs and callback when smoke puts out a clay pot fire. */
+  douse(at: Vector3, radius: number) {
+    const { x, y, z } = at;
+    const puffs = radius > 0.5 ? 4 : 1;
+    for (let i = 0; i < puffs; i++) {
+      const a = (i * Math.PI * 2) / puffs + Math.random() * 0.5;
+      const r = radius * 0.45 * Math.random();
+      this.effects.puff(this.p.set(x + Math.cos(a) * r, y + 0.3, z + Math.sin(a) * r), radius > 0.5 ? 1.1 : 0.6);
+    }
+    this.onExtinguish(at);
+  }
   /** Clear projectiles, fires and smoke when starting again. */
   clear() {
     for (const { mesh } of [...this.bombs, ...this.rockets]) {
@@ -265,7 +278,12 @@ export class Explosives {
       }
       if (b.kind !== 'claypot' || (!floor && person === null)) at.y += b.v.y * dt;
       const shattered = b.kind === 'claypot' && (wall !== null || floor !== null || person !== null);
-      if (b.fuse > 0 && !shattered) continue;
+      const doused =
+        b.kind === 'smoke' &&
+        !up &&
+        floor !== null &&
+        this.patches.some((p) => p.source === 'claypot' && inMolotov(at, p.p, p.radius));
+      if (b.fuse > 0 && !shattered && !doused) continue;
       this.group.remove(b.mesh);
       b.mesh.dispose();
       this.bombs.splice(i, 1);
@@ -336,6 +354,11 @@ export class Explosives {
     let near = 0;
     for (let i = this.patches.length - 1; i >= 0; i--) {
       const patch = this.patches[i];
+      if (patch.source === 'claypot' && smothered(patch.p, patch.radius, this.smoke.clouds)) {
+        this.patches.splice(i, 1);
+        this.douse(patch.p, patch.radius);
+        continue;
+      }
       patch.left = burnt(patch.left, dt, patch.source === 'claypot' ? 0 : storm);
       if (patch.left <= 0) {
         this.patches.splice(i, 1);
@@ -361,6 +384,11 @@ export class Explosives {
       }
     }
     for (const [person, a] of this.alight) {
+      if (a.oil && smothered(person.root.position, 0, this.smoke.clouds)) {
+        this.alight.delete(person);
+        this.douse(person.root.position, 0.4);
+        continue;
+      }
       a.left = burnt(a.left, dt, a.oil ? 0 : storm);
       if (a.left <= 0 || person.gone) {
         this.alight.delete(person);
