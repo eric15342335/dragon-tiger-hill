@@ -567,12 +567,12 @@ export function verticalIndex(id: number) {
 }
 /** Cells kept for each kind of sign. */
 // Eight landmarks have their own larger boards. Their original cells are free for local shop signs.
-// Twenty columns of 100×25 cells leave enough space for the street-specific boards inside the 2048×4096 atlas.
-const SMALL_COLS = 20;
-const FASCIAS = 128 + SMALL_COLS * 40;
+// Ten columns of 200×50 cells fill the right half of the atlas. Some phones take no texture larger than 4096×4096.
+const SMALL_COLS = 10;
+const FASCIAS = 128 + SMALL_COLS * 80;
 const LANDMARKS = 8;
 const STRIP = 8;
-// The last sixteen hanging positions form a 1024 by 256 sheet of local fascias.
+// Local fascias, eight to a row, where the small boards used to be.
 const LOCAL_COLS = 8;
 const LOCAL_ROWS = 8;
 const LOCAL = LOCAL_COLS * LOCAL_ROWS;
@@ -599,11 +599,11 @@ export const PLATES: SignDef[] = [
   { zh: '荷蘭街', en: 'Holland Street', c: '#111', bg: '#f3f3ee' },
   { zh: '西邊街', en: 'Western Street', c: '#111', bg: '#f3f3ee' },
 ];
-const WIDTH = 2048;
+const WIDTH = 4096;
 const HEIGHT = 4096;
 /**
- * The part of the atlas a sign is painted on, as a UV rectangle. From the top: 128 fascias, plates and road legends,
- * clock and 48 blades, then smaller fascias, the remaining blades and a poster.
+ * The part of the atlas a sign is painted on, as a UV rectangle. On the left, from the top: 128 fascias, plates and road
+ * legends, clock and 48 blades, then local fascias, the remaining blades and a poster. On the right the small fascias.
  */
 export function signUV(
   kind: 'v' | 'h' | 'p' | 'look' | 'clock' | 'slow' | 'poster' | 'price',
@@ -623,22 +623,22 @@ export function signUV(
     y = 3904 + Math.floor(landmark / 4) * h;
   } else if (kind === 'h' && i >= HORIZONTAL.length - LOCAL) {
     const j = i - HORIZONTAL.length + LOCAL;
-    w = 128;
-    h = 32;
-    x = 1024 + (j % LOCAL_COLS) * w;
-    y = 3584 + Math.floor(j / LOCAL_COLS) * h;
+    w = 256;
+    h = 64;
+    x = (j % LOCAL_COLS) * w;
+    y = 2048 + Math.floor(j / LOCAL_COLS) * h;
   } else if (kind === 'h' && i >= FASCIAS + LANDMARKS) {
-    // Last 128 pixels to the right of the large signs and street plates.
-    w = 128;
-    h = 32;
-    x = WIDTH - w;
-    y = 3840 + (i - FASCIAS - LANDMARKS) * h;
+    // A row of their own below the local ones.
+    w = 256;
+    h = 64;
+    x = (i - FASCIAS - LANDMARKS) * w;
+    y = 2048 + LOCAL_ROWS * h;
   } else if (kind === 'h') {
     if (i >= FASCIAS) i = 2 + TENANTS.length + NEIGHBOURS.length + (i - FASCIAS);
-    w = i < 128 ? 256 : 100;
+    w = i < 128 ? 256 : 200;
     h = w / 4;
-    x = i < 128 ? (i % 8) * w : ((i - 128) % SMALL_COLS) * w;
-    y = i < 128 ? Math.floor(i / 8) * h : 2048 + Math.floor((i - 128) / SMALL_COLS) * h;
+    x = i < 128 ? (i % 8) * w : 2048 + ((i - 128) % SMALL_COLS) * w;
+    y = i < 128 ? Math.floor(i / 8) * h : Math.floor((i - 128) / SMALL_COLS) * h;
   }
   if (kind === 'v') {
     w = 64;

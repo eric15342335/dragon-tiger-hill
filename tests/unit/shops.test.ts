@@ -117,7 +117,7 @@ it('keeps the large board for The Westwood, however many signs are added', () =>
     'h',
     HORIZONTAL.findIndex((s) => s.zh === '西寶城'),
   );
-  expect((right - left) * 2048).toBeGreaterThan(300);
+  expect((right - left) * 4096).toBeGreaterThan(300);
 });
 
 it('installs the right signs on the built streets and retains the two fictional boards', () => {
